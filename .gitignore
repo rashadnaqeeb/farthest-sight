@@ -1,0 +1,24 @@
+# Decompiled game source (reference only, never redistributed): tools/decompile.sh
+decompiled/
+
+# Build outputs
+bin/
+obj/
+build/
+.vs/
+*.user
+
+# Local build configuration (the game path on this machine)
+Directory.Build.props
+
+# Logs
+*.log
+
+# Claude Code local files (project skills under .claude/skills are tracked)
+.claude/*
+!.claude/skills/
+
+# Release packaging
+*.zip
+
+.DS_Store

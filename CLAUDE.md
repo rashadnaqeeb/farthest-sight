@@ -1,0 +1,37 @@
+# Farthest Sight
+
+A screen-reader mod for Farthest Frontier, for blind players. A MelonLoader mod in C#, on the game's Mono build.
+
+`docs/devlog.md` is the plan: what is built, what comes next, and the decisions behind both. Read it before starting work, and add to it when a piece is done or a decision is made.
+
+## The owner
+
+The owner is blind and uses a screen reader. Everything written here, in the docs and in replies, is read that way: headings, plain lists, short sentences. No tables, no diagrams, no ASCII art.
+
+## Game facts
+
+- Farthest Frontier by Crate Entertainment, Steam app 1044720. Unity 2022.3, closed source.
+- Two builds ship side by side. The default one is IL2CPP and cannot be modded. The mod targets the other, in the `Farthest Frontier (Mono)` folder, which comes with MelonLoader preinstalled. The Mono build turns Steam achievements off.
+- Game code is in the global namespace of `Assembly-CSharp.dll`, plus `Assembly-CSharp-firstpass.dll`.
+- The decompiled game is in `decompiled/`, which is gitignored and never redistributed. `tools/decompile.sh` makes it again after a game update.
+- The owner plays the Windows build on a Mac, through Steam with NotProton and Sommelier for speech. MelonLoader loads through a proxy `version.dll`, so Wine needs the override `version=n,b`.
+
+## Where the code comes from
+
+- The core comes from the Wrath of the Righteous mod (`../wotr-access`): host and module split, input, screens, the UI graph, settings, localization.
+- Speech and audio go through Loadstar (`../loadstar`), as in the Wrath mod.
+- Dev tooling follows the Grim Dawn mod (`../gdaccess`).
+- The Against the Storm mod (`../stormwatcher`) is the closest game in shape. Trust its ideas; treat its code with caution, since it was written fast.
+- The tile cursor follows the idea of VisionNotIncluded (`../VisionNotIncluded`): small sections that each read one thing about a cell, joined by a composer. The idea only, not the code.
+
+## Rules
+
+- Read the game's own code before writing anything that touches it.
+- Press the game's controls. A screen clicks the live control or sets the live toggle, slider or field, so the game's sounds, checks and refusals come along. Calling a service directly is an exception, and a comment says why.
+- Read live. Take state from the game at the moment of speaking. Cache nothing the game can change, and hold ids, not object references, across frames.
+- Localize every string the mod speaks. Text that comes from the game is already localized: pass it through.
+- Use the game's words for things, never the names in its code.
+- Only speech that answers a key the player just pressed may interrupt. Everything the game starts queues.
+- Everything the module hooks is undone when it is disposed, or a hot reload doubles it.
+- Development runs on the test rig, never on the owner's own copy of the game, and the rig never speaks over the owner's screen reader. Ask before launching or driving the game when the owner may be at the keyboard.
+- Commit on main. There is no remote yet; never push or publish without the owner's word.

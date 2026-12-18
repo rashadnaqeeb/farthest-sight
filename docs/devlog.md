@@ -1,0 +1,108 @@
+# Farthest Sight devlog
+
+How the mod is to be built, what has been built, and what comes next. Newest log entries go at the end of the Log section. When a piece is done, tick it off under the plan and add a dated entry.
+
+## Decisions
+
+Made with the owner on 2026-12-18.
+
+- Name: Farthest Sight. Folder `farthest-sight`.
+- Loader: MelonLoader on the game's Mono build. The game installs MelonLoader mods from Steam Workshop itself, so Workshop is a way to ship the mod, along with Loadstone.
+- Building: grid mode only. The mod forces the game's grid mode on. Buildings placed off the grid in existing saves are still read.
+- Combat: full control, but built last. Selection, control groups, move and attack orders, stances, the barracks flag, raider camps.
+- Localize every mod string from the first line of code. English is the complete table. The game ships 15 languages, and the mod follows the game's language setting.
+- The repository is local for now. A GitHub repository comes when the owner says so.
+- Overlays (fertility, desirability and the rest) are probably not going to be needed as a mode. The tile cursor still gets the infrastructure for them, so adding one later is cheap.
+
+## Where the code comes from
+
+- Wrath of the Righteous mod, `../wotr-access`: the core. It is the tidiest of the mods and the same engine family (Unity, Mono, C#). Take from it: the host and module split with hot reload (`src/Host`, `src/Modularity`, `module/`), input (`src/Input`), screens (`src/Screens/Screen.cs`, `ScreenManager.cs`), the UI graph and its tests (`src/UI/Graph`, `GraphNavigator.cs`, `tests/`), settings (`src/Settings`), localization (`src/Localization`), the Loadstar bindings (`src/Audio/Loadstar`, `scripts/macos/build-loadstar.sh`), the dev server core (`src/Dev`, including the C# evaluator).
+- Loadstar, `../loadstar`: speech (screen readers through Prism, SAPI, clipboard) and audio (mixer, positioned sounds and speech). The Wrath mod vendors its C# bindings.
+- Grim Dawn mod, `../gdaccess`: dev tooling. The command-line client (`tools/gd.py`: launch, status, speech, keys, kill), launching the game unfocused and muted, telling a crashed or hung game from a running one, a version gate on unknown game builds, an archive of game builds the mod works on.
+- Against the Storm mod, `../stormwatcher`: the closest game in shape (a city builder on a grid, with a HUD, building panels, a scanner, events). Its ideas are sound: read `docs/design.md`, `docs/screens.md`, `docs/scanner.md`, `docs/events.md`, `docs/map.md`. Its code was written in two days, so copy from it with care. Its test rig (`tools/rig`, `~/ats-rig/NOTES.md`) is the model for ours.
+- VisionNotIncluded, `../VisionNotIncluded`: the concept of the tile readout only. Sections that each read one concern of a cell, a composer that joins them, and profiles that swap the section list per overlay or per tool (`OniAccess/Handlers/Tiles/GlanceComposer.cs`, `ICellSection.cs`, `Overlays/`, `ToolProfiles/`). Not its code.
+
+## What we know about the game
+
+From the assessment on 2026-12-18, against game version 1.1.2a (Mono). Class names are in `decompiled/Assembly-CSharp`.
+
+### Technical
+
+- Unity 2022.3.62f3. MelonLoader 0.7.0 Open-Beta is preinstalled in `Farthest Frontier (Mono)/MelonLoader`, with its net35 runtime for Mono games. Harmony comes with it.
+- Verified on the owner's Mac: MelonLoader loads under Wine 11 through NotProton with `WINEDLLOVERRIDES=version=n,b`. The game writes no Player.log; MelonLoader's log is `Farthest Frontier (Mono)/MelonLoader/Latest.log`.
+- The code is not obfuscated.
+- Mod loading: `CESteamManager` installs Workshop items of type `MelonLoaderMod` into the Mono build's `Mods` folder as `*_FF.dll`, only on the Mono build. The `FFMod` namespace is a content format for decorative buildings, not a code API.
+- Input is the legacy `UnityEngine.Input` class. Nearly every hotkey goes through `HotkeyManager.GetKeyComboDown` and `GetKeyComboHeld`, so a patch there blocks the game's keys. Escape, and Shift and Ctrl as quantity modifiers, are read directly. Hotkeys become signals for a state machine of `Input_*` states rooted at `Input_Default`.
+- The mouse: every gameplay ray goes through `MiscUtilities.ScreenPointToRay`. That covers the placement preview (`BuildManager.GetPlacementLocationUnderScreenPoint`), terrain picking (`Terrain2Manager.GetTerrainWorldPointUnderCursor`), hover and right-click orders (`InputManager.GetObjectUnderMouse` and friends). One patch there lets the mod's cursor stand in for the mouse. Clicks themselves still need calling directly.
+- UI: uGUI with TextMeshPro, plus the older `UnityEngine.UI.Text` in about 26 files. No keyboard navigation of the UI anywhere. Windows derive from `UIWindow`, whose show and hide go through one path. `UIWindowManager` tracks open menus in a private list; selection windows (a building, a villager) are kept separately. Modal popups derive from `UIModalWindow`. The main menu is `StartSceneManager`; new game setup is `UIStartMenu_NewSettlement`; the in-game menu is `UIPauseWindow`.
+- Text: I2 Localization behind the game's `LocalizationManager.Localize(tag, args)`. Rich-text tags (colour, bold, size) are common, so speech needs a tag stripper.
+- Tooltips show on hover only, but their data can be read without showing them (`GenericTooltipDataProvider` rows). Building costs and products are icons only (`BuildingTooltipDataProvider`), so the mod maps them to item names itself.
+- Events: one bus, `EventManager`, with about 240 event types. The notification feed ("blurbs") passes through `UIBlurbDisplay.InstantiateNewBlurb`, each with a localized title and description.
+- Time: `TimeManager`, speeds half, 1, 2 and 3, pause through `GameManager.TogglePause`. A year has 360 days.
+- The game has a "run in background" setting, so a rig copy can run unfocused.
+
+### The map
+
+- Cells are 5 metres (`BuildManager._cellSize`). Maps are 256, 384 or 512 cells a side (`TerrainGeneratorController`).
+- Grid or gridless: `BuildManager.freeBuildDesired`, saved in PlayerPrefs, default gridless. Grid mode rotates in 90-degree steps. Gates, walls, bridges, crop fields and pastures always use the grid.
+- Roads are cubic Bezier curves (`SplineRoadContainer`) whose start and end always snap to cells, each road knowing the cells it covers. Straight in eight directions with Shift, curved otherwise. Paths from foot traffic do not exist.
+- Placement checks report failure reasons as flags (`PlacementGridValidityCheckFlags`), with localized messages already written (`PlaceableHUDUI.UpdateValidationText`).
+- No single per-cell array. A cell's contents come from: the pathfinding grid (`AIGridGraph`, walkable, water, bridge, the building occupying it), one tree per cell (`TreeGrid`), a quadtree of objects at free positions (`ObjectSpace`, through `Terrain2Manager.GetObjectsInRect`), mineral deposits as a point with a radius (`MineralManager`), fertility and groundwater per cell (`AgricultureManager`), desirability at any point (`HappinessManager.GetStrategicPlanningBonusAtLocation`). There is fog of war (`FOWSystem.IsExplored`).
+- Work areas are circles (`WorkArea`). Fields, pastures and graveyards are rectangles dragged on the grid. Walls are lines, diagonals allowed.
+
+### Gameplay
+
+- Workers fill buildings automatically, up to limits the player sets per building or per profession. A villager window shows each person.
+- The tutorial is text screens and an objectives checklist; it never points at screen elements.
+- Combat orders can all be given from code (`SoldierControls`, `CommandUtility`, `Formation`, `CombatMoveCommand`). Raids come from the map edges and their raiders' positions can be read. Pacifist mode and the custom difficulty switches can turn raids, animal attacks and disease off.
+
+## The plan
+
+The order is fixed. Phases 1 to 3 need no input from the owner. Phase 4 starts with a conversation.
+
+### Phase 1: infrastructure
+
+- [ ] Solution: host (a tiny MelonLoader mod that never changes), module (byte-loaded, hot-reloaded), tests. Builds natively on the Mac with the .NET SDK. A build only compiles; deploying is a separate script.
+- [ ] Loadstar: speech through the screen reader, with SAPI and clipboard fallbacks, and the audio mixer for later combat and terrain sounds.
+- [ ] Logging, and a version gate that refuses an unknown game build with one spoken line.
+- [ ] Input: rebindable actions, key repeat at the system's rate, categories, blocking the game's hotkeys while the mod has the keyboard.
+- [ ] Localization: string tables, English complete, following the game's language.
+- [ ] Settings, and the mod menu that holds them.
+- [ ] Dev server, debug builds only, loopback: health, reload, speech log, a dump of the focused UI graph, key and action injection, C# evaluation, screenshot.
+- [ ] The test rig: a private copy of the Mono build in its own Wine prefix, scripts to set up, deploy, launch unfocused and muted, and stop. It never touches the owner's game and never reaches the owner's screen reader.
+- [ ] A command-line client for the dev server, in the manner of the Grim Dawn mod's `gd.py`, that also tells a crashed or hung game from a running one.
+- [ ] The core UI model: screens, the screen manager, the graph builder, the navigator, the announcer, type-ahead, tooltips as documents, tests for all of it.
+
+### Phase 2: the front end
+
+Every screen before a game starts: the main menu, settings (video, audio, general, interface, language, controls), load game, achievements, credits, and the popups along the way.
+
+### Phase 3: starting a game
+
+The new settlement setup (name, map type, seed, map size, difficulty, custom options, pacifist mode, guided start), then everything up to the first moment in the settlement. Placing the first town centre is a map action, so phase 3 stops there if the map model does not exist yet.
+
+### Phase 4: the map
+
+Stop and talk with the owner first. The tile cursor, the cell readout built from sections, movement on a large map (skips, scanner, bookmarks), building placement through the mouse-ray patch, roads, fields, walls, work areas.
+
+### Phase 5: the game's screens
+
+The HUD, building panels, the town overview, villagers, trade, knowledge, notifications and events, tooltips, items.
+
+### Phase 6: combat
+
+Raids and their direction, towers, walls and the bell, then unit control: selection, control groups, orders, stances, the barracks flag, raider camps.
+
+## Open questions
+
+- Data that lives in game assets, not code: the default key bindings, the pathfinding node size, building footprints and costs, whether translated text holds icon tags. Needs an asset extractor or a look in the running game.
+- How the Mono build performs in a large town.
+- Which .NET target the module needs under MelonLoader's net35 runtime on this game's Mono.
+
+## Log
+
+### 2026-12-18
+
+- Assessment of the game, recorded above. The Mono build ships, the code reads cleanly, and MelonLoader runs on the owner's Mac.
+- Project set up: this devlog, `CLAUDE.md`, the decompiled game in `decompiled/` (gitignored) with `tools/decompile.sh`, a local git repository, a Beluga project.
+- Next: phase 1, starting with the solution and the host and module split.
