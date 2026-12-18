@@ -1,0 +1,15 @@
+<Project>
+  <!-- Where the game assemblies come from. The default is the test rig, so a Steam update cannot
+       change the build. Override any of these on the command line (-p:GameDir=...) or in a
+       gitignored Directory.Build.props beside this file. GameDir is the Mono build's folder, the
+       one holding "Farthest Frontier.exe" and MelonLoader. A build never copies into a game folder. -->
+  <PropertyGroup>
+    <RepoRoot>$(MSBuildThisFileDirectory)</RepoRoot>
+    <RigDir Condition="'$(RigDir)' == ''">$(HOME)/ff-rig</RigDir>
+    <GameDir Condition="'$(GameDir)' == ''">$(RigDir)/game</GameDir>
+    <ManagedDir Condition="'$(ManagedDir)' == ''">$(GameDir)/Farthest Frontier_Data/Managed</ManagedDir>
+    <MelonDir Condition="'$(MelonDir)' == ''">$(GameDir)/MelonLoader/net35</MelonDir>
+    <!-- Staged output the deploy script copies from: build/<Configuration>/ -->
+    <StageDir>$(RepoRoot)build/$(Configuration)/</StageDir>
+  </PropertyGroup>
+</Project>

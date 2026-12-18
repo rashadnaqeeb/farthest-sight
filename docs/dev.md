@@ -1,0 +1,37 @@
+# Working on Farthest Sight
+
+How to build, test and run the mod. Everything here runs on the Mac.
+
+## Build and test
+
+- `dotnet build host/FarthestSight.csproj -c Debug` and the same for `module/FarthestSight.Module.csproj`. A build only compiles; it stages into `build/Debug`.
+- `dotnet test tests/FarthestSight.Tests.csproj` runs the unit tests. They compile the mod's plain C# parts (the UI graph, settings, text helpers) with no game.
+- `python3 tools/strings/loc.py check` checks the string tables against the code: every key the code uses exists, and every key in a table is used.
+- The .NET SDK is in `~/.dotnet`; set `DOTNET_ROOT=$HOME/.dotnet`.
+
+## The test rig
+
+The rig is a private copy of the game's Mono build in `~/ff-rig`, with its own Wine prefix. It never touches the owner's game in the Steam folder; the scripts refuse to.
+
+- `sh tools/rig/setup.sh ~/ff-rig` makes the copy. Run it again after the first launch: that switches the prefix's audio off.
+- `sh tools/rig/deploy.sh ~/ff-rig` copies the build in. With `--module-only` it copies only the module and string tables, which is safe while the game runs.
+- `sh tools/rig/launch.sh ~/ff-rig` starts the game unfocused and silent, with the dev server on, and waits for it.
+- `sh tools/rig/stop.sh ~/ff-rig` stops it.
+- `sh tools/rig/saves.sh` handles the rig's saves.
+
+The rig runs windowed at 1280 by 800 with run-in-background on. Speech goes only to the dev server's log (the `dev-mute` marker), never to the owner's screen reader.
+
+## The dev client
+
+`python3 tools/ff.py` talks to the dev server on port 8781. `--help` lists every command. The main commands:
+
+- `status` says running, starting, hung, crashed or stopped.
+- `launch --build`, `deploy` (builds, then hot-reloads the module if the game runs), `stop`.
+- `speech`, `log --grep TEXT`, `graph` (the focused screen as the mod sees it), `gui --path NAME` (the game's UI tree), `state`, `game`.
+- `input ui.down ui.activate` injects mod actions; `key DownArrow Enter` presses real keys. Both print what was spoken after.
+- `eval 'C# expression'`, or `eval -` with the code on stdin. Multi-statement code with `foreach` over generics sometimes trips the evaluator; a `for` loop works.
+- `shot` saves a screenshot to `build/shot.png`.
+
+## The game's texts
+
+`~/ff-rig/game-texts/en.tsv` holds every English term of the game as term, tab, text. To reuse a game string in a table, write the value as `@Term English words`.

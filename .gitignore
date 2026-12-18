@@ -22,3 +22,4 @@ Directory.Build.props
 *.zip
 
 .DS_Store
+__pycache__/

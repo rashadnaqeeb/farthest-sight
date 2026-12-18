@@ -62,16 +62,16 @@ The order is fixed. Phases 1 to 3 need no input from the owner. Phase 4 starts w
 
 ### Phase 1: infrastructure
 
-- [ ] Solution: host (a tiny MelonLoader mod that never changes), module (byte-loaded, hot-reloaded), tests. Builds natively on the Mac with the .NET SDK. A build only compiles; deploying is a separate script.
-- [ ] Loadstar: speech through the screen reader, with SAPI and clipboard fallbacks, and the audio mixer for later combat and terrain sounds.
-- [ ] Logging, and a version gate that refuses an unknown game build with one spoken line.
-- [ ] Input: rebindable actions, key repeat at the system's rate, categories, blocking the game's hotkeys while the mod has the keyboard.
-- [ ] Localization: string tables, English complete, following the game's language.
-- [ ] Settings, and the mod menu that holds them.
-- [ ] Dev server, debug builds only, loopback: health, reload, speech log, a dump of the focused UI graph, key and action injection, C# evaluation, screenshot.
-- [ ] The test rig: a private copy of the Mono build in its own Wine prefix, scripts to set up, deploy, launch unfocused and muted, and stop. It never touches the owner's game and never reaches the owner's screen reader.
-- [ ] A command-line client for the dev server, in the manner of the Grim Dawn mod's `gd.py`, that also tells a crashed or hung game from a running one.
-- [ ] The core UI model: screens, the screen manager, the graph builder, the navigator, the announcer, type-ahead, tooltips as documents, tests for all of it.
+- [x] Solution: host (a tiny MelonLoader mod that never changes), module (byte-loaded, hot-reloaded), tests. Builds natively on the Mac with the .NET SDK. A build only compiles; deploying is a separate script.
+- [x] Loadstar: speech through the screen reader, with SAPI and clipboard fallbacks, and the audio mixer for later combat and terrain sounds.
+- [x] Logging, and a version gate that refuses an unknown game build with one spoken line.
+- [x] Input: rebindable actions, key repeat at the system's rate, categories, blocking the game's hotkeys while the mod has the keyboard.
+- [x] Localization: string tables, English complete, following the game's language.
+- [x] Settings, and the mod menu that holds them.
+- [x] Dev server, debug builds only, loopback: health, reload, speech log, a dump of the focused UI graph, key and action injection, C# evaluation, screenshot.
+- [x] The test rig: a private copy of the Mono build in its own Wine prefix, scripts to set up, deploy, launch unfocused and muted, and stop. It never touches the owner's game and never reaches the owner's screen reader.
+- [x] A command-line client for the dev server, in the manner of the Grim Dawn mod's `gd.py`, that also tells a crashed or hung game from a running one.
+- [x] The core UI model: screens, the screen manager, the graph builder, the navigator, the announcer, type-ahead, tooltips as documents, tests for all of it.
 
 ### Phase 2: the front end
 
@@ -93,11 +93,22 @@ The HUD, building panels, the town overview, villagers, trade, knowledge, notifi
 
 Raids and their direction, towers, walls and the bell, then unit control: selection, control groups, orders, stances, the barracks flag, raider camps.
 
+### Decisions made in phase 1
+
+- The core is ported from the Against the Storm mod's copy of the Wrath core, not from the Wrath mod itself: it is the newest copy and already runs under Wine on this Mac. Each piece was trimmed to what this game needs; anything that named the other game's types was cut or rewritten.
+- Both projects target net472. MelonLoader's net35 runtime runs them on the game's Mono without trouble.
+- Layout in the game folder: the host is `Mods/FarthestSight.dll`; everything else is in `UserData/FarthestSight/` (the module, string tables, Loadstar and Prism, settings, dev markers). `Mono.CSharp.dll` for the dev evaluator goes in `UserLibs` and only in debug builds.
+- The game's assembly is publicized at build time, so the module reads private fields directly instead of through reflection.
+- Blocking the game's keys: the host patches `UnityEngine.Input.GetKey`, `GetKeyDown`, `GetKeyUp` and `GetButton*` once at startup, and the module supplies the decisions. That catches `HotkeyManager` and the places that read Escape and the modifiers directly. The same patch lets the mod hold Shift or Ctrl down for the game when it clicks with a modifier. The mod reads the keyboard through the Input System, which the game also has running.
+- The mod's own input and string managers are `ModInput` and `LocTables`: the game's global `InputManager` and `LocalizationManager` would shadow any mod class of the same name.
+- Version gate: the module knows game builds by `Application.version` (now `v1.1.2a (Mono)`). On any other build it says one line and stays off.
+- No update check and no links to documents yet: there is no public repository.
+- Dev server on port 8781. The test rig is `~/ff-rig`. See `docs/dev.md`.
+
 ## Open questions
 
 - Data that lives in game assets, not code: the default key bindings, the pathfinding node size, building footprints and costs, whether translated text holds icon tags. Needs an asset extractor or a look in the running game.
 - How the Mono build performs in a large town.
-- Which .NET target the module needs under MelonLoader's net35 runtime on this game's Mono.
 
 ## Log
 
@@ -106,3 +117,6 @@ Raids and their direction, towers, walls and the bell, then unit control: select
 - Assessment of the game, recorded above. The Mono build ships, the code reads cleanly, and MelonLoader runs on the owner's Mac.
 - Project set up: this devlog, `CLAUDE.md`, the decompiled game in `decompiled/` (gitignored) with `tools/decompile.sh`, a local git repository, a Beluga project.
 - Next: phase 1, starting with the solution and the host and module split.
+- Phase 1 done. Host, module and tests build on the Mac; 292 unit tests pass. The rig runs the game windowed at 1280 by 800, unfocused and silent, with the mod speaking into the dev server's log. Hot reload, the mod menu, settings, the key gate and the version gate all checked on the rig.
+- The game's English texts are dumped to `~/ff-rig/game-texts/en.tsv` (term, tab, text), to find the game's own words for the string tables.
+- Next: phase 2.

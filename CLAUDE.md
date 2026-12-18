@@ -2,7 +2,7 @@
 
 A screen-reader mod for Farthest Frontier, for blind players. A MelonLoader mod in C#, on the game's Mono build.
 
-`docs/devlog.md` is the plan: what is built, what comes next, and the decisions behind both. Read it before starting work, and add to it when a piece is done or a decision is made.
+`docs/devlog.md` is the plan: what is built, what comes next, and the decisions behind both. Read it before starting work, and add to it when a piece is done or a decision is made. `docs/dev.md` says how to build, test, and drive the test rig.
 
 ## The owner
 
@@ -34,5 +34,5 @@ The owner is blind and uses a screen reader. Everything written here, in the doc
 - Speech values the player's time: terse and professional. "max", not "cannot increase this value". No filler, no repeating what was just said.
 - Only speech that answers a key the player just pressed may interrupt. Everything the game starts queues.
 - Everything the module hooks is undone when it is disposed, or a hot reload doubles it.
-- Development runs on the test rig, never on the owner's own copy of the game, and the rig never speaks over the owner's screen reader. Ask before launching or driving the game when the owner may be at the keyboard.
+- Development runs on the test rig, never on the owner's own copy of the game, and the rig never speaks over the owner's screen reader. Launch and drive the rig freely, unless the owner has said they are playing or testing: then they are on their own Steam copy and the rig stays stopped.
 - Commit on main. There is no remote yet; never push or publish without the owner's word.
