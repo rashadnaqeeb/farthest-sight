@@ -35,3 +35,12 @@ The rig runs windowed at 1280 by 800 with run-in-background on. Speech goes only
 ## The game's texts
 
 `~/ff-rig/game-texts/en.tsv` holds every English term of the game as term, tab, text. To reuse a game string in a table, write the value as `@Term English words`.
+
+## The owner's copy
+
+The owner tests on their own Steam copy, with the rig stopped. The scripts refuse Steam's folder, so this is done by hand, and only when the owner asks.
+
+- Always a debug build, with the `dev-server` marker and without `dev-mute` or `dev-fps`: the owner hears speech, and `ff.py` drives their game on port 8781.
+- Files: the host to `Mods/FarthestSight.dll`; the module and its pdb to `UserData/FarthestSight/module/`; `assets/`, `prism.dll`, `loadstar.dll` and Sommelier's `prism_orca_bridge.dll` to `UserData/FarthestSight/`; `vendor/Mono.CSharp.dll` to `UserLibs/`. All under `Farthest Frontier (Mono)` in the game's Steam folder.
+- While the game runs, replace a file by copying to a new name and moving it over, never by writing into the open file.
+- Steam launch option: Sommelier's `sommelier-run` with `--dll version` (MelonLoader's proxy), then a small `sh -c` that swaps the standard `Farthest Frontier.exe` in Steam's command for the one in `Farthest Frontier (Mono)`, then `%command%`.
