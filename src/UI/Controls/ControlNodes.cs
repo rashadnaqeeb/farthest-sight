@@ -472,6 +472,15 @@ namespace FarthestSight.UI.Controls {
 			}));
 		}
 
+		/// <summary>The whole of the game's tooltip on an object as the node's description, every
+		/// paragraph: for a choice whose tooltip is what tells the choices apart (a kind of terrain).</summary>
+		public static NodeVtable WithWholeTooltip(this NodeVtable node, Component source) {
+			return node.With(GraphNodes.TooltipPart(() => {
+				if (!(TooltipReader.Read(source) is Tooltips.Renderers.PlainDetails text)) return null;
+				return string.Join(" ", TextUtil.Paragraphs(TextUtil.StripRichText(text.Body)));
+			}));
+		}
+
 		/// <summary>Leave out the description the game's tooltip gave the node: its line says the same in
 		/// the mod's words.</summary>
 		public static NodeVtable NoDescription(this NodeVtable node) {

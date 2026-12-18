@@ -85,6 +85,7 @@ namespace FarthestSight {
 
 				// Before any of the game's code is compiled: see InputGate.
 				InputGate.Install(log);
+				WineFixes.Install(log);
 
 				// Drive the frame loop from an object of our own that survives scene loads, ordered
 				// before the game's scripts, rather than from MelonLoader's OnUpdate.

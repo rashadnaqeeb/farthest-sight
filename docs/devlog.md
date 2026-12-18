@@ -77,9 +77,25 @@ The order is fixed. Phases 1 to 3 need no input from the owner. Phase 4 starts w
 
 Every screen before a game starts: the main menu, settings (video, audio, general, interface, language, controls), load game, achievements, credits, and the popups along the way.
 
+- [x] Main menu, with the version line.
+- [x] Settings: the six pages as tabs, each page's rows with their values and descriptions, Escape closing the open page and then the panel.
+- [x] Key rebinding: the prompt, the key-clash popup, Escape to cancel. The mod stands down while the game listens for a key.
+- [x] Load game: a row per save (the save, its facts, Restart Map, Delete), each asking first in the menu's confirmation box.
+- [x] Credits.
+- [x] Confirmations (quit, load, delete, restart) and the one-off notices (mods updated, saves moving, key bindings reset).
+- [x] Achievements: nothing to do. The button is always disabled on the Mono build.
+- [x] The game's tooltips, read as a document with Details.
+
 ### Phase 3: starting a game
 
 The new settlement setup (name, map type, seed, map size, difficulty, custom options, pacifist mode, guided start), then everything up to the first moment in the settlement. Placing the first town centre is a map action, so phase 3 stops there if the map model does not exist yet.
+
+- [x] New settlement: name, random name, terrain (its own picker with each map type's description), map size, pacifist, pets, guided start, then difficulty, basic or advanced, then Custom Settings, Advanced or Basic, and Start.
+- [x] Custom settings.
+- [x] The intro film: its subtitles are spoken in order; Escape skips it.
+- [x] Loading: the game's tip, once and when it changes.
+- [x] The scouting popup ("We've finished scouting the surrounding area") and its Confirm.
+- [x] Stop: the game is now placing the town centre (`Input_PlaceInitialTownCenter`). The mod says nothing more here; the popup has just told the player to choose a site. Phase 4 begins here.
 
 ### Phase 4: the map
 
@@ -105,6 +121,17 @@ Raids and their direction, towers, walls and the bell, then unit control: select
 - No update check and no links to documents yet: there is no public repository.
 - Dev server on port 8781. The test rig is `~/ff-rig`. See `docs/dev.md`.
 
+### Decisions and findings in phases 2 and 3
+
+- Under Wine, Mono's `File.Delete` throws for a file that is not there; Windows returns quietly. The game's save library (Easy Save 2, `ES2FileStream`) deletes its temp file after every save without checking, so the first save of a new settlement threw, the loading coroutine died, and the loading screen stayed up forever at 90%. The host patches `ES2FileUtility.Delete` to skip a missing file (`src/Host/WineFixes.cs`). The owner's copy runs on the same Wine, so without the mod the Mono build should fail there too.
+- The game turns its own Unity log off (`Debug.unityLogger.logEnabled` is false), so its exceptions vanish. On the rig, turn it on through eval when hunting a stall.
+- Map generation takes about 20 seconds on the rig.
+- Credits close themselves when they end; Escape also closes them.
+- Custom Settings' Cancel does not undo "Enable Custom Settings"; only the other switches. It is greyed while custom settings are off, so Escape presses Close then.
+- The save list's Restart Map and Delete buttons are icons: the mod names them with the game's "Restart Map" and "Delete".
+- Text fields (settlement name, seed, save name) cannot be typed into on the rig: TextMeshPro fields need a real keyboard. The owner should check them.
+- The dev server's key route also drives the game's legacy input (`InputGate.DevKeys`), so tests can press keys the game reads.
+
 ## Open questions
 
 - Data that lives in game assets, not code: the default key bindings, the pathfinding node size, building footprints and costs, whether translated text holds icon tags. Needs an asset extractor or a look in the running game.
@@ -120,3 +147,6 @@ Raids and their direction, towers, walls and the bell, then unit control: select
 - Phase 1 done. Host, module and tests build on the Mac; 292 unit tests pass. The rig runs the game windowed at 1280 by 800, unfocused and silent, with the mod speaking into the dev server's log. Hot reload, the mod menu, settings, the key gate and the version gate all checked on the rig.
 - The game's English texts are dumped to `~/ff-rig/game-texts/en.tsv` (term, tab, text), to find the game's own words for the string tables.
 - Next: phase 2.
+- Phase 2 done: every front-end screen reads and works on the rig, settings and key rebinding included.
+- Phase 3 done: a new settlement from setup to the scouting popup, through the film and the loading screen. Saving and loading a save checked on the rig. Found and fixed the Wine save bug above.
+- Next: phase 4, the map. It starts with a conversation with the owner.

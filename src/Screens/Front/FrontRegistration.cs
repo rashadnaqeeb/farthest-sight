@@ -6,6 +6,10 @@ namespace FarthestSight.Screens.Front {
 			ScreenManager.Register(new SettingsScreen());
 			ScreenManager.Register(new LoadGameScreen());
 			ScreenManager.Register(new CreditsScreen());
+			ScreenManager.Register(new NewSettlementScreen());
+			ScreenManager.Register(new MapTypeScreen());
+			ScreenManager.Register(new CustomSettingsScreen());
+			ScreenManager.Register(new CinematicScreen());
 			ScreenManager.Register(new ConfirmScreen());
 			ScreenManager.Register(new NoticeScreen());
 			ScreenManager.Register(new KeyClashScreen());

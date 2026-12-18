@@ -13,6 +13,7 @@ namespace FarthestSight.Screens.Front {
 			get {
 				var m = Manager;
 				return m != null && m.startState == StartSceneManager.StartSceneState.BEFORE_GAME_INITIALIZATION
+					&& !Game.FfState.Loading
 					&& m.mainPanel != null && m.mainPanel.activeInHierarchy
 					&& m.mainMenuPivot != null && m.mainMenuPivot.gameObject.activeInHierarchy;
 			}

@@ -1,3 +1,4 @@
+using FarthestSight.Game;
 using FarthestSight.UI;
 using FarthestSight.UI.Controls;
 using FarthestSight.UI.Graph;
@@ -55,8 +56,9 @@ namespace FarthestSight.Screens.Front {
 				b.AddItem(ControlId.Referenced(save, "save:" + save.GetInstanceID()),
 					GraphNodes.Button(() => Name(save), save.OnClick).WithValue(() => Facts(save), live: false));
 			}
-			b.Button(save.rerollButton);
-			b.Button(save.deleteButton);
+			// Both are icons with no text: the game's own words for them.
+			b.Button(save.rerollButton, () => GameText.Get("ButtonText_RestartMap"));
+			b.Button(save.deleteButton, () => GameText.Get("ResourceInfo_Button_Delete"));
 			b.EndRow();
 		}
 
@@ -68,9 +70,9 @@ namespace FarthestSight.Screens.Front {
 			return null;
 		}
 
-		private static string Name(UISavedGameWidget save) => UiText.Of(save.fileNameText) ?? save.fileName;
+		internal static string Name(UISavedGameWidget save) => UiText.Of(save.fileNameText) ?? save.fileName;
 
-		private static string Facts(UISavedGameWidget save) =>
+		internal static string Facts(UISavedGameWidget save) =>
 			Spoken.Join(UiText.Of(save.metaDataText), UiText.Of(save.versionText));
 	}
 }

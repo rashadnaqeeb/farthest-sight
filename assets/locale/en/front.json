@@ -6,5 +6,11 @@
 	"_front.settings.key_clash": "A key binding row whose key another action also uses; the game shows it in red.",
 	"front.settings.key_clash": "{key}, also used elsewhere",
 	"_front.settings.press_key": "Spoken when the game waits for a new key and its own window has no text.",
-	"front.settings.press_key": "Press a key"
+	"front.settings.press_key": "Press a key",
+	"_front.newsettlement.name": "The settlement name field of the new settlement setup. The game shows the field with no label.",
+	"front.newsettlement.name": "Settlement name",
+	"_front.maptype.back": "The terrain picker's back arrow, which closes the picker without changing the terrain. The game shows an arrow with no text.",
+	"front.maptype.back": "Back",
+	"_front.cinematic.title": "Spoken when the intro film before a new settlement starts. Escape is the key that skips it, as in the game.",
+	"front.cinematic.title": "Intro film. Escape skips"
 }

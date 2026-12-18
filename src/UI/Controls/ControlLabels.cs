@@ -104,7 +104,12 @@ namespace FarthestSight.UI.Controls {
 		public static string TooltipName(Component control) {
 			if (control == null) return null;
 			string name = Details.NameOfControl(control);
-			return string.IsNullOrWhiteSpace(name) ? null : name;
+			if (!string.IsNullOrWhiteSpace(name)) return name;
+			// A tooltip with no heading, on a control with no text (an icon button): its one
+			// paragraph is what the control is ("Choose Random Map Seed").
+			if (TooltipReader.Read(control) is FarthestSight.UI.Tooltips.Renderers.PlainDetails text)
+				return TooltipReader.OneParagraph(text.Body);
+			return null;
 		}
 
 		// A dropdown's inner text is its current option and a text field's is what was typed: neither

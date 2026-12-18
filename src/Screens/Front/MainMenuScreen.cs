@@ -15,7 +15,10 @@ namespace FarthestSight.Screens.Front {
 		public override bool KeepStateOnPop => true;
 
 		protected override StartSceneManager Locate() => StartMenu.Manager;
-		protected override bool IsShown(StartSceneManager m) => ReferenceEquals(m, StartMenu.Manager) && StartMenu.Ready;
+		// The new settlement panel covers the menu until it has faded out: after Start, the game
+		// begins loading from under it, and the menu must not be read in between.
+		protected override bool IsShown(StartSceneManager m) => ReferenceEquals(m, StartMenu.Manager) && StartMenu.Ready
+			&& !(m.currentTab == StartSceneManager.ActiveTab.NEW_GAME && m.newSettlementPanel != null && m.newSettlementPanel.gameObject.activeInHierarchy);
 		protected override string Title(StartSceneManager m) => Loc.T("front.mainmenu.title");
 
 		protected override void Build(GraphBuilder b, StartSceneManager m) {

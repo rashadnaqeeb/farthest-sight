@@ -1,3 +1,4 @@
+using FarthestSight.UI;
 using FarthestSight.UI.Controls;
 using FarthestSight.UI.Graph;
 using UnityEngine;
@@ -21,7 +22,11 @@ namespace FarthestSight.Screens.Front {
 
 		protected override void Build(GraphBuilder b, StartSceneManager m) {
 			b.BeginStop("box");
-			new ViewReader(b).Skip(m.confirmationText).Read(m.confirmationGroup.transform);
+			// The save the box is about is a copy of its row, a dead button: read it as a line.
+			new ViewReader(b).Skip(m.confirmationText)
+				.On<UISavedGameWidget>(save => b.AddItem(ControlId.Referenced(save, "confirm:save"),
+					GraphNodes.Text(() => Spoken.Join(LoadGameScreen.Name(save), LoadGameScreen.Facts(save)))))
+				.Read(m.confirmationGroup.transform);
 		}
 	}
 

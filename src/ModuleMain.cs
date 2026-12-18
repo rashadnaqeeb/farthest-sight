@@ -72,6 +72,7 @@ namespace FarthestSight {
 			// 5. Screens. None is active while the game's loading screen covers everything.
 			ScreenManager.Suspended = () => UI.Controls.GameState.Loading;
 			Screens.Front.FrontRegistration.RegisterScreens();
+			Screens.Start.StartRegistration.RegisterScreens();
 			Screens.Mod.ModRegistration.RegisterScreens();
 			Main.Log.Log("ScreenManager: " + ScreenManager.Registered.Count + " screens, "
 				+ ModInput.Actions.Count + " input actions registered.");
@@ -109,6 +110,7 @@ namespace FarthestSight {
 			Stage("localization", Localization.LocTables.Tick); // pick up a game language change
 			Stage("focus", FocusMode.Tick);
 			Stage("input", ModInput.Tick);
+			Stage("loading", Screens.Start.StartRegistration.Tick); // before the screens: the loading line comes first
 			Stage("screens", ScreenManager.Tick);
 			Stage("typeahead", UI.Navigation.TickTypeahead); // typed letters, after dispatch
 			Stage("mod", Screens.Mod.ModRegistration.Tick);
@@ -146,6 +148,7 @@ namespace FarthestSight {
 			Step("dev game routes", Dev.DevGameRoutes.Unregister);
 #endif
 			Step("mod menu", Screens.Mod.ModRegistration.Dispose);
+			Step("start", Screens.Start.StartRegistration.Dispose);
 			Step("cues", Audio.Cues.Dispose);
 			Step("screens", ScreenManager.Reset);
 			Step("navigation", UI.Navigation.Reset);
