@@ -30,7 +30,8 @@ The owner is blind and uses a screen reader. Everything written here, in the doc
 - Press the game's controls. A screen clicks the live control or sets the live toggle, slider or field, so the game's sounds, checks and refusals come along. Calling a service directly is an exception, and a comment says why.
 - Read live. Take state from the game at the moment of speaking. Cache nothing the game can change, and hold ids, not object references, across frames.
 - Localize every string the mod speaks. Text that comes from the game is already localized: pass it through.
-- Use the game's words for things, never the names in its code.
+- Prefer the game's own text. When the game has a string for something, speak it, or use its localization key; never invent wording where the game's exists. Use the game's words for things, never the names in its code.
+- Speech values the player's time: terse and professional. "max", not "cannot increase this value". No filler, no repeating what was just said.
 - Only speech that answers a key the player just pressed may interrupt. Everything the game starts queues.
 - Everything the module hooks is undone when it is disposed, or a hot reload doubles it.
 - Development runs on the test rig, never on the owner's own copy of the game, and the rig never speaks over the owner's screen reader. Ask before launching or driving the game when the owner may be at the keyboard.
