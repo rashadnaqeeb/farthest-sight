@@ -1,0 +1,10 @@
+{
+	"_front.mainmenu.title": "The main menu's name, spoken when it appears. The game shows no title for it.",
+	"front.mainmenu.title": "Main menu",
+	"_front.settings.unbound": "A key binding row whose action has no key.",
+	"front.settings.unbound": "no key",
+	"_front.settings.key_clash": "A key binding row whose key another action also uses; the game shows it in red.",
+	"front.settings.key_clash": "{key}, also used elsewhere",
+	"_front.settings.press_key": "Spoken when the game waits for a new key and its own window has no text.",
+	"front.settings.press_key": "Press a key"
+}

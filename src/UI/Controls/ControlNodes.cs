@@ -238,8 +238,11 @@ namespace FarthestSight.UI.Controls {
 
 		/// <summary>A Unity Toggle (a checkbox).
 		/// Enter clicks it.</summary>
-		public static NodeVtable Toggle(Toggle toggle, Func<string> label = null)
-			=> ToggleNode(toggle, toggle, label, () => OnOff(toggle.isOn));
+		public static NodeVtable Toggle(Toggle toggle, Func<string> label = null) {
+			// One of a group that keeps one on (the languages): a choice, not a switch.
+			if (toggle.group != null && !toggle.group.allowSwitchOff) return Choice(toggle, () => toggle.isOn, label);
+			return ToggleNode(toggle, toggle, label, () => OnOff(toggle.isOn));
+		}
 
 		/// <summary>The game's own CEToggle: a switch, or one of a group of exclusive choices (a
 		/// tab, a difficulty) when it cannot be switched off. Enter clicks it.</summary>

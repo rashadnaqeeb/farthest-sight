@@ -40,6 +40,9 @@ namespace FarthestSight.UI.Controls {
 		private readonly Dictionary<Transform, Action> _at = new Dictionary<Transform, Action>();
 		private readonly List<KeyValuePair<Type, Action<Component>>> _handlers = new List<KeyValuePair<Type, Action<Component>>>();
 
+		private readonly Dictionary<Slider, Graphic> _sliderValues = new Dictionary<Slider, Graphic>();
+		private bool _rowValues;  // a slider's row shows its value as a text beside the label
+
 		private string _headings; // how the names of heading texts start, or null
 		private bool _groups;     // sections are groups that open and close, not headings
 
@@ -95,6 +98,13 @@ namespace FarthestSight.UI.Controls {
 			return this;
 		}
 
+		/// <summary>The view's sliders sit in rows of a label, a value text and the slider: the value
+		/// text is spoken as the slider's value ("10 Minutes"), not the slider's number.</summary>
+		public ViewReader RowValues() {
+			_rowValues = true;
+			return this;
+		}
+
 		/// <summary>Declare everything shown under <paramref name="root"/>.</summary>
 		public void Read(Transform root) {
 			if (root == null || !root.gameObject.activeInHierarchy) return;
@@ -109,6 +119,14 @@ namespace FarthestSight.UI.Controls {
 			foreach (var selectable in root.GetComponentsInChildren<Selectable>(false))
 				if (!(selectable is Scrollbar) && !(selectable is Slider slider && !Movable(slider))) Name(selectable);
 			foreach (var toggle in root.GetComponentsInChildren<CEToggle>(false)) Name(toggle);
+			if (!_rowValues) return;
+			foreach (var slider in root.GetComponentsInChildren<Slider>(false)) {
+				if (!Movable(slider)) continue;
+				var value = ControlLabels.ValueBeside(slider);
+				if (value == null) continue;
+				_sliderValues[slider] = value;
+				_names.Add(value);
+			}
 		}
 
 		private void Name(Component control) {
@@ -183,6 +201,8 @@ namespace FarthestSight.UI.Controls {
 						// A slider the player cannot move is a progress bar: not a control, but any
 						// text it carries ("0/10000") is read as a line like any other.
 						if (!Movable(slider)) return false;
+						if (_sliderValues.TryGetValue(slider, out var shown))
+							return Add(slider, () => ControlNodes.Slider(slider, value: () => UiText.Of(shown)));
 						return Add(slider, () => ControlNodes.Slider(slider));
 					case Scrollbar _: return true;
 					case Button _:

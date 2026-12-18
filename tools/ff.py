@@ -57,7 +57,7 @@ def call(path, body=None, timeout=30):
 
 def q(**kw):
     kw = {k: v for k, v in kw.items() if v is not None and v is not False}
-    return "?" + urllib.parse.urlencode(kw) if kw else ""
+    return "?" + urllib.parse.urlencode(kw, quote_via=urllib.parse.quote) if kw else ""
 
 
 def rig_pids():

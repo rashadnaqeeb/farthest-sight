@@ -177,7 +177,8 @@ namespace FarthestSight.UI {
 				Announcements = anns,
 				SearchText = label,
 				StateText = () => selected != null && selected() ? Loc.T("common.state.selected") : null,
-				OnActivate = () => select?.Invoke(),
+				// A tab already open stays open: some of the game's tabs close when pressed again.
+				OnActivate = () => { if (selected == null || !selected()) select?.Invoke(); },
 				PressOnFocus = () => selected == null || !selected(),
 			};
 		}

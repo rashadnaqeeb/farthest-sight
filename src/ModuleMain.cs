@@ -71,6 +71,7 @@ namespace FarthestSight {
 
 			// 5. Screens. None is active while the game's loading screen covers everything.
 			ScreenManager.Suspended = () => UI.Controls.GameState.Loading;
+			Screens.Front.FrontRegistration.RegisterScreens();
 			Screens.Mod.ModRegistration.RegisterScreens();
 			Main.Log.Log("ScreenManager: " + ScreenManager.Registered.Count + " screens, "
 				+ ModInput.Actions.Count + " input actions registered.");

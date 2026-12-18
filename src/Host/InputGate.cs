@@ -29,6 +29,10 @@ namespace FarthestSight {
 		/// <summary>True: the game must not see this virtual button (Submit, Cancel, Camera Rotation).</summary>
 		public static Func<string, bool> SwallowButton;
 
+		/// <summary>Dev builds: keys the dev server presses, as the game should read them this frame.
+		/// Bit 1: held; bit 2: went down this frame; bit 4: came up this frame. A swallowed key stays
+		/// swallowed, as a real one would.</summary>
+		public static Func<KeyCode, int> DevKeys;
 		/// <summary>True when the patches are in.</summary>
 		public static bool Installed { get; private set; }
 
@@ -46,8 +50,8 @@ namespace FarthestSight {
 				var keyCode = new[] { typeof(KeyCode) };
 				var name = new[] { typeof(string) };
 				_harmony.Patch(AccessTools.Method(input, nameof(Input.GetKey), keyCode), prefix: new HarmonyMethod(self, nameof(HeldPrefix)));
-				_harmony.Patch(AccessTools.Method(input, nameof(Input.GetKeyDown), keyCode), prefix: new HarmonyMethod(self, nameof(EdgePrefix)));
-				_harmony.Patch(AccessTools.Method(input, nameof(Input.GetKeyUp), keyCode), prefix: new HarmonyMethod(self, nameof(EdgePrefix)));
+				_harmony.Patch(AccessTools.Method(input, nameof(Input.GetKeyDown), keyCode), prefix: new HarmonyMethod(self, nameof(DownPrefix)));
+				_harmony.Patch(AccessTools.Method(input, nameof(Input.GetKeyUp), keyCode), prefix: new HarmonyMethod(self, nameof(UpPrefix)));
 				_harmony.Patch(AccessTools.Method(input, nameof(Input.GetKey), name), prefix: new HarmonyMethod(self, nameof(NamePrefix)));
 				_harmony.Patch(AccessTools.Method(input, nameof(Input.GetKeyDown), name), prefix: new HarmonyMethod(self, nameof(NamePrefix)));
 				_harmony.Patch(AccessTools.Method(input, nameof(Input.GetKeyUp), name), prefix: new HarmonyMethod(self, nameof(NamePrefix)));
@@ -85,15 +89,28 @@ namespace FarthestSight {
 
 		private static bool HeldPrefix(KeyCode key, ref bool __result) {
 			if (Simulates(key)) { __result = true; return false; }
-			if (!Swallows(key)) return true;
-			__result = false;
-			return false;
+			return Read(key, 1, ref __result);
 		}
 
-		private static bool EdgePrefix(KeyCode key, ref bool __result) {
-			if (!Swallows(key)) return true;
-			__result = false;
-			return false;
+		private static bool DownPrefix(KeyCode key, ref bool __result) => Read(key, 2, ref __result);
+
+		private static bool UpPrefix(KeyCode key, ref bool __result) => Read(key, 4, ref __result);
+
+		// Swallowed: false. Pressed by the dev server: true. Otherwise Unity answers.
+		private static bool Read(KeyCode key, int bit, ref bool __result) {
+			if (Swallows(key)) { __result = false; return false; }
+			if (Dev(key, bit)) { __result = true; return false; }
+			return true;
+		}
+
+		private static bool Dev(KeyCode key, int bit) {
+			try {
+				var f = DevKeys;
+				return f != null && (f(key) & bit) != 0;
+			} catch {
+				Faults++;
+				return false;
+			}
 		}
 
 		// Keys by name ("escape", "left shift"): nothing in the game reads these, but a library may.

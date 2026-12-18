@@ -41,11 +41,33 @@ namespace FarthestSight.UI.Controls {
 		public static Graphic TextOf(Component control) {
 			if (control == null) return null;
 			if (IsButton(control)) return Inside(control); // a button is never named by a text beside it
-			return (HasOwnText(control) ? Inside(control) : null) ?? Beside(control);
+			return (HasOwnText(control) ? Inside(control) : null) ?? Beside(control)
+				// A slider that holds its own label (the row is the slider).
+				?? (control is Slider ? Inside(control) : null);
 		}
 
 		/// <summary>The first shown, non-empty text inside the control.</summary>
 		public static Graphic Inside(Component control) => control == null ? null : UiText.First(control);
+
+		/// <summary>The text that shows a slider's value in a row of a label, a value and the slider:
+		/// the first shown text of the row after its label, inside the slider or beside it. Null when
+		/// the row has no second text.</summary>
+		public static Graphic ValueBeside(Component control) {
+			var label = TextOf(control);
+			if (label == null) return null;
+			Transform row = label.transform.parent;
+			for (int depth = 0; depth < RowDepth && row != null; depth++, row = row.parent) {
+				if (!control.transform.IsChildOf(row) && !row.IsChildOf(control.transform)) continue;
+				UiText.Under(row, _texts);
+				bool past = false;
+				foreach (var text in _texts) {
+					if (text == label) { past = true; continue; }
+					if (past) return text;
+				}
+				return null;
+			}
+			return null;
+		}
 
 		/// <summary>The first shown, non-empty text beside the control: in its parent, or up to
 		/// <see cref="RowDepth"/> levels up as long as that level holds no other control (a level

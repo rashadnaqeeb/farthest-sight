@@ -20,10 +20,10 @@ namespace FarthestSight.Dev {
 	///                    and the game's own hotkeys see it, so it is the route that proves a key
 	///                    reaches the mod and does NOT reach the game. Needs no window focus.
 	///                    <c>~Tab</c> is down and up within one frame, as a screen reader posts it.
-	///   POST /loadsave   from the main menu, press the game's Play button (it continues the saved
-	///                    settlement, or opens the world map when there is none). Answers
-	///                    "[not ready] ..." until the menu can take the press, so a script can poll.
-	///   GET  /game       one-line facts about the game: scene, open popups, pause, language.
+	///                    The game reads keys through Unity's legacy Input, which these events do
+	///                    not reach, so the same keys are also pressed there, through the host's gate.
+	///   POST /continue   on the main menu, press Continue, which loads the last save.
+	///   GET  /game       facts about the game: scene, loading, the menu's state, input state.
 	/// </summary>
 	public static class DevGameRoutes {
 		private static readonly string[] Routes = { "/key", "/continue", "/game" };
@@ -32,6 +32,7 @@ namespace FarthestSight.Dev {
 			public readonly Queue<KeyboardState> Steps = new Queue<KeyboardState>();
 			public readonly Queue<char> Chars = new Queue<char>(); // one per step; '\0' = none
 			public readonly Queue<bool> Taps = new Queue<bool>(); // one per step; true = up again in the same frame
+			public readonly Queue<Key[]> Held = new Queue<Key[]>(); // one per step: the keys down in it
 			public int Wait;
 			public volatile bool Cancelled;
 			public readonly ManualResetEventSlim Done = new ManualResetEventSlim(false);
@@ -53,6 +54,7 @@ namespace FarthestSight.Dev {
 				_savedBackground = InputSystem.settings.backgroundBehavior;
 				InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
 			} catch (Exception e) { Main.Log.Warning("[dev] background input: " + e.Message); }
+			InputGate.DevKeys = LegacyKey;
 
 			server.RegisterRoute("/key", (method, body, query) => Key(body));
 			server.RegisterRoute("/continue", (method, body, query) => server.OnMain(Continue));
@@ -61,6 +63,9 @@ namespace FarthestSight.Dev {
 
 		public static void Unregister() {
 			foreach (var r in Routes) DevServer.Instance.UnregisterRoute(r);
+			InputGate.DevKeys = null;
+			_legacyNow.Clear();
+			_legacyBefore.Clear();
 			if (_savedBackground.HasValue) {
 				try { InputSystem.settings.backgroundBehavior = _savedBackground.Value; } catch { }
 				_savedBackground = null;
@@ -84,17 +89,64 @@ namespace FarthestSight.Dev {
 			if (keyboard == null) { Finish(job); return; }
 			if (job.Cancelled) {
 				InputSystem.QueueStateEvent(keyboard, new KeyboardState()); // nothing stays held down
+				SetLegacy(new Key[0]);
 				Finish(job);
 				return;
 			}
 			if (job.Wait > 0) { job.Wait--; return; }
 			if (job.Steps.Count == 0) { Finish(job); return; }
 			InputSystem.QueueStateEvent(keyboard, job.Steps.Dequeue());
+			SetLegacy(job.Held.Dequeue());
 			// A real keyboard also sends the character a key types; the type-ahead listens for it.
 			char typed = job.Chars.Dequeue();
 			if (typed != '\0') InputSystem.QueueTextEvent(keyboard, typed);
 			if (job.Taps.Dequeue()) InputSystem.QueueStateEvent(keyboard, job.Steps.Count > 0 ? job.Steps.Peek() : new KeyboardState());
 			job.Wait = 1; // each state is held for a full frame before the next
+		}
+
+		// The keys the legacy Input reads as held: from _legacyFrame on, _legacyNow; before it,
+		// _legacyBefore. A state queued now reaches the Input System next frame, so it does here too.
+		private static readonly HashSet<UnityEngine.KeyCode> _legacyNow = new HashSet<UnityEngine.KeyCode>();
+		private static readonly HashSet<UnityEngine.KeyCode> _legacyBefore = new HashSet<UnityEngine.KeyCode>();
+		private static int _legacyFrame;
+
+		private static void SetLegacy(Key[] keys) {
+			_legacyBefore.Clear();
+			_legacyBefore.UnionWith(_legacyNow);
+			_legacyNow.Clear();
+			foreach (var key in keys) {
+				var code = KeyCodeOf(key);
+				if (code != UnityEngine.KeyCode.None) _legacyNow.Add(code);
+			}
+			_legacyFrame = UnityEngine.Time.frameCount + 1;
+		}
+
+		// Read by the host's gate inside the game's input reads: 1 held, 2 down now, 4 up now.
+		private static int LegacyKey(UnityEngine.KeyCode code) {
+			int frame = UnityEngine.Time.frameCount;
+			if (frame < _legacyFrame) return _legacyBefore.Contains(code) ? 1 : 0;
+			bool now = _legacyNow.Contains(code);
+			if (frame > _legacyFrame) return now ? 1 : 0;
+			bool before = _legacyBefore.Contains(code);
+			return (now ? 1 : 0) | (now && !before ? 2 : 0) | (!now && before ? 4 : 0);
+		}
+
+		private static UnityEngine.KeyCode KeyCodeOf(Key key) {
+			switch (key) {
+				case UnityEngine.InputSystem.Key.Enter: return UnityEngine.KeyCode.Return;
+				case UnityEngine.InputSystem.Key.NumpadEnter: return UnityEngine.KeyCode.KeypadEnter;
+				case UnityEngine.InputSystem.Key.LeftCtrl: return UnityEngine.KeyCode.LeftControl;
+				case UnityEngine.InputSystem.Key.RightCtrl: return UnityEngine.KeyCode.RightControl;
+				case UnityEngine.InputSystem.Key.LeftMeta: return UnityEngine.KeyCode.LeftWindows;
+				case UnityEngine.InputSystem.Key.RightMeta: return UnityEngine.KeyCode.RightWindows;
+				case UnityEngine.InputSystem.Key.Backquote: return UnityEngine.KeyCode.BackQuote;
+				case UnityEngine.InputSystem.Key.PageUp: return UnityEngine.KeyCode.PageUp;
+				case UnityEngine.InputSystem.Key.PageDown: return UnityEngine.KeyCode.PageDown;
+			}
+			string name = key.ToString();
+			if (name.StartsWith("Digit", StringComparison.Ordinal)) name = "Alpha" + name.Substring(5);
+			else if (name.StartsWith("Numpad", StringComparison.Ordinal)) name = "Keypad" + name.Substring(6);
+			return Enum.TryParse(name, out UnityEngine.KeyCode code) ? code : UnityEngine.KeyCode.None;
 		}
 
 		private static void Finish(KeyJob job) {
@@ -125,13 +177,18 @@ namespace FarthestSight.Dev {
 					keys.Add(key);
 				}
 				// Modifiers go down a frame before the key, as a hand would press them.
-				if (keys.Count > 1) { job.Steps.Enqueue(new KeyboardState(keys.GetRange(0, keys.Count - 1).ToArray())); job.Chars.Enqueue('\0'); job.Taps.Enqueue(false); }
+				if (keys.Count > 1) {
+					var modifiers = keys.GetRange(0, keys.Count - 1).ToArray();
+					job.Steps.Enqueue(new KeyboardState(modifiers)); job.Chars.Enqueue('\0'); job.Taps.Enqueue(false); job.Held.Enqueue(modifiers);
+				}
 				job.Steps.Enqueue(new KeyboardState(keys.ToArray()));
+				job.Held.Enqueue(keys.ToArray());
 				job.Chars.Enqueue(CharOf(keys));
 				job.Taps.Enqueue(tap);
 				job.Steps.Enqueue(new KeyboardState());
 				job.Chars.Enqueue('\0');
 				job.Taps.Enqueue(false);
+				job.Held.Enqueue(new Key[0]);
 				pressed.Append(chord).Append(' ');
 			}
 			if (job.Steps.Count == 0) return "[empty] POST key names as the body, for example: DownArrow Enter\n";

@@ -16,8 +16,8 @@ namespace FarthestSight.UI.Controls {
 		/// <summary>The text a text component shows, raw (the speech layer cleans rich text). Null for
 		/// anything that is not a text.</summary>
 		public static string Of(Component c) {
-			if (c is TMP_Text tmp) return tmp.text;
-			if (c is Text text) return text.text;
+			if (c is TMP_Text tmp) return tmp.text?.Trim();
+			if (c is Text text) return text.text?.Trim();
 			return null;
 		}
 
