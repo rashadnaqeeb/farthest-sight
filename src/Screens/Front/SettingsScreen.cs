@@ -33,9 +33,17 @@ namespace FarthestSight.Screens.Front {
 		protected override Component CloseControl(UISettingsPanel panel) {
 			var m = StartMenu.Manager;
 			if (m == null) return null;
-			foreach (var (button, tab, _) in Pages(m))
+			foreach (var (button, tab, _, _) in Pages(m))
 				if (m.currentTab == tab) return button;
 			return m.settingsButton;
+		}
+
+		protected override void Close(UISettingsPanel panel) {
+			var control = CloseControl(panel);
+			if (control == null) return;
+			ControlNodes.Click(control);
+			// Back from a page, focus goes to its button.
+			if (control != StartMenu.Manager.settingsButton) Navigation.FocusNode(ControlNodes.Id(control), quiet: false);
 		}
 
 		internal static bool IsSettingsTab(StartSceneManager.ActiveTab tab) {
@@ -54,13 +62,14 @@ namespace FarthestSight.Screens.Front {
 		}
 
 		// The page buttons in the game's order, each with its tab and the pivot that holds its page.
-		private static IEnumerable<(CEToggle button, StartSceneManager.ActiveTab tab, RectTransform page)> Pages(StartSceneManager m) {
-			yield return (m.generalSettingsButton, StartSceneManager.ActiveTab.GENERAL_SETTINGS, m.generalSettingsWindowPivot);
-			yield return (m.interfaceSettingsButton, StartSceneManager.ActiveTab.INTERFACE_SETTINGS, m.interfaceSettingsWindowPivot);
-			yield return (m.videoSettingsButton, StartSceneManager.ActiveTab.VIDEO_SETTINGS, m.videoSettingsWindowPivot);
-			yield return (m.audioSettingsButton, StartSceneManager.ActiveTab.AUDIO_SETTINGS, m.audioSettingsWindowPivot);
-			yield return (m.controlSettingsButton, StartSceneManager.ActiveTab.CONTROL_SETTINGS, m.controlSettingsWindowPivot);
-			yield return (m.languageSettingsButton, StartSceneManager.ActiveTab.LANGUAGE_SETTINGS, m.languageSettingsWindowPivot);
+		// The group is what the game switches off the moment a page starts to close.
+		private static IEnumerable<(CEToggle button, StartSceneManager.ActiveTab tab, RectTransform page, CanvasGroup group)> Pages(StartSceneManager m) {
+			yield return (m.generalSettingsButton, StartSceneManager.ActiveTab.GENERAL_SETTINGS, m.generalSettingsWindowPivot, m.generalSettingsGroup);
+			yield return (m.interfaceSettingsButton, StartSceneManager.ActiveTab.INTERFACE_SETTINGS, m.interfaceSettingsWindowPivot, m.interfaceSettingsGroup);
+			yield return (m.videoSettingsButton, StartSceneManager.ActiveTab.VIDEO_SETTINGS, m.videoSettingsWindowPivot, m.videoSettingsGroup);
+			yield return (m.audioSettingsButton, StartSceneManager.ActiveTab.AUDIO_SETTINGS, m.audioSettingsWindowPivot, m.audioSettingsGroup);
+			yield return (m.controlSettingsButton, StartSceneManager.ActiveTab.CONTROL_SETTINGS, m.controlSettingsWindowPivot, m.controlSettingsGroup);
+			yield return (m.languageSettingsButton, StartSceneManager.ActiveTab.LANGUAGE_SETTINGS, m.languageSettingsWindowPivot, m.languageSettingsGroup);
 		}
 
 		protected override void Build(GraphBuilder b, UISettingsPanel panel) {
@@ -68,11 +77,12 @@ namespace FarthestSight.Screens.Front {
 			if (m == null) return;
 			RectTransform open = null;
 			b.BeginStop("pages");
-			foreach (var (button, tab, page) in Pages(m)) {
+			foreach (var (button, tab, page, group) in Pages(m)) {
 				if (button == null) continue;
 				b.Tab(button, () => button.isToggledOn);
 				if (m.currentTab == tab) {
-					open = page;
+					// A page sliding out is not read: its controls are already dead.
+					if (group == null || group.interactable) open = page;
 					b.SetStart(ControlNodes.Id(button));
 				}
 			}
