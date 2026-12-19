@@ -121,7 +121,7 @@ namespace FarthestSight.Map {
 					Speak(Loc.T("map.cursor.skip.none"));
 					return;
 				}
-				if (CellReadout.Kind(Cell.At(probe)) != here) break;
+				if (CellReadout.Kind(Cell.At(probe)) != here || Ruler.Enters(probe - delta, probe)) break;
 			}
 			Place(probe);
 			Say(() => Localization.Plurals.Text("map.cursor.skip.cells", count, new { count, cell = Describe() }));
@@ -146,6 +146,7 @@ namespace FarthestSight.Map {
 			MapTones.Land(cell);
 			MapCamera.GoTo(position);
 			if (!moved) return;
+			MapTones.Ruler(Ruler.Zone(position));
 			_borders.Moved(position);
 			var listeners = Moved;
 			if (listeners == null) return;

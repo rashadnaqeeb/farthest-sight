@@ -6,6 +6,7 @@ namespace FarthestSight.Map {
 			Placement.RegisterInput();
 			Scanner.MapScanner.Instance.RegisterInput();
 			Scanner.Bookmarks.RegisterInput();
+			Ruler.RegisterInput();
 		}
 
 		public static void RegisterSettings() {
@@ -37,6 +38,7 @@ namespace FarthestSight.Map {
 			Scanner.ScannerSettings.Reset();
 			Scanner.MapScanner.Instance.Reset();
 			Scanner.Bookmarks.Reset();
+			Ruler.Reset();
 		}
 	}
 }

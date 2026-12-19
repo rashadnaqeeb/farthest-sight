@@ -26,7 +26,7 @@ namespace FarthestSight.Map {
 		private const int MaxSemitones = 12;
 
 		private static GameObject _object;
-		private static AudioSource _height, _warning;
+		private static AudioSource _height, _warning, _ruler;
 		private static readonly Dictionary<string, AudioClip> _clips = new Dictionary<string, AudioClip>();
 
 #if DEBUG
@@ -57,6 +57,21 @@ namespace FarthestSight.Map {
 				if (cell.Steep) Play(Cues.Warning, "steep", Buzz, 0.35f, ref _warning);
 			} catch (Exception e) {
 				LogOnce.Error("[tones] warning", e);
+			}
+		}
+
+		/// <summary>The ruler's pluck for where the cursor lies to it (<see cref="Map.Ruler.Zone"/>):
+		/// with the footstep, not after it, so it stays clear of the height tone.</summary>
+		public static void Ruler(int zone) {
+			if (zone <= 0) return;
+			try {
+				switch (zone) {
+					case 1: Play(Cues.Ruler, "ruler/near", () => Pluck(0f, 392f), 0.25f, ref _ruler); break;
+					case 2: Play(Cues.Ruler, "ruler/line", () => Pluck(0f, 784f), 0.35f, ref _ruler); break;
+					default: Play(Cues.Ruler, "ruler/cross", () => Pluck(0f, 784f, 1174.66f), 0.35f, ref _ruler); break;
+				}
+			} catch (Exception e) {
+				LogOnce.Error("[tones] ruler", e);
 			}
 		}
 
@@ -133,6 +148,21 @@ namespace FarthestSight.Map {
 			return samples;
 		}
 
+		// 80 ms of a plucked note, or two at once: a quick attack and a fast decay.
+		private static float[] Pluck(float leadSeconds, params float[] frequencies) {
+			const float seconds = 0.08f;
+			int lead = (int)(SampleRate * leadSeconds), count = (int)(SampleRate * seconds);
+			var samples = new float[lead + count];
+			for (int i = 0; i < count; i++) {
+				double t = (double)i / SampleRate;
+				double wave = 0;
+				foreach (float f in frequencies) wave += Math.Sin(2 * Math.PI * f * t) + 0.3 * Math.Sin(4 * Math.PI * f * t);
+				wave /= 1.3 * frequencies.Length;
+				samples[lead + i] = (float)wave * Mathf.Exp(-30f * (float)t) * Edge(i, count, 0.002f, 0.01f);
+			}
+			return samples;
+		}
+
 		private static float Edge(int i, int count, float attack, float release) {
 			int a = Math.Max(1, (int)(SampleRate * attack)), r = Math.Max(1, (int)(SampleRate * release));
 			if (i < a) return (float)i / a;
@@ -147,6 +177,7 @@ namespace FarthestSight.Map {
 			_object = null;
 			_height = null;
 			_warning = null;
+			_ruler = null;
 		}
 	}
 }

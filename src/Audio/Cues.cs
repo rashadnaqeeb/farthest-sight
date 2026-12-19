@@ -65,7 +65,7 @@ namespace FarthestSight.Audio {
 		}
 
 		/// <summary>The cues' ids: firing one again cuts its last sound.</summary>
-		public const ulong Footstep = 1, FootstepLayer = 2, ScannerBeep = 3, Interface = 4, HeightTone = 5, Warning = 6;
+		public const ulong Footstep = 1, FootstepLayer = 2, ScannerBeep = 3, Interface = 4, HeightTone = 5, Warning = 6, Ruler = 7;
 
 		/// <summary>The buffer for <paramref name="key"/>, made by <paramref name="make"/> the first
 		/// time: interleaved samples, their channels and rate. Null when there is nothing to play (a
