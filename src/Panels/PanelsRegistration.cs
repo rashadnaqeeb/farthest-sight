@@ -12,6 +12,7 @@ namespace FarthestSight.Panels {
 		internal static void RegisterScreens() {
 			Screens.ScreenManager.Register(new SelectionScreen());
 			Screens.ScreenManager.Register(new Overview.TownOverviewScreen());
+			Screens.ScreenManager.Register(new Overview.KnowledgeScreen());
 			Screens.ScreenManager.Register(new Overview.GameWindowScreen<UIReportWindow>("report", m => m.reportWindow,
 				w => Game.GameText.Get("UIAlertButtonAnnualReport_ButtonText"), Overview.Tables.Report));
 			Screens.ScreenManager.Register(new Overview.GameWindowScreen<UIAchievementWindow>("achievements", m => m.achievementWindow,

@@ -329,7 +329,7 @@ The plan, in order:
 - [x] The town overview and its tabs, the annual report, achievements.
 - [ ] The rest of the game's windows: the villager list, the event log, the tutorial list.
 - [ ] Trade at the trading post.
-- [ ] Knowledge, the tech tree.
+- [x] Knowledge, the tech tree.
 
 How notifications are built:
 
@@ -362,6 +362,13 @@ How the overview and windows are built:
 - The annual report and achievements are `GameWindowScreen`s. The report's tables are read a row a line, each figure after its column's name, zeros left out ("Protein, Produced: 50, Consumed: 36"); its graph is left out.
 - The bottom bars are the HUD's second stop: speed, pause, the game's window and tool buttons, each named by its tooltip, then the game's key for it.
 - Window keys, anywhere in a settlement, provisional: F1 town, F2 professions, F3 items, F4 happiness, F5 military, F10 crops, F11 knowledge, Shift+F1 policies, Shift+F2 the annual report, Shift+F3 achievements. Each sends the game's own signal where the game has a key. F6 to F9 are the game's keys for selecting soldiers, and F12 is Steam's screenshot, so they are left alone.
+
+How the knowledge tree is built (`KnowledgeScreen`), after the Civ V mod's:
+
+- The game draws tiers as bands, tier 1 at the bottom, and the five categories side by side. Grid mode, the default: Left and Right along a row, Up and Down to the nearest technology in the next row, keeping the column of the last Left or Right. Space switches to tree mode: Up to what the technology unlocks, Down to what it needs, Left and Right among the ones reached that way. Moving into another tier or category says it first ("Tier 2, Agriculture, ..."). Up and Down stop at the ends; Left and Right go round a row.
+- A technology reads its name, its rank when it has several, "researched", "available" or "locked, needs Smithing, Tier 2 Town Center or 9 knowledge invested", then the game's description and the next rank's. The status words are the mod's, short, because the game's tooltip is written for the mouse ("Left-click to research this technology").
+- Enter clicks the technology as the game does, and says the new rank and the knowledge left; a refused one says why (the game's "Additional Knowledge is required"). The second stop holds the game's knowledge lines and its Confirm and Undo buttons. Escape is the game's own: it closes, or opens its dialog about unconfirmed points, which is read in place.
+- The five category names are the mod's: the game shows them only as colours. Type-ahead finds a technology by name.
 
 How the top bar is built:
 
@@ -432,3 +439,7 @@ Raids and their direction, towers, walls and the bell, then unit control: select
 - VisionNotIncluded follow-ups, first part: box counts, "selected" on cells, Shift+R, the game's click for box steps. Checked on the rig: a 21 by 21 square marked (71) and unmarked (70: one mark stayed), a 4 by 4 box marked, a clear selection read on its cells and one cell taken out, a barn turned both ways.
 - Wall rectangles. Checked on the rig: a 5 by 4 fence laid whole and read along its 14 cells, one refused at its first side, one stopped after two sides at the barn.
 - The ruler. Checked on the rig: set, the plucks along its row and beside it (read back from the mod), a skip along a row stopping at its column and the next going on.
+
+### 2026-12-20
+
+- The knowledge tree, after the Civ V mod's. Checked on the rig: grid moves across tiers and categories, tree mode up to Trailblazing and back to Woodlore, Woodlore researched to rank 1, the points stop, the closing dialog and Undo through it.
