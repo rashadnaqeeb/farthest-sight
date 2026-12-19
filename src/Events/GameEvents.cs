@@ -30,6 +30,9 @@ namespace FarthestSight.Events {
 		/// when the player repeats the action, as the game shows it once.</summary>
 		internal static readonly EventDef Feedback = new EventDef("feedback", "game", "events.notification", repeatSeconds: 2);
 
+		/// <summary>The game's hints at the side of the screen ("Your villagers need firewood").</summary>
+		internal static readonly EventDef Hint = new EventDef("hint", "game", "events.notification");
+
 		private static readonly EventPipeline _pipeline = new EventPipeline();
 		private static int _settlement;
 		private static double _loadedAt = -1;

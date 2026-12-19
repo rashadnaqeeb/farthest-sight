@@ -338,6 +338,7 @@ How notifications are built:
 - A notification already up that the game updates in place (a fight going on) is said again only when its title changes. One that adds to a count (another death) is said.
 - For three seconds after a settlement loads nothing is said; the game replays its standing notifications then, and they are said after as one line, "Alerts: ...".
 - The game's short messages after an action ("Not Enough Gold Available", "Crop field has no room") are spoken, from `UIDirectFeedback.Init`. Placement's two (an invalid spot, fog) are left out: placing says its own refusals.
+- The game's hints ("Build Sites need resources, but none have been selected for harvest!") are spoken the same way, from `UIHintMessage.Initalize`, with the place of what they are about.
 - The raider warning ("Increased Raider Activity" and the game's text) goes to the history always. With the game set not to pause for it, the window opens and closes in one call, so the line is spoken; otherwise its screen reads it.
 
 The event windows (immigrants, more arrivals, a ransom, a relic dug up, raiders defeated, salvage, the raider warning) are one generic screen, `EventWindowScreen`: the title as its name, then the game's text and buttons in order. Escape presses OK on the windows that have one; the ones that ask have none, so the player answers.

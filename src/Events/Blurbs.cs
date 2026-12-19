@@ -14,6 +14,8 @@ namespace FarthestSight.Events {
 	/// the player left on. The title is spoken; the description is kept in the history after it.
 	/// The place is the cell of the thing the notification is about.
 	///
+	/// The game's hints and its short feedback messages after an action come the same way.
+	///
 	/// The game calls the method a second time for a notification that waited for room on the
 	/// screen: that call is not spoken again. The patch is undone in <see cref="Dispose"/>.
 	/// </summary>
@@ -31,6 +33,8 @@ namespace FarthestSight.Events {
 				_harmony.Patch(raid, postfix: new HarmonyMethod(typeof(Blurbs), nameof(RaidPostfix)));
 				var feedback = AccessTools.Method(typeof(UIDirectFeedback), nameof(UIDirectFeedback.Init));
 				_harmony.Patch(feedback, postfix: new HarmonyMethod(typeof(Blurbs), nameof(FeedbackPostfix)));
+				var hint = AccessTools.Method(typeof(UIHintMessage), nameof(UIHintMessage.Initalize));
+				_harmony.Patch(hint, postfix: new HarmonyMethod(typeof(Blurbs), nameof(HintPostfix)));
 			} catch (Exception e) {
 				Main.Log?.Error("[events] blurb patch failed: " + e);
 				Dispose();
@@ -94,6 +98,22 @@ namespace FarthestSight.Events {
 				GameEvents.Raise(GameEvents.Feedback, text, null, null);
 			} catch (Exception e) {
 				LogOnce.Error("[events] feedback", e);
+			}
+		}
+
+		// The game's hints ("Your villagers need firewood"), shown at the side as the game decides,
+		// under its own hint settings. The place is the first thing the hint points at.
+		private static void HintPostfix(UIHintMessage __instance, UIHintMessageEntry messageEntry) {
+			try {
+				string text = __instance.text != null ? UiText.Of(__instance.text) : null;
+				if (string.IsNullOrWhiteSpace(text)) return;
+				EventPlace? place = null;
+				var at = Where(messageEntry?.objectsAffectedRO);
+				var cell = at != null ? Map.MapGrid.CellOf(at.Value) : null;
+				if (cell != null) place = new EventPlace(cell.Value.x, cell.Value.y);
+				GameEvents.Raise(GameEvents.Hint, text, null, place);
+			} catch (Exception e) {
+				LogOnce.Error("[events] hint", e);
 			}
 		}
 
