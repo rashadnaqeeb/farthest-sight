@@ -29,7 +29,7 @@ namespace FarthestSight.Map {
 			_state = state ?? throw new ArgumentNullException(nameof(state));
 		}
 
-		internal override bool Follows(Input_Placement state) => ReferenceEquals(state, _state);
+		internal override bool Follows(StackState state) => ReferenceEquals(state, _state);
 
 		private static GameManager Game => FarthestSight.Game.FfState.Manager;
 
@@ -190,7 +190,7 @@ namespace FarthestSight.Map {
 			_state = state ?? throw new ArgumentNullException(nameof(state));
 		}
 
-		internal override bool Follows(Input_Placement state) => ReferenceEquals(state, _state);
+		internal override bool Follows(StackState state) => ReferenceEquals(state, _state);
 
 		private static GameManager Game => FarthestSight.Game.FfState.Manager;
 

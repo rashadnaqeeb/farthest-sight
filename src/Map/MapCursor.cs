@@ -1,4 +1,5 @@
 using System;
+using FarthestSight.UI.Controls;
 using UnityEngine;
 
 namespace FarthestSight.Map {
@@ -17,6 +18,7 @@ namespace FarthestSight.Map {
 		private readonly MapModes _modes;
 		private Vector2Int _position;
 		private int _settlement; // the instance id of the GameManager the position belongs to
+		private readonly WorkAreaBorders _borders = new WorkAreaBorders();
 
 		/// <summary>Raised after the cursor has moved to another cell, by any means, before the
 		/// cell is read aloud. For modes and tools that follow the cursor (a placement ghost).
@@ -47,8 +49,9 @@ namespace FarthestSight.Map {
 		/// <summary>Forget the position: the next use starts at home.</summary>
 		internal void Forget() => _settlement = 0;
 
-		/// <summary>The cursor's cell as spoken on a move.</summary>
-		public string Describe() => SettlementMap.Loaded ? CellReadout.Describe(Position) : null;
+		/// <summary>The cursor's cell as spoken on a move, led once by a work area's border just
+		/// crossed.</summary>
+		public string Describe() => SettlementMap.Loaded ? Spoken.Join(_borders.Take(), CellReadout.Describe(Position)) : null;
 
 		/// <summary>Speak the cursor's cell.</summary>
 		public void Announce() => Say(Describe);
@@ -105,6 +108,7 @@ namespace FarthestSight.Map {
 			Footsteps.Step(Cell.At(position));
 			MapCamera.GoTo(position);
 			if (!moved) return;
+			_borders.Moved(position);
 			var listeners = Moved;
 			if (listeners == null) return;
 			foreach (Action<Vector2Int> listener in listeners.GetInvocationList()) {

@@ -145,7 +145,7 @@ The build order, agreed 2026-12-19:
 - [x] 4. Building placement: rotation, the reasons a spot is refused, the door.
 - [x] 5. Roads, walls and gates.
 - [x] 6. Fields, graveyards, pastures and orchards.
-- [ ] 7. Work areas, with the border-style announcements.
+- [x] 7. Work areas, with the border-style announcements.
 - [ ] 8. The box tools: mark to gather, clear an area, manage walls.
 - [ ] 9. The big cursor, the height tone and the warning tones.
 
@@ -247,6 +247,21 @@ Decided or found while building step 6:
 - The first corner's press is judged by whether the game started a rectangle, not by the ghost's validity, which says "Under Minimum Size" before any corner exists.
 - The barn's "Set Grazing Area" and the arborist's tree count are in their buildings' windows, which come in phase 5. Checked on the rig by starting both from the dev console.
 
+How work areas are built (step 7):
+
+- Borders, as the Civilization V mod announces territory: when the cursor steps into a work area it was not in, the readout begins with "Hunter Cabin work area", once. Stepping out of the last one says "left Hunter Cabin work area", once. Moving about inside, or from one area into another that overlaps it, says nothing more. The circles are the game's (`resourceManager.workAreasRO`), tested flat as the game draws them. The cursor keeps only which areas held its last cell (`WorkAreaBorders`); Ctrl+arrow does not stop at borders.
+- Placing a work-area building (hunter, forager, work camp, fishing shack and dock, market, rat catcher, arborist) says the area's radius when placing starts ("work area radius 20 cells"), and each spot then says what the area would hold.
+- What an area holds is read from the same game calls its panel makes, since several panels show amounts only as icons. A hunter: the deer, boar, wolves and bears in range by count ("no game" for none), and how often a trap would catch something ("Animal Trap every 38 days"). A forager: each kind of forage the panel grades low, medium or high (the game's words from its settings), then "Developed Land 2%". A work camp and a fishing shack: their panels' own lines ("Forestry Survey, Fertility 88%").
+- Moving a work area (the game's `Input_MoveWorkArea`) is followed by `WorkAreaMode`: the area's middle follows the cursor's cell, each move reads what it would hold there, Space or Enter set it with the game's click ("work area moved"), Escape is the game's, which puts it back ("work area unchanged"). The area being moved has no border of its own while it follows the cursor.
+
+Decided or found while building step 7:
+
+- A moved work area can never be refused in this build: the game's overlap distance is zero for every building. So setting one always succeeds.
+- Markets, rat catchers and arborists have no panel; only their radius is said.
+- The town centre's own hunting, fishing and forage panels are not read yet: its readout is already long.
+- Not checked on the rig: fishing shacks (no water near the rig's town centre). Moving a work area is started from a building's window, which comes in phase 5; it was checked by starting the game's state from the dev console.
+- After a hot reload, and when a settlement opens, the first move announces the area the cursor is already in.
+
 ### Phase 5: the game's screens
 
 The HUD, building panels, the town overview, villagers, trade, knowledge, notifications and events, tooltips, items.
@@ -307,3 +322,4 @@ Raids and their direction, towers, walls and the bell, then unit control: select
 - Step 4 done: the build menu, doors, the values that lead while placing, placed and cancelled, and the game-over window. Checked on the rig: categories open and close, a locked building says why, Enter starts placing, doors turn with R, a shelter is placed and a second one on the same spot is refused, Escape cancels.
 - Step 5 done: roads, fences and walls, gates, and roads in the readout. Checked on the rig: a road laid and chained, a fence run with its length and refusals, a gate set on the fence, and the road read along its cells.
 - Step 6 done: crop fields, graveyards, pastures and orchards, and all four read on the map. Checked on the rig: a graveyard and crop fields dragged, refused under the minimum and placed, with fertility, workers and yield; a barn's 15 by 15 grazing area set where aimed; a square of 16 apple trees placed where aimed and read along its cells.
+- Step 7 done: work area borders, the radius and contents while placing, and moving a work area. Checked on the rig: crossing a hunter's border both ways, a forager and a work camp placed with their contents, a hunter's area moved and set where aimed, a forager's moved and put back with Escape.

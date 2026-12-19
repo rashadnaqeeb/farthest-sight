@@ -35,7 +35,8 @@ namespace FarthestSight.Map {
 			// The map screen ends every mode when the map goes, and when it arrives on a settlement.
 			if (!SettlementMap.Loaded || SettlementMap.Screen == null || !SettlementMap.Screen.Arrived) return;
 			var modes = SettlementMap.Modes;
-			var state = Game.FfState.FindInputState<Input_Placement>();
+			StackState state = Game.FfState.FindInputState<Input_Placement>();
+			if (state == null) state = Game.FfState.FindInputState<Input_MoveWorkArea>();
 			if (modes.Current is FollowingMode current) {
 				if (current.Follows(state)) {
 					current.Tick();
@@ -56,8 +57,9 @@ namespace FarthestSight.Map {
 		}
 
 		// The mode for each kind of placing the game does.
-		private static FollowingMode For(Input_Placement state) {
+		private static FollowingMode For(StackState state) {
 			switch (state) {
+				case Input_MoveWorkArea area: return new WorkAreaMode(area);
 				case Input_PlaceBuilding building: return new PlacementMode(building);
 				case Input_PlaceSegments segments: return new SegmentMode(segments);
 				case Input_FlattenArea _: return null; // the box tools, step 8
@@ -79,6 +81,7 @@ namespace FarthestSight.Map {
 					case SegmentMode run: return run.Facts();
 					case AreaMode area: return area.Facts();
 					case GrazingMode grazing: return grazing.Facts();
+					case WorkAreaMode area: return area.Facts();
 					default: return null;
 				}
 			}, PieceVisibility.Both, transient: true);
@@ -87,8 +90,9 @@ namespace FarthestSight.Map {
 
 	/// <summary>A map mode that lasts as long as one of the game's placement states.</summary>
 	internal abstract class FollowingMode: MapMode {
-		/// <summary>Whether this is the mode for the game's placement state now in force.</summary>
-		internal abstract bool Follows(Input_Placement state);
+		/// <summary>Whether this is the mode for the game's placing state now in force: a
+		/// placement, or a work area being moved.</summary>
+		internal abstract bool Follows(StackState state);
 
 		/// <summary>Every frame while the mode follows the state.</summary>
 		internal abstract void Tick();
@@ -123,7 +127,7 @@ namespace FarthestSight.Map {
 			_state = state ?? throw new ArgumentNullException(nameof(state));
 		}
 
-		internal override bool Follows(Input_Placement state) => ReferenceEquals(state, _state);
+		internal override bool Follows(StackState state) => ReferenceEquals(state, _state);
 
 		private static GameManager Game => FarthestSight.Game.FfState.Manager;
 
@@ -150,7 +154,7 @@ namespace FarthestSight.Map {
 			Aim();
 			// The game started placing: what, then the spot, once checked. Queued behind whatever
 			// led here.
-			Defer(() => Spoken.Join(Name, Size(), Doors(), SettlementMap.Cursor.Describe()), interrupt: false);
+			Defer(() => Spoken.Join(Name, Size(), Doors(), WorkAreaSurvey.Radius(Prefab), SettlementMap.Cursor.Describe()), interrupt: false);
 		}
 
 		public override void OnLeave(MapModeEnd end) {
@@ -351,11 +355,26 @@ namespace FarthestSight.Map {
 				parts.Add(CellValues.DesirabilityText(cell));
 				parts.Add(CellValues.HeightText(cell));
 			} else if (ghost != null) {
-				// The values the game's placement panel shows for this building and spot.
+				// The values the game's placement panel shows for this building and spot, then what
+				// its work area would hold.
 				parts.Add(PanelValues(ghost));
+				var building = Prefab;
+				if (WorkAreaSurvey.HasWorkArea(building))
+					parts.Add(WorkAreaSurvey.Describe(building, ghost.transform.position, building.circleRadius));
 			}
 			return Spoken.Join(parts);
 		}
+
+		// The building being placed, as its prefab: what its work area and panels are.
+		private Building Prefab {
+			get {
+				var ghost = Ghost;
+				return ghost != null && ghost.prefabToShow != null ? ghost.prefabToShow.GetComponent<Building>() : null;
+			}
+		}
+
+		/// <summary>The ghost of the building the map is placing now, or null.</summary>
+		internal static Placeable CurrentGhost => SettlementMap.Modes.Current is PlacementMode mode ? mode.Ghost : null;
 
 		/// <summary>The values the game's placement panel shows over a ghost, each by its own
 		/// title: desirability for a home, fertility for a field, groundwater for a well, fodder for
