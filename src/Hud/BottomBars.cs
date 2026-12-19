@@ -37,6 +37,7 @@ namespace FarthestSight.Hud {
 					if (speed != null) reader.At(speed, () => b.Line(speed, () => Loc.T("map.time.speed", new { speed = UiText.Of(speed) })));
 				if (left.slowDownButton != null) reader.Use(left.slowDownButton, ControlNodes.Button(left.slowDownButton, () => GameText.Get("Hotkey_SetSpeedDown")));
 				if (left.speedUpButton != null) reader.Use(left.speedUpButton, ControlNodes.Button(left.speedUpButton, () => GameText.Get("Hotkey_SetSpeedUp")));
+				if (left.tutorialListButton != null) reader.Use(left.tutorialListButton, ControlNodes.Button(left.tutorialListButton, () => GameText.Get("TutorialWindow_Title")));
 			}
 			if (bar is UIBottomRightBar right)
 				foreach (var road in right.roadToggles)

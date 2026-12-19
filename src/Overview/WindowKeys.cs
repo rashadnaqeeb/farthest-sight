@@ -10,7 +10,7 @@ namespace FarthestSight.Overview {
 	/// report, achievements), the mod's key sends the game's own signal, exactly as that key does,
 	/// so it toggles as the game's does. The town and happiness pages have no key of the game's: the
 	/// mod opens them as the town centre and the top bar do, and closes the overview when that page
-	/// is already open.
+	/// is already open. The tutorial list has none either: the mod presses its bottom bar button.
 	///
 	/// The layout is provisional, for the owner to confirm (see the devlog). F6 to F9 are left to
 	/// the game, which selects military units with them, and F12 to Steam's screenshot.
@@ -27,6 +27,7 @@ namespace FarthestSight.Overview {
 			Bind("policies", Key.F1, shift: true, () => Signal(new TogglePolicyMenuSignal()));
 			Bind("report", Key.F2, shift: true, () => Signal(new ToggleReportWindowSignal()));
 			Bind("achievements", Key.F3, shift: true, () => Signal(new ToggleAchievementsWindowSignal()));
+			Bind("tutorials", Key.F4, shift: true, Tutorials);
 		}
 
 		private static void Bind(string name, Key key, Action press) => Bind(name, key, false, press);
@@ -38,6 +39,13 @@ namespace FarthestSight.Overview {
 
 		private static void Signal(Signal signal) =>
 			Game.FfState.Manager?.inputManager?.inputStateMachine?.PushGlobalSignal(signal);
+
+		// The game has no key for the tutorial list: the mod presses its button on the bottom bar,
+		// which also places the list as the game does.
+		private static void Tutorials() {
+			var bar = UnityEngine.Object.FindObjectOfType<UIBottomLeftBar>();
+			if (bar != null && bar.tutorialListButton != null) UI.Controls.ControlNodes.Click(bar.tutorialListButton);
+		}
 
 		private static void Page(UITownOverview.OverviewTab tab, Action<UIWindowManager> open) {
 			var manager = Game.FfState.Manager?.uiManager?.windowManager;

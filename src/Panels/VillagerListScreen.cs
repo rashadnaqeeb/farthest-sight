@@ -1,0 +1,90 @@
+using FarthestSight.Game;
+using FarthestSight.Screens;
+using FarthestSight.UI;
+using FarthestSight.UI.Controls;
+using FarthestSight.UI.Graph;
+using UnityEngine;
+
+namespace FarthestSight.Panels {
+	/// <summary>
+	/// The game's villager picker (<c>UIVillagerList</c>), opened by a building's empty worker
+	/// place: "Select A Villager To Employ At ...". The villagers are a list, a line each: name,
+	/// profession, schooling, bedridden, commute. Enter employs the villager: the game's selection
+	/// of the row, then its Confirm button. The second stop holds the game's sort buttons, each
+	/// named by its column, and the rest. Escape presses Cancel.
+	///
+	/// The game draws only the rows on screen, so the rows are read from the list's data, not from
+	/// its cells.
+	/// </summary>
+	public sealed class VillagerListScreen: ViewScreen<UIVillagerList> {
+		public override string Key => "panel.villagers";
+		public override int Layer => Layers.Panel + 30;
+
+		protected override UIVillagerList Locate() {
+			if (FfState.Scene != FfState.GameScene) return null;
+			// The manager makes the window on first use; read the instance only, never make it.
+			return FfState.Manager?.uiManager?.windowManager?.villagerListInstance;
+		}
+
+		protected override bool IsShown(UIVillagerList view) => view.isOpen && view.gameObject.activeInHierarchy;
+
+		protected override string Title(UIVillagerList view) => UiText.Of(view.titleText);
+
+		protected override Component CloseControl(UIVillagerList view) => view.cancelButton != null ? view.cancelButton : view.closeButton;
+
+		protected override void Build(GraphBuilder b, UIVillagerList view) {
+			b.BeginStop("villagers");
+			var all = view.allVillagerData;
+			if (all != null)
+				for (int i = 0; i < all.Count; i++) {
+					var data = all[i];
+					var villager = data?.villager;
+					if (villager == null) continue;
+					var node = GraphNodes.Text(() => Line(data));
+					node.OnActivate = () => Employ(view, villager);
+					b.AddItem(ControlId.Referenced(villager, "villager:" + villager.GetInstanceID()), node);
+				}
+			b.BeginStop("controls");
+			var reader = new ViewReader(b);
+			reader.Skip(view.villagerScrollView, view.titleText);
+			// A sort button is a bare image beside its column's name, or inside the name's own
+			// object: the name is the button's.
+			foreach (var sort in new[] { view.sortByNameButton, view.sortByProfButton, view.sortByEducationButton, view.sortByStatusButton, view.sortByCommuteButton }) {
+				if (sort == null || !sort.gameObject.activeInHierarchy) continue;
+				var label = sort.transform.parent.GetComponentInChildren<TMPro.TMP_Text>();
+				if (label == null) continue;
+				var button = sort;
+				var node = ControlNodes.Button(sort, () => UiText.Of(label));
+				if (label.transform == sort.transform.parent) {
+					reader.At(label, () => b.AddItem(ControlNodes.Id(button), node));
+				} else {
+					reader.Skip(label);
+					reader.Use(sort, node);
+				}
+			}
+			reader.Read(view.transform);
+		}
+
+		private static string Line(UIVillagerData data) {
+			var villager = data.villager;
+			if (villager == null) return null;
+			string bedridden = villager.immuneSystem != null && villager.immuneSystem.isBedridden ? GameText.Get("UIVillagerCell_LifeStatus_Bedridden") : null;
+			float commute = data.commuteDist;
+			string distance = commute < float.MaxValue ? FfState.Manager?.localizationManager?.Localize("UIVillagerCell_CommuteDist", commute) : null;
+			return Spoken.Join(data.villagerName, villager.occupation?.GetOccupationString(), data.educationLabel,
+				TextUtil.StripRichText(bedridden), distance);
+		}
+
+		// The row picked as the game's cell click picks it, then the game's Confirm. The rows are
+		// drawn only on screen, so the pick goes through the list's own handler, after scrolling
+		// to the row as the game does.
+		private static void Employ(UIVillagerList view, Villager villager) {
+			var all = view.allVillagerData;
+			int index = all.FindIndex(d => d.villager == villager);
+			if (index < 0) return;
+			view.villagerScrollView.ScrollTo(index, 0f);
+			view.OnCellClicked(index);
+			ControlNodes.Click(view.confirmButton);
+		}
+	}
+}

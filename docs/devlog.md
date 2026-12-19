@@ -327,7 +327,7 @@ The plan, in order:
 - [x] The bottom bars as a HUD stop, and their windows on the function row (provisional keys).
 - [x] The event windows and the raider warning, and the game's short feedback messages.
 - [x] The town overview and its tabs, the annual report, achievements.
-- [ ] The rest of the game's windows: the villager list, the event log, the tutorial list.
+- [x] The rest of the game's windows: the villager list, the tutorial list. (The game's `UIEventLogWindow` is never made: no event log to read.)
 - [x] Trade at the trading post.
 - [x] Knowledge, the tech tree.
 
@@ -361,7 +361,7 @@ How the overview and windows are built:
 - The town overview (`TownOverviewScreen`): its eight tabs are the first stop, the open tab's page the second. Settlement items read each item by name and count, with "Production Halted" and "No Storage Depots"; the view options are switches. Professions are steppers: Left and Right press the game's minus and plus; the laborers' row holds the auto-refill switch.
 - The annual report and achievements are `GameWindowScreen`s. The report's tables are read a row a line, each figure after its column's name, zeros left out ("Protein, Produced: 50, Consumed: 36"); its graph is left out.
 - The bottom bars are the HUD's second stop: speed, pause, the game's window and tool buttons, each named by its tooltip, then the game's key for it.
-- Window keys, anywhere in a settlement, provisional: F1 town, F2 professions, F3 items, F4 happiness, F5 military, F10 crops, F11 knowledge, Shift+F1 policies, Shift+F2 the annual report, Shift+F3 achievements. Each sends the game's own signal where the game has a key. F6 to F9 are the game's keys for selecting soldiers, and F12 is Steam's screenshot, so they are left alone.
+- Window keys, anywhere in a settlement, provisional: F1 town, F2 professions, F3 items, F4 happiness, F5 military, F10 crops, F11 knowledge, Shift+F1 policies, Shift+F2 the annual report, Shift+F3 achievements, Shift+F4 tutorials. Each sends the game's own signal where the game has a key. F6 to F9 are the game's keys for selecting soldiers, and F12 is Steam's screenshot, so they are left alone.
 
 How the knowledge tree is built (`KnowledgeScreen`), after the Civ V mod's:
 
@@ -369,6 +369,10 @@ How the knowledge tree is built (`KnowledgeScreen`), after the Civ V mod's:
 - A technology reads its name, its rank when it has several, "researched", "available" or "locked, needs Smithing, Tier 2 Town Center or 9 knowledge invested", then the game's description and the next rank's. The status words are the mod's, short, because the game's tooltip is written for the mouse ("Left-click to research this technology").
 - Enter clicks the technology as the game does, and says the new rank and the knowledge left; a refused one says why (the game's "Additional Knowledge is required"). The second stop holds the game's knowledge lines and its Confirm and Undo buttons. Escape is the game's own: it closes, or opens its dialog about unconfirmed points, which is read in place.
 - The five category names are the mod's: the game shows them only as colours. Type-ahead finds a technology by name.
+
+The villager picker (`VillagerListScreen`), opened by a building's empty worker place: a line a villager (name, profession, schooling, bedridden, commute), read from the list's data because the game draws only the rows on screen. Enter employs: the game's selection of the row, then its Confirm. The sort buttons are named by their columns. Escape presses Cancel.
+
+The tutorial list is a `GameWindowScreen`; Enter on a title opens that tutorial in the tutorial screen. Its bottom bar button is named "Tutorials / Hints", and Shift+F4 presses it (provisional, with the other window keys).
 
 How trade is built (`TradeScreen`, `TradeMenuScreen`):
 
@@ -450,3 +454,4 @@ Raids and their direction, towers, walls and the bell, then unit control: select
 
 - The knowledge tree, after the Civ V mod's. Checked on the rig: grid moves across tiers and categories, tree mode up to Trailblazing and back to Woodlore, Woodlore researched to rank 1, the points stop, the closing dialog and Undo through it.
 - Trade at the trading post. Checked on the rig with three merchants sent by the game's debug call: the tabs, the table, 28 clay bought with Buy All and Buy & Stock, two pelts set to stock, the gold transfer read, Escape out of each.
+- The villager picker and the tutorial list. Checked on the rig: the picker for the trading post read, sorted by profession with focus following the villager, Enter employing and Escape cancelling; the tutorial list opened by Shift+F4, a tutorial opened from it.

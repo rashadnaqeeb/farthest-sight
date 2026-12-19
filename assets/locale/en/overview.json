@@ -22,5 +22,7 @@
 	"_overview.bind.report": "Key anywhere in a settlement: open or close the annual report.",
 	"overview.bind.report": "Annual report",
 	"_overview.bind.achievements": "Key anywhere in a settlement: open or close achievements.",
-	"overview.bind.achievements": "Achievements"
+	"overview.bind.achievements": "Achievements",
+	"_overview.bind.tutorials": "Key anywhere in a settlement: open or close the list of tutorials and hints.",
+	"overview.bind.tutorials": "Tutorials"
 }
