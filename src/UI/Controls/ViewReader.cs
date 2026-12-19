@@ -88,6 +88,9 @@ namespace FarthestSight.UI.Controls {
 			return this;
 		}
 
+		/// <summary>Whether the screen gave its own node for this control.</summary>
+		public bool Uses(Component control) => control != null && _own.ContainsKey(control);
+
 		/// <summary>An object with a shown child text the game named "Header", or
 		/// <paramref name="name"/>, is a section: the text is spoken on entering the section and is no line of its own, and Ctrl+Up and
 		/// Ctrl+Down jump between sections. With <paramref name="groups"/> each section is instead a

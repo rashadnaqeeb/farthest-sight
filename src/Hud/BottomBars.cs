@@ -1,0 +1,65 @@
+using FarthestSight.Game;
+using FarthestSight.Map;
+using FarthestSight.UI.Controls;
+using FarthestSight.UI.Graph;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace FarthestSight.Hud {
+	/// <summary>
+	/// The game's bars along the bottom of the screen, as the HUD's second stop: the speed and pause
+	/// buttons, the minimap and tutorial buttons (left), and the tool and window buttons (right),
+	/// each the game's own control, read from the live bars in their order.
+	/// </summary>
+	internal static class BottomBars {
+		private static UIBottomLeftBar _left;
+		private static UIBottomMiddleBar _middle;
+		private static UIBottomRightBar _right;
+
+		internal static void RegisterHud() {
+			SettlementMap.Hud.Add("bottom.bars", 200, b => {
+				if (_left == null) _left = Object.FindObjectOfType<UIBottomLeftBar>(true);
+				if (_middle == null) _middle = Object.FindObjectOfType<UIBottomMiddleBar>(true);
+				if (_right == null) _right = Object.FindObjectOfType<UIBottomRightBar>(true);
+				foreach (Component bar in new Component[] { _left, _middle, _right })
+					if (bar != null && bar.gameObject.activeInHierarchy) Reader(b, bar).Read(bar.transform);
+			});
+		}
+
+		private static ViewReader Reader(GraphBuilder b, Component bar) {
+			var reader = new ViewReader(b);
+			if (bar is UIBottomLeftBar left) {
+				// Icons only: named by the game's names for their keys.
+				if (left.pauseButton != null)
+					reader.Use(left.pauseButton, ControlNodes.Toggle(left.pauseButton, () => Game.FfState.Manager != null && Game.FfState.Manager.paused,
+						() => GameText.Get("Hotkey_PauseGame")));
+				foreach (var speed in left.gameSpeedTexts)
+					if (speed != null) reader.At(speed, () => b.Line(speed, () => Loc.T("map.time.speed", new { speed = UiText.Of(speed) })));
+				if (left.slowDownButton != null) reader.Use(left.slowDownButton, ControlNodes.Button(left.slowDownButton, () => GameText.Get("Hotkey_SetSpeedDown")));
+				if (left.speedUpButton != null) reader.Use(left.speedUpButton, ControlNodes.Button(left.speedUpButton, () => GameText.Get("Hotkey_SetSpeedUp")));
+			}
+			if (bar is UIBottomRightBar right)
+				foreach (var road in right.roadToggles)
+					if (road != null) reader.Use(road, ControlNodes.Toggle(road, () => Spoken.Join(GameText.Get("Hotkey_ToggleRoadMode"), Key(road))));
+			// A button that shows its key ("P") is named by its tooltip, then the key.
+			foreach (var control in bar.GetComponentsInChildren<Selectable>(false)) {
+				if (reader.Uses(control)) continue;
+				var inside = ControlLabels.Inside(control);
+				string key = inside != null ? UiText.Of(inside) : null;
+				if (key == null || key.Trim().Length > 3) continue;
+				var c = control;
+				System.Func<string> label = () => Spoken.Join(ControlLabels.TooltipName(c) ?? key, Key(c));
+				if (c is Toggle toggle) reader.Use(c, ControlNodes.Toggle(toggle, label));
+				else reader.Use(c, ControlNodes.Button(c, label));
+			}
+			return reader;
+		}
+
+		// The key the game shows on a control, if any.
+		private static string Key(Component control) {
+			var inside = ControlLabels.Inside(control);
+			string key = inside != null ? UiText.Of(inside) : null;
+			return key != null && key.Trim().Length <= 3 ? key.Trim() : null;
+		}
+	}
+}

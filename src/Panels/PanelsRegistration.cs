@@ -6,11 +6,16 @@ namespace FarthestSight.Panels {
 	internal static class PanelsRegistration {
 		internal static void RegisterInput() {
 			SettlementMap.Keys.Register("panels.open", "panels.bind.open", CellOpen.Open).AddBinding(Key.Enter);
+			Overview.WindowKeys.RegisterInput();
 		}
 
 		internal static void RegisterScreens() {
 			Screens.ScreenManager.Register(new SelectionScreen());
 			Screens.ScreenManager.Register(new Overview.TownOverviewScreen());
+			Screens.ScreenManager.Register(new Overview.GameWindowScreen<UIReportWindow>("report", m => m.reportWindow,
+				w => Game.GameText.Get("UIAlertButtonAnnualReport_ButtonText"), Overview.Tables.Report));
+			Screens.ScreenManager.Register(new Overview.GameWindowScreen<UIAchievementWindow>("achievements", m => m.achievementWindow,
+				w => Game.GameText.Get("Achievements_Title")));
 		}
 	}
 }

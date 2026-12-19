@@ -322,11 +322,12 @@ The plan, in order:
 
 - [x] T and S, and the top bar as a HUD stop.
 - [x] Notifications spoken queued, with the history on Alt+Up and Alt+Down and a jump to an event's place.
-- [ ] Enter on a cell: open, or a list to pick from. The panels that opens: buildings, build sites, villagers, animals, resources, crop fields, graveyards, ruins, wagons.
-- [ ] Building panels as sections, as the Against the Storm mod's.
-- [ ] The bottom bars as a HUD stop, and their windows on the function row.
+- [x] Enter on a cell: open, or a list to pick from. The panels that opens: buildings, build sites, villagers, animals, resources, crop fields, graveyards, ruins, wagons.
+- [x] Building panels as sections, as the Against the Storm mod's.
+- [x] The bottom bars as a HUD stop, and their windows on the function row (provisional keys).
 - [x] The event windows and the raider warning, and the game's short feedback messages.
-- [ ] The game's windows: town overview, resources in storage, reports, professions, villagers, the event log, happiness, food, health, achievements, the tutorial list.
+- [x] The town overview and its tabs, the annual report, achievements.
+- [ ] The rest of the game's windows: the villager list, the event log, the tutorial list.
 - [ ] Trade at the trading post.
 - [ ] Knowledge, the tech tree.
 
@@ -340,6 +341,27 @@ How notifications are built:
 - The raider warning ("Increased Raider Activity" and the game's text) goes to the history always. With the game set not to pause for it, the window opens and closes in one call, so the line is spoken; otherwise its screen reads it.
 
 The event windows (immigrants, more arrivals, a ransom, a relic dug up, raiders defeated, salvage, the raider warning) are one generic screen, `EventWindowScreen`: the title as its name, then the game's text and buttons in order. Escape presses OK on the windows that have one; the ones that ask have none, so the player answers.
+
+How the panels are built:
+
+- Enter on the map gathers what the game could select on the cursor's cell: buildings, build sites, a field or graveyard, a den, a tree, things, animals, villagers, wagons. One opens at once; more give a list to pick from, which reads the cell again when picked. Selection goes through the game's own calls (`SelectGameObject`, `SelectVillager`); a wild tree is turned into an object first with the game's own `GetClickedTerrainTree`, as its click does.
+- The game keeps one selection window per kind (`UIWindowManager.windowInstances`); one screen, `SelectionScreen`, follows whichever is open, named by what it shows. Escape is the game's: it closes the panel's own menus, then lets go of the selection.
+- The town centre has no panel: selecting it opens the town overview.
+- A building panel is read by the generic reader with a few handlers (`PanelSections`): its folding sections (occupancy, production, storage, the last year, details) are Tab stops; a workshop's recipes are one line each ("Meat 30, Pelts 2 from Carcasses 1, Work Rate: 80%"), a slider where the game lets the player share work between them; workers by name and task, Enter selecting them as the game's click does, with the game's button to take one out.
+- A crop field's yield factors read name first. Its crop rotation is a drag-and-drop schedule; reading it works, editing it is on the list for the owner.
+
+The generic reader learned three things on the way, for every screen:
+
+- A part with a game tooltip and no control inside (an item icon and its count, a need's bar) is one line, named by the tooltip's first line where the part shows no words; Space reads the whole tooltip. A label whose value is only in the tooltip ("Stocked Shelters:") takes the value.
+- A horizontal row of two to four texts is one line ("0 villager(s) are sick.").
+- A control named only by its tooltip takes the tooltip's first line when the tooltip is longer than one paragraph (policies). A row of the game's own toggles is no label's row (the town centre's bell toggles were named by the tier text beside them).
+
+How the overview and windows are built:
+
+- The town overview (`TownOverviewScreen`): its eight tabs are the first stop, the open tab's page the second. Settlement items read each item by name and count, with "Production Halted" and "No Storage Depots"; the view options are switches. Professions are steppers: Left and Right press the game's minus and plus; the laborers' row holds the auto-refill switch.
+- The annual report and achievements are `GameWindowScreen`s. The report's tables are read a row a line, each figure after its column's name, zeros left out ("Protein, Produced: 50, Consumed: 36"); its graph is left out.
+- The bottom bars are the HUD's second stop: speed, pause, the game's window and tool buttons, each named by its tooltip, then the game's key for it.
+- Window keys, anywhere in a settlement, provisional: F1 town, F2 professions, F3 items, F4 happiness, F5 military, F10 crops, F11 knowledge, Shift+F1 policies, Shift+F2 the annual report, Shift+F3 achievements. Each sends the game's own signal where the game has a key. F6 to F9 are the game's keys for selecting soldiers, and F12 is Steam's screenshot, so they are left alone.
 
 How the top bar is built:
 
