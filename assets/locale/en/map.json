@@ -151,6 +151,17 @@
 	"map.place.placed": "{name} placed",
 	"_map.place.cancelled": "Escape stopped placing a building. name is the building.",
 	"map.place.cancelled": "{name} cancelled",
+	"_map.place.finished": "Escape stopped placing a building, road or wall after at least one was placed. name is the building.",
+	"map.place.finished": "{name} finished",
+	"_map.segment.start": "The first press of Space while laying a road, wall or bridge: its start is set on the cursor's cell.",
+	"map.segment.start": "start set",
+	"_map.segment.cleared": "Escape while laying a road, wall or bridge with its start set: the start is cleared, placing goes on.",
+	"map.segment.cleared": "start cleared",
+	"_map.segment.length": "How long a road, wall or bridge would be from its start to the cursor, in cells.",
+	"map.segment.length": {
+		"one": "{count} cell",
+		"other": "{count} cells"
+	},
 	"_map.bind.place.place": "Key, while placing a building: place it here, and go on placing more where the game does.",
 	"map.bind.place.place": "@CriticalControlDisplay_ConfirmPlacement Place",
 	"_map.bind.place.finish": "Key, while placing a building: place it here and stop placing.",

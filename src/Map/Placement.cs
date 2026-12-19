@@ -35,8 +35,8 @@ namespace FarthestSight.Map {
 			// The map screen ends every mode when the map goes, and when it arrives on a settlement.
 			if (!SettlementMap.Loaded || SettlementMap.Screen == null || !SettlementMap.Screen.Arrived) return;
 			var modes = SettlementMap.Modes;
-			var state = Game.FfState.FindInputState<Input_PlaceBuilding>();
-			if (modes.Current is PlacementMode current) {
+			var state = Game.FfState.FindInputState<Input_Placement>();
+			if (modes.Current is FollowingMode current) {
 				if (current.Follows(state)) {
 					current.Tick();
 					return;
@@ -44,11 +44,23 @@ namespace FarthestSight.Map {
 				modes.Leave(current);
 			}
 			if (state == null || ReferenceEquals(state, _failed)) return;
+			FollowingMode mode = null;
 			try {
-				modes.Enter(new PlacementMode(state));
+				mode = For(state);
+				if (mode != null) modes.Enter(mode);
+				else _failed = state; // a kind of placing the map does not follow yet
 			} catch (Exception e) {
 				_failed = state;
 				Main.Log?.Error("[map] placement mode failed to start: " + e);
+			}
+		}
+
+		// The mode for each kind of placing the game does.
+		private static FollowingMode For(Input_Placement state) {
+			switch (state) {
+				case Input_PlaceBuilding building: return new PlacementMode(building);
+				case Input_PlaceSegments segments: return new SegmentMode(segments);
+				default: return null;
 			}
 		}
 
@@ -57,10 +69,24 @@ namespace FarthestSight.Map {
 		internal static void RegisterScreens() {
 			// First in the cursor's readout while placing, under fog too: a refused spot, and the
 			// values the building cares about.
-			CellReadout.Add("placement", CellReadout.Order.Prefix + 10, cell =>
-				SettlementMap.Modes.Current is PlacementMode mode && cell.Position == SettlementMap.Cursor.Position ? mode.Facts() : null,
-				PieceVisibility.Both, transient: true);
+			CellReadout.Add("placement", CellReadout.Order.Prefix + 10, cell => {
+				if (cell.Position != SettlementMap.Cursor.Position) return null;
+				switch (SettlementMap.Modes.Current) {
+					case PlacementMode building: return building.Facts();
+					case SegmentMode run: return run.Facts();
+					default: return null;
+				}
+			}, PieceVisibility.Both, transient: true);
 		}
+	}
+
+	/// <summary>A map mode that lasts as long as one of the game's placement states.</summary>
+	internal abstract class FollowingMode: MapMode {
+		/// <summary>Whether this is the mode for the game's placement state now in force.</summary>
+		internal abstract bool Follows(Input_Placement state);
+
+		/// <summary>Every frame while the mode follows the state.</summary>
+		internal abstract void Tick();
 	}
 
 	/// <summary>
@@ -77,12 +103,13 @@ namespace FarthestSight.Map {
 	/// Everything is read from the game's live placement state; the state is held only to tell
 	/// when the game has moved on to another.
 	/// </summary>
-	internal sealed class PlacementMode: MapMode {
+	internal sealed class PlacementMode: FollowingMode {
 		// How long a move's readout waits for the game to move its ghost, at most.
 		private const int SettleFrames = 10;
 
 		private readonly Input_PlaceBuilding _state;
 
+		private bool _placed;             // something was placed since placing started
 		private Func<string> _pending;    // a readout waiting for the game to check the spot
 		private bool _pendingInterrupts;
 		private int _pendingSince;
@@ -91,7 +118,7 @@ namespace FarthestSight.Map {
 			_state = state ?? throw new ArgumentNullException(nameof(state));
 		}
 
-		internal bool Follows(Input_PlaceBuilding state) => ReferenceEquals(state, _state);
+		internal override bool Follows(Input_Placement state) => ReferenceEquals(state, _state);
 
 		private static GameManager Game => FarthestSight.Game.FfState.Manager;
 
@@ -154,11 +181,11 @@ namespace FarthestSight.Map {
 			Game.inputManager.inputStateMachine.PushGlobalSignal(new EscapeSignal());
 			// The game handles the signal at once: if placing has stopped, say so.
 			if (FarthestSight.Game.FfState.FindInputState<Input_PlaceBuilding>() != _state)
-				Tts.Speak(Loc.T("map.place.cancelled", new { name }), interrupt: true);
+				Tts.Speak(Loc.T(_placed ? "map.place.finished" : "map.place.cancelled", new { name }), interrupt: true);
 			return true;
 		}
 
-		internal void Tick() {
+		internal override void Tick() {
 			Aim();
 			if (_pending == null) return;
 			if (!Settled() && Time.frameCount - _pendingSince < SettleFrames) return;
@@ -198,6 +225,7 @@ namespace FarthestSight.Map {
 				return;
 			}
 			// The first town centre asks first: its question is what the player hears.
+			_placed = true;
 			if (!IsTownCentre) Tts.Speak(Loc.T("map.place.placed", new { name = Name }), interrupt: true);
 			if (finish && ReferenceEquals(FarthestSight.Game.FfState.InputState, _state))
 				machine.PushGlobalSignal(new EscapeSignal());
@@ -269,12 +297,28 @@ namespace FarthestSight.Map {
 			return SettlementMap.Cursor.Position + new Vector2Int((size.x - 1) / 2, (size.y - 1) / 2);
 		}
 
-		private void Aim() => GamePointer.Aim(MapGrid.Center(Held()));
+		private void Aim() {
+			var held = Held();
+			if (held != _aimed) {
+				_aimed = held;
+				_aimedFrame = Time.frameCount;
+			}
+			GamePointer.Aim(MapGrid.Center(held));
+		}
+
+		private Vector2Int _aimed = new Vector2Int(int.MinValue, int.MinValue);
+		private int _aimedFrame;
+
+		// A gate goes on the wall nearest the mouse, not where it is aimed.
+		private bool IsGate => Data != null && Data.buildGroup == BuildingData.BuildGroup.GATE;
 
 		// Whether the game's ghost stands where the aim puts it, so its checks are for this spot.
 		private bool Settled() {
 			var ghost = Ghost;
 			if (ghost == null) return false;
+			// The game moves a gate onto the nearest wall: it has caught up once it has had a frame
+			// with the new aim.
+			if (IsGate) return Time.frameCount - _aimedFrame >= 2;
 			var size = Footprint();
 			float half = Game.buildManager.cellSize / 2f;
 			var at = MapGrid.Center(Held());
@@ -311,7 +355,7 @@ namespace FarthestSight.Map {
 
 		// Why the spot is refused, in the game's words from its placement panel, one reason after
 		// another.
-		private static string Refusal(Placeable ghost) {
+		internal static string Refusal(Placeable ghost) {
 			var hud = ghost.placeableHUDUI;
 			string text = hud != null && hud.errorText != null && hud.errorText.gameObject.activeSelf ? UiText.Of(hud.errorText) : null;
 			if (string.IsNullOrWhiteSpace(text)) text = FarthestSight.Game.GameText.Get("InvalidPlacement_Generic");

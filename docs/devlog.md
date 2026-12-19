@@ -143,7 +143,7 @@ The build order, agreed 2026-12-19:
 - [x] 2. Placing the town centre.
 - [x] 3. The scanner and bookmarks.
 - [x] 4. Building placement: rotation, the reasons a spot is refused, the door.
-- [ ] 5. Roads, walls and gates.
+- [x] 5. Roads, walls and gates.
 - [ ] 6. Fields, graveyards, pastures and orchards.
 - [ ] 7. Work areas, with the border-style announcements.
 - [ ] 8. The box tools: mark to gather, clear an area, manage walls.
@@ -217,6 +217,22 @@ Decided or found while building step 4:
 - A graveyard and other resizable buildings start the game's resizable placement, which is step 6.
 - The game's Alt while placing (another look for the same building) is left to the game.
 
+How roads, walls and gates are built (step 5):
+
+- Every kind of placing the game does is followed by its own map mode (`FollowingMode`): a building (`PlacementMode`), a run of road, wall or bridge (`SegmentMode`, over `Input_PlaceSegments`). Placing kinds the map does not follow yet (fields, pastures) are left to the game.
+- A run is two presses of Space: "start set", then the run is laid ("Dirt Road placed"). While a start is set, the readout leads with the run's length in cells and the game's refusal ("1 cell, Under Minimum Size"). Enter lays and stops. Escape with a start set clears it ("start cleared"); otherwise it stops placing.
+- Roads go on from where they ended, as the game's do; walls and bridges start afresh. The road's curve is the game's own. The game runs a wall in one of the eight compass directions from its start, so a run to a cell off those lines ends on the nearest one.
+- Gates are buildings. The game puts a gate on the wall nearest the mouse, so a gate's readout waits for a frame after each move rather than for its ghost to stand on the aimed cell.
+- Roads are read on the map: a road is a curve of the game's, not a building on the grid, so a cell asks the game's own road test (`SplineRoadManager.RectOverlapsExistingRoad`). The readout names it ("Dirt Road") and drops the ground word; Ctrl+arrow follows a road and stops where it ends; the footstep is the road's.
+- After something was placed, Escape says "finished", not "cancelled".
+
+Decided or found while building step 5:
+
+- Bridges are not checked on the rig yet: no water near the rig's town centre.
+- The build menu's type-ahead cannot find a building inside a closed category: the game hides a closed category's buildings.
+- Roads are not in the scanner's buildings: the game keeps them apart from its buildings list.
+- The rig's settlement dies if left running between tests; it is kept paused.
+
 ### Phase 5: the game's screens
 
 The HUD, building panels, the town overview, villagers, trade, knowledge, notifications and events, tooltips, items.
@@ -276,3 +292,4 @@ Raids and their direction, towers, walls and the bell, then unit control: select
 - Step 3 done: the scanner with its eight categories, bookmarks, and the game's tutorial messages. Checked on the rig: every key of the scanner, search, bookmarks set, jump and the way. The rig's settlement then died before its town centre was built; the next step starts a fresh one.
 \n
 - Step 4 done: the build menu, doors, the values that lead while placing, placed and cancelled, and the game-over window. Checked on the rig: categories open and close, a locked building says why, Enter starts placing, doors turn with R, a shelter is placed and a second one on the same spot is refused, Escape cancels.
+- Step 5 done: roads, fences and walls, gates, and roads in the readout. Checked on the rig: a road laid and chained, a fence run with its length and refusals, a gate set on the fence, and the road read along its cells.

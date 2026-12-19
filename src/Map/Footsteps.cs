@@ -37,6 +37,7 @@ namespace FarthestSight.Map {
 				if (building is SplineRoadBuilding) return "road";
 				return "building";
 			}
+			if (cell.Road != null) return "road";
 			if (cell.Sites.Count > 0) return "construction-site";
 			if (cell.Den != null) return "nest";
 			if (cell.Tree != null) return "tree-wood";

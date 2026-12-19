@@ -78,6 +78,28 @@ namespace FarthestSight.Map {
 			}
 		}
 
+		// ---- roads ----
+
+		private bool _roadRead;
+		private SplineRoadContainer _road;
+
+		/// <summary>The road crossing the cell, or null. A road is a curve of the game's, not a
+		/// building on the grid: the game's own test for a road over a rectangle finds it. A road
+		/// still being laid out is not one.</summary>
+		public SplineRoadContainer Road {
+			get {
+				if (_roadRead) return _road;
+				_roadRead = true;
+				var roads = FarthestSight.Game.FfState.Manager?.roadManager;
+				if (roads == null) return null;
+				// A little inside the cell: a road along the next cell only touches its edge.
+				var cell = MapGrid.Rect(Position);
+				var rect = new Rect(cell.x + 0.25f, cell.y + 0.25f, cell.width - 0.5f, cell.height - 0.5f);
+				if (roads.RectOverlapsExistingRoad(rect, out var road) && road != null) _road = road.splineRoadContainer;
+				return _road;
+			}
+		}
+
 		// ---- the tree grid ----
 
 		private bool _treeRead;
