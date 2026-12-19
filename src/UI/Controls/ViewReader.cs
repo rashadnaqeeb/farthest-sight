@@ -244,6 +244,8 @@ namespace FarthestSight.UI.Controls {
 				}
 				// A number or nothing takes the tooltip's name; an icon alone, whatever its tooltip
 				// says first (a warning's reason).
+				// The tooltip's name may already hold the number shown ("Health: 250/250").
+				if (shown != null && name != null && name.Contains(shown.Trim())) shown = null;
 				string line = Spoken.Join(name, value, shown);
 				// A label whose value is a bar beside it says nothing alone ("Food:"): the row reads it.
 				return line != null && line.TrimEnd().EndsWith(":") ? null : line;

@@ -6,5 +6,7 @@
 	"_panels.open.title": "The name of the list of things on a map cell, to pick one and open its panel.",
 	"panels.open.title": "Open",
 	"_panels.open.gone": "The thing picked from the list is no longer there.",
-	"panels.open.gone": "Gone"
+	"panels.open.gone": "Gone",
+	"_panels.recipe": "One of a workshop's recipes: made is what it makes, each item with its count (\"Meat 30, Pelts 2\"); from is what it uses, the same way.",
+	"panels.recipe": "{made} from {from}"
 }
