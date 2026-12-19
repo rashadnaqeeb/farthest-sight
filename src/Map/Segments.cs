@@ -16,6 +16,13 @@ namespace FarthestSight.Map {
 	///
 	/// Enter lays the run and stops. Escape is the game's: with a start set, it clears the start;
 	/// otherwise it stops.
+	///
+	/// Walls can also be laid as a hollow rectangle, as VisionNotIncluded's build tool does:
+	/// Ctrl+G switches between a line and a rectangle. In a rectangle, Space sets a corner (the
+	/// mod's alone: the game has no rectangle), the readout leads with the rectangle's size, and
+	/// the second press lays its four sides as four of the game's runs, one after another. The
+	/// game refuses a run that starts on a wall, so the sides do not share their corners: the
+	/// south side is whole, and the others start a cell along.
 	/// </summary>
 	internal sealed class SegmentMode: FollowingMode {
 		// The game's builders follow the mouse in their own update: a readout waits this long for a
@@ -32,6 +39,13 @@ namespace FarthestSight.Map {
 		private bool _pendingInterrupts;
 		private int _pendingSince;
 		private Vector2Int _aimed = new Vector2Int(int.MinValue, int.MinValue);
+
+		public const string Shape = "map.segment.shape";
+
+		// Walls as a hollow rectangle, not a line. Kept for the session, as the player chose it.
+		private static bool _rectangle;
+		private Vector2Int? _corner;   // a rectangle's first corner
+		private RectangleRun _run;     // a rectangle being laid
 
 		internal SegmentMode(Input_PlaceSegments state) {
 			_state = state ?? throw new ArgumentNullException(nameof(state));
@@ -99,21 +113,30 @@ namespace FarthestSight.Map {
 			if (build != null && build.IsFreeBuildEnabled())
 				Game.inputManager.inputStateMachine.PushGlobalSignal(new ToggleFreeBuildSignal());
 			Aim();
-			Defer(() => Spoken.Join(Name, SettlementMap.Cursor.Describe()), interrupt: false);
+			Defer(() => Spoken.Join(Name, Rectangular ? Loc.T("map.segment.shape.rectangle") : null, SettlementMap.Cursor.Describe()), interrupt: false);
 		}
 
 		public override void OnLeave(MapModeEnd end) {
 			GamePointer.Release();
 			_pending = null;
+			_run = null;
 		}
 
+		private bool Rectangular => _rectangle && _kind == Kind.Wall;
+
 		public override bool OnKey(string actionKey) {
+			if (_run != null) return true; // a rectangle is being laid: a moment
 			switch (actionKey) {
 				case Placement.Actions.Place:
-					Place(finish: false);
+					if (Rectangular) Corner(finish: false);
+					else Place(finish: false);
 					return true;
 				case Placement.Actions.Finish:
-					Place(finish: true);
+					if (Rectangular) Corner(finish: true);
+					else Place(finish: true);
+					return true;
+				case Shape:
+					ToggleShape();
 					return true;
 			}
 			return false; // R does nothing here: the game does not turn a run
@@ -126,6 +149,12 @@ namespace FarthestSight.Map {
 		}
 
 		public override bool OnCancel() {
+			if (_run != null) return true;
+			if (_corner != null) {
+				_corner = null;
+				Tts.Speak(Loc.T("map.area.cleared"), interrupt: true);
+				return true;
+			}
 			bool started = _state.isPlacing;
 			string name = Name;
 			Game.inputManager.inputStateMachine.PushGlobalSignal(new EscapeSignal());
@@ -138,6 +167,14 @@ namespace FarthestSight.Map {
 		}
 
 		internal override void Tick() {
+			if (_run != null) {
+				string done = _run.Step();
+				if (done == null) return;
+				_run = null;
+				Aim();
+				Tts.Speak(done, interrupt: true);
+				return;
+			}
 			Aim();
 			if (_pending == null || Time.frameCount - _pendingSince < SettleFrames) return;
 			var pending = _pending;
@@ -152,6 +189,7 @@ namespace FarthestSight.Map {
 		}
 
 		private void Aim() {
+			if (_run != null) return; // the rectangle aims the pointer itself
 			var cell = SettlementMap.Cursor.Position;
 			if (cell != _aimed) {
 				_aimed = cell;
@@ -197,6 +235,12 @@ namespace FarthestSight.Map {
 		/// <summary>First in the cursor's readout while laying a run: with a start set, how long the
 		/// run to here would be; and why the game refuses it, if it does.</summary>
 		internal string Facts() {
+			if (Rectangular) {
+				if (_corner == null) return null;
+				var size = RectSize(_corner.Value, SettlementMap.Cursor.Position);
+				int cells = Perimeter(size);
+				return Localization.Plurals.Text("map.segment.rectangle", cells, new { width = size.x, depth = size.y, count = cells });
+			}
 			var parts = new List<string>();
 			if (Started) {
 				int cells = Length();
@@ -204,6 +248,121 @@ namespace FarthestSight.Map {
 			}
 			if (!Valid) parts.Add(Refusal());
 			return Spoken.Join(parts);
+		}
+
+		// Ctrl+G: walls only; roads and bridges follow their own curves.
+		private void ToggleShape() {
+			if (_kind != Kind.Wall) return;
+			_rectangle = !_rectangle;
+			_corner = null;
+			if (_state.isPlacing) Game.inputManager.inputStateMachine.PushGlobalSignal(new EscapeSignal());
+			Tts.Speak(Loc.T(_rectangle ? "map.segment.shape.rectangle" : "map.segment.shape.line"), interrupt: true);
+		}
+
+		private static Vector2Int RectSize(Vector2Int a, Vector2Int b) =>
+			new Vector2Int(Mathf.Abs(a.x - b.x) + 1, Mathf.Abs(a.y - b.y) + 1);
+
+		private static int Perimeter(Vector2Int size) =>
+			size.x == 1 || size.y == 1 ? size.x * size.y : 2 * (size.x + size.y) - 4;
+
+		// Space in a rectangle: the first corner, then the four sides.
+		private void Corner(bool finish) {
+			var here = SettlementMap.Cursor.Position;
+			if (_corner == null) {
+				_corner = here;
+				FarthestSight.Game.GameSounds.Grid();
+				Tts.Speak(Loc.T("map.area.corner"), interrupt: true);
+				return;
+			}
+			var from = _corner.Value;
+			_corner = null;
+			_run = new RectangleRun(this, Sides(from, here), finish);
+		}
+
+		/// <summary>The runs that lay the rectangle's outline, each cell once: the south side whole,
+		/// then east, north and west, each starting a cell along from the last side's end.</summary>
+		internal static List<KeyValuePair<Vector2Int, Vector2Int>> Sides(Vector2Int a, Vector2Int b) {
+			int x0 = Mathf.Min(a.x, b.x), x1 = Mathf.Max(a.x, b.x), y0 = Mathf.Min(a.y, b.y), y1 = Mathf.Max(a.y, b.y);
+			var runs = new List<KeyValuePair<Vector2Int, Vector2Int>>();
+			void Add(int ax, int ay, int bx, int by) => runs.Add(new KeyValuePair<Vector2Int, Vector2Int>(new Vector2Int(ax, ay), new Vector2Int(bx, by)));
+			Add(x0, y0, x1, y0);
+			if (y1 == y0) return runs;
+			Add(x1, y0 + 1, x1, y1);
+			if (x1 == x0) return runs;
+			Add(x1 - 1, y1, x0, y1);
+			if (y1 - 1 >= y0 + 1) Add(x0, y1 - 1, x0, y0 + 1);
+			return runs;
+		}
+
+		/// <summary>Lays a rectangle's sides with the game's own clicks, a few frames apart so its
+		/// wall builder follows the pointer to each end. Stops at the first side refused.</summary>
+		private sealed class RectangleRun {
+			// Frames for the game's builder to see the pointer at a new point.
+			private const int Wait = SettleFrames + 1;
+
+			private readonly SegmentMode _mode;
+			private readonly List<KeyValuePair<Vector2Int, Vector2Int>> _sides;
+			private readonly bool _finish;
+			private int _side, _phase, _since, _cells;
+
+			internal RectangleRun(SegmentMode mode, List<KeyValuePair<Vector2Int, Vector2Int>> sides, bool finish) {
+				_mode = mode;
+				_sides = sides;
+				_finish = finish;
+				Point(sides[0].Key);
+			}
+
+			private void Point(Vector2Int cell) {
+				GamePointer.Aim(MapGrid.Center(cell));
+				_since = Time.frameCount;
+			}
+
+			/// <summary>One frame of laying. Null while it goes on; then what to say.</summary>
+			internal string Step() {
+				if (Time.frameCount - _since < Wait) return null;
+				var side = _sides[_side];
+				string refusal;
+				if (_phase == 0) {
+					// The side's start: the game takes it or says why not.
+					refusal = _mode.Valid ? null : _mode.Refusal();
+					_mode.Click();
+					if (!_mode._state.isPlacing) return Stopped(refusal ?? _mode.Refusal());
+					_phase = 1;
+					Point(side.Value);
+					return null;
+				}
+				if (!_mode.Valid) {
+					refusal = _mode.Refusal();
+					// Clear the start the game holds, as its Escape does.
+					Game.inputManager.inputStateMachine.PushGlobalSignal(new EscapeSignal());
+					return Stopped(refusal);
+				}
+				int pieces = _mode.Length();
+				_mode.Click();
+				_cells += Mathf.Max(1, pieces);
+				_mode._placed = true;
+				_side++;
+				_phase = 0;
+				if (_side < _sides.Count) {
+					Point(_sides[_side].Key);
+					return null;
+				}
+				string name = _mode.Name;
+				if (_finish && ReferenceEquals(FarthestSight.Game.FfState.InputState, _mode._state))
+					Game.inputManager.inputStateMachine.PushGlobalSignal(new EscapeSignal());
+				return Loc.T("map.place.placed", new { name });
+			}
+
+			private string Stopped(string refusal) =>
+				_side == 0 ? refusal : Spoken.Join(Loc.T("map.segment.sides", new { done = _side, total = _sides.Count }), refusal);
+		}
+
+		private void Click() {
+			var machine = Game.inputManager.inputStateMachine;
+			GamePointer.Clicking(() => {
+				machine.PushGlobalSignal(new Mouse0PressedSignal());
+				machine.PushGlobalSignal(new Mouse0ReleasedSignal());
+			});
 		}
 
 		// The run's length in cells: a road or bridge by its length along the curve, a wall by its

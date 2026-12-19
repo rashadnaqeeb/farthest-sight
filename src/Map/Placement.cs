@@ -30,6 +30,7 @@ namespace FarthestSight.Map {
 			SettlementMap.Keys.RegisterModeKey(Actions.Finish, "map.bind.place.finish").AddBinding(Key.Enter);
 			SettlementMap.Keys.RegisterModeKey(Actions.Rotate, "map.bind.place.rotate").AddBinding(Key.R);
 			SettlementMap.Keys.RegisterModeKey(Actions.RotateBack, "map.bind.place.rotateBack").AddBinding(Key.R, shift: true);
+			SettlementMap.Keys.RegisterModeKey(SegmentMode.Shape, "map.bind.segment.shape").AddBinding(Key.G, ctrl: true);
 			SettlementMap.Keys.RegisterModeKey(BoxMode.Remove, "map.bind.box.remove").AddBinding(Key.Space, shift: true);
 		}
 
