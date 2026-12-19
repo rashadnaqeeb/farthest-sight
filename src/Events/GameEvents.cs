@@ -33,6 +33,9 @@ namespace FarthestSight.Events {
 		/// <summary>The game's hints at the side of the screen ("Your villagers need firewood").</summary>
 		internal static readonly EventDef Hint = new EventDef("hint", "game", "events.notification");
 
+		/// <summary>The guided start's objectives: a task done, a new objective.</summary>
+		internal static readonly EventDef Objective = new EventDef("objective", "game", "events.notification");
+
 		private static readonly EventPipeline _pipeline = new EventPipeline();
 		private static int _settlement;
 		private static double _loadedAt = -1;
@@ -50,7 +53,7 @@ namespace FarthestSight.Events {
 		}
 
 		/// <summary>Whether the settlement has only just loaded: lines now are its standing alerts.</summary>
-		private static bool Quiet => _loadedAt < 0 || Now - _loadedAt < QuietSeconds;
+		internal static bool Quiet => _loadedAt < 0 || Now - _loadedAt < QuietSeconds;
 
 		/// <summary>Take a line from the game. <paramref name="detail"/> is kept in the history after
 		/// it, unspoken. A <paramref name="silent"/> line goes to the history only: something on the

@@ -318,6 +318,17 @@ Decided with the owner:
 - Notifications: the mod speaks what the game shows, and the game's own notification switches decide what that is. Only the mod's own announcements get switches in the mod's settings.
 - The game's window keys (the bottom bars' letters) move to the function row. The exact layout is for the owner to confirm.
 
+Left for the owner, after everything that follows a settled design was built (2026-12-20):
+
+- Window keys: confirm the function row layout (listed under "How the overview and windows are built"). The core's F9 speech reset clashes with the game's F9, Select All Military Units.
+- T and S: the game's T is Flatten Terrain, and S has no defense value, since the game's bar has none. Keep the game's letter keys or not, in general.
+- Knowledge: the five category names and the status words ("available", "locked, needs ...") are the mod's own, as the game has none fit to speak.
+- Crop rotation editing: the game's drag-and-drop schedule has no keyboard way yet.
+- Service coverage: how to hear the reach of wells, markets, chapels, entertainment on the map.
+- Objectives: they are spoken; whether they also want a key or a HUD stop to read the current one again.
+- Verbosity in trade: the Request Item tooltip is long; the buy and sell window says the arrow and the inventory twice; the price tooltip says "Click to open...". Tab onto a trader's tab switches the trader.
+- Small panel nits: a crop field's "I" button; a military panel's "Capacity:" split from its value; an upgrade's "Requires:", "Cost:", "Bonus:" read empty; a short "Map, Town Center" between the tutorial list closing and a tutorial opening.
+
 The plan, in order:
 
 - [x] T and S, and the top bar as a HUD stop.
@@ -339,6 +350,7 @@ How notifications are built:
 - For three seconds after a settlement loads nothing is said; the game replays its standing notifications then, and they are said after as one line, "Alerts: ...".
 - The game's short messages after an action ("Not Enough Gold Available", "Crop field has no room") are spoken, from `UIDirectFeedback.Init`. Placement's two (an invalid spot, fog) are left out: placing says its own refusals.
 - The game's hints ("Build Sites need resources, but none have been selected for harvest!") are spoken the same way, from `UIHintMessage.Initalize`, with the place of what they are about.
+- The guided start's objectives are spoken as the game changes its checklist, from `UIBlurbObjectives.UpdateAllObjectives`: "Done: Construct Stockyard", then "Objective: Wells, Construct Basic Well" with the tasks not yet done; the subheading is kept in the history. The game keys most objectives by an empty id, so the mod tells them apart by their names' keys. Nothing is said while a save loads.
 - The raider warning ("Increased Raider Activity" and the game's text) goes to the history always. With the game set not to pause for it, the window opens and closes in one call, so the line is spoken; otherwise its screen reads it.
 
 The event windows (immigrants, more arrivals, a ransom, a relic dug up, raiders defeated, salvage, the raider warning) are one generic screen, `EventWindowScreen`: the title as its name, then the game's text and buttons in order. Escape presses OK on the windows that have one; the ones that ask have none, so the player answers.
@@ -456,3 +468,5 @@ Raids and their direction, towers, walls and the bell, then unit control: select
 - The knowledge tree, after the Civ V mod's. Checked on the rig: grid moves across tiers and categories, tree mode up to Trailblazing and back to Woodlore, Woodlore researched to rank 1, the points stop, the closing dialog and Undo through it.
 - Trade at the trading post. Checked on the rig with three merchants sent by the game's debug call: the tabs, the table, 28 clay bought with Buy All and Buy & Stock, two pelts set to stock, the gold transfer read, Escape out of each.
 - The villager picker and the tutorial list. Checked on the rig: the picker for the trading post read, sorted by profession with focus following the villager, Enter employing and Escape cancelling; the tutorial list opened by Shift+F4, a tutorial opened from it.
+- The game's hints and the guided start's objectives, spoken queued as notifications and kept in the history. Checked on the rig: a hint with its place; objectives forced through the game's own sub-objective event, "Done: Construct Stockyard" and "Objective: Wells, Construct Basic Well".
+- The split of phase 5 is done: everything that followed a settled design is built. What is left needs the owner, listed under phase 5.

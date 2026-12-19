@@ -26,12 +26,14 @@ namespace FarthestSight.Events {
 		public static void RegisterScreens() {
 			GameEvents.Start();
 			Blurbs.Install();
+			Objectives.Install();
 		}
 
 		public static void Tick() => GameEvents.Tick();
 
 		public static void Dispose() {
 			Blurbs.Dispose();
+			Objectives.Dispose();
 			GameEvents.Dispose();
 		}
 

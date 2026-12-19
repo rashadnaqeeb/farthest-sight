@@ -38,5 +38,10 @@
 	"_events.bind.line": "Keys: step back and on through the events spoken in this settlement.",
 	"events.bind.line": "Previous or next event",
 	"_events.bind.jump": "Key on the map: move the cursor to where the event stepped to happened, else the newest event with a place.",
-	"events.bind.jump": "Go to event"
+	"events.bind.jump": "Go to event",
+
+	"_events.objective.new": "The guided start shows a new objective: objective is its name, then its tasks not yet done, joined.",
+	"events.objective.new": "Objective: {objective}",
+	"_events.objective.done": "The guided start ticks off one of an objective's tasks: task is the game's text for it.",
+	"events.objective.done": "Done: {task}"
 }
