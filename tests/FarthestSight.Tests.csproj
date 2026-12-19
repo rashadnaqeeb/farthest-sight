@@ -25,6 +25,7 @@
   <!-- The WAV reader. -->
   <ItemGroup>
     <Compile Include="../src/Audio/WavFile.cs" LinkBase="AudioSources" />
+    <Compile Include="../src/Events/Core/*.cs" LinkBase="EventSources" />
   </ItemGroup>
 
   <!-- The settings tree, its file and the menu that renders it. The few classes they reach outside

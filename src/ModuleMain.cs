@@ -47,6 +47,7 @@ namespace FarthestSight {
 			CoreInput.Register();
 			Screens.Mod.ModRegistration.RegisterInput();
 			Map.MapRegistration.RegisterInput();
+			Events.EventsRegistration.RegisterInput();
 
 			// 3. The settings tree, then load the saved values over the defaults.
 			CoreSettings.Register();
@@ -77,6 +78,7 @@ namespace FarthestSight {
 			Screens.Front.FrontRegistration.RegisterScreens();
 			Screens.Start.StartRegistration.RegisterScreens();
 			Map.MapRegistration.RegisterScreens();
+			Events.EventsRegistration.RegisterScreens();
 			Screens.Settlement.SettlementRegistration.RegisterScreens();
 			Screens.Mod.ModRegistration.RegisterScreens();
 			Main.Log.Log("ScreenManager: " + ScreenManager.Registered.Count + " screens, "
@@ -117,6 +119,7 @@ namespace FarthestSight {
 			Stage("input", ModInput.Tick);
 			Stage("loading", Screens.Start.StartRegistration.Tick); // before the screens: the loading line comes first
 			Stage("map", Map.MapRegistration.Tick);         // before the screens: a mode the game started is up when the map is read
+			Stage("events", Events.EventsRegistration.Tick);
 			Stage("screens", ScreenManager.Tick);
 			Stage("typeahead", UI.Navigation.TickTypeahead); // typed letters, after dispatch
 			Stage("mod", Screens.Mod.ModRegistration.Tick);
@@ -156,6 +159,7 @@ namespace FarthestSight {
 			Step("mod menu", Screens.Mod.ModRegistration.Dispose);
 			Step("start", Screens.Start.StartRegistration.Dispose);
 			Step("map", Map.MapRegistration.Dispose);
+			Step("events", Events.EventsRegistration.Dispose);
 			Step("cues", Audio.Cues.Dispose);
 			Step("screens", ScreenManager.Reset);
 			Step("navigation", UI.Navigation.Reset);

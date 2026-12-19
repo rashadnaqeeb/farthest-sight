@@ -23,5 +23,20 @@
 	"_hud.knowledge.next": "Knowledge points to spend, and months until the next one.",
 	"hud.knowledge.next": "Knowledge {count}, next in {months} months",
 	"_hud.resource": "One of the top bar's resources: its name, then the stock.",
-	"hud.resource": "{name} {count}"
+	"hud.resource": "{name} {count}",
+
+	"_events.notification": "The game's notifications, as a kind of event.",
+	"events.notification": "Notifications",
+	"_events.repeated": "Several identical events at once, said as one: text is the event, count how many.",
+	"events.repeated": "{text} x{count}",
+	"_events.standing": "Said a few seconds after a settlement loads: the game's notifications standing at that moment, joined.",
+	"events.standing": "Alerts: {alerts}",
+	"_events.history.empty": "Alt+Up, Alt+Down or Shift+Home with no events yet in this settlement.",
+	"events.history.empty": "No events",
+	"_events.history.no_place": "Shift+Home when the event stepped to (or every event) has no place on the map.",
+	"events.history.no_place": "No location",
+	"_events.bind.line": "Keys: step back and on through the events spoken in this settlement.",
+	"events.bind.line": "Previous or next event",
+	"_events.bind.jump": "Key on the map: move the cursor to where the event stepped to happened, else the newest event with a place.",
+	"events.bind.jump": "Go to event"
 }

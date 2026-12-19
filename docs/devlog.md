@@ -321,13 +321,20 @@ Decided with the owner:
 The plan, in order:
 
 - [x] T and S, and the top bar as a HUD stop.
-- [ ] Notifications spoken queued, with the history on Alt+Up and Alt+Down and a jump to an event's place.
+- [x] Notifications spoken queued, with the history on Alt+Up and Alt+Down and a jump to an event's place.
 - [ ] Enter on a cell: open, or a list to pick from. The panels that opens: buildings, build sites, villagers, animals, resources, crop fields, graveyards, ruins, wagons.
 - [ ] Building panels as sections, as the Against the Storm mod's.
 - [ ] The bottom bars as a HUD stop, and their windows on the function row.
 - [ ] The game's windows: town overview, resources in storage, reports, professions, villagers, the event log, happiness, food, health, achievements, the tutorial list, immigration and the other event windows, the raider warning.
 - [ ] Trade at the trading post.
 - [ ] Knowledge, the tech tree.
+
+How notifications are built:
+
+- The Against the Storm mod's event core is ported as it was (`src/Events/Core`, with its tests): lines gathered for a quarter second, identical ones said once with a count ("Villager died x3"), spoken queued, kept with their cell in a history of 200 that starts over with each settlement. Alt+Up and Alt+Down step through it anywhere in a settlement, under panels too; Shift+Home moves the map cursor to the line's place, through the scanner's jump so Backspace comes back ("No location" when it has none).
+- The game's notifications are its "blurbs". The game checks its own switches before making one, then hands it to `UIBlurbDisplay.InstantiateNewBlurb`, which the mod patches: the title is spoken, the description kept after it in the history, the place is the cell of what it is about (the building, villager, herd's barn, wagon, the place of a death). The mod has no switches for them.
+- A notification already up that the game updates in place (a fight going on) is said again only when its title changes. One that adds to a count (another death) is said.
+- For three seconds after a settlement loads nothing is said; the game replays its standing notifications then, and they are said after as one line, "Alerts: ...".
 
 How the top bar is built:
 
