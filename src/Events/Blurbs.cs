@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using FarthestSight.Events.Core;
 using HarmonyLib;
+using FarthestSight.UI.Controls;
 using UnityEngine;
 
 namespace FarthestSight.Events {
@@ -26,6 +27,10 @@ namespace FarthestSight.Events {
 			try {
 				var method = AccessTools.Method(typeof(UIBlurbDisplay), nameof(UIBlurbDisplay.InstantiateNewBlurb));
 				_harmony.Patch(method, prefix: new HarmonyMethod(typeof(Blurbs), nameof(Prefix)));
+				var raid = AccessTools.Method(typeof(UIRaiderPreparationWarningWindow), nameof(UIRaiderPreparationWarningWindow.Init));
+				_harmony.Patch(raid, postfix: new HarmonyMethod(typeof(Blurbs), nameof(RaidPostfix)));
+				var feedback = AccessTools.Method(typeof(UIDirectFeedback), nameof(UIDirectFeedback.Init));
+				_harmony.Patch(feedback, postfix: new HarmonyMethod(typeof(Blurbs), nameof(FeedbackPostfix)));
 			} catch (Exception e) {
 				Main.Log?.Error("[events] blurb patch failed: " + e);
 				Dispose();
@@ -61,6 +66,34 @@ namespace FarthestSight.Events {
 				GameEvents.Raise(GameEvents.Notification, title, description, Place(blurbContainer));
 			} catch (Exception e) {
 				LogOnce.Error("[events] blurb", e);
+			}
+		}
+
+		// The game's warning that raiders are preparing. Said from the call that fills it: with the
+		// game's pause on raids switched off it opens and closes at once.
+		private static void RaidPostfix(UIRaiderPreparationWarningWindow __instance) {
+			try {
+				var text = __instance.windowText;
+				string title = FarthestSight.Game.GameText.Get("UIRaiderPreparationWarningWindow_Title");
+				// With the game's pause on raids the window stays up, and its screen reads it.
+				GameEvents.Raise(GameEvents.Raid, Spoken.Join(title, text != null ? UiText.Of(text) : null), null, null, silent: __instance.isOpen);
+			} catch (Exception e) {
+				LogOnce.Error("[events] raid warning", e);
+			}
+		}
+
+		// The game's short messages after an action of the player's ("Not enough gold"). Placing
+		// says its own refusals already (the map's placement modes), so those two are left out.
+		private static void FeedbackPostfix(UIDirectFeedback __instance, UIDirectFeedbackDefinition def) {
+			try {
+				if (def == null || string.IsNullOrEmpty(def.message)) return;
+				var map = FarthestSight.Game.FfState.Manager?.assetMapManager?.uiAssetMap;
+				if (map != null && (def == map.invalidBuildingPlacementFeedback || def == map.cantBuildInFogOfWarFeedback)) return;
+				string text = UiText.Of(__instance.text);
+				if (string.IsNullOrWhiteSpace(text)) return;
+				GameEvents.Raise(GameEvents.Feedback, text, null, null);
+			} catch (Exception e) {
+				LogOnce.Error("[events] feedback", e);
 			}
 		}
 

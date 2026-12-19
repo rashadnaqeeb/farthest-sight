@@ -23,6 +23,13 @@ namespace FarthestSight.Events {
 		/// <summary>The game's notification feed, spoken as the game shows it.</summary>
 		internal static readonly EventDef Notification = new EventDef("notification", "game", "events.notification");
 
+		/// <summary>The game's warning that raiders prepare: said before anything with it.</summary>
+		internal static readonly EventDef Raid = new EventDef("raid", "game", "events.notification", priority: -10);
+
+		/// <summary>The game's short message after an action ("Not enough gold"). Said once even
+		/// when the player repeats the action, as the game shows it once.</summary>
+		internal static readonly EventDef Feedback = new EventDef("feedback", "game", "events.notification", repeatSeconds: 2);
+
 		private static readonly EventPipeline _pipeline = new EventPipeline();
 		private static int _settlement;
 		private static double _loadedAt = -1;
@@ -43,8 +50,9 @@ namespace FarthestSight.Events {
 		private static bool Quiet => _loadedAt < 0 || Now - _loadedAt < QuietSeconds;
 
 		/// <summary>Take a line from the game. <paramref name="detail"/> is kept in the history after
-		/// it, unspoken.</summary>
-		internal static void Raise(EventDef def, string text, string detail, EventPlace? place) {
+		/// it, unspoken. A <paramref name="silent"/> line goes to the history only: something on the
+		/// screen says it already.</summary>
+		internal static void Raise(EventDef def, string text, string detail, EventPlace? place, bool silent = false) {
 			if (string.IsNullOrWhiteSpace(text)) return;
 			text = TextUtil.StripRichText(text).Trim();
 			if (Quiet) {
@@ -52,7 +60,7 @@ namespace FarthestSight.Events {
 				_pipeline.Raise(new EventLine(def, text) { Detail = detail, Place = place, Silent = true }, Now);
 				return;
 			}
-			_pipeline.Raise(new EventLine(def, text) { Detail = detail, Place = place }, Now);
+			_pipeline.Raise(new EventLine(def, text) { Detail = detail, Place = place, Silent = silent }, Now);
 		}
 
 		internal static void Tick() {

@@ -1,5 +1,5 @@
 namespace FarthestSight.Screens.Settlement {
-	/// <summary>The game's own windows in a settlement that are not the map: its message box and its menu.</summary>
+	/// <summary>The game's own windows in a settlement that are not the map: its message box, its menu, its event windows.</summary>
 	public static class SettlementRegistration {
 		public static void RegisterScreens() {
 			ScreenManager.Register(new ModalScreen());
@@ -9,6 +9,14 @@ namespace FarthestSight.Screens.Settlement {
 			ScreenManager.Register(new PauseMenuScreen());
 			ScreenManager.Register(new PauseKeyRebindScreen());
 			ScreenManager.Register(new PauseKeyClashScreen());
+			// The event windows. The ones that ask (immigrants, ransom) have no OK for Escape.
+			ScreenManager.Register(new EventWindowScreen<UIImmigrationEvent>("immigration", m => m.immigrationEventWindow, w => w.title));
+			ScreenManager.Register(new EventWindowScreen<UITriggeredImmigrationEvent>("arrivals", m => m.triggeredImmigrationEventWindow, w => w.title, w => w.okButton));
+			ScreenManager.Register(new EventWindowScreen<UIRansomEvent>("ransom", m => m.ransomEventWindow, w => w.title));
+			ScreenManager.Register(new EventWindowScreen<UIExcavationEvent>("excavation", m => m.excavationEventWindow, w => w.title, w => w.okButton));
+			ScreenManager.Register(new EventWindowScreen<UIEnemyDefeatedEvent>("defeated", m => m.enemyDefeatedEventWindow, w => w.title, w => w.okButton));
+			ScreenManager.Register(new EventWindowScreen<UISalvageSuccessEvent>("salvage", m => m.salvageSuccessEventWindow, w => w.title, w => w.okButton));
+			ScreenManager.Register(new EventWindowScreen<UIRaiderPreparationWarningWindow>("raidwarning", m => m.raiderPreparationWarningWindow, w => w.title, w => w.okButton));
 		}
 	}
 }

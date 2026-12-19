@@ -325,7 +325,8 @@ The plan, in order:
 - [ ] Enter on a cell: open, or a list to pick from. The panels that opens: buildings, build sites, villagers, animals, resources, crop fields, graveyards, ruins, wagons.
 - [ ] Building panels as sections, as the Against the Storm mod's.
 - [ ] The bottom bars as a HUD stop, and their windows on the function row.
-- [ ] The game's windows: town overview, resources in storage, reports, professions, villagers, the event log, happiness, food, health, achievements, the tutorial list, immigration and the other event windows, the raider warning.
+- [x] The event windows and the raider warning, and the game's short feedback messages.
+- [ ] The game's windows: town overview, resources in storage, reports, professions, villagers, the event log, happiness, food, health, achievements, the tutorial list.
 - [ ] Trade at the trading post.
 - [ ] Knowledge, the tech tree.
 
@@ -335,6 +336,10 @@ How notifications are built:
 - The game's notifications are its "blurbs". The game checks its own switches before making one, then hands it to `UIBlurbDisplay.InstantiateNewBlurb`, which the mod patches: the title is spoken, the description kept after it in the history, the place is the cell of what it is about (the building, villager, herd's barn, wagon, the place of a death). The mod has no switches for them.
 - A notification already up that the game updates in place (a fight going on) is said again only when its title changes. One that adds to a count (another death) is said.
 - For three seconds after a settlement loads nothing is said; the game replays its standing notifications then, and they are said after as one line, "Alerts: ...".
+- The game's short messages after an action ("Not Enough Gold Available", "Crop field has no room") are spoken, from `UIDirectFeedback.Init`. Placement's two (an invalid spot, fog) are left out: placing says its own refusals.
+- The raider warning ("Increased Raider Activity" and the game's text) goes to the history always. With the game set not to pause for it, the window opens and closes in one call, so the line is spoken; otherwise its screen reads it.
+
+The event windows (immigrants, more arrivals, a ransom, a relic dug up, raiders defeated, salvage, the raider warning) are one generic screen, `EventWindowScreen`: the title as its name, then the game's text and buttons in order. Escape presses OK on the windows that have one; the ones that ask have none, so the player answers.
 
 How the top bar is built:
 
