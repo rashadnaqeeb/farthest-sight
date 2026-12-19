@@ -4,7 +4,8 @@ namespace FarthestSight.Game {
 		/// <summary>An item's name, as the resources window shows it.</summary>
 		public static string Of(Item item) {
 			if (item == null) return null;
-			return GameText.Get(item.descriptionLocTag) ?? item.name;
+			string name = GameText.Get(item.descriptionLocTag);
+			return string.IsNullOrEmpty(name) ? item.name : TextUtil.StripRichText(name);
 		}
 	}
 }

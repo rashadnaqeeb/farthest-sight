@@ -1,0 +1,206 @@
+using System;
+using System.Collections.Generic;
+using FarthestSight.Game;
+using FarthestSight.Screens;
+using FarthestSight.UI;
+using FarthestSight.UI.Controls;
+using FarthestSight.UI.Graph;
+using FarthestSight.UI.Tooltips;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace FarthestSight.Panels {
+	/// <summary>
+	/// The trading post's window (<c>UIBuildingInfoWindowTradingPost</c>), which the trading post
+	/// makes for itself instead of using the selection panel.
+	///
+	/// Three stops. The trader: the visiting traders as tabs when there are several, the one shown
+	/// and when they leave, the gold on both sides, the gold transfer and the upgrade. The goods: a
+	/// table, a row a good, read by the game's column headings (town storage, the post's stock, the
+	/// price to buy and to sell, the trader's stock), then the stocking controls. Enter on a row is
+	/// the game's Buy/Sell button. The building: workers and the upgrade, relocate and salvage.
+	///
+	/// The game's small windows over it (buy and sell, transfer, the relic and the tome) replace the
+	/// stops while one is open. Escape is the game's: it closes them, then the window.
+	/// </summary>
+	public sealed class TradeScreen: ViewScreen<UIBuildingInfoWindowTradingPost> {
+		public override string Key => "panel.trade";
+		public override int Layer => Layers.Panel + 5;
+
+		protected override UIBuildingInfoWindowTradingPost Locate() => null;
+
+		protected override UIBuildingInfoWindowTradingPost Resolve() => OpenWindow();
+
+		// The open window of the town's trading posts, else null. A handful at most.
+		internal static UIBuildingInfoWindowTradingPost OpenWindow() {
+			if (FfState.Scene != FfState.GameScene) return null;
+			var posts = FfState.Manager?.resourceManager?.tradingPostsRO;
+			if (posts == null) return null;
+			foreach (var post in posts) {
+				var window = post != null ? post.window?.windowComponent as UIBuildingInfoWindowTradingPost : null;
+				if (window != null && window.isOpen) return window;
+			}
+			return null;
+		}
+
+		protected override bool IsShown(UIBuildingInfoWindowTradingPost view) => view.isOpen && view.gameObject.activeInHierarchy;
+
+		protected override object Subject(UIBuildingInfoWindowTradingPost view) => view.tradingPost;
+
+		protected override string Title(UIBuildingInfoWindowTradingPost view) =>
+			view.tradingPost != null ? SelectionNames.Of(view.tradingPost.gameObject) : null;
+
+		// The game has no key for this window: Escape presses its close button.
+		protected override Component CloseControl(UIBuildingInfoWindowTradingPost view) =>
+			view.transform.Find("SizePivot/TitlePanel/Upper Right Buttons/CloseButton")?.GetComponent<Button>();
+
+		protected override void Build(GraphBuilder b, UIBuildingInfoWindowTradingPost view) {
+			Trader(b, view);
+			Goods(b, view);
+			Building(b, view);
+		}
+
+		// The small window open over the trading post, if any: each is shown by its canvas.
+		internal static Transform OpenMenu(UIBuildingInfoWindowTradingPost view) {
+			foreach (var canvas in new[] { view.buySellItemsCanvas, view.buyTomeCanvas, view.buyRelicCanvas, view.stockItemsCanvas, view.stockGoldCanvas })
+				if (canvas != null && canvas.enabled && canvas.gameObject.activeInHierarchy) return canvas.transform;
+			return null;
+		}
+
+		// "Keep In Stock", the game's words without their state.
+		internal static string KeepInStock() => TextUtil.WithoutColon(Before(GameText.Get("UITradingPostWindow_KeepInStock_False"), ':'));
+
+		// ---- the trader ----
+
+		private static void Trader(GraphBuilder b, UIBuildingInfoWindowTradingPost view) {
+			b.BeginStop("trader");
+			var post = view.tradingPost;
+			if (post == null) return;
+			var tabs = Tabs(view);
+			if (tabs.Count > 1)
+				foreach (var (button, index) in tabs) {
+					int i = index;
+					b.AddItem(ControlNodes.Id(button), GraphNodes.Tab(
+						() => post.GetVisitingTraderByIndex(i)?.merchantName,
+						() => view.visitingTraderIndex == i,
+						() => ControlNodes.Click(button)));
+				}
+			if (view.traderNameText != null && view.traderNameText.gameObject.activeInHierarchy)
+				b.AddItem(ControlId.Structural("trade.trader"), GraphNodes.Text(() =>
+					Spoken.Join(UiText.Of(view.traderNameText), UiText.Of(view.traderDepartingText))));
+			var price = view.transform.Find("SizePivot/TraderPanel/PriceArea");
+			if (price != null) new ViewReader(b).Read(price);
+		}
+
+		// The tab buttons the game shows, each with the visiting trader it stands for: the game
+		// numbers the shown tabs over the traders present, skipping empty places.
+		private static List<(Button button, int index)> Tabs(UIBuildingInfoWindowTradingPost view) {
+			var list = new List<(Button, int)>();
+			var post = view.tradingPost;
+			if (view.traderTabs == null || view.traderTabParent == null || !view.traderTabParent.activeInHierarchy) return list;
+			int tab = 0;
+			for (int i = 0; i < post.numVisitingTraders && tab < view.traderTabs.Length; i++) {
+				if (post.GetVisitingTraderByIndex(i) == null) continue;
+				var image = view.traderTabs[tab]?.image;
+				var button = image != null ? image.GetComponentInParent<Button>() : null;
+				if (button != null && image.gameObject.activeInHierarchy) list.Add((button, i));
+				tab++;
+			}
+			return list;
+		}
+
+		// ---- the goods ----
+
+		private static void Goods(GraphBuilder b, UIBuildingInfoWindowTradingPost view) {
+			var content = view.scrollViewContentTransform;
+			if (content == null) return;
+			b.BeginStop("goods");
+			var headers = view.transform.Find("SizePivot/TraderPanel/TradeHeaders/Header Text Area");
+			string Header(string name) => TextUtil.StripRichText(UiText.Of(headers?.Find(name)?.GetComponent<TMP_Text>()));
+			var sheet = new GraphSheet(b, "trade.goods.");
+			sheet.Region(GameText.Get("UITradingPostWindow_BuySell"), new[] {
+				Header("InStorage Header Text"), Header("Buying Header Text"), Header("Value Header Text"), Header("Selling Header Text"),
+				Header("Stocked Header Text"), null, null, null,
+			});
+			foreach (var entry in content.GetComponentsInChildren<UITradingPostItemEntry>(false))
+				Row(sheet, view, entry);
+			sheet.Finish();
+		}
+
+		private static void Row(GraphSheet sheet, UIBuildingInfoWindowTradingPost view, UITradingPostItemEntry entry) {
+			string name = Name(entry);
+			if (string.IsNullOrEmpty(name)) return;
+			var buySell = entry.buySellItemButton;
+			var primary = GraphNodes.Text(() => Name(entry));
+			if (buySell != null) {
+				primary.OnActivate = () => ControlNodes.Click(buySell);
+				primary.OnDetails = Details.OfControl(buySell);
+				primary = primary.WithRefusal(() => Reason(entry));
+			}
+			var cells = new NodeVtable[8];
+			cells[0] = Count(entry.globalStockText, entry.globalInventoryTooltipProvider);
+			cells[1] = Count(entry.tradingPostIconText, entry.tradingPostInventoryTooltipProvider);
+			cells[2] = Count(entry.itemPriceText, entry.buySellButtonTooltipProvider);
+			cells[3] = Count(entry.traderIconText, entry.traderInventoryTooltipProvider);
+			if (Usable(entry.stockItemButton)) cells[4] = ControlNodes.Button(entry.stockItemButton);
+			if (Usable(entry.keepInStockButton)) {
+				var keep = entry.keepInStockButton;
+				var post = view.tradingPost;
+				cells[5] = GraphNodes.Toggle(KeepInStock,
+					() => entry.item != null && post != null && post.GetKeepInStock(entry.item), () => ControlNodes.Click(keep));
+			}
+			if (entry.requestItemToggle != null && entry.requestItemToggle.gameObject.activeInHierarchy)
+				cells[6] = ControlNodes.Toggle(entry.requestItemToggle, () => GameText.Get("UITradingPostWindow_ModalRequest_Title"));
+			if (Usable(entry.beingStockedButton) && entry.beingStockedButton.interactable)
+				cells[7] = ControlNodes.Button(entry.beingStockedButton, () => GameText.Get("UITradingPostWindow_CancelTransfer"));
+			sheet.Row(primary, name, cells);
+		}
+
+		private static bool Usable(Component control) => control != null && control.gameObject.activeInHierarchy;
+
+		// A good by its name; a relic by its title.
+		private static string Name(UITradingPostItemEntry entry) {
+			if (entry.relic != null) return GameText.Get(entry.relic.titleTag);
+			return entry.item != null ? ItemNames.Of(entry.item) : null;
+		}
+
+		// Why the Buy/Sell button cannot be pressed: the first line of its tooltip then (no barn
+		// for cattle, no temple for a relic).
+		private static string Reason(UITradingPostItemEntry entry) {
+			var provider = entry.buySellButtonTooltipProvider;
+			if (provider == null || provider.toolTipRowKeyNames == null || provider.toolTipRowKeyNames.Count == 0) return null;
+			return TextUtil.StripRichText(provider.toolTipRowKeyNames[0]);
+		}
+
+		// A count the game shows, with its tooltip on Space.
+		private static NodeVtable Count(TMP_Text text, GenericTooltipDataProvider tooltip) {
+			var node = GraphNodes.Text(() => UiText.Of(text));
+			if (tooltip != null) node.OnDetails = Details.OfControl(tooltip);
+			return node;
+		}
+
+		internal static string Before(string text, char mark) {
+			if (string.IsNullOrEmpty(text)) return text;
+			int at = text.IndexOf(mark);
+			return at > 0 ? text.Substring(0, at) : text;
+		}
+
+		// ---- the building ----
+
+		private void Building(GraphBuilder b, UIBuildingInfoWindowTradingPost view) {
+			var title = view.transform.Find("SizePivot/TitlePanel");
+			if (title == null) return;
+			b.BeginStop("building");
+			var reader = new ViewReader(b);
+			var trader = title.Find("Trader Name BG");
+			if (trader != null) reader.Skip(trader.gameObject);
+			reader.Skip(view.helpToggle, CloseControl(view));
+			if (view.relocateButton != null)
+				reader.Use(view.relocateButton, ControlNodes.Button(view.relocateButton, () => GameText.Get("BuildingInfo_ButtonRelocate")));
+			if (view.salvageButton != null)
+				reader.Use(view.salvageButton, ControlNodes.Button(view.salvageButton, () => GameText.Get("ResourceInfo_Button_Salvage")));
+			reader.Read(title);
+		}
+	}
+}

@@ -328,7 +328,7 @@ The plan, in order:
 - [x] The event windows and the raider warning, and the game's short feedback messages.
 - [x] The town overview and its tabs, the annual report, achievements.
 - [ ] The rest of the game's windows: the villager list, the event log, the tutorial list.
-- [ ] Trade at the trading post.
+- [x] Trade at the trading post.
 - [x] Knowledge, the tech tree.
 
 How notifications are built:
@@ -369,6 +369,12 @@ How the knowledge tree is built (`KnowledgeScreen`), after the Civ V mod's:
 - A technology reads its name, its rank when it has several, "researched", "available" or "locked, needs Smithing, Tier 2 Town Center or 9 knowledge invested", then the game's description and the next rank's. The status words are the mod's, short, because the game's tooltip is written for the mouse ("Left-click to research this technology").
 - Enter clicks the technology as the game does, and says the new rank and the knowledge left; a refused one says why (the game's "Additional Knowledge is required"). The second stop holds the game's knowledge lines and its Confirm and Undo buttons. Escape is the game's own: it closes, or opens its dialog about unconfirmed points, which is read in place.
 - The five category names are the mod's: the game shows them only as colours. Type-ahead finds a technology by name.
+
+How trade is built (`TradeScreen`, `TradeMenuScreen`):
+
+- The trading post makes its own window, not the selection panel; the screen finds it through the town's trading posts. Escape presses its close button: the game has no key for it.
+- Three stops. The trader: the visiting traders as tabs when there are several (named by the merchant), who is shown and when they leave, the gold on both sides, Transfer Gold, Upgrade. The goods: a table, a row a good, its cells under the game's column headings (Town Storage, Your Inventory, Buy/Sell, Trader's Inventory), then Transfer Items, Keep In Stock and Request Item. Enter anywhere on a row is the game's Buy/Sell button; a refused one says the game's reason. The building: workers, the upgrade, relocate and salvage.
+- The small windows (buy and sell, transfer goods or gold, relic, tome) are their own screen over it, so closing one returns to the good. Escape presses their close button. The buy and sell slider says "Buy 5" or "Sell 3": Left buys, Right sells, as drawn; Buy All and Sell All say where they set it.
 
 How the top bar is built:
 
@@ -443,3 +449,4 @@ Raids and their direction, towers, walls and the bell, then unit control: select
 ### 2026-12-20
 
 - The knowledge tree, after the Civ V mod's. Checked on the rig: grid moves across tiers and categories, tree mode up to Trailblazing and back to Woodlore, Woodlore researched to rank 1, the points stop, the closing dialog and Undo through it.
+- Trade at the trading post. Checked on the rig with three merchants sent by the game's debug call: the tabs, the table, 28 clay bought with Buy All and Buy & Stock, two pelts set to stock, the gold transfer read, Escape out of each.
