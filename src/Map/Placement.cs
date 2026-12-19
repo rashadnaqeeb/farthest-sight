@@ -28,6 +28,7 @@ namespace FarthestSight.Map {
 			SettlementMap.Keys.RegisterModeKey(Actions.Place, "map.bind.place.place").AddBinding(Key.Space);
 			SettlementMap.Keys.RegisterModeKey(Actions.Finish, "map.bind.place.finish").AddBinding(Key.Enter);
 			SettlementMap.Keys.RegisterModeKey(Actions.Rotate, "map.bind.place.rotate").AddBinding(Key.R);
+			SettlementMap.Keys.RegisterModeKey(BoxMode.Remove, "map.bind.box.remove").AddBinding(Key.Space, shift: true);
 		}
 
 		/// <summary>Start or end the mode with the game's placement state, and keep it aimed.</summary>
@@ -37,6 +38,7 @@ namespace FarthestSight.Map {
 			var modes = SettlementMap.Modes;
 			StackState state = Game.FfState.FindInputState<Input_Placement>();
 			if (state == null) state = Game.FfState.FindInputState<Input_MoveWorkArea>();
+			if (state == null) state = BoxTool();
 			if (modes.Current is FollowingMode current) {
 				if (current.Follows(state)) {
 					current.Tick();
@@ -60,18 +62,26 @@ namespace FarthestSight.Map {
 		private static FollowingMode For(StackState state) {
 			switch (state) {
 				case Input_MoveWorkArea area: return new WorkAreaMode(area);
+				case StackState tool when BoxMode.IsTool(tool): return new BoxMode(tool);
 				case Input_PlaceBuilding building: return new PlacementMode(building);
 				case Input_PlaceSegments segments: return new SegmentMode(segments);
-				case Input_FlattenArea _: return null; // the box tools, step 8
 				case Input_PlaceResizeable area: return new AreaMode(area);
 				case Input_PlaceGrazingArea grazing: return new GrazingMode(grazing);
 				default: return null;
 			}
 		}
 
+		// The box tool on, if any: harvest, clear or manage.
+		private static StackState BoxTool() {
+			foreach (var state in Game.FfState.InputStack)
+				if (state is StackState stack && BoxMode.IsTool(stack)) return stack;
+			return null;
+		}
+
 		internal static void Reset() => _failed = null;
 
 		internal static void RegisterScreens() {
+			BoxMode.RegisterHud();
 			// First in the cursor's readout while placing, under fog too: a refused spot, and the
 			// values the building cares about.
 			CellReadout.Add("placement", CellReadout.Order.Prefix + 10, cell => {
@@ -82,6 +92,7 @@ namespace FarthestSight.Map {
 					case AreaMode area: return area.Facts();
 					case GrazingMode grazing: return grazing.Facts();
 					case WorkAreaMode area: return area.Facts();
+					case BoxMode box: return box.Facts();
 					default: return null;
 				}
 			}, PieceVisibility.Both, transient: true);

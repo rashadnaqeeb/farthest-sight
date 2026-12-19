@@ -36,6 +36,14 @@
 	"map.workarea.moved": "work area moved",
 	"_map.workarea.kept": "Escape stopped moving a work area: it stays where it was.",
 	"map.workarea.kept": "work area unchanged",
+	"_map.box.selected": "A box tool (harvest, clear, manage) was given the rectangle from the first corner to the cursor. width and depth are in cells.",
+	"map.box.selected": "{width} by {depth} selected",
+	"_map.box.removed": "Shift+Space with a box tool: the rectangle was taken out of the selection or the marking.",
+	"map.box.removed": "{width} by {depth} removed",
+	"_map.cell.marked.harvest": "Something on the cell, a tree, stone or forage, is marked for laborers to harvest (the harvest tool).",
+	"map.cell.marked.harvest": "marked for harvest",
+	"_map.cell.marked.clear": "Something on the cell is marked to be cleared away (the clear tool).",
+	"map.cell.marked.clear": "marked for clearing",
 	"_map.cell.pasture": "A cell inside a herd's grazing area. building is the barn, coop or stable the herd lives in.",
 	"map.cell.pasture": "{building} grazing area",
 	"_map.cell.den": "An animal den, by the animal that lives there (the game's name). A wolf den uses the game's own 'Wolf Den'.",
@@ -210,6 +218,8 @@
 	"map.bind.place.place": "@CriticalControlDisplay_ConfirmPlacement Place",
 	"_map.bind.place.finish": "Key, while placing a building: place it here and stop placing.",
 	"map.bind.place.finish": "Place and finish",
+	"_map.bind.box.remove": "Key, with a box tool on (harvest, clear, manage): select from the corner to the cursor, taking things out instead of adding them.",
+	"map.bind.box.remove": "Remove from selection",
 	"_map.bind.place.rotate": "Key, while placing a building: turn it a quarter.",
 	"map.bind.place.rotate": "@CriticalControlDisplay_RotatePlaceable Rotate"
 }

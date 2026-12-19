@@ -146,7 +146,7 @@ The build order, agreed 2026-12-19:
 - [x] 5. Roads, walls and gates.
 - [x] 6. Fields, graveyards, pastures and orchards.
 - [x] 7. Work areas, with the border-style announcements.
-- [ ] 8. The box tools: mark to gather, clear an area, manage walls.
+- [x] 8. The box tools: mark to gather, clear an area, manage walls.
 - [ ] 9. The big cursor, the height tone and the warning tones.
 
 How the map core is built (`src/Map`), from the Against the Storm mod's map core:
@@ -262,6 +262,21 @@ Decided or found while building step 7:
 - Not checked on the rig: fishing shacks (no water near the rig's town centre). Moving a work area is started from a building's window, which comes in phase 5; it was checked by starting the game's state from the dev console.
 - After a hot reload, and when a settlement opens, the first move announces the area the cursor is already in.
 
+How the box tools are built (step 8):
+
+- The game's harvest, clear and manage tools are followed by `BoxMode` while they are on (`Input_HarvestArea`, `Input_ClearArea`, `Input_ManageMode`, turned on with the game's own keys). Space sets a corner, then selects from it to the cursor ("3 by 4 selected"); Shift+Space does the same but takes things out ("1 by 1 removed"), as the game's Shift does. While a corner is set the readout leads with the box's size. Escape with a corner set clears it; otherwise it is the game's, which turns the tool off ("Harvest finished").
+- The game selects with a box on the screen: it turns the box's corners into a rectangle on the ground (`GetHighlightRect_WorldSpace`), then drops whatever lies outside the box on the screen. While the mod selects, `GamePointer` answers the ground rectangle with the cells' own, the screen filter with none (the game's own "no filter" is an empty rect; `UIObjectSelection.SelectedObjectIsValid` lacked that rule and is patched to keep it), and Shift as held for a removal. The mod then pushes the signal the game's drag ends with (`AreaSelectedSignal`), so the selection, its sounds and panels are the game's. The area may run off the screen.
+- Tab with a box tool on reaches the tool's own windows as the map's first HUD stop: the kinds it selects (the game's checkboxes: trees, stones, bushes, berries, and for clear walls, roads and buildings; for manage one of decorations, plazas, roads, shelters, towers, walls), then, once something is selected, the game's panel for it: Clear and Cancel, or Prioritize, Salvage, Rebuild, Upgrade and Cancel. Salvage asks the game's confirmation, read as the message box.
+- On the map, a cell says "marked for harvest" or "marked for clearing" after what lies on it; Ctrl+arrow stops at the edge of a marked area. A forest tree is an object of its own only once it has been marked; planted fruit trees are left out.
+- The flatten tool is the game's resizable placing, so it is followed as a field is ("Flatten Tool placed").
+
+Decided or found while building step 8:
+
+- The tool windows' text about dragging with the mouse and holding Shift is not read: the mod's keys differ.
+- Harvest marks at once and has no panel. Clear and manage gather a selection, and act only through their panel's buttons.
+- The game marks trees in the way of a placed orchard for clearing on its own.
+- Not checked: upgrade and rebuild in manage (the rig's fence cannot be upgraded), and a flatten site on the map (free building finishes it at once on the rig).
+
 ### Phase 5: the game's screens
 
 The HUD, building panels, the town overview, villagers, trade, knowledge, notifications and events, tooltips, items.
@@ -323,3 +338,4 @@ Raids and their direction, towers, walls and the bell, then unit control: select
 - Step 5 done: roads, fences and walls, gates, and roads in the readout. Checked on the rig: a road laid and chained, a fence run with its length and refusals, a gate set on the fence, and the road read along its cells.
 - Step 6 done: crop fields, graveyards, pastures and orchards, and all four read on the map. Checked on the rig: a graveyard and crop fields dragged, refused under the minimum and placed, with fertility, workers and yield; a barn's 15 by 15 grazing area set where aimed; a square of 16 apple trees placed where aimed and read along its cells.
 - Step 7 done: work area borders, the radius and contents while placing, and moving a work area. Checked on the rig: crossing a hunter's border both ways, a forager and a work camp placed with their contents, a hunter's area moved and set where aimed, a forager's moved and put back with Escape.
+- Step 8 done: harvest, clear and manage with grid boxes, the tools' windows on Tab, marks in the readout, and the flatten tool. Checked on the rig: 7 trees marked in a 7 by 7 box and one unmarked with Shift+Space, a tree selected and cleared, the fence selected for managing with Salvage refused at its confirmation, a flatten area placed.

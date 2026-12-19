@@ -195,6 +195,14 @@ namespace FarthestSight.Map {
 		/// <summary>Build sites whose ground covers the cell.</summary>
 		public List<BuildSite> Sites { get { Objects(); return _sites; } }
 
+		private bool _markedHarvest, _markedClear;
+
+		/// <summary>Something on the cell, a tree or a thing, is marked for harvest.</summary>
+		public bool MarkedForHarvest { get { Objects(); return _markedHarvest; } }
+
+		/// <summary>Something on the cell is marked to be cleared away.</summary>
+		public bool MarkedForClearing { get { Objects(); return _markedClear; } }
+
 		private void Objects() {
 			if (_things != null) return;
 			_things = new List<Resource>();
@@ -207,15 +215,30 @@ namespace FarthestSight.Map {
 			foreach (var obj in terrain.GetObjectsInRect(around)) {
 				if (obj == null) continue;
 				var resource = obj.GetComponent<Resource>();
-				if (resource == null || resource is Building || resource is TreeResource) continue;
+				if (resource == null || resource is Building) continue;
+				if (resource is TreeResource) {
+					// A tree is an object only once it has been marked (or planted, for fruit).
+					if (!(resource is FruitTreeResource) && Covers(resource)) Mark(resource);
+					continue;
+				}
 				if (resource is BuildSiteResource) {
 					var site = obj.GetComponentInParent<BuildSite>();
 					if (site != null && !_sites.Contains(site) && site.rect.Overlaps(Rect)) _sites.Add(site);
 					continue;
 				}
 				if (!Covers(resource)) continue;
-				(resource is LandAnimalResource ? _animals : _things).Add(resource);
+				if (resource is LandAnimalResource) {
+					_animals.Add(resource);
+					continue;
+				}
+				_things.Add(resource);
+				Mark(resource);
 			}
+		}
+
+		private void Mark(Resource resource) {
+			if (resource.setToBeCleared) _markedClear = true;
+			else if (resource.IsSetToBeHarvested()) _markedHarvest = true;
 		}
 
 		// A pit has a footprint; everything else lies at a point.

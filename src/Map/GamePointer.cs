@@ -30,6 +30,8 @@ namespace FarthestSight.Map {
 		private static HarmonyLib.Harmony _harmony;
 		private static Vector3? _aim;
 		private static int _clicking;
+		private static Rect? _selecting;  // a box tool's area, in metres on the ground
+		private static bool _removing;    // the box takes things out of the selection
 
 		/// <summary>True while a tool aims the game's mouse.</summary>
 		public static bool Aiming => _aim != null;
@@ -51,6 +53,23 @@ namespace FarthestSight.Map {
 			}
 		}
 
+		/// <summary>Run <paramref name="push"/> (the game's "area selected" signal) with the box
+		/// tools' selection taken as <paramref name="area"/> on the ground, whatever is on screen,
+		/// and with Shift, the game's key for taking things out, held when
+		/// <paramref name="remove"/>.</summary>
+		public static void Selecting(Rect area, bool remove, Action push) {
+			_selecting = area;
+			_removing = remove;
+			_clicking++;
+			try {
+				push();
+			} finally {
+				_clicking--;
+				_selecting = null;
+				_removing = false;
+			}
+		}
+
 		internal static void Install() {
 			if (_harmony != null) return;
 			_harmony = new HarmonyLib.Harmony(HarmonyId);
@@ -61,6 +80,14 @@ namespace FarthestSight.Map {
 				_harmony.Patch(overUi, prefix: new HarmonyMethod(typeof(GamePointer), nameof(OverUiPrefix)));
 				var down = AccessTools.Method(typeof(UnityEngine.Input), nameof(UnityEngine.Input.GetMouseButtonDown), new[] { typeof(int) });
 				_harmony.Patch(down, prefix: new HarmonyMethod(typeof(GamePointer), nameof(ButtonDownPrefix)));
+				var world = AccessTools.Method(typeof(TerrainManagerBase), nameof(TerrainManagerBase.GetHighlightRect_WorldSpace));
+				_harmony.Patch(world, prefix: new HarmonyMethod(typeof(GamePointer), nameof(WorldRectPrefix)));
+				var screen = AccessTools.Method(typeof(TerrainManagerBase), nameof(TerrainManagerBase.GetHighlightRect_ScreenSpace));
+				_harmony.Patch(screen, prefix: new HarmonyMethod(typeof(GamePointer), nameof(ScreenRectPrefix)));
+				var valid = AccessTools.Method(typeof(UIObjectSelection), "SelectedObjectIsValid");
+				_harmony.Patch(valid, prefix: new HarmonyMethod(typeof(GamePointer), nameof(SelectionValidPrefix)));
+				var key = AccessTools.Method(typeof(UnityEngine.Input), nameof(UnityEngine.Input.GetKey), new[] { typeof(KeyCode) });
+				_harmony.Patch(key, prefix: new HarmonyMethod(typeof(GamePointer), nameof(KeyPrefix)));
 			} catch (Exception e) {
 				Main.Log?.Error("[map] pointer patches failed: " + e);
 				Dispose();
@@ -70,6 +97,8 @@ namespace FarthestSight.Map {
 		internal static void Dispose() {
 			_aim = null;
 			_clicking = 0;
+			_selecting = null;
+			_removing = false;
 			if (_harmony == null) return;
 			try {
 				_harmony.UnpatchSelf();
@@ -91,6 +120,36 @@ namespace FarthestSight.Map {
 		private static bool ButtonDownPrefix(int button, ref bool __result) {
 			var pressing = UI.Controls.Press.Pressing;
 			if (pressing == null || (int)pressing.Value != button) return true;
+			__result = true;
+			return false;
+		}
+
+		// The selection's area on the ground: the game takes it from the screen box's corners.
+		private static bool WorldRectPrefix(ref Rect __result) {
+			if (_selecting == null) return true;
+			__result = _selecting.Value;
+			return false;
+		}
+
+		// No screen filter: the game drops what lies outside the box on screen, and an empty rect
+		// is its own "no filter". The area may run off the screen.
+		private static bool ScreenRectPrefix(ref Rect __result) {
+			if (_selecting == null) return true;
+			__result = Rect.zero;
+			return false;
+		}
+
+		// The clear and manage tools filter by the screen again, a frame later for trees, without
+		// the terrain's rule that an empty filter is none. Only the mod's box hands them an empty
+		// one: a dragged box always has a place on the screen.
+		private static bool SelectionValidPrefix(GameObject obj, Rect filterRect, bool useFow, ref bool __result) {
+			if (filterRect != Rect.zero || obj == null) return true;
+			__result = !useFow || FOWSystem.instance == null || FOWSystem.instance.IsExplored(obj.transform.position);
+			return false;
+		}
+
+		private static bool KeyPrefix(KeyCode key, ref bool __result) {
+			if (!_removing || key != KeyCode.LeftShift) return true;
 			__result = true;
 			return false;
 		}

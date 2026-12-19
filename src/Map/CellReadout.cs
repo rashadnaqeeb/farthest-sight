@@ -26,6 +26,7 @@ namespace FarthestSight.Map {
 			public const int Den = 120;
 			public const int Tree = 200;
 			public const int Things = 300;
+			public const int Marks = 350;
 			public const int Ground = 400;
 			public const int Units = 800;
 			public const int Coordinates = 900;
@@ -60,6 +61,9 @@ namespace FarthestSight.Map {
 			Add("den", Order.Den, c => DenName(c.Den));
 			Add("tree", Order.Tree, c => GameNames.OfTree(c.Tree), kind: c => c.Tree == null ? null : c.Tree is FruitTreeResource ? "orchard" : "tree");
 			Add("things", Order.Things, ThingsText, kind: ThingsKind);
+			// What the box tools have marked: Ctrl+arrow stops at the edge of a marked area.
+			Add("marks", Order.Marks, c => c.MarkedForClearing ? Loc.T("map.cell.marked.clear")
+				: c.MarkedForHarvest ? Loc.T("map.cell.marked.harvest") : null);
 			// Ground under a building, road or field is not said, and is no change for a skip.
 			Add("ground", Order.Ground, GroundText, kind: c => GroundText(c) != null ? c.Ground.ToString() : null);
 			Add("units", Order.Units, UnitsText, transient: true);
