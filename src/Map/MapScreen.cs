@@ -70,6 +70,15 @@ namespace FarthestSight.Map {
 
 		public override bool IsActive() => SettlementMap.Loaded;
 
+		/// <summary>True once the screen has taken up the loaded settlement (its arrival ends the
+		/// modes of the one before, so a mode starts only after it).</summary>
+		internal bool Arrived {
+			get {
+				var game = Game.FfState.Manager;
+				return game != null && _settlement == game.GetInstanceID();
+			}
+		}
+
 		private bool IsCurrent => ReferenceEquals(ScreenManager.Current, this);
 
 		/// <summary>True while a control of the HUD holds the focus. Asked of the navigator's seat,
@@ -170,7 +179,9 @@ namespace FarthestSight.Map {
 			// the navigator is attached, right after this hook: OnUpdate decides.
 			if (_arriving) {
 				Tts.Speak(ScreenName);
-				Tts.Speak(SettlementMap.Cursor.Describe());
+				// A mode the game started with the settlement (placing the town centre) reads the
+				// cell itself, with what it adds.
+				if (!SettlementMap.Modes.Active) Tts.Speak(SettlementMap.Cursor.Describe());
 			} else _returning = true;
 			_arriving = false;
 		}
@@ -183,8 +194,7 @@ namespace FarthestSight.Map {
 		public override void OnUpdate() {
 			if (_returning) {
 				_returning = false;
-				// Not into a mode: the player is still in it, and "Map" would say it had ended.
-				if (!HudFocused && !SettlementMap.Modes.Active) {
+				if (!HudFocused) {
 					_mapOwedAt = Time.unscaledTime + MapOwedAfterReturn;
 					_mapOwedSince = Time.frameCount;
 				}
@@ -205,7 +215,10 @@ namespace FarthestSight.Map {
 			if (!MapHasKeyboard || SettlementMap.Keys.LastPressFrame >= _mapOwedSince) { _mapOwedAt = -1; return; }
 			if (Time.unscaledTime < _mapOwedAt) return;
 			_mapOwedAt = -1;
-			Tts.Speak(ScreenName);
+			// Back into a mode (placing, after the game's question or menu): not "Map", which would
+			// say the mode had ended, but the cursor's cell as the mode reads it.
+			if (SettlementMap.Modes.Active) SettlementMap.Cursor.Announce();
+			else Tts.Speak(ScreenName);
 		}
 
 		public override void OnPop() {

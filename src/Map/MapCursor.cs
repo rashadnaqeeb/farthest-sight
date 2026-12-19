@@ -14,6 +14,7 @@ namespace FarthestSight.Map {
 	/// frame of reference, and the camera is turned to face north when a settlement opens.
 	/// </summary>
 	public sealed class MapCursor {
+		private readonly MapModes _modes;
 		private Vector2Int _position;
 		private int _settlement; // the instance id of the GameManager the position belongs to
 
@@ -21,6 +22,10 @@ namespace FarthestSight.Map {
 		/// cell is read aloud. For modes and tools that follow the cursor (a placement ghost).
 		/// Listeners are dropped when the module reloads; subscribe at load.</summary>
 		public event Action<Vector2Int> Moved;
+
+		internal MapCursor(MapModes modes) {
+			_modes = modes;
+		}
 
 		/// <summary>The cursor's cell.</summary>
 		public Vector2Int Position {
@@ -46,7 +51,7 @@ namespace FarthestSight.Map {
 		public string Describe() => SettlementMap.Loaded ? CellReadout.Describe(Position) : null;
 
 		/// <summary>Speak the cursor's cell.</summary>
-		public void Announce() => Speak(Describe());
+		public void Announce() => Say(Describe);
 
 		/// <summary>Move one cell (an arrow key). At the edge of the map the cursor stays and says so.</summary>
 		public void Step(Vector2Int delta) {
@@ -80,7 +85,7 @@ namespace FarthestSight.Map {
 				if (CellReadout.Kind(Cell.At(probe)) != here) break;
 			}
 			Place(probe);
-			Speak(Localization.Plurals.Text("map.cursor.skip.cells", count, new { count, cell = Describe() }));
+			Say(() => Localization.Plurals.Text("map.cursor.skip.cells", count, new { count, cell = Describe() }));
 		}
 
 		/// <summary>Put the cursor on a cell (a tool: the scanner, a bookmark). The camera
@@ -112,6 +117,12 @@ namespace FarthestSight.Map {
 		}
 
 		private static void Speak(string text) => Tts.Speak(text, interrupt: true);
+
+		// What a move says, which the active mode may take to say itself, later.
+		private void Say(Func<string> speech) {
+			if (_modes != null && _modes.OfferSpeech(speech)) return;
+			Speak(speech());
+		}
 
 		internal void ClearListeners() => Moved = null;
 	}

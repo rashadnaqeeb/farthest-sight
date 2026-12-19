@@ -224,8 +224,18 @@ namespace FarthestSight.Dev {
 			sb.Append("loading: ").Append(FfState.Loading ? "yes" : "no").Append('\n');
 			var start = StartSceneManager.Instance;
 			if (start != null) sb.Append("start state: ").Append(start.startState).Append(", tab ").Append(start.currentTab).Append('\n');
-			var input = FfState.InputState;
-			if (input != null) sb.Append("input state: ").Append(input.GetType().Name).Append('\n');
+			var machine = FfState.Manager?.inputManager?.inputStateMachine;
+			if (machine != null) {
+				// The whole stack, outermost first.
+				sb.Append("input state: ");
+				State state = machine.currentState;
+				for (int i = 0; state != null && i < 16; i++) {
+					if (i > 0) sb.Append(" > ");
+					sb.Append(state.GetType().Name);
+					state = state is StackState stack ? stack.pushedState : null;
+				}
+				sb.Append('\n');
+			}
 			sb.Append("language: ").Append(GameText.LanguageCode).Append('\n');
 			sb.Append("time scale: ").Append(UnityEngine.Time.timeScale).Append('\n');
 			return sb.ToString();

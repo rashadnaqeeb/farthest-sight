@@ -1,19 +1,28 @@
 namespace FarthestSight.Map {
 	/// <summary>The settlement map: its screen, keys, settings and readout.</summary>
 	internal static class MapRegistration {
-		public static void RegisterInput() => SettlementMap.RegisterInput(); // first: it forgets the last load's map registrations
+		public static void RegisterInput() {
+			SettlementMap.RegisterInput(); // first: it forgets the last load's map registrations
+			Placement.RegisterInput();
+		}
 
 		public static void RegisterSettings() => MapSettings.Register();
 
 		public static void RegisterScreens() {
+			GamePointer.Install();
 			SettlementMap.RegisterScreens();
+			Placement.RegisterScreens();
 			var screen = new MapScreen();
 			SettlementMap.Screen = screen;
 			Screens.ScreenManager.Register(screen);
 		}
 
+		/// <summary>Every frame, before the screens: modes that follow the game's state.</summary>
+		public static void Tick() => Placement.Tick();
+
 		public static void Dispose() {
 			SettlementMap.Reset();
+			GamePointer.Dispose();
 			MapSettings.Reset();
 		}
 	}

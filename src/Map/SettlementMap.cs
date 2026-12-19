@@ -12,14 +12,14 @@ namespace FarthestSight.Map {
 	/// forgotten when the module loads again.
 	/// </summary>
 	public static class SettlementMap {
-		/// <summary>The cursor.</summary>
-		public static readonly MapCursor Cursor = new MapCursor();
+		/// <summary>The active map mode, and how one starts and ends.</summary>
+		public static readonly MapModes Modes = new MapModes();
+
+		/// <summary>The cursor. (After <see cref="Modes"/>: it is built with them.)</summary>
+		public static readonly MapCursor Cursor = new MapCursor(Modes);
 
 		/// <summary>The HUD's Tab stops.</summary>
 		public static readonly MapHud Hud = new MapHud();
-
-		/// <summary>The active map mode, and how one starts and ends.</summary>
-		public static readonly MapModes Modes = new MapModes();
 
 		/// <summary>Where map keys and mode keys are registered.</summary>
 		public static readonly MapKeys Keys = new MapKeys(InputCategory.Settlement, InputCategory.Placement, Modes);
@@ -33,7 +33,9 @@ namespace FarthestSight.Map {
 			get {
 				if (Game.FfState.Scene != Game.FfState.GameScene || Game.FfState.Loading) return false;
 				var game = Game.FfState.Manager;
-				return game != null && game.isGameFinishedLoading && MapGrid.Graph != null;
+				// gameReadyToPlay, not isGameFinishedLoading: the latter is set only by loading a save,
+				// never for a new settlement. A save still loading is caught by Loading above.
+				return game != null && GameManager.gameReadyToPlay && MapGrid.Graph != null;
 			}
 		}
 
@@ -97,6 +99,7 @@ namespace FarthestSight.Map {
 		// on this same assembly (a rolled back reload), so nothing may survive in these statics.
 		internal static void Reset() {
 			Modes.Drop();
+			Placement.Reset();
 			Hud.Clear();
 			Cursor.ClearListeners();
 			CellReadout.Clear();

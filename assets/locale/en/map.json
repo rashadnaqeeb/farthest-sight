@@ -91,5 +91,14 @@
 	"_map.bind.time.speed3": "Key: game speed 2.",
 	"map.bind.time.speed3": "Speed 2",
 	"_map.bind.time.speed4": "Key: game speed 3.",
-	"map.bind.time.speed4": "Speed 3"
+	"map.bind.time.speed4": "Speed 3",
+
+	"_map.place.size": "While placing a building: its footprint in cells, east to west by south to north, as it is turned now.",
+	"map.place.size": "{width} by {depth}",
+	"_map.bind.place.place": "Key, while placing a building: place it here, and go on placing more where the game does.",
+	"map.bind.place.place": "@CriticalControlDisplay_ConfirmPlacement Place",
+	"_map.bind.place.finish": "Key, while placing a building: place it here and stop placing.",
+	"map.bind.place.finish": "Place and finish",
+	"_map.bind.place.rotate": "Key, while placing a building: turn it a quarter.",
+	"map.bind.place.rotate": "@CriticalControlDisplay_RotatePlaceable Rotate"
 }

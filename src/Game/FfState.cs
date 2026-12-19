@@ -38,6 +38,28 @@ namespace FarthestSight.Game {
 		/// <summary>The game's manager in the settlement scene, or null at the menu.</summary>
 		public static GameManager Manager => UnitySingleton<GameManager>.Instance;
 
+		/// <summary>The game's input states, outermost first (the default state, then each state
+		/// pushed over it). Empty outside a settlement.</summary>
+		public static System.Collections.Generic.IEnumerable<State> InputStack {
+			get {
+				var input = Manager?.inputManager;
+				if (input == null || input.inputStateMachine == null) yield break;
+				State state = input.inputStateMachine.currentState;
+				for (int i = 0; state != null && i < 32; i++) {
+					yield return state;
+					state = state is StackState stack ? stack.pushedState : null;
+				}
+			}
+		}
+
+		/// <summary>The first state of type <typeparamref name="T"/> in <see cref="InputStack"/>,
+		/// or null.</summary>
+		public static T FindInputState<T>() where T : State {
+			foreach (var state in InputStack)
+				if (state is T found) return found;
+			return null;
+		}
+
 		/// <summary>The innermost of the game's input states, or null outside a settlement.</summary>
 		public static State InputState {
 			get {

@@ -65,14 +65,26 @@ namespace FarthestSight.Map {
 			return InBounds(cell) ? cell : (Vector2Int?)null;
 		}
 
-		/// <summary>The zero point of the spoken coordinates: the town centre's cell, or the
-		/// middle of the map before there is one.</summary>
+		/// <summary>The zero point of the spoken coordinates: the town centre's cell (its middle,
+		/// the same whether built or still a build site), or the middle of the map before there
+		/// is one.</summary>
 		public static Vector2Int Home() {
-			var centres = Game.FfState.Manager?.resourceManager?.townCentersRO;
+			var resources = Game.FfState.Manager?.resourceManager;
+			var centres = resources?.townCentersRO;
 			if (centres != null)
 				foreach (var centre in centres)
 					if (centre != null) {
 						var cell = CellOf(centre.transform.position);
+						if (cell != null) return cell.Value;
+					}
+			var sites = resources?.buildSiteByType;
+			if (sites != null)
+				foreach (var list in sites.Values)
+					foreach (var site in list) {
+						var prefab = site != null ? site.constructionData.prefabToConstruct : null;
+						if (prefab == null || prefab.GetComponent<TownCenter>() == null) continue;
+						var middle = site.rect.center;
+						var cell = CellOf(new Vector3(middle.x, 0f, middle.y));
 						if (cell != null) return cell.Value;
 					}
 			return new Vector2Int(Width / 2, Depth / 2);

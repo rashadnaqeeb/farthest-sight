@@ -76,6 +76,7 @@ namespace FarthestSight {
 			Screens.Front.FrontRegistration.RegisterScreens();
 			Screens.Start.StartRegistration.RegisterScreens();
 			Map.MapRegistration.RegisterScreens();
+			Screens.Settlement.SettlementRegistration.RegisterScreens();
 			Screens.Mod.ModRegistration.RegisterScreens();
 			Main.Log.Log("ScreenManager: " + ScreenManager.Registered.Count + " screens, "
 				+ ModInput.Actions.Count + " input actions registered.");
@@ -114,6 +115,7 @@ namespace FarthestSight {
 			Stage("focus", FocusMode.Tick);
 			Stage("input", ModInput.Tick);
 			Stage("loading", Screens.Start.StartRegistration.Tick); // before the screens: the loading line comes first
+			Stage("map", Map.MapRegistration.Tick);         // before the screens: a mode the game started is up when the map is read
 			Stage("screens", ScreenManager.Tick);
 			Stage("typeahead", UI.Navigation.TickTypeahead); // typed letters, after dispatch
 			Stage("mod", Screens.Mod.ModRegistration.Tick);

@@ -28,6 +28,11 @@ namespace FarthestSight.Map {
 		/// <summary>A map key or mode key was pressed. True = handled here.</summary>
 		public virtual bool OnKey(string actionKey) => false;
 
+		/// <summary>The cursor moved and is about to speak what <paramref name="speech"/> composes
+		/// (the cell, or a skip's count and cell). Return true to speak it yourself, later
+		/// (placement waits a frame or two for the game to check the new spot, then calls it).</summary>
+		public virtual bool OnCursorSpeech(Func<string> speech) => false;
+
 		/// <summary>Escape. Return true to stay in the mode (the mode used Escape for a step back of
 		/// its own); false, the default, ends the mode.</summary>
 		public virtual bool OnCancel() => false;
@@ -100,6 +105,18 @@ namespace FarthestSight.Map {
 				Main.Log?.Error("[map] mode " + mode.GetType().Name + " OnCancel threw: " + e);
 			}
 			if (!stay && ReferenceEquals(mode, Current)) End(MapModeEnd.Cancelled);
+		}
+
+		// Offer the cursor's speech to the active mode. True when it took it.
+		internal bool OfferSpeech(Func<string> speech) {
+			var mode = Current;
+			if (mode == null) return false;
+			try {
+				return mode.OnCursorSpeech(speech);
+			} catch (Exception e) {
+				Main.Log?.Error("[map] mode " + mode.GetType().Name + " OnCursorSpeech threw: " + e);
+				return false;
+			}
 		}
 
 		// Offer a key to the active mode. True when it took the key.

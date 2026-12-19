@@ -140,7 +140,7 @@ Decided with the owner on 2026-12-19. What the Against the Storm mod and VisionN
 The build order, agreed 2026-12-19:
 
 - [x] 1. The cursor and the cell readout, footsteps and the edge sound, plain movement, Ctrl+arrow skips, coordinates and the number-row keys.
-- [ ] 2. Placing the town centre.
+- [x] 2. Placing the town centre.
 - [ ] 3. The scanner and bookmarks.
 - [ ] 4. Building placement: rotation, the reasons a spot is refused, the door.
 - [ ] 5. Roads, walls and gates.
@@ -163,6 +163,24 @@ Decided while building step 1:
 - Bare ground is said only when nothing stands on the cell. Water is always said.
 - K says the coordinates. 1 to 4: fertility, groundwater, desirability (each in percent as the game shows it) and height in metres. Shift with 1 to 4: speeds 0.5, 1, 2 and 3. Space pauses and resumes through the game's pause signal.
 - Footsteps play through Loadstar, else through a Unity audio source (the rig has no audio device). The sounds come from the Against the Storm and Civilization V mods: soil, sand, rock, water, shallow water, river, road, bridge, building, build site, den, tree, rock outcrop, pits, bush and forage. Credits in `licenses/SOUNDS.txt`; `tests/FootstepsTests.cs` checks every file is used and credited. The game itself has no footstep sounds to borrow.
+
+How placement is built (step 2):
+
+- `GamePointer` patches the game's mouse ray (`MiscUtilities.ScreenPointToRay`) while a tool aims: a ray through the mouse position comes straight down onto the chosen cell. Rays through other screen points (the game's fog check at the corners) are left alone. While the mod clicks, `GameManager.pointerIsOverUI` answers no. Both patches are removed on dispose.
+- `PlacementMode` follows the game's `Input_PlaceBuilding` (the first town centre included): it starts when the game starts placing and ends when the game stops, whoever stopped it. It aims at the cell the game snaps the footprint from, so the south-west corner sits on the cursor. Space and Enter push the game's own mouse press and release; R pushes its rotate signal. Escape is the game's: it ends placing, or for the first town centre opens the game's menu over it.
+- A move's readout waits until the game's ghost stands on the new spot (at most 10 frames), so the refusal is for that spot. The cursor hands its speech to the mode as a function, composed when spoken.
+- The readout's first piece while placing: why the spot is refused, in the game's words from its placement panel (`PlaceableHUDUI.errorText`), the raider camp warning, then for the town centre fertility, groundwater, desirability and height. A valid spot says nothing extra.
+- Free building is switched off through the game's own toggle signal when placing starts.
+- The game's message box (`UIModalWindowManager`) is a screen: its title and question are the name, then its buttons. Escape presses its close button, which the game takes as No.
+- The game's menu (`UIPauseWindow`) is a screen, one page at a time, each named by its header: main menu, save and load lists, the settings pages (read as on the main menu), achievements, confirmations, and its own key capture and key clash windows. Escape there is the game's own, which goes back a page.
+
+Decided or found while building step 2:
+
+- The map screen never came up on a new settlement: `isGameFinishedLoading` is set only by loading a save. The map now waits for `GameManager.gameReadyToPlay`.
+- Coordinates count from the town centre's build site as well as the finished town centre: the same middle, so they do not jump when it is built. They do move once, when the town centre is placed.
+- Coming back to the map into a mode (No in the town centre box, closing the menu) reads the cursor's cell with the mode's piece, not "Map".
+- The size of a building is said when placing starts and after R: "6 by 6", east to west by south to north.
+- Not checked yet: the Save page (greyed while placing the first town centre), key capture in the in-game menu, achievements.
 
 ### Phase 5: the game's screens
 
@@ -219,3 +237,5 @@ Raids and their direction, towers, walls and the bell, then unit control: select
 - Phase 4 design conversation with the owner, recorded under phase 4.
 - Step 1 of phase 4 done: the map screen, the cursor and its readout, footsteps, the camera following and facing north, Ctrl+arrow skips, coordinates, the number-row values, speed and pause. Checked on the rig on a new settlement before the town centre: a skip across 324 cells takes 7 ms.
 - Not read yet: the game's tutorial messages (`UITutorialMessage`), which come up over the map. Phase 5.
+- Step 2 done: placing the first town centre, the game's message box and its menu. Checked on the rig on a new settlement: moving, skips and rotation read the spot's refusal ("Slope Too Steep") and values, Space on a refused spot says why, Space on a good one brings the confirmation, No returns to placing, Escape opens the menu and walks back out of its settings, Yes places the build site.
+- The dev client's `game` command now shows the game's whole input state stack.
