@@ -50,6 +50,19 @@ From the assessment on 2026-12-18, against game version 1.1.2a (Mono). Class nam
 - No single per-cell array. A cell's contents come from: the pathfinding grid (`AIGridGraph`, walkable, water, bridge, the building occupying it), one tree per cell (`TreeGrid`), a quadtree of objects at free positions (`ObjectSpace`, through `Terrain2Manager.GetObjectsInRect`), mineral deposits as a point with a radius (`MineralManager`), fertility and groundwater per cell (`AgricultureManager`), desirability at any point (`HappinessManager.GetStrategicPlanningBonusAtLocation`). There is fog of war (`FOWSystem.IsExplored`).
 - Work areas are circles (`WorkArea`). Fields, pastures and graveyards are rectangles dragged on the grid. Walls are lines, diagonals allowed.
 
+Found in the phase 4 research, 2026-12-19:
+
+- World origin is (0,0). Cell centre is `floor(x/5)*5 + 2.5`. The pathing grid's node is 5 m (checked live). It leaves 150 m (30 cells) outside the playable area on each side: a medium map is 324 by 324 playable cells. `AIGridGraph` is in the `AIPathfinding` namespace.
+- The camera starts looking south (yaw 180) and the player can rotate it. `cameraManager.SetTargetPosition(v, immediate)` moves it.
+- Slope: `terrainManager.CalculateFlatness` against `BuildManager.gridterrainHeightSdev` (grid things) or `Placeable.placementTerrainHeightSdev` (buildings). Water: `GetIsWater` (lake or ocean), `fishingManager.IsInRiver`, and walkable water is shallow.
+- Ground has no player-facing name. Biomes (`TerrainBiome.biomeType`: Sea, Beach, Land, Mountain) come from `GetBiomePercentsInRect`.
+- Trees: one `Terrain2Tree` per cell in the private `TreeGrid`; species name from the prefab's `TreeResource.displayName`. No growth percentage.
+- Names of natural things come from `WidgetBlackboard.displayName` (a loc key when `nameNeedsTranslation`), as `UIHarvestableResourceWindow` does.
+- The minimap's `MinimapPOI` list (`POIType`) already covers the town centre, raider camps, salvage and excavation sites, wolf dens, deer herds, iron, gold and coal, clay, sand and stone pits, with fog state.
+- Placement: start it through `InputManager.BeginBuildingPlacement`, `BeginResizeablePlacement`, `BeginSegmentPlacement`, `BeginSplineSegmentPlacement`; the build menu's own handlers check for a real mouse press. Clicks are signals pushed to the input state machine (`Mouse0PressedSignal` and the rest), one frame after the cursor moves. `gameManager.pointerIsOverUI` follows the real mouse and must be patched during mod clicks. A building is held by its centre (the south-west of the middle cells when even). Footprint is `BuildingData.gridSize`; doors are `IP_EnterBuilding`.
+- Roads: two clicks, cubic Bezier. Each end points in one of eight directions, toward the other end or along a road it joins; control points at half the length. Cells covered are those the centre line passes through (`Spline.spannedCells`). Shift (read directly) forces straight eight-way. Ends snap to nearby roads; roads chain.
+- The box tools (harvest, clear, manage) select in screen space (`GetHighlightRect_WorldSpace`, `UIObjectSelection.SelectedObjectIsValid`); they need patches to take a world rectangle.
+
 ### Gameplay
 
 - Workers fill buildings automatically, up to limits the player sets per building or per profession. A villager window shows each person.
@@ -100,6 +113,29 @@ The new settlement setup (name, map type, seed, map size, difficulty, custom opt
 ### Phase 4: the map
 
 Stop and talk with the owner first. The tile cursor, the cell readout built from sections, movement on a large map (skips, scanner, bookmarks), building placement through the mouse-ray patch, roads, fields, walls, work areas.
+
+Decided with the owner on 2026-12-19. What the Against the Storm mod and VisionNotIncluded already settled carries over unless listed here: the map has the keyboard and Tab goes to the HUD; arrows step a cell, Ctrl+arrows skip to the next change, the edge has a sound; the four-level scanner on the Page keys with Home, End, Backspace, Ctrl+F and "i of n"; bookmarks on Ctrl, Shift and Alt with digits; Space places and continues, Enter places and finishes, R rotates, Escape cancels; rectangles by two presses of Space; nothing under fog is named; no deduping.
+
+- North is the grid's north. The mod turns the camera to face north at the start.
+- The camera always follows the cursor. No setting.
+- Directions are short compass, east or west first: "3 e, 5 n".
+- Coordinates count from the town centre (the map's centre before it is placed) and are on in every readout by default. They are signed numbers, x then y: "12, minus 4", negative to the west and south.
+- Ctrl+arrow stops where the kind of thing changes (forest to open ground, ground to water, a building starting or ending), not at a change of tree species.
+- The height key says whole metres above the map's water level.
+- Work areas are announced as the Civilization V mod announces borders: when the cursor steps into a different set of covering work areas, the readout begins with the building whose area it just entered, once. Leaving the last one says so once. Inside, nothing extra. Wording to settle when it is built.
+- Bare land gets a generic word split by the game's hidden biome: soil for land, sand for beach, rock for mountain. Water uses the game's words. Footsteps match.
+- A building is held by its south-west corner and extends east and north.
+- Fertility, groundwater, desirability and height each have a key on the plain number row. While placing something that cares about one, it leads the readout: fertility for fields, groundwater for wells, desirability for houses, all of them for the town centre.
+- Roads: point A to point B with the game's own curve, chaining as the game does. A straight section is made by choosing points that line up. No single-tile road painting, and no straight-mode toggle.
+- The box tools (mark to gather, clear, manage walls) are part of phase 4.
+- Big cursor, as in VisionNotIncluded: 3, 5, 9 and 21 cells across, moving a block at a time and summarising it.
+- Sounds: footsteps by ground, a scanner direction beep (off by default), a height tone, and warning tones for unwalkable cells, deep water and steep slopes. Sound design draws on the Against the Storm, Songs of Conquest, RimWorld and Civilization V mods.
+- Trees in the scanner are grouped into forests, but not just by touching: a better clustering of contiguous forest is needed. Every tree is in some entry: a small group is listed on its own, or merged into a group close to it.
+- The readout names villagers and animals on the cell, near the end; Ctrl+arrow skips ignore them.
+- Scanner top-level categories, each its own: buildings (subcategories as the build menu), construction sites, resources (deposits and pits, forests, forage, fish), animals and their dens, places (raider camps, ruins, salvage and excavation sites), villagers, needs attention.
+- The game's map keys are blocked where the mod does the same job (camera, saved camera positions, overlays). The rest, such as control groups, wait for phases 5 and 6.
+- Escape while placing the first town centre keeps the game's own options menu, read as a screen.
+- Game speed goes on Shift with the number row. Bookmarks move off Shift: Ctrl+Shift with a digit sets one, Ctrl with a digit jumps to it, Alt with a digit gives the way there.
 
 ### Phase 5: the game's screens
 
