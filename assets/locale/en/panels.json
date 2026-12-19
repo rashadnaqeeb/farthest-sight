@@ -1,0 +1,10 @@
+{
+	"_panels.bind.open": "Key on the map: open the panel of what is on the cursor's cell, or a list to pick from when there is more than one thing.",
+	"panels.bind.open": "Open",
+	"_panels.open.nothing": "Enter on a map cell with nothing on it that has a panel.",
+	"panels.open.nothing": "Nothing to open",
+	"_panels.open.title": "The name of the list of things on a map cell, to pick one and open its panel.",
+	"panels.open.title": "Open",
+	"_panels.open.gone": "The thing picked from the list is no longer there.",
+	"panels.open.gone": "Gone"
+}

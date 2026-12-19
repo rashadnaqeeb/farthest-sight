@@ -1,0 +1,124 @@
+using System;
+using System.Collections.Generic;
+using FarthestSight.Game;
+using FarthestSight.Map;
+using FarthestSight.Screens;
+using UnityEngine;
+
+namespace FarthestSight.Panels {
+	/// <summary>
+	/// Enter on the map: open the panel of what is on the cursor's cell, as a click on it would.
+	/// One thing opens straight away; more than one gives a list to pick from, in the order the
+	/// cell readout says them (buildings, build sites, a field or graveyard, a den, a tree, things,
+	/// animals, villagers, wagons). Selecting goes through the game's own signals, so the game's
+	/// sounds, camera and panel come along.
+	///
+	/// The list holds each thing's instance id, not the thing: picking reads the cell again.
+	/// </summary>
+	internal static class CellOpen {
+		private sealed class Candidate {
+			internal string Id;
+			internal string Name;
+			internal Action Open;
+		}
+
+		private static GameManager Game => FfState.Manager;
+
+		internal static void Open() {
+			var cell = SettlementMap.Cursor.Cell;
+			if (cell == null) return;
+			if (!cell.Explored) {
+				Tts.Speak(Loc.T("panels.open.nothing"), interrupt: true);
+				return;
+			}
+			var found = Candidates(cell);
+			if (found.Count == 0) {
+				Tts.Speak(Loc.T("panels.open.nothing"), interrupt: true);
+				return;
+			}
+			if (found.Count == 1) {
+				found[0].Open();
+				return;
+			}
+			var position = cell.Position;
+			var ids = new List<string>();
+			var names = new List<string>();
+			foreach (var c in found) {
+				ids.Add(c.Id);
+				names.Add(c.Name);
+			}
+			ChoiceSubmenuScreen.Open(Loc.T("panels.open.title"), names, -1, index => {
+				// Read the cell again: the list may have stood open while the world moved.
+				foreach (var c in Candidates(Cell.At(position)))
+					if (c.Id == ids[index]) {
+						c.Open();
+						return;
+					}
+				Tts.Speak(Loc.T("panels.open.gone"), interrupt: true);
+			});
+		}
+
+		private static List<Candidate> Candidates(Cell cell) {
+			var list = new List<Candidate>();
+			var input = Game?.inputManager;
+			if (input == null) return list;
+			foreach (var building in cell.Buildings) AddObject(list, building, GameNames.Of(building) ?? building.displayName);
+			foreach (var site in cell.Sites) AddObject(list, site, GameNames.Of(site.widgetBlackboard));
+			if (cell.Field != null) AddObject(list, cell.Field, GameText.Get("BuildersData_DisplayName_CropField"));
+			if (cell.Graveyard != null) AddObject(list, cell.Graveyard, GameText.Get("BuildersData_DisplayName_Graveyard"));
+			if (cell.Den != null) AddObject(list, cell.Den, CellReadout.DenName(cell.Den));
+			var tree = cell.Tree;
+			if (tree != null) {
+				if (tree is FruitTreeResource) AddObject(list, tree, GameNames.Of(tree.widgetBlackboard));
+				else {
+					// A wild tree is part of the terrain until something asks for it; the game turns
+					// the one nearest a click into an object of its own, and so does this.
+					var centre = cell.Center;
+					list.Add(new Candidate {
+						Id = "tree:" + cell.Position,
+						Name = GameNames.OfTree(tree),
+						Open = () => {
+							var obj = Game?.inputManager?.GetClickedTerrainTree(centre);
+							if (obj != null) Game.inputManager.SelectGameObject(obj, shouldFocus: false);
+							else Tts.Speak(Loc.T("panels.open.gone"), interrupt: true);
+						},
+					});
+				}
+			}
+			foreach (var thing in cell.Things) AddObject(list, thing, GameNames.Of(thing.widgetBlackboard));
+			foreach (var animal in cell.Animals) AddObject(list, animal, GameNames.Of(animal.widgetBlackboard));
+			foreach (var villager in cell.Villagers) {
+				var v = villager;
+				list.Add(new Candidate {
+					Id = "villager:" + v.GetInstanceID(),
+					Name = v.villagerName,
+					Open = () => { if (v != null) Game?.inputManager?.SelectVillager(v, shouldFocus: false, shouldFollow: false); },
+				});
+			}
+			var wagons = Game.resourceManager?.transportWagonsRO;
+			if (wagons != null)
+				foreach (var wagon in wagons) {
+					if (wagon == null) continue;
+					var at = wagon.transform.position;
+					if (cell.Rect.Contains(new Vector2(at.x, at.z))) AddObject(list, wagon, GameNames.Of(wagon));
+				}
+			return list;
+		}
+
+		// A thing the game selects by its object: the one carrying its selectable part, if the
+		// game lets it be selected now.
+		private static void AddObject(List<Candidate> list, Component thing, string name) {
+			if (thing == null) return;
+			var selectable = thing.GetComponentInParent<SelectableComponent>() ?? thing.GetComponentInChildren<SelectableComponent>();
+			if (selectable == null || !selectable.enabled || !selectable.canBeSelected) return;
+			string id = "obj:" + selectable.gameObject.GetInstanceID();
+			foreach (var c in list) if (c.Id == id) return;
+			var target = selectable.gameObject;
+			list.Add(new Candidate {
+				Id = id,
+				Name = string.IsNullOrEmpty(name) ? SelectionNames.Of(target) : name,
+				Open = () => { if (target != null) Game?.inputManager?.SelectGameObject(target, shouldFocus: false); },
+			});
+		}
+	}
+}

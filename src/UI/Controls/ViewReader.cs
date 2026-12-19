@@ -187,6 +187,15 @@ namespace FarthestSight.UI.Controls {
 						return true;
 					}
 
+			// A part with a tooltip of its own and no control inside (an item icon and its count, a
+			// need's bar): one line, named by the tooltip where the part shows no words.
+			var provider = Find<GenericTooltipDataProvider>() ?? Find<ReroutedTooltipDataProvider>()?.provider;
+			if (provider != null && Find<CEToggle>() == null && !HoldsControl(t))
+				return TooltipRow(t, provider);
+
+			// A row of texts that make one sentence ("0 villager(s) are sick."): one line.
+			if (Find<HorizontalLayoutGroup>() != null && TextRow(t)) return true;
+
 			// The game's own toggle (a switch, a tab, one of several choices).
 			var ce = Find<CEToggle>();
 			if (ce != null) return Add(ce, () => ControlNodes.Toggle(ce));
@@ -220,6 +229,76 @@ namespace FarthestSight.UI.Controls {
 
 			var text = (Graphic)Find<TMP_Text>() ?? Find<Text>();
 			if (text != null && !_names.Contains(text)) _b.Text(text);
+			return false;
+		}
+
+		private bool TooltipRow(Transform t, GenericTooltipDataProvider provider) {
+			var row = t;
+			_b.Line(row, () => {
+				string shown = Spoken.Texts(row);
+				var (name, value) = Tooltips.TooltipSources.FirstRow(provider);
+				// A label with its value only in the tooltip ("Stocked Shelters:").
+				if (HasWords(shown)) {
+					string label = shown.TrimEnd();
+					return label.EndsWith(":") && value != null ? label + " " + value : shown;
+				}
+				// A number or nothing takes the tooltip's name; an icon alone, whatever its tooltip
+				// says first (a warning's reason).
+				string line = Spoken.Join(name, value, shown);
+				// A label whose value is a bar beside it says nothing alone ("Food:"): the row reads it.
+				return line != null && line.TrimEnd().EndsWith(":") ? null : line;
+			}).WithDetails(Tooltips.Details.OfControl(provider));
+			return true;
+		}
+
+		// Two or more shown texts side by side and nothing else that speaks: one line, in order,
+		// joined as they read on screen.
+		private bool TextRow(Transform t) {
+			if (HoldsControl(t)) return false;
+			UiText.Under(t, _rowTexts);
+			int shown = 0;
+			foreach (var text in _rowTexts) {
+				if (_names.Contains(text)) return false;
+				if (!GraphBuilderControls.Shown(text) || string.IsNullOrWhiteSpace(UiText.Of(text))) continue;
+				// Only a row's own texts, not a panel of rows: each text at most two levels down.
+				var up = text.transform;
+				for (int depth = 0; up != t; depth++, up = up.parent)
+					if (depth >= 2 || up == null) return false;
+				shown++;
+			}
+			if (shown < 2 || shown > 4) return false;
+			// A part with its own tooltip inside is read by its tooltip.
+			if (t.GetComponentsInChildren<GenericTooltipDataProvider>(false).Length > 0) return false;
+			var row = t;
+			_b.Line(row, () => {
+				UiText.Under(row, _rowTexts);
+				var parts = new List<string>();
+				foreach (var text in _rowTexts)
+					if (GraphBuilderControls.Shown(text)) {
+						string said = UiText.Of(text);
+						if (!string.IsNullOrWhiteSpace(said)) parts.Add(said.Trim());
+					}
+				return parts.Count == 0 ? null : string.Join(" ", parts);
+			});
+			return true;
+		}
+
+		private readonly List<Graphic> _rowTexts = new List<Graphic>();
+
+		// A real control under the part: a progress bar or a scrollbar is none.
+		private static bool HoldsControl(Transform t) {
+			foreach (var selectable in t.GetComponentsInChildren<Selectable>(false)) {
+				if (selectable is Scrollbar) continue;
+				if (selectable is Slider slider && !Movable(slider)) continue;
+				return true;
+			}
+			return t.GetComponentInChildren<CEToggle>(false) != null;
+		}
+
+		private static bool HasWords(string text) {
+			if (string.IsNullOrEmpty(text)) return false;
+			foreach (char c in text)
+				if (char.IsLetter(c)) return true;
 			return false;
 		}
 

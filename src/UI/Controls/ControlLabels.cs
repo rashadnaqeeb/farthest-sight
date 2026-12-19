@@ -80,6 +80,9 @@ namespace FarthestSight.UI.Controls {
 				row.GetComponentsInChildren(false, _selectables);
 				foreach (var other in _selectables)
 					if (!other.transform.IsChildOf(control.transform) && !(other is Scrollbar)) return null;
+				// The game's own toggles are controls too: a row of them is no label's row.
+				foreach (var other in row.GetComponentsInChildren<CEToggle>(false))
+					if (!other.transform.IsChildOf(control.transform) && !control.transform.IsChildOf(other.transform)) return null;
 				UiText.Under(row, _texts);
 				foreach (var text in _texts)
 					if (!text.transform.IsChildOf(control.transform)) return text;
@@ -107,8 +110,13 @@ namespace FarthestSight.UI.Controls {
 			if (!string.IsNullOrWhiteSpace(name)) return name;
 			// A tooltip with no heading, on a control with no text (an icon button): its one
 			// paragraph is what the control is ("Choose Random Map Seed").
-			if (TooltipReader.Read(control) is FarthestSight.UI.Tooltips.Renderers.PlainDetails text)
-				return TooltipReader.OneParagraph(text.Body);
+			if (TooltipReader.Read(control) is FarthestSight.UI.Tooltips.Renderers.PlainDetails text) {
+				string only = TooltipReader.OneParagraph(text.Body);
+				if (only != null) return only;
+				// A longer tooltip starts with the name of what the control is (a policy, a perk).
+				var (first, _) = FarthestSight.UI.Tooltips.TooltipSources.FirstRow(FarthestSight.UI.Tooltips.TooltipSources.Provider(control));
+				return first;
+			}
 			return null;
 		}
 

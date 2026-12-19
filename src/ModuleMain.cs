@@ -48,6 +48,7 @@ namespace FarthestSight {
 			Screens.Mod.ModRegistration.RegisterInput();
 			Map.MapRegistration.RegisterInput();
 			Events.EventsRegistration.RegisterInput();
+			Panels.PanelsRegistration.RegisterInput();
 
 			// 3. The settings tree, then load the saved values over the defaults.
 			CoreSettings.Register();
@@ -79,6 +80,7 @@ namespace FarthestSight {
 			Screens.Start.StartRegistration.RegisterScreens();
 			Map.MapRegistration.RegisterScreens();
 			Events.EventsRegistration.RegisterScreens();
+			Panels.PanelsRegistration.RegisterScreens();
 			Screens.Settlement.SettlementRegistration.RegisterScreens();
 			Screens.Mod.ModRegistration.RegisterScreens();
 			Main.Log.Log("ScreenManager: " + ScreenManager.Registered.Count + " screens, "

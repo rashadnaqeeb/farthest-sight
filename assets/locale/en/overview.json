@@ -1,0 +1,6 @@
+{
+	"_overview.profession.count": "A profession in the town overview: villagers assigned to it, of the places for it.",
+	"overview.profession.count": "{assigned} of {available}",
+	"_overview.profession.bedridden": "How many of a profession's workers are bedridden.",
+	"overview.profession.bedridden": "{count} bedridden"
+}

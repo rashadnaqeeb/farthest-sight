@@ -44,6 +44,36 @@ namespace FarthestSight.UI.Tooltips {
 			return null;
 		}
 
+		/// <summary>The first row of a provider's tooltip: its name, which is the name of what it
+		/// is over (an item, a need, a state) in the game's icon tooltips, and its value, if any.
+		/// Nulls when it has none.</summary>
+		public static (string name, string value) FirstRow(GenericTooltipDataProvider provider) {
+			if (provider == null) return (null, null);
+			provider.PreSendProviderToReceiver();
+			try {
+				var names = provider.toolTipRowKeyNames;
+				var values = provider.toolTipRowValues;
+				for (int i = 0; i < names.Count; i++) {
+					string name = names[i];
+					string value = i < values.Count ? values[i] : null;
+					if (string.IsNullOrWhiteSpace(name) && string.IsNullOrWhiteSpace(value)) continue;
+					return (Clean(name), Clean(value));
+				}
+				return (null, null);
+			} finally {
+				provider.PreHideToolTip();
+			}
+		}
+
+		// The row's first line: a long row is a name, then a paragraph about it.
+		private static string Clean(string text) {
+			if (string.IsNullOrWhiteSpace(text)) return null;
+			text = text.Trim();
+			int end = text.IndexOf('\n');
+			if (end > 0) text = text.Substring(0, end);
+			return TextUtil.StripRichText(text).Trim();
+		}
+
 		private static bool HoldsOtherControl(Transform level, Component control) {
 			foreach (var other in level.GetComponentsInChildren<Selectable>(false))
 				if (!other.transform.IsChildOf(control.transform) && !control.transform.IsChildOf(other.transform) && !(other is Scrollbar))

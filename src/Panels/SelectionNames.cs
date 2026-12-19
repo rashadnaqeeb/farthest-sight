@@ -1,0 +1,24 @@
+using FarthestSight.Game;
+using FarthestSight.Map;
+using UnityEngine;
+
+namespace FarthestSight.Panels {
+	/// <summary>The name the game shows for a thing that can be selected on the map.</summary>
+	internal static class SelectionNames {
+		internal static string Of(GameObject target) {
+			if (target == null) return null;
+			var villager = target.GetComponentInParent<Villager>();
+			if (villager != null) return villager.villagerName;
+			var building = target.GetComponentInParent<Building>();
+			if (building != null) return GameNames.Of(building) ?? building.displayName;
+			if (target.GetComponentInParent<Cropfield>() != null) return GameText.Get("BuildersData_DisplayName_CropField");
+			if (target.GetComponentInParent<Graveyard>() != null) return GameText.Get("BuildersData_DisplayName_Graveyard");
+			var den = target.GetComponentInParent<AnimalDen>();
+			if (den != null) return CellReadout.DenName(den);
+			var tree = target.GetComponentInParent<TreeResource>();
+			if (tree != null && !(tree is FruitTreeResource)) return GameNames.Of(tree.widgetBlackboard) ?? GameNames.OfTree(tree);
+			var board = target.GetComponentInParent<WidgetBlackboard>();
+			return GameNames.Of(board);
+		}
+	}
+}
