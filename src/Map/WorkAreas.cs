@@ -59,32 +59,69 @@ namespace FarthestSight.Map {
 			AnimalGroupDefinition.AnimalType.Wolf, AnimalGroupDefinition.AnimalType.Bear,
 		};
 
-		// As the hunting panel (HuntingPlacementHUDUI): deer by the herds of the spawn areas in
-		// range, the rest by the animals in range; the trap by days between catches.
+		// As the hunting panel (HuntingPlacementHUDUI): each animal graded by the arrow the panel
+		// shows for it, the deer by the herds of the spawn areas in range, the rest by the animals in
+		// range; then the trap, graded by how often it would catch something.
 		private static string Hunting(HunterBuilding hunter, Vector3 centre, Vector2 at, float radius) {
 			var animals = Game.animalManager;
 			if (animals == null) return null;
 			var parts = new List<string>();
 			foreach (var type in Animals) {
-				int count = 0;
-				if (type == AnimalGroupDefinition.AnimalType.Deer) {
-					var spot = new Vector3(at.x, centre.y, at.y);
-					foreach (var area in animals.GetAllAnimalSpawnAreasInRange(spot, radius, onlyThoseWithAnimals: true))
-						if (area != null && area.animalGroup != null && area.animalGroup.animalType == type) count += area.GetAnimalCount();
-				} else {
-					count = animals.GetNumAnimalsInRadius(type, at, radius, checkEachAnimal: false);
-				}
-				if (count <= 0) continue;
+				var mark = type == AnimalGroupDefinition.AnimalType.Deer ? DeerMark(animals, centre, at, radius)
+					: animals.GetAnimalResourceBreakpointByCount(type, animals.GetNumAnimalsInRadius(type, at, radius, checkEachAnimal: false));
+				int level = Grade(mark.spriteToUse);
+				if (level <= 0) continue; // the lowest arrow: none in range
 				string name = type == AnimalGroupDefinition.AnimalType.Deer
 					? FarthestSight.Game.GameText.Get("AnimalDisplayName_Deer")
 					: FarthestSight.Game.GameText.Get("ResourceInfo_Title_" + type);
-				parts.Add(Loc.T("map.place.value", new { label = name, value = count }));
+				parts.Add(Loc.T("map.place.value", new { label = name, value = Loc.T("map.workarea.grade." + level) }));
 			}
 			if (parts.Count == 0) parts.Add(Loc.T("map.workarea.no_game"));
-			int days = animals.CalculateTrappingCarcassSpawnIntervalInDays(at, radius, null, hunter.gameObject.scene.IsValid() ? hunter : null);
-			if (days > 0)
-				parts.Add(Localization.Plurals.Text("map.workarea.trap", days, new { name = FarthestSight.Game.GameText.Get("ResourceInfo_Title_AnimalTrap"), count = days }));
+			var traps = animals.trappingSettings.trapChevronDefs; // a struct of the game's
+			if (traps != null && traps.Count > 0) {
+				int days = animals.CalculateTrappingCarcassSpawnIntervalInDays(at, radius, null, hunter.gameObject.scene.IsValid() ? hunter : null);
+				Sprite sprite = null;
+				for (int i = 0; i < traps.Count; i++)
+					if (i == traps.Count - 1 || days <= traps[i].breakpoint) { sprite = traps[i].spriteToUse; break; }
+				int level = Grade(sprite);
+				if (level >= 0)
+					parts.Add(Loc.T("map.place.value", new { label = FarthestSight.Game.GameText.Get("ResourceInfo_Title_AnimalTrap"), value = Loc.T("map.workarea.grade." + level) }));
+			}
 			return Spoken.Join(parts);
+		}
+
+		// The deer's arrow, worked out as the panel does: a step for any herd, and more for each
+		// herd's size against the game's breakpoints for deer.
+		private static AnimalManager.ResourceBreakpoint DeerMark(AnimalManager animals, Vector3 centre, Vector2 at, float radius) {
+			var type = AnimalGroupDefinition.AnimalType.Deer;
+			int step = 0;
+			var widgets = Game.assetMapManager != null && Game.assetMapManager.uiAssetMap != null ? Game.assetMapManager.uiAssetMap.widgetMap : null;
+			int[] breaks = widgets != null ? widgets.GetResourceChevronBreakpoints("deer") : null;
+			var spot = new Vector3(at.x, centre.y, at.y);
+			foreach (var area in animals.GetAllAnimalSpawnAreasInRange(spot, radius, onlyThoseWithAnimals: true)) {
+				if (area == null || area.animalGroup == null || area.animalGroup.animalType != type) continue;
+				if (step == 0) step++;
+				int count = area.GetAnimalCount();
+				if (count == 0 || breaks == null) continue;
+				int j = 0;
+				while (j < breaks.Length && count >= breaks[j]) j++;
+				step += j;
+			}
+			int most = animals.GetBreakpointCount(type);
+			return animals.GetAnimalResourceBreakpoint(type, Mathf.Clamp(step, 0, Mathf.Max(0, most - 1)));
+		}
+
+		// The panel's arrows, by their pictures (the desirability arrows): two down, one down, one
+		// up, two up, three up, as grades 0 to 4. -1 for a picture not known.
+		private static int Grade(Sprite arrow) {
+			switch (arrow != null ? arrow.name : null) {
+				case "DesirabilityDown02": return 0;
+				case "DesirabilityDown01": return 1;
+				case "DesirabilityUp01": return 2;
+				case "DesirabilityUp02": return 3;
+				case "DesirabilityUp03": return 4;
+				default: return -1;
+			}
 		}
 
 		// As the forager's panel (ForagingManager.DisplayForagingData): each kind of forage graded
@@ -100,7 +137,7 @@ namespace FarthestSight.Map {
 				float sum = item.Value.replenishRateSum;
 				int level = sum < foraging.replenishmentCutoff_Low ? 0 : sum < foraging.replenishmentCutoff_Mid ? 1 : sum < foraging.replenishmentCutoff_High ? 2 : 3;
 				if (level == 0) continue;
-				parts.Add(Loc.T("map.place.value", new { label = FarthestSight.Game.GameText.Get(item.Key) ?? item.Key, value = Loc.T("map.workarea.level." + level) }));
+				parts.Add(Loc.T("map.place.value", new { label = FarthestSight.Game.GameText.Get(item.Key) ?? item.Key, value = Loc.T("map.workarea.grade." + level) }));
 			}
 			if (parts.Count == 0) parts.Add(Loc.T("map.workarea.no_forage"));
 			float developed = total > 0 ? decline / total * 100f : 0f;

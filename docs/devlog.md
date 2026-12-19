@@ -249,9 +249,9 @@ Decided or found while building step 6:
 
 How work areas are built (step 7):
 
-- Borders, as the Civilization V mod announces territory: when the cursor steps into a work area it was not in, the readout begins with "Hunter Cabin work area", once. Stepping out of the last one says "left Hunter Cabin work area", once. Moving about inside, or from one area into another that overlaps it, says nothing more. The circles are the game's (`resourceManager.workAreasRO`), tested flat as the game draws them. The cursor keeps only which areas held its last cell (`WorkAreaBorders`); Ctrl+arrow does not stop at borders.
+- Borders, as the Civilization V mod announces territory: when the cursor steps into a work area it was not in, the readout begins with "Hunter Cabin work area", once. Stepping out of the last one says "unworked", once. Moving about inside, or from one area into another that overlaps it, says nothing more. The circles are the game's (`resourceManager.workAreasRO`), tested flat as the game draws them. The cursor keeps only which areas held its last cell (`WorkAreaBorders`); Ctrl+arrow does not stop at borders.
 - Placing a work-area building (hunter, forager, work camp, fishing shack and dock, market, rat catcher, arborist) says the area's radius when placing starts ("work area radius 20 cells"), and each spot then says what the area would hold.
-- What an area holds is read from the same game calls its panel makes, since several panels show amounts only as icons. A hunter: the deer, boar, wolves and bears in range by count ("no game" for none), and how often a trap would catch something ("Animal Trap every 38 days"). A forager: each kind of forage the panel grades low, medium or high (the game's words from its settings), then "Developed Land 2%". A work camp and a fishing shack: their panels' own lines ("Forestry Survey, Fertility 88%").
+- What an area holds is read from the same game calls its panel makes, since several panels show amounts only as icons. A hunter: the deer, boar, wolves and bears in range, each by the arrow the panel shows for it ("no game" for none), and the trap by its arrow ("Deer High, Animal Trap Low"). A forager: each kind of forage the panel grades low, medium or high, then "Developed Land 2%". The panels' arrows are the game's desirability arrows; they are said as Very Low, Low, Medium, High and Very High, the game's settings words (Very Low is the mod's). A work camp and a fishing shack: their panels' own lines ("Forestry Survey, Fertility 88%").
 - Moving a work area (the game's `Input_MoveWorkArea`) is followed by `WorkAreaMode`: the area's middle follows the cursor's cell, each move reads what it would hold there, Space or Enter set it with the game's click ("work area moved"), Escape is the game's, which puts it back ("work area unchanged"). The area being moved has no border of its own while it follows the cursor.
 
 Decided or found while building step 7:
@@ -289,7 +289,8 @@ How the big cursor and the tones are built (step 9):
 Decided or found while building step 9:
 
 - The height tone follows the change from the last cell, as in the Songs of Conquest mod, which moved from absolute height tones to glides. The number-row height key still says the height itself.
-- No size reset key: Shift+Down walks it back down.
+- Ctrl+Shift+Down goes straight back to one cell, as in VisionNotIncluded.
+- Decided with the owner after phase 4: grades, not counts, for a hunter's animals, as for forage; "unworked" on leaving the last work area; deep water keeps its footstep as its warning; the height tone stays a glide on change; Tab into a box tool's window is right. The tools should follow VisionNotIncluded's extensive tool design wherever it fits.
 - Not checked by ear: the rig has no audio device. What played was read back from the mod (the glide's steps, the buzz, the thud's footstep name).
 
 ### Phase 5: the game's screens
@@ -355,3 +356,4 @@ Raids and their direction, towers, walls and the bell, then unit control: select
 - Step 7 done: work area borders, the radius and contents while placing, and moving a work area. Checked on the rig: crossing a hunter's border both ways, a forager and a work camp placed with their contents, a hunter's area moved and set where aimed, a forager's moved and put back with Escape.
 - Step 8 done: harvest, clear and manage with grid boxes, the tools' windows on Tab, marks in the readout, and the flatten tool. Checked on the rig: 7 trees marked in a 7 by 7 box and one unmarked with Shift+Space, a tree selected and cleared, the fence selected for managing with Salvage refused at its confirmation, a flatten area placed.
 - Step 9 done, and with it phase 4: the big cursor and its summary, the height glide, the thud on unwalkable land and the buzz on steep ground. Checked on the rig: sizes up and down, a 5 by 5 square stepped and summarised, a 21 by 21 summary timed, glides up and down a hillside, the buzz on a steep cell before the glide, a 3 by 3 square marked for harvest in one press.
+- After the owner's answers on phase 4: hunter grades by the panel's arrows, "unworked" on leaving work areas, Ctrl+Shift+Down for a one-cell cursor. Checked on the rig.
