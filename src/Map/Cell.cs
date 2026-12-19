@@ -100,17 +100,70 @@ namespace FarthestSight.Map {
 			}
 		}
 
+		// ---- fields and graveyards ----
+
+		private bool _areasRead;
+		private Cropfield _field;
+		private Graveyard _graveyard;
+
+		/// <summary>The crop field the cell is in, or null. Fields are not on the pathing grid: each
+		/// keeps its rectangles as bounds.</summary>
+		public Cropfield Field { get { Areas(); return _field; } }
+
+		/// <summary>The graveyard the cell is in, or null.</summary>
+		public Graveyard Graveyard { get { Areas(); return _graveyard; } }
+
+		private void Areas() {
+			if (_areasRead) return;
+			_areasRead = true;
+			var resources = FarthestSight.Game.FfState.Manager?.resourceManager;
+			if (resources == null) return;
+			foreach (var field in resources.cropFieldsRO) {
+				if (field == null || field.boundsList == null) continue;
+				foreach (var bounds in field.boundsList)
+					if (Inside(bounds)) { _field = field; break; }
+				if (_field != null) break;
+			}
+			foreach (var graveyard in resources.graveyardsRO)
+				if (graveyard != null && graveyard.gridCollider != null && Inside(graveyard.gridCollider.bounds)) { _graveyard = graveyard; break; }
+		}
+
+		private List<Herd> _pastures;
+
+		/// <summary>The herds whose grazing area takes in the cell. Pastures may overlap, and lie
+		/// over fields and trees alike.</summary>
+		public List<Herd> Pastures {
+			get {
+				if (_pastures != null) return _pastures;
+				_pastures = new List<Herd>();
+				var animals = FarthestSight.Game.FfState.Manager?.animalManager;
+				if (animals == null) return _pastures;
+				foreach (var herd in animals.herds)
+					if (herd != null && herd.homeBuilding != null && herd.activeGrazingArea != null && Inside(herd.grazingBounds))
+						_pastures.Add(herd);
+				return _pastures;
+			}
+		}
+
+		private bool Inside(Bounds bounds) =>
+			Center.x > bounds.min.x && Center.x < bounds.max.x && Center.z > bounds.min.z && Center.z < bounds.max.z;
+
 		// ---- the tree grid ----
 
 		private bool _treeRead;
 		private TreeResource _tree;
 
 		/// <summary>The tree on the cell, as its species' prefab (the live tree is a terrain
-		/// instance with no object of its own until it is cut). Null for none.</summary>
+		/// instance with no object of its own until it is cut), or a planted fruit tree, which is
+		/// an object of its own two cells square. Null for none.</summary>
 		public TreeResource Tree {
 			get {
 				if (_treeRead) return _tree;
 				_treeRead = true;
+				var fruit = Game?.resourceManager?.fruitTreeResourceInstancesRO;
+				if (fruit != null)
+					foreach (var planted in fruit)
+						if (planted != null && planted.gridCollider != null && Inside(planted.gridCollider.bounds)) return _tree = planted;
 				var data = TerrainData;
 				if (data == null) return null;
 				float step = data.WorldSize / data.TreeGridSize;

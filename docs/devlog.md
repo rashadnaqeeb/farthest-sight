@@ -144,7 +144,7 @@ The build order, agreed 2026-12-19:
 - [x] 3. The scanner and bookmarks.
 - [x] 4. Building placement: rotation, the reasons a spot is refused, the door.
 - [x] 5. Roads, walls and gates.
-- [ ] 6. Fields, graveyards, pastures and orchards.
+- [x] 6. Fields, graveyards, pastures and orchards.
 - [ ] 7. Work areas, with the border-style announcements.
 - [ ] 8. The box tools: mark to gather, clear an area, manage walls.
 - [ ] 9. The big cursor, the height tone and the warning tones.
@@ -205,7 +205,7 @@ How building placement is built (step 4):
 - The game's build menu (`UIBuildingWindow`, B on the map, which the map lets through to the game) is a screen. Its categories are groups that open and close through the game's own category buttons, so opening one closes the other, as in the game. A building is a button: its name, why it is locked in the tooltip's words ("Requires: Saw Pit, Storehouse", or the limit for its kind), and its cost ("Cost: 40 Work, 50 Wood Planks, 15 Stone"). Space reads the game's description. Enter presses the game's button: the window closes and placing starts on the map.
 - The build menu's buttons act only if Unity says the left mouse button went down that frame. While the mod presses any control (`Press.Pressing`), `GamePointer` answers that button as down.
 - Placing a building reads the building, its size, its doors, then the spot. A door is its side and the cell in front of it, where a road should reach ("door north at 2, 3"), read from the arrows the game puts on its ghost; buildings without arrows (the market) say none. R reads the size and doors again as turned.
-- While placing a well the readout leads with groundwater; a home, with desirability.
+- The values the game's placement panel shows follow the refusal, each by the panel's own title: desirability for a home, groundwater for a well, fodder for a barn, a fruit tree's lifespan, fertility for a field (step 6).
 - Space or Enter on a good spot says "Shelter placed"; on a refused one, the game's reason. Escape says "Shelter cancelled".
 - Every game action goes through the game's own path, so its sounds come along: the placing click and rotation are the game's input signals (its placed and refused sounds hang off the events those raise), the build menu and its categories are pressed, speed uses the same call as the game's speed keys.
 - Also read now: the game-over window (its line, the settlement's stats and its three buttons). A window that ignores its parents' fading (`CanvasGroup.ignoreParentGroups`) is no longer taken for hidden when the HUD under it is faded out.
@@ -219,7 +219,7 @@ Decided or found while building step 4:
 
 How roads, walls and gates are built (step 5):
 
-- Every kind of placing the game does is followed by its own map mode (`FollowingMode`): a building (`PlacementMode`), a run of road, wall or bridge (`SegmentMode`, over `Input_PlaceSegments`). Placing kinds the map does not follow yet (fields, pastures) are left to the game.
+- Every kind of placing the game does is followed by its own map mode (`FollowingMode`): a building (`PlacementMode`), a run of road, wall or bridge (`SegmentMode`, over `Input_PlaceSegments`). Placing kinds the map does not follow yet (flattening the ground) are left to the game.
 - A run is two presses of Space: "start set", then the run is laid ("Dirt Road placed"). While a start is set, the readout leads with the run's length in cells and the game's refusal ("1 cell, Under Minimum Size"). Enter lays and stops. Escape with a start set clears it ("start cleared"); otherwise it stops placing.
 - Roads go on from where they ended, as the game's do; walls and bridges start afresh. The road's curve is the game's own. The game runs a wall in one of the eight compass directions from its start, so a run to a cell off those lines ends on the nearest one.
 - Gates are buildings. The game puts a gate on the wall nearest the mouse, so a gate's readout waits for a frame after each move rather than for its ghost to stand on the aimed cell.
@@ -232,6 +232,20 @@ Decided or found while building step 5:
 - The build menu's type-ahead cannot find a building inside a closed category: the game hides a closed category's buildings.
 - Roads are not in the scanner's buildings: the game keeps them apart from its buildings list.
 - The rig's settlement dies if left running between tests; it is kept paused.
+
+How fields, graveyards, pastures and orchards are built (step 6):
+
+- Crop fields and graveyards are the game's resizable placing (`Input_PlaceResizeable`), followed by `AreaMode`. Space sets the first corner ("corner set"), then the cursor drags the far corner and the readout leads with the size ("6 by 5"), the game's refusal with the limit ("Under Minimum Size, at least 5 by 5"), then the panel's values. Space again places it ("Crop Field placed"); the game stays in placing for another. Enter places and stops. Escape with a corner set clears it ("corner cleared"); otherwise it stops.
+- A field's fertility is on the game's fertility panel, not its sliders: "Fertility 53%, Workers 2, Yield 115 to 368" while dragging, the fertility alone before the first corner. A refused field's yield, which the game shows as a dash, is not said.
+- A pasture is a herd's grazing area, set from its barn (`Input_PlaceGrazingArea`, followed by `GrazingMode`): a fixed square, 15 by 15 for cattle, held by its south-west corner like a building. Space or Enter sets it ("grazing area set") and the game stops placing.
+- Orchards are the game's building placing with a square of trees at once (the arborist's 1 to 3 trees a side). The size said is the whole square's, each tree being 2 by 2.
+- On the map: a crop field or graveyard names itself on its cells and drops the ground word; Ctrl+arrow stops at its edges. A pasture is said as "Barn grazing area" before what lies in it, ground and trees included. A planted fruit tree is read as a tree by its own name ("Apple Tree"); Ctrl+arrow tells an orchard from a forest.
+
+Decided or found while building step 6:
+
+- Fields and graveyards are not grid occupants: a cell asks the game's lists (`cropFieldsRO` with their bounds, `graveyardsRO` with their grid colliders). Pastures come from the herds (`animalManager.herds`, `grazingBounds`); fruit trees from `fruitTreeResourceInstancesRO`, two cells square by their grid collider.
+- The first corner's press is judged by whether the game started a rectangle, not by the ghost's validity, which says "Under Minimum Size" before any corner exists.
+- The barn's "Set Grazing Area" and the arborist's tree count are in their buildings' windows, which come in phase 5. Checked on the rig by starting both from the dev console.
 
 ### Phase 5: the game's screens
 
@@ -290,6 +304,6 @@ Raids and their direction, towers, walls and the bell, then unit control: select
 - Step 2 done: placing the first town centre, the game's message box and its menu. Checked on the rig on a new settlement: moving, skips and rotation read the spot's refusal ("Slope Too Steep") and values, Space on a refused spot says why, Space on a good one brings the confirmation, No returns to placing, Escape opens the menu and walks back out of its settings, Yes places the build site.
 - The dev client's `game` command now shows the game's whole input state stack.
 - Step 3 done: the scanner with its eight categories, bookmarks, and the game's tutorial messages. Checked on the rig: every key of the scanner, search, bookmarks set, jump and the way. The rig's settlement then died before its town centre was built; the next step starts a fresh one.
-\n
 - Step 4 done: the build menu, doors, the values that lead while placing, placed and cancelled, and the game-over window. Checked on the rig: categories open and close, a locked building says why, Enter starts placing, doors turn with R, a shelter is placed and a second one on the same spot is refused, Escape cancels.
 - Step 5 done: roads, fences and walls, gates, and roads in the readout. Checked on the rig: a road laid and chained, a fence run with its length and refusals, a gate set on the fence, and the road read along its cells.
+- Step 6 done: crop fields, graveyards, pastures and orchards, and all four read on the map. Checked on the rig: a graveyard and crop fields dragged, refused under the minimum and placed, with fertility, workers and yield; a barn's 15 by 15 grazing area set where aimed; a square of 16 apple trees placed where aimed and read along its cells.

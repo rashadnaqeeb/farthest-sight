@@ -172,12 +172,13 @@ namespace FarthestSight.Map {
 				machine.PushGlobalSignal(new Mouse0PressedSignal());
 				machine.PushGlobalSignal(new Mouse0ReleasedSignal());
 			});
-			if (!valid) {
-				Tts.Speak(Refusal(), interrupt: true);
+			if (!started) {
+				// Judged by what the game did: a start it took is set.
+				Tts.Speak(Started || _state.isPlacing ? Loc.T("map.segment.start") : Refusal(), interrupt: true);
 				return;
 			}
-			if (!started) {
-				Tts.Speak(Loc.T("map.segment.start"), interrupt: true);
+			if (!valid) {
+				Tts.Speak(Refusal(), interrupt: true);
 				return;
 			}
 			_placed = true;

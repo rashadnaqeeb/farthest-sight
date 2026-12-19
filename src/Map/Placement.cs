@@ -60,6 +60,9 @@ namespace FarthestSight.Map {
 			switch (state) {
 				case Input_PlaceBuilding building: return new PlacementMode(building);
 				case Input_PlaceSegments segments: return new SegmentMode(segments);
+				case Input_FlattenArea _: return null; // the box tools, step 8
+				case Input_PlaceResizeable area: return new AreaMode(area);
+				case Input_PlaceGrazingArea grazing: return new GrazingMode(grazing);
 				default: return null;
 			}
 		}
@@ -74,6 +77,8 @@ namespace FarthestSight.Map {
 				switch (SettlementMap.Modes.Current) {
 					case PlacementMode building: return building.Facts();
 					case SegmentMode run: return run.Facts();
+					case AreaMode area: return area.Facts();
+					case GrazingMode grazing: return grazing.Facts();
 					default: return null;
 				}
 			}, PieceVisibility.Both, transient: true);
@@ -244,6 +249,8 @@ namespace FarthestSight.Map {
 		private Vector2Int Footprint() {
 			var ghost = Ghost;
 			Vector2 size = ghost != null ? ghost.gridSize : (Data != null ? Data.gridSize : Vector2.one);
+			// An orchard places a square of trees at once: the ghost is one tree, its grid that many.
+			if (ghost != null && ghost.multiplacementCount > 1) size *= ghost.multiplacementCount;
 			int w = Mathf.Max(1, Mathf.CeilToInt(size.x)), d = Mathf.Max(1, Mathf.CeilToInt(size.y));
 			if (ghost != null) {
 				float y = MiscUtilities.SnapAngleToClosest(ghost.transform.eulerAngles.y, 90f);
@@ -328,8 +335,8 @@ namespace FarthestSight.Map {
 		}
 
 		/// <summary>What the cursor's readout says first while placing: why the spot is refused, a
-		/// raider camp warning, then the values the building cares about at the cursor (all four
-		/// for the town centre, groundwater for a well, desirability for a home).</summary>
+		/// raider camp warning, then the values the building cares about: all four at the cursor
+		/// for the town centre, otherwise what the game's placement panel shows.</summary>
 		internal string Facts() {
 			var parts = new List<string>();
 			var ghost = Ghost;
@@ -343,14 +350,61 @@ namespace FarthestSight.Map {
 				parts.Add(CellValues.GroundwaterText(cell));
 				parts.Add(CellValues.DesirabilityText(cell));
 				parts.Add(CellValues.HeightText(cell));
-			} else if (cell != null) {
-				// The value the building cares about: water for a well, desirability for a home.
-				var prefab = _state.chosenPrefab != null ? _state.chosenPrefab.PREFAB() : null;
-				var building = prefab != null ? prefab.GetComponent<Building>() : null;
-				if (building is Well) parts.Add(CellValues.GroundwaterText(cell));
-				else if (building is Residence) parts.Add(CellValues.DesirabilityText(cell));
+			} else if (ghost != null) {
+				// The values the game's placement panel shows for this building and spot.
+				parts.Add(PanelValues(ghost));
 			}
 			return Spoken.Join(parts);
+		}
+
+		/// <summary>The values the game's placement panel shows over a ghost, each by its own
+		/// title: desirability for a home, fertility for a field, groundwater for a well, fodder for
+		/// a pasture, a fruit tree's lifespan.</summary>
+		internal static string PanelValues(Placeable ghost) {
+			var hud = ghost != null ? ghost.placeableHUDUI : null;
+			if (hud == null) return null;
+			var parts = new List<string>();
+			foreach (var slider in new[] { hud.sliderStrategicPlanning, hud.sliderFertility, hud.sliderWater, hud.sliderFodder, hud.sliderFruitTreeLifespan, hud.sliderHoney }) {
+				if (slider == null || slider.sliderComponent == null || !slider.sliderComponent.gameObject.activeInHierarchy) continue;
+				string value = UiText.Of(slider.valueLabel);
+				if (string.IsNullOrWhiteSpace(value)) continue;
+				string title = UiText.Of(slider.titleLabel);
+				title = title != null ? title.Trim().TrimEnd(':') : null;
+				parts.Add(string.IsNullOrEmpty(title) ? value : Loc.T("map.place.value", new { label = title, value }));
+			}
+			parts.Add(FertilityPanel(hud));
+			return Spoken.Join(parts);
+		}
+
+		private static readonly HarmonyLib.AccessTools.FieldRef<PlaceableHUDUI, FertilityHUDUI> FertilityHud =
+			HarmonyLib.AccessTools.FieldRefAccess<PlaceableHUDUI, FertilityHUDUI>("fertilityHUDUI");
+		private static readonly HarmonyLib.AccessTools.FieldRef<HeatmapHUDUI, TMPro.TextMeshProUGUI> HeatTitle =
+			HarmonyLib.AccessTools.FieldRefAccess<HeatmapHUDUI, TMPro.TextMeshProUGUI>("titleText1");
+		private static readonly string[] FertilityLines = { "numWorkersText", "yieldText" };
+
+		// Fields and orchards show fertility on a panel of its own, not on the sliders: its title
+		// line ("Fertility: 45%"), then, for a field, the workers and the yield.
+		private static string FertilityPanel(PlaceableHUDUI hud) {
+			var panel = FertilityHud(hud);
+			if (panel == null || !panel.gameObject.activeInHierarchy) return null;
+			var parts = new List<string> { Colon(UiText.Of(HeatTitle(panel))) };
+			foreach (var name in FertilityLines) {
+				var text = HarmonyLib.Traverse.Create(panel).Field(name).GetValue<TMPro.TextMeshProUGUI>();
+				if (text != null && text.gameObject.activeInHierarchy) parts.Add(Colon(UiText.Of(text)));
+			}
+			return Spoken.Join(parts);
+		}
+
+		// "Workers: 3" spoken as "Workers 3".
+		private static string Colon(string text) {
+			if (string.IsNullOrWhiteSpace(text)) return null;
+			int at = text.IndexOf(':');
+			if (at <= 0) return text.Trim();
+			string label = text.Substring(0, at).Trim(), value = text.Substring(at + 1).Trim();
+			if (value == "-") return null; // the game's dash for no value, as a refused field's yield
+			var range = System.Text.RegularExpressions.Regex.Match(value, @"^(\d+)\s*-\s*(\d+)$");
+			if (range.Success) value = Loc.T("map.place.range", new { min = range.Groups[1].Value, max = range.Groups[2].Value });
+			return value.Length == 0 ? label : Loc.T("map.place.value", new { label, value });
 		}
 
 		// Why the spot is refused, in the game's words from its placement panel, one reason after

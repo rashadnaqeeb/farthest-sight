@@ -21,6 +21,8 @@ namespace FarthestSight.Map {
 			public const int Building = 100;
 			public const int Road = 105;
 			public const int Site = 110;
+			public const int Area = 115;
+			public const int Pasture = 118;
 			public const int Den = 120;
 			public const int Tree = 200;
 			public const int Things = 300;
@@ -53,10 +55,13 @@ namespace FarthestSight.Map {
 			Add("building", Order.Building, BuildingText, kind: BuildingKind);
 			Add("road", Order.Road, c => RoadName(c.Road), kind: c => c.Road != null ? "road:" + c.Road.typeTag : null);
 			Add("site", Order.Site, SiteText);
+			Add("area", Order.Area, AreaText, kind: AreaKind);
+			Add("pasture", Order.Pasture, PastureText, kind: PastureKind);
 			Add("den", Order.Den, c => DenName(c.Den));
-			Add("tree", Order.Tree, c => GameNames.OfTree(c.Tree), kind: c => c.Tree != null ? "tree" : null);
+			Add("tree", Order.Tree, c => GameNames.OfTree(c.Tree), kind: c => c.Tree == null ? null : c.Tree is FruitTreeResource ? "orchard" : "tree");
 			Add("things", Order.Things, ThingsText, kind: ThingsKind);
-			Add("ground", Order.Ground, GroundText, kind: c => c.Ground.ToString());
+			// Ground under a building, road or field is not said, and is no change for a skip.
+			Add("ground", Order.Ground, GroundText, kind: c => GroundText(c) != null ? c.Ground.ToString() : null);
 			Add("units", Order.Units, UnitsText, transient: true);
 			Add("coordinates", Order.Coordinates, c => MapSettings.Coordinates ? MapGrid.Coordinates(c.Position) : null,
 				PieceVisibility.Both, transient: true);
@@ -93,6 +98,39 @@ namespace FarthestSight.Map {
 						if (name != null) return name;
 					}
 			return GameText.Get("BuildersData_DisplayName_DirtSplineRoad");
+		}
+
+		private static string AreaText(Cell cell) {
+			if (cell.Field != null) return GameText.Get("BuildersData_DisplayName_CropField");
+			if (cell.Graveyard != null) return GameText.Get("BuildersData_DisplayName_Graveyard");
+			return null;
+		}
+
+		// One field or graveyard across its cells; another beside it is a change.
+		private static string AreaKind(Cell cell) {
+			if (cell.Field != null) return "field:" + cell.Field.GetInstanceID();
+			if (cell.Graveyard != null) return "graveyard:" + cell.Graveyard.GetInstanceID();
+			return null;
+		}
+
+		private static string PastureText(Cell cell) {
+			var herds = cell.Pastures;
+			if (herds.Count == 0) return null;
+			var names = new List<string>(herds.Count);
+			foreach (var herd in herds) {
+				string building = GameNames.Of(herd.homeBuilding) ?? herd.homeBuilding.displayName;
+				string name = Loc.T("map.cell.pasture", new { building });
+				if (!names.Contains(name)) names.Add(name);
+			}
+			return string.Join(", ", names);
+		}
+
+		private static string PastureKind(Cell cell) {
+			var herds = cell.Pastures;
+			if (herds.Count == 0) return null;
+			var ids = new List<string>(herds.Count);
+			foreach (var herd in herds) ids.Add(herd.homeBuilding.GetInstanceID().ToString());
+			return "pasture:" + string.Join(",", ids);
 		}
 
 		private static string SiteText(Cell cell) {
@@ -150,7 +188,8 @@ namespace FarthestSight.Map {
 				case Ground.ShallowWater: return Loc.T("map.ground.shallow");
 				case Ground.River: return Loc.T("map.ground.river");
 			}
-			if (cell.Buildings.Count > 0 || cell.Road != null || cell.Sites.Count > 0 || cell.Den != null || cell.Tree != null || cell.Things.Count > 0)
+			if (cell.Buildings.Count > 0 || cell.Road != null || cell.Field != null || cell.Graveyard != null || cell.Sites.Count > 0
+				|| cell.Den != null || cell.Tree != null || cell.Things.Count > 0)
 				return null;
 			return GroundWord(cell.Ground);
 		}
