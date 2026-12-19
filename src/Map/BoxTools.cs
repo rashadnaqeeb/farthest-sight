@@ -117,6 +117,12 @@ namespace FarthestSight.Map {
 
 		private void Press(bool remove) {
 			var here = SettlementMap.Cursor.Position;
+			int radius = SettlementMap.Cursor.Radius;
+			if (radius > 0) {
+				// The big cursor's square is the box: one press selects it.
+				_corner = here - new Vector2Int(radius, radius);
+				here += new Vector2Int(radius, radius);
+			}
 			if (_corner == null) {
 				_corner = here;
 				Tts.Speak(Loc.T("map.area.corner"), interrupt: true);

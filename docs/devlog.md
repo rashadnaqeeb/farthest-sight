@@ -147,7 +147,7 @@ The build order, agreed 2026-12-19:
 - [x] 6. Fields, graveyards, pastures and orchards.
 - [x] 7. Work areas, with the border-style announcements.
 - [x] 8. The box tools: mark to gather, clear an area, manage walls.
-- [ ] 9. The big cursor, the height tone and the warning tones.
+- [x] 9. The big cursor, the height tone and the warning tones.
 
 How the map core is built (`src/Map`), from the Against the Storm mod's map core:
 
@@ -277,6 +277,21 @@ Decided or found while building step 8:
 - The game marks trees in the way of a placed orchard for clearing on its own.
 - Not checked: upgrade and rebuild in manage (the rig's fence cannot be upgraded), and a flatten site on the map (free building finishes it at once on the rig).
 
+How the big cursor and the tones are built (step 9):
+
+- The big cursor is VisionNotIncluded's: Shift+Up and Shift+Down make it 1, 3, 5, 9 or 21 cells across ("5 by 5"); at either end the key does nothing. It stays centred on the cursor's cell and the arrows move it a whole square, stopping with its square at the map's edge. Skips, the scanner and bookmarks still land on a cell, then read the square.
+- The square is read as a summary: how much is unexplored, then of the explored cells the buildings, build sites, fields, graveyards, pastures and dens (each counted once, most first: "1 Town Center, 2 Crop Field"), the trees ("30 trees"), the things by name ("3 Rock"), the ground and water by share ("soil 100%"), the villagers and the animals, then the coordinates. A 21 by 21 square takes about 24 ms.
+- With a box tool on, Space selects the big cursor's square at once. Placing a building, a road or a field, and moving a work area, use one cell whatever the size.
+- The height tone is the Songs of Conquest mod's glide, made in code: a step to higher ground glides up from C5, to lower ground down, a semitone a metre, at most an octave, 250 ms. Level ground and jumps play nothing.
+- Warnings: land no one can walk on plays the thud (the Against the Storm mod's "big thud", already the map edge's sound) in place of its footstep. Ground too steep for the game's grid things (its own test, `PlacementValidityHelper`) plays a short low buzz after the footstep, made in code. Deep water keeps its own footstep, apart from shallow water's, as in the Against the Storm mod.
+- The tones come a tenth of a second after the footstep; on steep ground the glide waits for the buzz. Each has a setting, on by default ("Height tone", "Warning sounds"); the footsteps' volume is theirs.
+
+Decided or found while building step 9:
+
+- The height tone follows the change from the last cell, as in the Songs of Conquest mod, which moved from absolute height tones to glides. The number-row height key still says the height itself.
+- No size reset key: Shift+Down walks it back down.
+- Not checked by ear: the rig has no audio device. What played was read back from the mod (the glide's steps, the buzz, the thud's footstep name).
+
 ### Phase 5: the game's screens
 
 The HUD, building panels, the town overview, villagers, trade, knowledge, notifications and events, tooltips, items.
@@ -339,3 +354,4 @@ Raids and their direction, towers, walls and the bell, then unit control: select
 - Step 6 done: crop fields, graveyards, pastures and orchards, and all four read on the map. Checked on the rig: a graveyard and crop fields dragged, refused under the minimum and placed, with fertility, workers and yield; a barn's 15 by 15 grazing area set where aimed; a square of 16 apple trees placed where aimed and read along its cells.
 - Step 7 done: work area borders, the radius and contents while placing, and moving a work area. Checked on the rig: crossing a hunter's border both ways, a forager and a work camp placed with their contents, a hunter's area moved and set where aimed, a forager's moved and put back with Escape.
 - Step 8 done: harvest, clear and manage with grid boxes, the tools' windows on Tab, marks in the readout, and the flatten tool. Checked on the rig: 7 trees marked in a 7 by 7 box and one unmarked with Shift+Space, a tree selected and cleared, the fence selected for managing with Salvage refused at its confirmation, a flatten area placed.
+- Step 9 done, and with it phase 4: the big cursor and its summary, the height glide, the thud on unwalkable land and the buzz on steep ground. Checked on the rig: sizes up and down, a 5 by 5 square stepped and summarised, a 21 by 21 summary timed, glides up and down a hillside, the buzz on a steep cell before the glide, a 3 by 3 square marked for harvest in one press.

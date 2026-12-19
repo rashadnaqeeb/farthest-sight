@@ -32,6 +32,8 @@ namespace FarthestSight.Map {
 		public static string Of(Cell cell) {
 			if (cell == null) return null;
 			if (!cell.Explored) return "fog";
+			// Land no one can walk on: the warning thud in place of a footstep.
+			if (MapSettings.Warnings && !cell.Walkable && !cell.IsWater) return "impassable";
 			foreach (var building in cell.Buildings) {
 				if (building is BridgeBuilding) return "bridge";
 				if (building is SplineRoadBuilding) return "road";

@@ -7,6 +7,14 @@ namespace FarthestSight.Map {
 		private static BoolSetting _longDirections;
 		private static BoolSetting _footsteps;
 		private static IntSetting _footstepVolume;
+		private static BoolSetting _heightTone;
+		private static BoolSetting _warnings;
+
+		/// <summary>The glide up or down when a step changes height.</summary>
+		public static bool HeightTone => _heightTone == null || _heightTone.Value;
+
+		/// <summary>The thud on unwalkable land and the buzz on steep ground.</summary>
+		public static bool Warnings => _warnings == null || _warnings.Value;
 
 		/// <summary>Whether every cell readout ends with its coordinates.</summary>
 		public static bool Coordinates => _coordinates == null || _coordinates.Value;
@@ -28,10 +36,14 @@ namespace FarthestSight.Map {
 			_footsteps = new BoolSetting("footsteps", "map.settings.footsteps", true, "map.settings.footsteps");
 			_footstepVolume = new IntSetting("footstepVolume", "map.settings.footstepVolume", 50, 0, 100, 5, "map.settings.footstepVolume");
 			_footstepVolume.VisibleWhen = () => Footsteps;
+			_heightTone = new BoolSetting("heightTone", "map.settings.heightTone", true, "map.settings.heightTone");
+			_warnings = new BoolSetting("warnings", "map.settings.warnings", true, "map.settings.warnings");
 			category.Add(_coordinates);
 			category.Add(_longDirections);
 			category.Add(_footsteps);
 			category.Add(_footstepVolume);
+			category.Add(_heightTone);
+			category.Add(_warnings);
 			ModSettings.Root.Add(category);
 		}
 
@@ -40,6 +52,8 @@ namespace FarthestSight.Map {
 			_longDirections = null;
 			_footsteps = null;
 			_footstepVolume = null;
+			_heightTone = null;
+			_warnings = null;
 		}
 	}
 }

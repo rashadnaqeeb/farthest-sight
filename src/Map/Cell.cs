@@ -323,6 +323,16 @@ namespace FarthestSight.Map {
 			return Ground.Soil;
 		}
 
+		/// <summary>Whether the ground is too steep for the game's grid things (fields, roads,
+		/// walls) on this cell: its own test for a grid cell (<c>PlacementValidityHelper</c>).</summary>
+		public bool Steep {
+			get {
+				var game = Game;
+				if (game?.terrainManager == null || game.buildManager == null) return false;
+				return game.terrainManager.CalculateFlatness(Rect.center, Rect.width, Rect.height, 2.5f) >= game.buildManager.gridterrainHeightSdev;
+			}
+		}
+
 		/// <summary>The height of the ground above the map's water level, in metres.</summary>
 		public float Height {
 			get {

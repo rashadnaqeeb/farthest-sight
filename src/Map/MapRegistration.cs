@@ -33,6 +33,7 @@ namespace FarthestSight.Map {
 			GamePointer.Dispose();
 			MapSettings.Reset();
 			Scanner.ScanBeep.Dispose();
+			MapTones.Dispose();
 			Scanner.ScannerSettings.Reset();
 			Scanner.MapScanner.Instance.Reset();
 			Scanner.Bookmarks.Reset();

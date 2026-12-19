@@ -19,6 +19,7 @@ namespace FarthestSight.Map {
 		private Vector2Int _position;
 		private int _settlement; // the instance id of the GameManager the position belongs to
 		private readonly WorkAreaBorders _borders = new WorkAreaBorders();
+		private int _size; // the big cursor's step in BigCursor.Radii; 0 is one cell
 
 		/// <summary>Raised after the cursor has moved to another cell, by any means, before the
 		/// cell is read aloud. For modes and tools that follow the cursor (a placement ghost).
@@ -49,9 +50,36 @@ namespace FarthestSight.Map {
 		/// <summary>Forget the position: the next use starts at home.</summary>
 		internal void Forget() => _settlement = 0;
 
+		/// <summary>How far the big cursor reaches from the cursor's cell, in cells; 0 for one
+		/// cell. Placing a building or a road, or moving a work area, uses one cell whatever the
+		/// size; the box tools use the square.</summary>
+		public int Radius {
+			get {
+				if (_size == 0) return 0;
+				var mode = _modes?.Current;
+				return mode == null || mode is BoxMode ? BigCursor.Radii[_size] : 0;
+			}
+		}
+
+		/// <summary>Make the big cursor a size larger (+1) or smaller (-1), and say its size. At
+		/// the largest or smallest nothing happens.</summary>
+		public void Resize(int change) {
+			int size = Mathf.Clamp(_size + change, 0, BigCursor.Radii.Length - 1);
+			if (size == _size) return;
+			_size = size;
+			int across = BigCursor.Radii[_size] * 2 + 1;
+			Speak(Loc.T("map.place.size", new { width = across, depth = across }));
+		}
+
 		/// <summary>The cursor's cell as spoken on a move, led once by a work area's border just
-		/// crossed.</summary>
-		public string Describe() => SettlementMap.Loaded ? Spoken.Join(_borders.Take(), CellReadout.Describe(Position)) : null;
+		/// crossed; with the big cursor, the summary of its square.</summary>
+		public string Describe() {
+			if (!SettlementMap.Loaded) return null;
+			int radius = Radius;
+			if (radius == 0) return Spoken.Join(_borders.Take(), CellReadout.Describe(Position));
+			return Spoken.Join(_borders.Take(), (_modes?.Current as BoxMode)?.Facts(), BigCursor.Summary(Position, radius),
+				MapSettings.Coordinates ? MapGrid.Coordinates(Position) : null);
+		}
 
 		/// <summary>Speak the cursor's cell.</summary>
 		public void Announce() => Say(Describe);
@@ -59,13 +87,21 @@ namespace FarthestSight.Map {
 		/// <summary>Move one cell (an arrow key). At the edge of the map the cursor stays and says so.</summary>
 		public void Step(Vector2Int delta) {
 			if (!SettlementMap.Loaded) return;
-			var target = Position + delta;
-			if (!MapGrid.InBounds(target)) {
+			// The big cursor steps a whole square, and stops with its square at the edge.
+			int radius = Radius;
+			var from = Position;
+			var target = from + delta * (radius * 2 + 1);
+			if (radius > 0) {
+				target.x = Mathf.Clamp(target.x, Mathf.Min(radius, from.x), Mathf.Max(MapGrid.Width - 1 - radius, from.x));
+				target.y = Mathf.Clamp(target.y, Mathf.Min(radius, from.y), Mathf.Max(MapGrid.Depth - 1 - radius, from.y));
+			}
+			if (!MapGrid.InBounds(target) || target == from) {
 				Footsteps.Edge();
 				Speak(Loc.T("map.cursor.edge"));
 				return;
 			}
 			Place(target);
+			MapTones.Step(Cell.At(from), Cell.At(target));
 			Announce();
 		}
 
@@ -105,7 +141,9 @@ namespace FarthestSight.Map {
 			Ensure();
 			bool moved = position != _position;
 			_position = position;
-			Footsteps.Step(Cell.At(position));
+			var cell = Cell.At(position);
+			Footsteps.Step(cell);
+			MapTones.Land(cell);
 			MapCamera.GoTo(position);
 			if (!moved) return;
 			_borders.Moved(position);

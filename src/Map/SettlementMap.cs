@@ -51,6 +51,8 @@ namespace FarthestSight.Map {
 			public const string SkipLeft = "map.cursor.skipLeft";
 			public const string SkipRight = "map.cursor.skipRight";
 			public const string Coordinates = "map.cursor.coordinates";
+			public const string Grow = "map.cursor.grow";
+			public const string Shrink = "map.cursor.shrink";
 			public const string Fertility = "map.cell.fertility";
 			public const string Groundwater = "map.cell.groundwater";
 			public const string Desirability = "map.cell.desirability";
@@ -74,6 +76,8 @@ namespace FarthestSight.Map {
 			Keys.Register(Actions.SkipLeft, "map.bind.cursor.skip", () => Cursor.Skip(Vector2Int.left)).Fixed().AddBinding(Key.LeftArrow, ctrl: true);
 			Keys.Register(Actions.SkipRight, "map.bind.cursor.skip", () => Cursor.Skip(Vector2Int.right)).Fixed().AddBinding(Key.RightArrow, ctrl: true);
 
+			Keys.Register(Actions.Grow, "map.bind.cursor.grow", () => Cursor.Resize(+1)).AddBinding(Key.UpArrow, shift: true);
+			Keys.Register(Actions.Shrink, "map.bind.cursor.shrink", () => Cursor.Resize(-1)).AddBinding(Key.DownArrow, shift: true);
 			Keys.Register(Actions.Coordinates, "map.bind.cursor.coordinates",
 				() => { if (Loaded) Speak(MapGrid.Coordinates(Cursor.Position)); }).AddBinding(Key.K);
 
