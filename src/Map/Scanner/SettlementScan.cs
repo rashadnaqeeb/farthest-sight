@@ -88,8 +88,8 @@ namespace FarthestSight.Map.Scanner {
 		}
 
 		public static IEnumerable<IScanBackend> CreateBackends() {
-			yield return new ObjectsBackend("buildings", Buildings, FinishedBuildings);
-			yield return new ObjectsBackend("sites", Construction, Sites);
+			yield return new ObjectsBackend("buildings", Buildings, FinishedBuildings, throughFog: true);
+			yield return new ObjectsBackend("sites", Construction, Sites, throughFog: true);
 			yield return new ObjectsBackend("deposits", Resources, DepositThings);
 			yield return new ForestsBackend();
 			yield return new ObjectsBackend("forage", Resources, ForageThings);
@@ -97,7 +97,7 @@ namespace FarthestSight.Map.Scanner {
 			yield return new ObjectsBackend("animals", Animals, AnimalThings);
 			yield return new ObjectsBackend("raiders", Raiders, RaiderThings);
 			yield return new ObjectsBackend("places", Places, PlaceThings);
-			yield return new ObjectsBackend("villagers", Villagers, VillagerThings);
+			yield return new ObjectsBackend("villagers", Villagers, VillagerThings, throughFog: true);
 			yield return new AttentionBackend();
 		}
 
