@@ -308,6 +308,33 @@ Follow-ups from VisionNotIncluded's tools, chosen with the owner after phase 4:
 
 The HUD, building panels, the town overview, villagers, trade, knowledge, notifications and events, tooltips, items.
 
+Split with the owner on 2026-12-19: what follows designs already settled (the Against the Storm mod's HUD stops, building panels, events and history; the Civ V mod's tech tree; the core's screens and generic window reader) is built without asking. What needs the owner is kept as a short list for them.
+
+Decided with the owner:
+
+- Enter on a map cell: with one thing there (a building, a villager, an animal, a resource), its panel opens straight away. With more than one, a list of them to pick from.
+- T on the map speaks the time: date, season, speed, paused. S speaks the status: population, happiness and health, food, gold and defense. Everything on the game's top bar is also a Tab stop in the HUD.
+- The tech tree is navigated as the Civ V mod navigates its tech tree.
+- Notifications: the mod speaks what the game shows, and the game's own notification switches decide what that is. Only the mod's own announcements get switches in the mod's settings.
+- The game's window keys (the bottom bars' letters) move to the function row. The exact layout is for the owner to confirm.
+
+The plan, in order:
+
+- [x] T and S, and the top bar as a HUD stop.
+- [ ] Notifications spoken queued, with the history on Alt+Up and Alt+Down and a jump to an event's place.
+- [ ] Enter on a cell: open, or a list to pick from. The panels that opens: buildings, build sites, villagers, animals, resources, crop fields, graveyards, ruins, wagons.
+- [ ] Building panels as sections, as the Against the Storm mod's.
+- [ ] The bottom bars as a HUD stop, and their windows on the function row.
+- [ ] The game's windows: town overview, resources in storage, reports, professions, villagers, the event log, happiness, food, health, achievements, the tutorial list, immigration and the other event windows, the raider warning.
+- [ ] Trade at the trading post.
+- [ ] Knowledge, the tech tree.
+
+How the top bar is built:
+
+- T: "Paused, Early Spring - Year 1, April 9, Freezing Temp, Moderate Breeze, Speed 0.5". The season and year are the game's own string (`TimeManager.realWorldSeasonString`), the month its own name, the weather its own words.
+- S: "12 villagers, housing 0, Happiness 0%, 0 sick, Food 5 months, spoilage 0, Gold 0, 0 last month", then the game's raid warning while one shows. The game has no defense value on its bar, so S has none.
+- The HUD's first stop (Tab) is the bar, a line a value: the time, villagers, happiness, the sick, knowledge with the months to the next point, food, the six resources by their game names, gold, the Annual Report button. Space on villagers reads the game's tooltip: age brackets, villagers, housing, fit to work, tools, schooling.
+
 ### Phase 6: combat
 
 Raids and their direction, towers, walls and the bell, then unit control: selection, control groups, orders, stances, the barracks flag, raider camps.

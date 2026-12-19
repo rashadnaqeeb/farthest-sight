@@ -7,6 +7,7 @@ namespace FarthestSight.Map {
 			Scanner.MapScanner.Instance.RegisterInput();
 			Scanner.Bookmarks.RegisterInput();
 			Ruler.RegisterInput();
+			Hud.TopBar.RegisterInput();
 		}
 
 		public static void RegisterSettings() {
@@ -18,6 +19,7 @@ namespace FarthestSight.Map {
 			GamePointer.Install();
 			SettlementMap.RegisterScreens();
 			Placement.RegisterScreens();
+			Hud.TopBar.RegisterHud();
 			var screen = new MapScreen();
 			SettlementMap.Screen = screen;
 			Screens.ScreenManager.Register(screen);

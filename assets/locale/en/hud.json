@@ -1,0 +1,27 @@
+{
+	"_hud.bind.time": "Key on the map: speak the time (paused, season and year, date, weather, speed).",
+	"hud.bind.time": "Time",
+	"_hud.bind.status": "Key on the map: speak the settlement's status (villagers and housing, happiness, the sick, food, gold).",
+	"hud.bind.status": "Status",
+
+	"_hud.time.date": "The day of the year, as month name and day of the month. month is the game's month name.",
+	"hud.time.date": "{month} {day}",
+	"_hud.villagers": "The top bar's villagers: count is the villagers, housing the room in homes.",
+	"hud.villagers": "{count} villagers, housing {housing}",
+	"_hud.happiness": "The settlement's average happiness, in percent.",
+	"hud.happiness": "Happiness {percent}%",
+	"_hud.sick": "How many villagers are sick now.",
+	"hud.sick": "{count} sick",
+	"_hud.food": "Months of food in public storage, then months of food that will spoil over the next 12 months (the top bar's figures).",
+	"hud.food": "Food {months} months, spoilage {spoilage}",
+	"_hud.gold": "The settlement's gold.",
+	"hud.gold": "Gold {gold}",
+	"_hud.gold.change": "The settlement's gold and its change over the last month (signed: plus or minus).",
+	"hud.gold.change": "Gold {gold}, {change} last month",
+	"_hud.knowledge": "Knowledge points to spend in the tech tree.",
+	"hud.knowledge": "Knowledge {count}",
+	"_hud.knowledge.next": "Knowledge points to spend, and months until the next one.",
+	"hud.knowledge.next": "Knowledge {count}, next in {months} months",
+	"_hud.resource": "One of the top bar's resources: its name, then the stock.",
+	"hud.resource": "{name} {count}"
+}
