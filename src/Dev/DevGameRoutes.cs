@@ -115,7 +115,7 @@ namespace FarthestSight.Dev {
 			_legacyBefore.UnionWith(_legacyNow);
 			_legacyNow.Clear();
 			foreach (var key in keys) {
-				var code = KeyCodeOf(key);
+				var code = FarthestSight.Input.KeyCodes.Of(key);
 				if (code != UnityEngine.KeyCode.None) _legacyNow.Add(code);
 			}
 			_legacyFrame = UnityEngine.Time.frameCount + 1;
@@ -129,24 +129,6 @@ namespace FarthestSight.Dev {
 			if (frame > _legacyFrame) return now ? 1 : 0;
 			bool before = _legacyBefore.Contains(code);
 			return (now ? 1 : 0) | (now && !before ? 2 : 0) | (!now && before ? 4 : 0);
-		}
-
-		private static UnityEngine.KeyCode KeyCodeOf(Key key) {
-			switch (key) {
-				case UnityEngine.InputSystem.Key.Enter: return UnityEngine.KeyCode.Return;
-				case UnityEngine.InputSystem.Key.NumpadEnter: return UnityEngine.KeyCode.KeypadEnter;
-				case UnityEngine.InputSystem.Key.LeftCtrl: return UnityEngine.KeyCode.LeftControl;
-				case UnityEngine.InputSystem.Key.RightCtrl: return UnityEngine.KeyCode.RightControl;
-				case UnityEngine.InputSystem.Key.LeftMeta: return UnityEngine.KeyCode.LeftWindows;
-				case UnityEngine.InputSystem.Key.RightMeta: return UnityEngine.KeyCode.RightWindows;
-				case UnityEngine.InputSystem.Key.Backquote: return UnityEngine.KeyCode.BackQuote;
-				case UnityEngine.InputSystem.Key.PageUp: return UnityEngine.KeyCode.PageUp;
-				case UnityEngine.InputSystem.Key.PageDown: return UnityEngine.KeyCode.PageDown;
-			}
-			string name = key.ToString();
-			if (name.StartsWith("Digit", StringComparison.Ordinal)) name = "Alpha" + name.Substring(5);
-			else if (name.StartsWith("Numpad", StringComparison.Ordinal)) name = "Keypad" + name.Substring(6);
-			return Enum.TryParse(name, out UnityEngine.KeyCode code) ? code : UnityEngine.KeyCode.None;
 		}
 
 		private static void Finish(KeyJob job) {

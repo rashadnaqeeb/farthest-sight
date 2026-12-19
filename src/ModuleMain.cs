@@ -46,6 +46,7 @@ namespace FarthestSight {
 			ModInput.TypingInGameField = () => UI.Controls.GameState.TypingInField;
 			CoreInput.Register();
 			Screens.Mod.ModRegistration.RegisterInput();
+			Map.MapRegistration.RegisterInput();
 
 			// 3. The settings tree, then load the saved values over the defaults.
 			CoreSettings.Register();
@@ -53,6 +54,7 @@ namespace FarthestSight {
 			Speech.SpeechManager.RegisterSettings(speech);
 			Settings.ModSettings.Root.Add(speech);
 			Screens.Mod.ModRegistration.RegisterSettings();
+			Map.MapRegistration.RegisterSettings();
 			CoreSettings.RegisterBindings(); // after every area's input, so every action gets a row
 			Settings.ModSettings.Initialize(SettingsDir);
 			Screens.Mod.KeyRebinding.GiveWay();
@@ -73,6 +75,7 @@ namespace FarthestSight {
 			ScreenManager.Suspended = () => UI.Controls.GameState.Loading;
 			Screens.Front.FrontRegistration.RegisterScreens();
 			Screens.Start.StartRegistration.RegisterScreens();
+			Map.MapRegistration.RegisterScreens();
 			Screens.Mod.ModRegistration.RegisterScreens();
 			Main.Log.Log("ScreenManager: " + ScreenManager.Registered.Count + " screens, "
 				+ ModInput.Actions.Count + " input actions registered.");
@@ -149,6 +152,7 @@ namespace FarthestSight {
 #endif
 			Step("mod menu", Screens.Mod.ModRegistration.Dispose);
 			Step("start", Screens.Start.StartRegistration.Dispose);
+			Step("map", Map.MapRegistration.Dispose);
 			Step("cues", Audio.Cues.Dispose);
 			Step("screens", ScreenManager.Reset);
 			Step("navigation", UI.Navigation.Reset);

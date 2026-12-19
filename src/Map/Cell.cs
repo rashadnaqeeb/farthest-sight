@@ -1,0 +1,236 @@
+using System.Collections.Generic;
+using AIPathfinding;
+using UnityEngine;
+
+namespace FarthestSight.Map {
+	/// <summary>What covers a cell: the game's water, or the ground by its hidden biome.</summary>
+	public enum Ground { Soil, Sand, Rock, Water, ShallowWater, River }
+
+	/// <summary>
+	/// One cell, looked up live for one readout. Handed to every readout piece and to the
+	/// footsteps, so each reads the same facts. Each fact is looked up the first time it is
+	/// asked. Never kept past the frame.
+	///
+	/// The game has no single map of cells. A cell's contents come from: the pathing grid's node
+	/// (buildings, roads, walls, bridges, dens on it), the terrain's tree grid (one tree per
+	/// cell), the terrain's object space (resources and animals at points; pits and build sites
+	/// with a footprint), the villager list, the terrain's water and biomes, and the fog.
+	/// </summary>
+	public sealed class Cell {
+		/// <summary>How far round the cell the object space is searched, in metres, for things
+		/// whose footprint reaches into the cell from a middle further off (pits, build sites).</summary>
+		private const float FootprintReach = 25f;
+
+		public Vector2Int Position { get; }
+		public Rect Rect { get; }
+		public Vector3 Center { get; }
+		public AIGridNode Node { get; }
+
+		private Cell(Vector2Int position) {
+			Position = position;
+			Rect = MapGrid.Rect(position);
+			Center = MapGrid.Center(position);
+			Node = MapGrid.Node(position);
+		}
+
+		/// <summary>The live cell, or null outside the grid or with no settlement.</summary>
+		public static Cell At(Vector2Int position) =>
+			SettlementMap.Loaded && MapGrid.InBounds(position) ? new Cell(position) : null;
+
+		private static GameManager Game => FarthestSight.Game.FfState.Manager;
+
+		// ---- fog ----
+
+		private bool? _explored;
+
+		/// <summary>Whether the player has explored the cell. Nothing under fog is named.</summary>
+		public bool Explored {
+			get {
+				if (_explored == null) {
+					var fog = Game?.fowSystem;
+					_explored = fog == null || fog.revealCompletely || fog.IsExplored(Center);
+				}
+				return _explored.Value;
+			}
+		}
+
+		// ---- the pathing grid's occupants ----
+
+		private List<Building> _buildings;
+		private AnimalDen _den;
+
+		/// <summary>The buildings standing on the cell, roads, walls and bridges included.</summary>
+		public List<Building> Buildings { get { Occupants(); return _buildings; } }
+
+		/// <summary>An animal den on the cell, or null.</summary>
+		public AnimalDen Den { get { Occupants(); return _den; } }
+
+		private void Occupants() {
+			if (_buildings != null) return;
+			_buildings = new List<Building>();
+			var occupants = Node?.occupantsAtNode;
+			if (occupants == null) return;
+			foreach (var occupant in occupants) {
+				if (occupant.IsNull()) continue;
+				if (occupant is Building building) {
+					if (!_buildings.Contains(building)) _buildings.Add(building);
+				} else if (occupant is AnimalDen den && _den == null) _den = den;
+			}
+		}
+
+		// ---- the tree grid ----
+
+		private bool _treeRead;
+		private TreeResource _tree;
+
+		/// <summary>The tree on the cell, as its species' prefab (the live tree is a terrain
+		/// instance with no object of its own until it is cut). Null for none.</summary>
+		public TreeResource Tree {
+			get {
+				if (_treeRead) return _tree;
+				_treeRead = true;
+				var data = TerrainData;
+				if (data == null) return null;
+				float step = data.WorldSize / data.TreeGridSize;
+				int x = Mathf.FloorToInt(Center.x / step), z = Mathf.FloorToInt(Center.z / step);
+				if (x < 0 || z < 0 || x >= data.TreeGridSize || z >= data.TreeGridSize) return null;
+				var tree = data.TreeGrid[x, z];
+				if (tree.prototype == null || tree.prototype.prefab == null) return null;
+				_tree = tree.prototype.prefab.GetComponent<TreeResource>();
+				return _tree;
+			}
+		}
+
+		private static LibTerrain2.Terrain2Data TerrainData =>
+			(Game?.terrainManager as Terrain2Manager)?.terrain?.Data;
+
+		// ---- the object space ----
+
+		private List<Resource> _things;
+		private List<Resource> _animals;
+		private List<BuildSite> _sites;
+
+		/// <summary>What lies on the cell: harvestable and forageable things, pits and deposits.
+		/// Not trees (<see cref="Tree"/>), buildings, build sites or animals.</summary>
+		public List<Resource> Things { get { Objects(); return _things; } }
+
+		/// <summary>Wild animals on the cell.</summary>
+		public List<Resource> Animals { get { Objects(); return _animals; } }
+
+		/// <summary>Build sites whose ground covers the cell.</summary>
+		public List<BuildSite> Sites { get { Objects(); return _sites; } }
+
+		private void Objects() {
+			if (_things != null) return;
+			_things = new List<Resource>();
+			_animals = new List<Resource>();
+			_sites = new List<BuildSite>();
+			var terrain = Game?.terrainManager;
+			if (terrain == null) return;
+			var around = new Rect(Rect.xMin - FootprintReach, Rect.yMin - FootprintReach,
+				Rect.width + 2 * FootprintReach, Rect.height + 2 * FootprintReach);
+			foreach (var obj in terrain.GetObjectsInRect(around)) {
+				if (obj == null) continue;
+				var resource = obj.GetComponent<Resource>();
+				if (resource == null || resource is Building || resource is TreeResource) continue;
+				if (resource is BuildSiteResource) {
+					var site = obj.GetComponentInParent<BuildSite>();
+					if (site != null && !_sites.Contains(site) && site.rect.Overlaps(Rect)) _sites.Add(site);
+					continue;
+				}
+				if (!Covers(resource)) continue;
+				(resource is LandAnimalResource ? _animals : _things).Add(resource);
+			}
+		}
+
+		// A pit has a footprint; everything else lies at a point.
+		private bool Covers(Resource resource) {
+			BoxCollider footprint = null;
+			switch (resource) {
+				case StonePitResource stone: footprint = stone.gridCollider; break;
+				case SandPitResource sand: footprint = sand.gridCollider; break;
+				case ClayPitResource clay: footprint = clay.gridCollider; break;
+			}
+			if (footprint != null) {
+				var bounds = footprint.bounds;
+				return new Rect(bounds.min.x, bounds.min.z, bounds.size.x, bounds.size.z).Overlaps(Rect);
+			}
+			var at = resource.transform.position;
+			return Rect.Contains(new Vector2(at.x, at.z));
+		}
+
+		// ---- villagers ----
+
+		private List<Villager> _villagers;
+
+		/// <summary>The villagers standing on the cell.</summary>
+		public List<Villager> Villagers {
+			get {
+				if (_villagers != null) return _villagers;
+				_villagers = new List<Villager>();
+				var all = Game?.resourceManager?.villagersRO;
+				if (all == null) return _villagers;
+				foreach (var villager in all) {
+					if (villager == null) continue;
+					var at = villager.transform.position;
+					if (Rect.Contains(new Vector2(at.x, at.z))) _villagers.Add(villager);
+				}
+				return _villagers;
+			}
+		}
+
+		// ---- ground ----
+
+		private Ground? _ground;
+
+		/// <summary>The water on the cell, or the ground by its biome.</summary>
+		public Ground Ground {
+			get {
+				if (_ground == null) _ground = ReadGround();
+				return _ground.Value;
+			}
+		}
+
+		public bool IsWater => Ground == Ground.Water || Ground == Ground.ShallowWater || Ground == Ground.River;
+
+		/// <summary>Whether villagers can walk on the cell, ignoring buildings: water too deep and
+		/// ground the game marks unpathable are not.</summary>
+		public bool Walkable => Node == null || (Node.pathableFlags & AIGridGraph.notPathableMask) == 0;
+
+		private Ground ReadGround() {
+			var game = Game;
+			var terrain = game?.terrainManager;
+			if (terrain == null) return Ground.Soil;
+			var middle = new Vector2(Center.x, Center.z);
+			bool deep = Node != null && (Node.pathableFlags & AIGridNode.PathableFlags.InWater) != 0;
+			if (game.fishingManager != null && game.fishingManager.IsInRiver(Center, 1f, 1f, out _)) return Ground.River;
+			if (terrain.GetIsWater(middle, 1f, 1f, 1f, out bool _)) return deep ? Ground.Water : Ground.ShallowWater;
+			if (deep) return Ground.Water;
+			return BiomeGround(terrain);
+		}
+
+		// The biome that covers most of the cell. Several biomes can share a type.
+		private Ground BiomeGround(TerrainManagerBase terrain) {
+			float land = 0f, beach = 0f, mountain = 0f;
+			foreach (var pair in terrain.GetBiomePercentsInRect(Rect)) {
+				if (pair.Key == null) continue;
+				switch (pair.Key.biomeType) {
+					case TerrainGen.TerrainBiome.BiomeType.Beach: beach += pair.Value; break;
+					case TerrainGen.TerrainBiome.BiomeType.Mountain: mountain += pair.Value; break;
+					default: land += pair.Value; break;
+				}
+			}
+			if (mountain > land && mountain >= beach) return Ground.Rock;
+			if (beach > land) return Ground.Sand;
+			return Ground.Soil;
+		}
+
+		/// <summary>The height of the ground above the map's water level, in metres.</summary>
+		public float Height {
+			get {
+				var terrain = Game?.terrainManager;
+				return terrain == null ? 0f : Center.y - terrain.seaLevel;
+			}
+		}
+	}
+}

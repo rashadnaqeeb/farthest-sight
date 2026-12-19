@@ -137,6 +137,33 @@ Decided with the owner on 2026-12-19. What the Against the Storm mod and VisionN
 - Escape while placing the first town centre keeps the game's own options menu, read as a screen.
 - Game speed goes on Shift with the number row. Bookmarks move off Shift: Ctrl+Shift with a digit sets one, Ctrl with a digit jumps to it, Alt with a digit gives the way there.
 
+The build order, agreed 2026-12-19:
+
+- [x] 1. The cursor and the cell readout, footsteps and the edge sound, plain movement, Ctrl+arrow skips, coordinates and the number-row keys.
+- [ ] 2. Placing the town centre.
+- [ ] 3. The scanner and bookmarks.
+- [ ] 4. Building placement: rotation, the reasons a spot is refused, the door.
+- [ ] 5. Roads, walls and gates.
+- [ ] 6. Fields, graveyards, pastures and orchards.
+- [ ] 7. Work areas, with the border-style announcements.
+- [ ] 8. The box tools: mark to gather, clear an area, manage walls.
+- [ ] 9. The big cursor, the height tone and the warning tones.
+
+How the map core is built (`src/Map`), from the Against the Storm mod's map core:
+
+- `MapScreen` (key `settlement.map`, layer 0) is active whenever a settlement is loaded and its grid exists. The map has the keyboard; Tab enters the HUD (`MapHud`, no stops yet). `MapModes`, `MapKeys` and `MapHud` are ported as they were; `SettlementMap` holds them, with the cursor and the map's keys.
+- A cell is a node of the game's pathing grid (`MapGrid`): x east and y north from the playable square's south-west corner. `Cell` looks a cell's facts up live: grid occupants (buildings, roads, walls, bridges, dens), the tree grid, the object space (resources at points, pits and build sites by footprint, animals), villagers, water and biome, fog.
+- `CellReadout` is a list of pieces in order: unexplored, buildings, build sites, den, tree, things, ground, animals and villagers, coordinates. Each piece can give a kind for Ctrl+arrow in place of its text: a tree is "tree" whatever its species, buildings are compared by instance, things by their class.
+- The camera eases to each cell through `CameraManager.SetTargetPosition`, and is turned north (`desiredYaw` 180) when a settlement opens.
+- The game keeps every key the map does not use. Blocked: the keys of every live mod action, and the game's camera, saved camera position and overlay hotkeys (`MapScreen.ReplacedHotkeys`). Escape on the bare map is the game's.
+
+Decided while building step 1:
+
+- Words the game lacks, in the mod's table: soil, sand and rock for bare ground; "shallow water" (water villagers can walk through) and "river". Deep water is the game's "Water". "Groundwater" for the game's water overlay. "unexplored" under fog. Dens are "Bear Den", "Boar Den", "Deer Den", and the game's own "Wolf Den".
+- Bare ground is said only when nothing stands on the cell. Water is always said.
+- K says the coordinates. 1 to 4: fertility, groundwater, desirability (each in percent as the game shows it) and height in metres. Shift with 1 to 4: speeds 0.5, 1, 2 and 3. Space pauses and resumes through the game's pause signal.
+- Footsteps play through Loadstar, else through a Unity audio source (the rig has no audio device). The sounds come from the Against the Storm and Civilization V mods: soil, sand, rock, water, shallow water, river, road, bridge, building, build site, den, tree, rock outcrop, pits, bush and forage. Credits in `licenses/SOUNDS.txt`; `tests/FootstepsTests.cs` checks every file is used and credited. The game itself has no footstep sounds to borrow.
+
 ### Phase 5: the game's screens
 
 The HUD, building panels, the town overview, villagers, trade, knowledge, notifications and events, tooltips, items.
@@ -186,3 +213,9 @@ Raids and their direction, towers, walls and the bell, then unit control: select
 - Phase 2 done: every front-end screen reads and works on the rig, settings and key rebinding included.
 - Phase 3 done: a new settlement from setup to the scouting popup, through the film and the loading screen. Saving and loading a save checked on the rig. Found and fixed the Wine save bug above.
 - Next: phase 4, the map. It starts with a conversation with the owner.
+
+### 2026-12-19
+
+- Phase 4 design conversation with the owner, recorded under phase 4.
+- Step 1 of phase 4 done: the map screen, the cursor and its readout, footsteps, the camera following and facing north, Ctrl+arrow skips, coordinates, the number-row values, speed and pause. Checked on the rig on a new settlement before the town centre: a skip across 324 cells takes 7 ms.
+- Not read yet: the game's tutorial messages (`UITutorialMessage`), which come up over the map. Phase 5.

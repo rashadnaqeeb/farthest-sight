@@ -1,0 +1,169 @@
+using System;
+using System.Collections.Generic;
+using FarthestSight.Game;
+using UnityEngine;
+
+namespace FarthestSight.Map {
+	/// <summary>
+	/// What the cursor says about a cell: an ordered list of pieces, each answering one short
+	/// phrase or nothing, joined with commas. The core's own pieces are registered the same way
+	/// as any other area's, so adding a line never means editing this file:
+	///
+	/// <c>CellReadout.Add("workarea", 30, cell => ...);</c>
+	///
+	/// A piece reads the live game and returns text in the player's language, or null.
+	/// </summary>
+	public static class CellReadout {
+		/// <summary>The order values of the core's pieces. Pick a number between two of them.</summary>
+		public static class Order {
+			public const int Prefix = 0;       // free for a mode's "first corner", a work area entered
+			public const int Fog = 50;
+			public const int Building = 100;
+			public const int Site = 110;
+			public const int Den = 120;
+			public const int Tree = 200;
+			public const int Things = 300;
+			public const int Ground = 400;
+			public const int Units = 800;
+			public const int Coordinates = 900;
+		}
+
+		private static readonly ReadoutPieces<Cell> _pieces = new ReadoutPieces<Cell>("cell", c => !c.Explored);
+
+		/// <summary>Register a piece. See <see cref="ReadoutPieces{T}.Add"/>.</summary>
+		public static void Add(string key, int order, Func<Cell, string> text, PieceVisibility visibility = PieceVisibility.Explored,
+			bool transient = false, Func<Cell, string> kind = null)
+			=> _pieces.Add(key, order, text, visibility, transient, kind);
+
+		/// <summary>The readout of a cell, or null outside the map.</summary>
+		public static string Describe(Vector2Int position) => _pieces.Describe(Cell.At(position));
+
+		public static string Describe(Cell cell) => _pieces.Describe(cell);
+
+		/// <summary>What kind of cell this is: Ctrl+arrow stops where it changes.</summary>
+		public static string Kind(Cell cell) => _pieces.Kind(cell);
+
+		internal static void Clear() => _pieces.Clear();
+
+		// ---- the core's pieces ----
+
+		internal static void RegisterCorePieces() {
+			Add("fog", Order.Fog, c => Loc.T("map.cell.unexplored"), PieceVisibility.Unexplored);
+			Add("building", Order.Building, BuildingText, kind: BuildingKind);
+			Add("site", Order.Site, SiteText);
+			Add("den", Order.Den, c => DenName(c.Den));
+			Add("tree", Order.Tree, c => GameNames.OfTree(c.Tree), kind: c => c.Tree != null ? "tree" : null);
+			Add("things", Order.Things, ThingsText, kind: ThingsKind);
+			Add("ground", Order.Ground, GroundText, kind: c => c.Ground.ToString());
+			Add("units", Order.Units, UnitsText, transient: true);
+			Add("coordinates", Order.Coordinates, c => MapSettings.Coordinates ? MapGrid.Coordinates(c.Position) : null,
+				PieceVisibility.Both, transient: true);
+		}
+
+		private static string BuildingText(Cell cell) {
+			var buildings = cell.Buildings;
+			if (buildings.Count == 0) return null;
+			var names = new List<string>(buildings.Count);
+			foreach (var building in buildings) {
+				string name = GameNames.Of(building) ?? building.displayName;
+				if (!string.IsNullOrEmpty(name) && !names.Contains(name)) names.Add(name);
+			}
+			return string.Join(", ", names);
+		}
+
+		// A building starting or ending, or another building beside it, is a change; the same
+		// building across its cells is not.
+		private static string BuildingKind(Cell cell) {
+			var buildings = cell.Buildings;
+			if (buildings.Count == 0) return null;
+			var ids = new List<string>(buildings.Count);
+			foreach (var building in buildings) ids.Add(building.GetInstanceID().ToString());
+			return string.Join(",", ids);
+		}
+
+		private static string SiteText(Cell cell) {
+			var sites = cell.Sites;
+			if (sites.Count == 0) return null;
+			var names = new List<string>(sites.Count);
+			foreach (var site in sites) {
+				string name = GameNames.Of(site.widgetBlackboard);
+				if (!string.IsNullOrEmpty(name) && !names.Contains(name)) names.Add(name);
+			}
+			return string.Join(", ", names);
+		}
+
+		/// <summary>A den by the animals it holds. The game's own window names a wolf den only
+		/// "Wolf"; its map widget says "Wolf Den", which the mod uses, and the other dens follow it.</summary>
+		public static string DenName(AnimalDen den) {
+			if (den == null) return null;
+			var type = den.animalGroup != null ? den.animalGroup.animalType : AnimalGroupDefinition.AnimalType.Wolf;
+			switch (type) {
+				case AnimalGroupDefinition.AnimalType.Bear: return Loc.T("map.cell.den", new { animal = GameText.Get("ResourceInfo_Title_Bear") });
+				case AnimalGroupDefinition.AnimalType.Boar: return Loc.T("map.cell.den", new { animal = GameText.Get("ResourceInfo_Title_Boar") });
+				case AnimalGroupDefinition.AnimalType.Deer: return Loc.T("map.cell.deer_den");
+				default: return GameText.Get("UIWidget_WolfDen") ?? GameNames.Of(den.widgetBlackboard);
+			}
+		}
+
+		private static string ThingsText(Cell cell) {
+			var things = cell.Things;
+			if (things.Count == 0) return null;
+			var names = new List<string>(things.Count);
+			foreach (var thing in things) {
+				string name = GameNames.Of(thing.widgetBlackboard);
+				if (!string.IsNullOrEmpty(name) && !names.Contains(name)) names.Add(name);
+			}
+			return string.Join(", ", names);
+		}
+
+		// By the kind of thing, so a forest's undergrowth of different bushes is one stretch.
+		private static string ThingsKind(Cell cell) {
+			var things = cell.Things;
+			if (things.Count == 0) return null;
+			var kinds = new List<string>(things.Count);
+			foreach (var thing in things) {
+				string kind = thing.GetType().Name;
+				if (!kinds.Contains(kind)) kinds.Add(kind);
+			}
+			kinds.Sort(StringComparer.Ordinal);
+			return string.Join(",", kinds);
+		}
+
+		// Water is always said. Bare ground only when nothing stands on it.
+		private static string GroundText(Cell cell) {
+			switch (cell.Ground) {
+				case Ground.Water: return Loc.T("map.ground.water");
+				case Ground.ShallowWater: return Loc.T("map.ground.shallow");
+				case Ground.River: return Loc.T("map.ground.river");
+			}
+			if (cell.Buildings.Count > 0 || cell.Sites.Count > 0 || cell.Den != null || cell.Tree != null || cell.Things.Count > 0)
+				return null;
+			return GroundWord(cell.Ground);
+		}
+
+		public static string GroundWord(Ground ground) {
+			switch (ground) {
+				case Ground.Sand: return Loc.T("map.ground.sand");
+				case Ground.Rock: return Loc.T("map.ground.rock");
+				case Ground.Water: return Loc.T("map.ground.water");
+				case Ground.ShallowWater: return Loc.T("map.ground.shallow");
+				case Ground.River: return Loc.T("map.ground.river");
+				default: return Loc.T("map.ground.soil");
+			}
+		}
+
+		// Animals by their kind, then villagers by name.
+		private static string UnitsText(Cell cell) {
+			var parts = new List<string>();
+			foreach (var animal in cell.Animals) {
+				string name = GameNames.Of(animal.widgetBlackboard);
+				if (!string.IsNullOrEmpty(name)) parts.Add(name);
+			}
+			foreach (var villager in cell.Villagers) {
+				string name = villager.villagerName;
+				if (!string.IsNullOrEmpty(name)) parts.Add(name);
+			}
+			return parts.Count == 0 ? null : string.Join(", ", parts);
+		}
+	}
+}
