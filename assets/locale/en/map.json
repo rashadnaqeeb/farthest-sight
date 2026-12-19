@@ -145,6 +145,12 @@
 
 	"_map.place.size": "While placing a building: its footprint in cells, east to west by south to north, as it is turned now.",
 	"map.place.size": "{width} by {depth}",
+	"_map.place.door": "Where a building being placed has a door: the side (a long compass word) and the coordinates of the cell in front of it. door south at 2, minus 1.",
+	"map.place.door": "door {side} at {where}",
+	"_map.place.placed": "A building's site was placed where the player chose. name is the building.",
+	"map.place.placed": "{name} placed",
+	"_map.place.cancelled": "Escape stopped placing a building. name is the building.",
+	"map.place.cancelled": "{name} cancelled",
 	"_map.bind.place.place": "Key, while placing a building: place it here, and go on placing more where the game does.",
 	"map.bind.place.place": "@CriticalControlDisplay_ConfirmPlacement Place",
 	"_map.bind.place.finish": "Key, while placing a building: place it here and stop placing.",

@@ -1,0 +1,8 @@
+{
+	"_settlement.build.title": "The name of the game's build menu (B on the map).",
+	"settlement.build.title": "@SelectionMode_Buildings Buildings",
+	"_settlement.build.amount": "One part of a building's cost: 20 Work, 10 Logs.",
+	"settlement.build.amount": "{count} {item}",
+	"_settlement.build.labelled": "One of the game's labels, which carry their own colon, and what follows it: Cost: 20 Work, 10 Logs.",
+	"settlement.build.labelled": "{label} {value}"
+}

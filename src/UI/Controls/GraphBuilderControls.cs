@@ -23,8 +23,18 @@ namespace FarthestSight.UI.Controls {
 		/// switched-off Canvas.</summary>
 		public static bool Shown(Component control) {
 			if (control == null || !control.gameObject.activeInHierarchy) return false;
-			for (Transform t = control.transform; t != null; t = t.parent)
-				if (HiddenHere(t)) return false;
+			// A group that ignores its parents' groups is not faded by them: the game fades its
+			// whole HUD out under a window that stands apart from it (the game-over window).
+			bool groups = true;
+			for (Transform t = control.transform; t != null; t = t.parent) {
+				var group = groups ? t.GetComponent<CanvasGroup>() : null;
+				if (group != null) {
+					if (group.alpha <= 0.01f) return false;
+					if (group.ignoreParentGroups) groups = false;
+				}
+				var canvas = t.GetComponent<Canvas>();
+				if (canvas != null && !canvas.enabled) return false;
+			}
 			return true;
 		}
 

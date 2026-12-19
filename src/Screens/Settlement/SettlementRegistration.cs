@@ -4,6 +4,8 @@ namespace FarthestSight.Screens.Settlement {
 		public static void RegisterScreens() {
 			ScreenManager.Register(new ModalScreen());
 			ScreenManager.Register(new TutorialScreen());
+			ScreenManager.Register(new GameOverScreen());
+			ScreenManager.Register(new BuildMenuScreen());
 			ScreenManager.Register(new PauseMenuScreen());
 			ScreenManager.Register(new PauseKeyRebindScreen());
 			ScreenManager.Register(new PauseKeyClashScreen());

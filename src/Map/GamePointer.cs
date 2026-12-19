@@ -17,6 +17,10 @@ namespace FarthestSight.Map {
 	/// game asks <c>GameManager.pointerIsOverUI</c> before placing, and the real mouse may be resting
 	/// on a panel. While <see cref="Clicking"/> runs, the answer is no.
 	///
+	/// Some of the game's buttons act only if Unity says the mouse button went down this frame
+	/// (<c>Input.GetMouseButtonDown</c>): the build menu's. While the mod presses a control
+	/// (<see cref="UI.Controls.Press.Pressing"/>), that button is answered as down.
+	///
 	/// The patches are installed once per module load and removed when it is disposed.
 	/// </summary>
 	internal static class GamePointer {
@@ -55,6 +59,8 @@ namespace FarthestSight.Map {
 				_harmony.Patch(ray, prefix: new HarmonyMethod(typeof(GamePointer), nameof(RayPrefix)));
 				var overUi = AccessTools.PropertyGetter(typeof(GameManager), nameof(GameManager.pointerIsOverUI));
 				_harmony.Patch(overUi, prefix: new HarmonyMethod(typeof(GamePointer), nameof(OverUiPrefix)));
+				var down = AccessTools.Method(typeof(UnityEngine.Input), nameof(UnityEngine.Input.GetMouseButtonDown), new[] { typeof(int) });
+				_harmony.Patch(down, prefix: new HarmonyMethod(typeof(GamePointer), nameof(ButtonDownPrefix)));
 			} catch (Exception e) {
 				Main.Log?.Error("[map] pointer patches failed: " + e);
 				Dispose();
@@ -79,6 +85,13 @@ namespace FarthestSight.Map {
 			if (screenPoint.x != mouse.x || screenPoint.y != mouse.y) return true;
 			var at = _aim.Value;
 			__result = new Ray(new Vector3(at.x, RayHeight, at.z), Vector3.down);
+			return false;
+		}
+
+		private static bool ButtonDownPrefix(int button, ref bool __result) {
+			var pressing = UI.Controls.Press.Pressing;
+			if (pressing == null || (int)pressing.Value != button) return true;
+			__result = true;
 			return false;
 		}
 

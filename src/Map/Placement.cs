@@ -118,7 +118,7 @@ namespace FarthestSight.Map {
 			Aim();
 			// The game started placing: what, then the spot, once checked. Queued behind whatever
 			// led here.
-			Defer(() => Spoken.Join(Name, Size(), SettlementMap.Cursor.Describe()), interrupt: false);
+			Defer(() => Spoken.Join(Name, Size(), Doors(), SettlementMap.Cursor.Describe()), interrupt: false);
 		}
 
 		public override void OnLeave(MapModeEnd end) {
@@ -150,7 +150,11 @@ namespace FarthestSight.Map {
 		// Escape goes to the game, as its own Escape would: it stops placing (the mode then ends
 		// with the state), or for the first town centre opens the game's menu over it.
 		public override bool OnCancel() {
+			string name = Name;
 			Game.inputManager.inputStateMachine.PushGlobalSignal(new EscapeSignal());
+			// The game handles the signal at once: if placing has stopped, say so.
+			if (FarthestSight.Game.FfState.FindInputState<Input_PlaceBuilding>() != _state)
+				Tts.Speak(Loc.T("map.place.cancelled", new { name }), interrupt: true);
 			return true;
 		}
 
@@ -193,6 +197,8 @@ namespace FarthestSight.Map {
 				Tts.Speak(Refusal(ghost), interrupt: true);
 				return;
 			}
+			// The first town centre asks first: its question is what the player hears.
+			if (!IsTownCentre) Tts.Speak(Loc.T("map.place.placed", new { name = Name }), interrupt: true);
 			if (finish && ReferenceEquals(FarthestSight.Game.FfState.InputState, _state))
 				machine.PushGlobalSignal(new EscapeSignal());
 		}
@@ -203,7 +209,7 @@ namespace FarthestSight.Map {
 			if (Ghost == null) return;
 			Game.inputManager.inputStateMachine.PushGlobalSignal(new RotateSignal(-90f));
 			Aim();
-			Defer(() => Spoken.Join(Size(), Facts()), interrupt: true);
+			Defer(() => Spoken.Join(Size(), Doors(), Facts()), interrupt: true);
 		}
 
 		// The footprint in cells, east to west and south to north, as it is turned now.
@@ -216,6 +222,39 @@ namespace FarthestSight.Map {
 				if (Mathf.Approximately(y, 90f) || Mathf.Approximately(y, 270f)) (w, d) = (d, w);
 			}
 			return new Vector2Int(w, d);
+		}
+
+		// Where the doors are as the building is turned now: the side, and the cell in front of
+		// each, which a road should reach. Read from the arrows the game puts on its ghost at each
+		// door.
+		private string Doors() {
+			var ghost = Ghost;
+			var arrow = Game.assetMapManager != null && Game.assetMapManager.uiAssetMap != null ? Game.assetMapManager.uiAssetMap.doorArrowPrefab : null;
+			if (ghost == null || arrow == null) return null;
+			string arrowName = arrow.name + "(Clone)";
+			var size = Footprint();
+			var corner = SettlementMap.Cursor.Position;
+			var centre = ghost.transform.position;
+			var doors = new List<string>();
+			foreach (Transform child in ghost.transform) {
+				if (child.name != arrowName) continue;
+				var at = MapGrid.CellOf(child.position);
+				if (at == null) continue;
+				Vector3 d = child.position - centre;
+				int x = Mathf.Clamp(at.Value.x, corner.x, corner.x + size.x - 1);
+				int y = Mathf.Clamp(at.Value.y, corner.y, corner.y + size.y - 1);
+				string side;
+				if (Mathf.Abs(d.x) / size.x > Mathf.Abs(d.z) / size.y) {
+					side = d.x > 0 ? "e" : "w";
+					x = d.x > 0 ? corner.x + size.x : corner.x - 1;
+				} else {
+					side = d.z > 0 ? "n" : "s";
+					y = d.z > 0 ? corner.y + size.y : corner.y - 1;
+				}
+				string door = Loc.T("map.place.door", new { side = Loc.T("map.dir.long." + side), where = MapGrid.Coordinates(new Vector2Int(x, y)) });
+				if (!doors.Contains(door)) doors.Add(door);
+			}
+			return Spoken.Join(doors);
 		}
 
 		private string Size() {
@@ -245,7 +284,8 @@ namespace FarthestSight.Map {
 		}
 
 		/// <summary>What the cursor's readout says first while placing: why the spot is refused, a
-		/// raider camp warning, then the values the building cares about at the cursor.</summary>
+		/// raider camp warning, then the values the building cares about at the cursor (all four
+		/// for the town centre, groundwater for a well, desirability for a home).</summary>
 		internal string Facts() {
 			var parts = new List<string>();
 			var ghost = Ghost;
@@ -259,6 +299,12 @@ namespace FarthestSight.Map {
 				parts.Add(CellValues.GroundwaterText(cell));
 				parts.Add(CellValues.DesirabilityText(cell));
 				parts.Add(CellValues.HeightText(cell));
+			} else if (cell != null) {
+				// The value the building cares about: water for a well, desirability for a home.
+				var prefab = _state.chosenPrefab != null ? _state.chosenPrefab.PREFAB() : null;
+				var building = prefab != null ? prefab.GetComponent<Building>() : null;
+				if (building is Well) parts.Add(CellValues.GroundwaterText(cell));
+				else if (building is Residence) parts.Add(CellValues.DesirabilityText(cell));
 			}
 			return Spoken.Join(parts);
 		}

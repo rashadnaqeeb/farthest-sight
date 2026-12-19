@@ -59,12 +59,16 @@ namespace FarthestSight.Map {
 		/// <summary>Whether a mode is active.</summary>
 		public bool Active => Current != null;
 
+		/// <summary>The frame the last mode started: it says where the cursor is as it starts.</summary>
+		public int EnteredFrame { get; private set; } = -1;
+
 		/// <summary>Start a mode. A mode already active is cancelled first.</summary>
 		public void Enter(MapMode mode) {
 			if (mode == null) throw new ArgumentNullException(nameof(mode));
 			// A mode whose OnLeave starts another is ended in turn: the new mode is the one asked for.
 			for (int i = 0; Current != null && i < 4; i++) End(MapModeEnd.Replaced);
 			Current = mode;
+			EnteredFrame = UnityEngine.Time.frameCount;
 			try {
 				mode.OnEnter();
 			} catch {

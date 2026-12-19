@@ -102,12 +102,23 @@ namespace FarthestSight.UI.Controls {
 
 			var target = control.gameObject;
 			var data = Pointer(eventSystem, target, button);
-			ExecuteEvents.Execute(target, data, ExecuteEvents.pointerDownHandler);
-			ExecuteEvents.Execute(target, data, ExecuteEvents.pointerUpHandler);
-			ExecuteEvents.Execute(target, data, ExecuteEvents.pointerClickHandler);
+			var outer = Pressing;
+			Pressing = button;
+			try {
+				ExecuteEvents.Execute(target, data, ExecuteEvents.pointerDownHandler);
+				ExecuteEvents.Execute(target, data, ExecuteEvents.pointerUpHandler);
+				ExecuteEvents.Execute(target, data, ExecuteEvents.pointerClickHandler);
+			} finally {
+				Pressing = outer;
+			}
 			ClearSelection(eventSystem);
 			return true;
 		}
+
+		/// <summary>The mouse button of the click being sent, for its length; null otherwise. Some
+		/// of the game's click handlers also ask Unity whether that button went down this frame
+		/// (the build menu's buttons): the map's pointer patch answers yes from this.</summary>
+		public static PointerEventData.InputButton? Pressing { get; private set; }
 
 		// Pointer down selects a Selectable, and the game's UI module sends Enter to the selected
 		// object later in the same frame. The key that caused this press must not press anything

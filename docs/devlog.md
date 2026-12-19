@@ -142,7 +142,7 @@ The build order, agreed 2026-12-19:
 - [x] 1. The cursor and the cell readout, footsteps and the edge sound, plain movement, Ctrl+arrow skips, coordinates and the number-row keys.
 - [x] 2. Placing the town centre.
 - [x] 3. The scanner and bookmarks.
-- [ ] 4. Building placement: rotation, the reasons a spot is refused, the door.
+- [x] 4. Building placement: rotation, the reasons a spot is refused, the door.
 - [ ] 5. Roads, walls and gates.
 - [ ] 6. Fields, graveyards, pastures and orchards.
 - [ ] 7. Work areas, with the border-style announcements.
@@ -199,6 +199,23 @@ Decided or found while building step 3:
 - Closing a prompt from the map with an answer (search results, "Cancelled") no longer says "Map" after it: the map's owed "Map" is dropped when anything answered a key since the return.
 - Not checked live yet: the buildings and needs-attention categories, since the rig's settlement has no finished building. They are checked in step 4. Also open: whether roads and bridges are in the buildings list.
 - The game-over window is not read yet. Phase 5.
+
+How building placement is built (step 4):
+
+- The game's build menu (`UIBuildingWindow`, B on the map, which the map lets through to the game) is a screen. Its categories are groups that open and close through the game's own category buttons, so opening one closes the other, as in the game. A building is a button: its name, why it is locked in the tooltip's words ("Requires: Saw Pit, Storehouse", or the limit for its kind), and its cost ("Cost: 40 Work, 50 Wood Planks, 15 Stone"). Space reads the game's description. Enter presses the game's button: the window closes and placing starts on the map.
+- The build menu's buttons act only if Unity says the left mouse button went down that frame. While the mod presses any control (`Press.Pressing`), `GamePointer` answers that button as down.
+- Placing a building reads the building, its size, its doors, then the spot. A door is its side and the cell in front of it, where a road should reach ("door north at 2, 3"), read from the arrows the game puts on its ghost; buildings without arrows (the market) say none. R reads the size and doors again as turned.
+- While placing a well the readout leads with groundwater; a home, with desirability.
+- Space or Enter on a good spot says "Shelter placed"; on a refused one, the game's reason. Escape says "Shelter cancelled".
+- Every game action goes through the game's own path, so its sounds come along: the placing click and rotation are the game's input signals (its placed and refused sounds hang off the events those raise), the build menu and its categories are pressed, speed uses the same call as the game's speed keys.
+- Also read now: the game-over window (its line, the settlement's stats and its three buttons). A window that ignores its parents' fading (`CanvasGroup.ignoreParentGroups`) is no longer taken for hidden when the HUD under it is faded out.
+
+Decided or found while building step 4:
+
+- The build menu is read as the game's own window, opened with the game's B. The HUD's toolbar comes in phase 5.
+- Every building is locked until the town centre stands, and the town centre needs logs and stone that only the harvest tool (step 8) can get gathered. On the rig the town centre was finished through the game's own free-buildings switch, which also makes every building finish at once.
+- A graveyard and other resizable buildings start the game's resizable placement, which is step 6.
+- The game's Alt while placing (another look for the same building) is left to the game.
 
 ### Phase 5: the game's screens
 
@@ -257,3 +274,5 @@ Raids and their direction, towers, walls and the bell, then unit control: select
 - Step 2 done: placing the first town centre, the game's message box and its menu. Checked on the rig on a new settlement: moving, skips and rotation read the spot's refusal ("Slope Too Steep") and values, Space on a refused spot says why, Space on a good one brings the confirmation, No returns to placing, Escape opens the menu and walks back out of its settings, Yes places the build site.
 - The dev client's `game` command now shows the game's whole input state stack.
 - Step 3 done: the scanner with its eight categories, bookmarks, and the game's tutorial messages. Checked on the rig: every key of the scanner, search, bookmarks set, jump and the way. The rig's settlement then died before its town centre was built; the next step starts a fresh one.
+\n
+- Step 4 done: the build menu, doors, the values that lead while placing, placed and cancelled, and the game-over window. Checked on the rig: categories open and close, a locked building says why, Enter starts placing, doors turn with R, a shelter is placed and a second one on the same spot is refused, Escape cancels.
