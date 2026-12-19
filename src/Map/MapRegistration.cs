@@ -4,9 +4,14 @@ namespace FarthestSight.Map {
 		public static void RegisterInput() {
 			SettlementMap.RegisterInput(); // first: it forgets the last load's map registrations
 			Placement.RegisterInput();
+			Scanner.MapScanner.Instance.RegisterInput();
+			Scanner.Bookmarks.RegisterInput();
 		}
 
-		public static void RegisterSettings() => MapSettings.Register();
+		public static void RegisterSettings() {
+			MapSettings.Register();
+			Scanner.ScannerSettings.Register();
+		}
 
 		public static void RegisterScreens() {
 			GamePointer.Install();
@@ -18,12 +23,19 @@ namespace FarthestSight.Map {
 		}
 
 		/// <summary>Every frame, before the screens: modes that follow the game's state.</summary>
-		public static void Tick() => Placement.Tick();
+		public static void Tick() {
+			Placement.Tick();
+			Scanner.Bookmarks.Tick();
+		}
 
 		public static void Dispose() {
 			SettlementMap.Reset();
 			GamePointer.Dispose();
 			MapSettings.Reset();
+			Scanner.ScanBeep.Dispose();
+			Scanner.ScannerSettings.Reset();
+			Scanner.MapScanner.Instance.Reset();
+			Scanner.Bookmarks.Reset();
 		}
 	}
 }

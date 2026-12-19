@@ -3,6 +3,7 @@ namespace FarthestSight.Screens.Settlement {
 	public static class SettlementRegistration {
 		public static void RegisterScreens() {
 			ScreenManager.Register(new ModalScreen());
+			ScreenManager.Register(new TutorialScreen());
 			ScreenManager.Register(new PauseMenuScreen());
 			ScreenManager.Register(new PauseKeyRebindScreen());
 			ScreenManager.Register(new PauseKeyClashScreen());

@@ -141,7 +141,7 @@ The build order, agreed 2026-12-19:
 
 - [x] 1. The cursor and the cell readout, footsteps and the edge sound, plain movement, Ctrl+arrow skips, coordinates and the number-row keys.
 - [x] 2. Placing the town centre.
-- [ ] 3. The scanner and bookmarks.
+- [x] 3. The scanner and bookmarks.
 - [ ] 4. Building placement: rotation, the reasons a spot is refused, the door.
 - [ ] 5. Roads, walls and gates.
 - [ ] 6. Fields, graveyards, pastures and orchards.
@@ -181,6 +181,24 @@ Decided or found while building step 2:
 - Coming back to the map into a mode (No in the town centre box, closing the menu) reads the cursor's cell with the mode's piece, not "Map".
 - The size of a building is said when placing starts and after R: "6 by 6", east to west by south to north.
 - Not checked yet: the Save page (greyed while placing the first town centre), key capture in the in-game menu, achievements.
+
+How the scanner and bookmarks are built (step 3):
+
+- The scanner core (`src/Map/Scanner/Core`: navigation, search, snapshots, the square geometry, the beep) is the Against the Storm mod's, renamed, with its tests. `MapScanner` hosts it on the map: Ctrl+Page keys for categories, Shift+Page for subcategories, Page for items, Alt+Page for instances, Home jumps, End says the way, Backspace returns, Ctrl+F searches.
+- `SettlementScan` lists the eight categories and their backends. Each backend reads one or more of the game's lists live, every key: buildings (`allBuildingsRO`, subcategories by the build menu's categories, named by `GetCategoryString`), build sites, deposits (stone, clay, sand and the ore sites), forests, forage, fish schools, wild animals (dangerous when they carry `AggressiveAnimal`), livestock and pets, raiders and siege engines, villagers, places (raider camps and towers, ruins, salvage and excavation sites, dens). Nothing under fog is listed, except what the player already knows of (their own buildings, villagers).
+- Forests: the explored tree grid is flood-filled, with trees up to two cells apart in the same forest. A forest under 10 trees joins the nearest large forest within 6 cells; otherwise it is listed on its own. An entry says its tree count, and stands at the tree nearest the cursor. The whole scan takes 8 ms on the rig's early map.
+- Needs attention reads the same flags the game's warning icons over buildings follow (`buildingWidgetBlackboard`): on fire, condemned, abandoned, at risk of abandonment, unreachable, no workers, cannot work, no firewood, no food, no water, no tools, storage full, rats, unpaid. In "all" a building is one entry with every problem; each problem is also a subcategory. The labels are the mod's own: the game's tooltips for these are full sentences.
+- Bookmarks: ten, on the number row. Saved to `settings/bookmarks.json` for the settlement's map seed, so they last between sessions of the same settlement; a new settlement starts with none.
+- Settings: auto move, coordinates in place of directions, compass, the beep and its range; and on the map, long directions ("3 east" in place of "3 e").
+- The game's tutorial messages (`UITutorialMessage`) are read as a screen, since they pause the game over the map: the title, the text, Confirm and the toggle that turns tutorials off. Escape presses Confirm. A paragraph the game hides (one carrying a key the player has not bound) is not read.
+
+Decided or found while building step 3:
+
+- No custom categories and no details key yet; both wait until there is something to put in them.
+- "1 of 12" counts the instances of one item; villagers each have their own name, so each is an item.
+- Closing a prompt from the map with an answer (search results, "Cancelled") no longer says "Map" after it: the map's owed "Map" is dropped when anything answered a key since the return.
+- Not checked live yet: the buildings and needs-attention categories, since the rig's settlement has no finished building. They are checked in step 4. Also open: whether roads and bridges are in the buildings list.
+- The game-over window is not read yet. Phase 5.
 
 ### Phase 5: the game's screens
 
@@ -236,6 +254,6 @@ Raids and their direction, towers, walls and the bell, then unit control: select
 
 - Phase 4 design conversation with the owner, recorded under phase 4.
 - Step 1 of phase 4 done: the map screen, the cursor and its readout, footsteps, the camera following and facing north, Ctrl+arrow skips, coordinates, the number-row values, speed and pause. Checked on the rig on a new settlement before the town centre: a skip across 324 cells takes 7 ms.
-- Not read yet: the game's tutorial messages (`UITutorialMessage`), which come up over the map. Phase 5.
 - Step 2 done: placing the first town centre, the game's message box and its menu. Checked on the rig on a new settlement: moving, skips and rotation read the spot's refusal ("Slope Too Steep") and values, Space on a refused spot says why, Space on a good one brings the confirmation, No returns to placing, Escape opens the menu and walks back out of its settings, Yes places the build site.
 - The dev client's `game` command now shows the game's whole input state stack.
+- Step 3 done: the scanner with its eight categories, bookmarks, and the game's tutorial messages. Checked on the rig: every key of the scanner, search, bookmarks set, jump and the way. The rig's settlement then died before its town centre was built; the next step starts a fresh one.

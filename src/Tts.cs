@@ -8,8 +8,12 @@ namespace FarthestSight {
 	/// single chokepoint.
 	/// </summary>
 	public static class Tts {
+		/// <summary>The frame of the last line that interrupted: the last answer to a key.</summary>
+		public static int LastAnswerFrame { get; private set; } = -1;
+
 		public static void Speak(string text, bool interrupt = false) {
 			if (string.IsNullOrEmpty(text)) return;
+			if (interrupt) LastAnswerFrame = UnityEngine.Time.frameCount;
 			Speech.SpeechManager.Output(text, interrupt);
 		}
 

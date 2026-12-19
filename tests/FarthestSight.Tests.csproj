@@ -19,6 +19,7 @@
   <!-- The type-ahead matcher and the text cleaner are BCL-only as well. -->
   <ItemGroup>
     <Compile Include="../src/UI/TypeAheadSearch.cs;../src/TextUtil.cs" LinkBase="UISources" />
+    <Compile Include="../src/Map/Scanner/Core/**/*.cs" LinkBase="ScannerSources" />
   </ItemGroup>
 
   <!-- The WAV reader. -->

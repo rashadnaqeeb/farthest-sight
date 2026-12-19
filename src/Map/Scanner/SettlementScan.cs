@@ -1,0 +1,275 @@
+using System;
+using System.Collections.Generic;
+using FarthestSight.Game;
+using UnityEngine;
+
+namespace FarthestSight.Map.Scanner {
+	/// <summary>
+	/// The settlement's scanner categories and backends, in spoken order:
+	/// - Buildings: every finished building, by the game's build menu categories.
+	/// - Construction sites.
+	/// - Resources: deposits and pits, forests, forage, fish.
+	/// - Animals: wild game, dangerous animals, livestock.
+	/// - Raiders: every hostile unit.
+	/// - Places: raider camps, animal dens, ruins, salvage and excavation sites.
+	/// - Villagers.
+	/// - Needs attention: buildings showing one of the game's problem icons, by problem.
+	/// Nothing under fog is listed.
+	/// </summary>
+	internal static class SettlementScan {
+		public const string Buildings = "buildings";
+		public const string Construction = "construction";
+		public const string Resources = "resources";
+		public const string Animals = "animals";
+		public const string Raiders = "raiders";
+		public const string Places = "places";
+		public const string Villagers = "villagers";
+		public const string Attention = "attention";
+
+		// Resources.
+		public const string Deposits = "deposits";
+		public const string Forests = "forests";
+		public const string Forage = "forage";
+		public const string Fish = "fish";
+
+		// Animals.
+		public const string Game = "game";
+		public const string Dangerous = "dangerous";
+		public const string Livestock = "livestock";
+
+		// Places.
+		public const string Camps = "camps";
+		public const string Dens = "dens";
+		public const string Ruins = "ruins";
+		public const string Salvage = "salvage";
+		public const string Excavation = "excavation";
+
+		private static GameManager Manager => FfState.Manager;
+
+		/// <summary>Whether the player has explored a cell.</summary>
+		public static bool Explored(Vector2Int cell) {
+			var fog = Manager?.fowSystem;
+			return fog == null || fog.revealCompletely || fog.IsExplored(MapGrid.Center(cell));
+		}
+
+		public static void BuildTaxonomy(ScanTaxonomy taxonomy) {
+			// Buildings, by the build menu's own categories in its order.
+			var buildings = taxonomy.Add(new ScanCategoryDef(Buildings, ScanLabel.Key("scanner.buildings")));
+			foreach (var (category, term) in BuildCategories())
+				buildings.Sub(BuildSub(category), ScanLabel.Live(() => GameText.Get(term)));
+
+			taxonomy.Add(new ScanCategoryDef(Construction, ScanLabel.Key("scanner.construction")));
+
+			taxonomy.Add(new ScanCategoryDef(Resources, ScanLabel.Key("scanner.resources")))
+				.Sub(Deposits, ScanLabel.Key("scanner.resources.deposits"))
+				.Sub(Forests, ScanLabel.Key("scanner.resources.forests"))
+				.Sub(Forage, ScanLabel.Key("scanner.resources.forage"))
+				.Sub(Fish, ScanLabel.Key("scanner.resources.fish"));
+
+			taxonomy.Add(new ScanCategoryDef(Animals, ScanLabel.Key("scanner.animals")))
+				.Sub(Game, ScanLabel.Key("scanner.animals.game"))
+				.Sub(Dangerous, ScanLabel.Key("scanner.animals.dangerous"))
+				.Sub(Livestock, ScanLabel.Key("scanner.animals.livestock"));
+
+			taxonomy.Add(new ScanCategoryDef(Raiders, ScanLabel.Key("scanner.raiders")));
+
+			taxonomy.Add(new ScanCategoryDef(Places, ScanLabel.Key("scanner.places")))
+				.Sub(Camps, ScanLabel.Key("scanner.places.camps"))
+				.Sub(Dens, ScanLabel.Key("scanner.places.dens"))
+				.Sub(Ruins, ScanLabel.Key("scanner.places.ruins"))
+				.Sub(Salvage, ScanLabel.Key("scanner.places.salvage"))
+				.Sub(Excavation, ScanLabel.Key("scanner.places.excavation"));
+
+			taxonomy.Add(new ScanCategoryDef(Villagers, ScanLabel.Key("scanner.villagers")));
+
+			var attention = taxonomy.Add(new ScanCategoryDef(Attention, ScanLabel.Key("scanner.attention")));
+			foreach (var problem in AttentionBackend.Problems)
+				attention.Sub(problem.Key, ScanLabel.Key(problem.LabelKey));
+		}
+
+		public static IEnumerable<IScanBackend> CreateBackends() {
+			yield return new ObjectsBackend("buildings", Buildings, FinishedBuildings);
+			yield return new ObjectsBackend("sites", Construction, Sites);
+			yield return new ObjectsBackend("deposits", Resources, DepositThings);
+			yield return new ForestsBackend();
+			yield return new ObjectsBackend("forage", Resources, ForageThings);
+			yield return new ObjectsBackend("fish", Resources, FishThings);
+			yield return new ObjectsBackend("animals", Animals, AnimalThings);
+			yield return new ObjectsBackend("raiders", Raiders, RaiderThings);
+			yield return new ObjectsBackend("places", Places, PlaceThings);
+			yield return new ObjectsBackend("villagers", Villagers, VillagerThings);
+			yield return new AttentionBackend();
+		}
+
+		// ---- buildings ----
+
+		// The build menu's categories that some building has, in the menu's order, each with the
+		// game's term for its name.
+		private static List<(BuildingData.BuildCategory, string)> BuildCategories() {
+			var found = new SortedDictionary<int, (BuildingData.BuildCategory, string)>();
+			var all = GlobalAssets.buildingSetupData?.buildingData;
+			if (all != null)
+				foreach (var data in all) {
+					if (data == null || data.uiBuildCategory == BuildingData.BuildCategory.NONE) continue;
+					int order = (int)data.uiBuildCategory;
+					if (!found.ContainsKey(order)) found[order] = (data.uiBuildCategory, data.GetCategoryString());
+				}
+			return new List<(BuildingData.BuildCategory, string)>(found.Values);
+		}
+
+		private static string BuildSub(BuildingData.BuildCategory category) => "build:" + category;
+
+		/// <summary>The build menu category of a building, as a subcategory key, or null.</summary>
+		public static string BuildSubOf(Building building) {
+			var data = GlobalAssets.buildingSetupData?.GetBuildingData(building.buildingDataRecordName);
+			if (data == null || data.uiBuildCategory == BuildingData.BuildCategory.NONE) return null;
+			return BuildSub(data.uiBuildCategory);
+		}
+
+		private static IEnumerable<Found> FinishedBuildings() {
+			var resources = Manager?.resourceManager;
+			if (resources == null) yield break;
+			foreach (var building in resources.allBuildingsRO)
+				if (building != null) yield return Found.Of(building, BuildSubOf(building), Name(building));
+		}
+
+		/// <summary>A building's name as the game shows it.</summary>
+		public static string Name(Building building) =>
+			TextUtil.StripRichText(building.displayName) ?? GameNames.Of(building.buildingWidgetBlackboard);
+
+		private static IEnumerable<Found> Sites() {
+			var sites = Manager?.resourceManager?.buildSiteByType;
+			if (sites == null) yield break;
+			foreach (var list in sites.Values)
+				foreach (var site in list) {
+					if (site == null) continue;
+					var s = site;
+					yield return new Found {
+						Thing = s,
+						Where = () => { var c = s.rect.center; return new Vector3(c.x, 0f, c.y); },
+						Item = GameNames.Of(s.widgetBlackboard),
+					};
+				}
+		}
+
+		// ---- resources ----
+
+		private static IEnumerable<Found> DepositThings() {
+			var resources = Manager?.resourceManager;
+			if (resources != null)
+				foreach (var rock in resources.stoneResourceInstancesRO)
+					if (rock != null) yield return Found.Of(rock, Deposits, GameNames.Of(rock));
+			var minerals = Manager?.mineralManager;
+			if (minerals == null) yield break;
+			if (minerals.claySites != null)
+				foreach (var site in minerals.claySites)
+					if (site?.claySite != null) yield return Found.Of(site.claySite.transform, Deposits, GameNames.Of(site.claySite.transform));
+			if (minerals.sandSites != null)
+				foreach (var site in minerals.sandSites)
+					if (site?.sandSite != null) yield return Found.Of(site.sandSite.transform, Deposits, GameNames.Of(site.sandSite.transform));
+			if (minerals.stoneSites != null)
+				foreach (var site in minerals.stoneSites)
+					if (site?.stoneSite != null) yield return Found.Of(site.stoneSite.transform, Deposits, GameNames.Of(site.stoneSite.transform));
+			// Iron, gold and coal: markers on the ground, kept by the game as data only.
+			if (minerals.mineralSitePrefabData != null)
+				foreach (var site in minerals.mineralSitePrefabData) {
+					var at = site.position;
+					yield return new Found {
+						Thing = minerals,
+						Where = () => at,
+						Subcategory = Deposits,
+						Item = OreName(site.type),
+						Id = site.type + "@" + Mathf.RoundToInt(at.x) + "," + Mathf.RoundToInt(at.z),
+					};
+				}
+		}
+
+		private static string OreName(MineralSite.MineralType type) {
+			switch (type) {
+				case MineralSite.MineralType.Iron: return GameText.Get("ItemDescriptionSingular_IronOre");
+				case MineralSite.MineralType.Gold: return GameText.Get("ItemDescriptionSingular_GoldOre");
+				case MineralSite.MineralType.Coal: return GameText.Get("ItemDescriptionSingular_Coal");
+				default: return null;
+			}
+		}
+
+		private static IEnumerable<Found> ForageThings() {
+			var resources = Manager?.resourceManager;
+			if (resources == null) yield break;
+			foreach (var plant in resources.forageableResourceInstancesRO)
+				if (plant != null) yield return Found.Of(plant, Forage, GameNames.Of(plant));
+		}
+
+		private static IEnumerable<Found> FishThings() {
+			var schools = Manager?.fishingManager?.allFishSchools;
+			if (schools == null) yield break;
+			string name = GameText.Get("ResourceInfo_Title_FishSchool");
+			foreach (var school in schools)
+				if (school != null) yield return Found.Of(school, Fish, name);
+		}
+
+		// ---- animals, raiders, villagers ----
+
+		private static IEnumerable<Found> AnimalThings() {
+			var animals = Manager?.animalManager;
+			if (animals != null)
+				foreach (var animal in animals.allSpawnedAnimalsRO) {
+					var thing = animal?.gameObject;
+					if (thing == null) continue;
+					bool dangerous = thing.GetComponent<AggressiveAnimal>() != null;
+					yield return Found.Of(thing.transform, dangerous ? Dangerous : Game, GameNames.Of(thing.transform));
+				}
+			var resources = Manager?.resourceManager;
+			if (resources == null) yield break;
+			foreach (var herd in new IEnumerable<LivestockAnimal>[] {
+				resources.cowsRO, resources.horsesRO, resources.goatsRO, resources.chickensRO, resources.catsRO, resources.dogsRO })
+				if (herd != null)
+					foreach (var beast in herd)
+						if (beast != null) yield return Found.Of(beast, Livestock, GameNames.Of(beast));
+		}
+
+		private static IEnumerable<Found> RaiderThings() {
+			var combat = Manager?.combatManager;
+			if (combat == null) yield break;
+			foreach (var raider in combat.raidersRO)
+				if (raider != null) yield return Found.Of(raider, null, TextUtil.StripRichText(raider.displayNameTag) ?? GameNames.Of(raider));
+			foreach (var ram in combat.batteringRamsRO)
+				if (ram != null) yield return Found.Of(ram, null, GameNames.Of(ram));
+			foreach (var catapult in combat.catapultsRO)
+				if (catapult != null) yield return Found.Of(catapult, null, GameNames.Of(catapult));
+		}
+
+		private static IEnumerable<Found> VillagerThings() {
+			var resources = Manager?.resourceManager;
+			if (resources == null) yield break;
+			foreach (var villager in resources.villagersRO)
+				if (villager != null) yield return Found.Of(villager, null, villager.villagerName);
+		}
+
+		// ---- places ----
+
+		private static IEnumerable<Found> PlaceThings() {
+			var resources = Manager?.resourceManager;
+			if (resources != null) {
+				foreach (var camp in resources.raiderCampsRO)
+					if (camp != null) yield return Found.Of(camp, Camps, GameNames.Of(camp));
+				foreach (var tower in resources.raiderCampGuardTowersRO)
+					if (tower != null) yield return Found.Of(tower, Camps, GameNames.Of(tower));
+				foreach (var ruin in resources.stoneRuinsResourceInstancesRO)
+					if (ruin != null) yield return Found.Of(ruin, Ruins, GameNames.Of(ruin));
+				foreach (var ruin in resources.buildingRuinsRO)
+					if (ruin != null) yield return Found.Of(ruin, Ruins, TextUtil.StripRichText(ruin.buildingDisplayName) ?? GameNames.Of(ruin));
+				foreach (var ruin in resources.tCBuildingRuinsRO)
+					if (ruin != null) yield return Found.Of(ruin, Ruins, TextUtil.StripRichText(ruin.buildingDisplayName) ?? GameNames.Of(ruin));
+				foreach (var site in resources.salvagingResourceInstancesRO)
+					if (site != null) yield return Found.Of(site, Salvage, GameNames.Of(site));
+				foreach (var site in resources.relicExtractionResourceInstancesRO)
+					if (site != null) yield return Found.Of(site, Excavation, GameNames.Of(site));
+			}
+			var animals = Manager?.animalManager;
+			if (animals != null)
+				foreach (var den in animals.animalDensRO)
+					if (den != null) yield return Found.Of(den, Dens, CellReadout.DenName(den));
+		}
+	}
+}

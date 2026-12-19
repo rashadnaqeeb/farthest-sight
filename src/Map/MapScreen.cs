@@ -211,8 +211,10 @@ namespace FarthestSight.Map {
 
 		private void SayOwedMap() {
 			if (_mapOwedAt < 0) return;
-			// Covered again, or the player already pressed a map key (its answer says enough).
-			if (!MapHasKeyboard || SettlementMap.Keys.LastPressFrame >= _mapOwedSince) { _mapOwedAt = -1; return; }
+			// Covered again, or the player already pressed a map key, or the key that closed the
+			// covering screen was answered (a search's results): that answer says enough.
+			if (!MapHasKeyboard || SettlementMap.Keys.LastPressFrame >= _mapOwedSince
+				|| Tts.LastAnswerFrame >= _mapOwedSince - 1) { _mapOwedAt = -1; return; }
 			if (Time.unscaledTime < _mapOwedAt) return;
 			_mapOwedAt = -1;
 			// Back into a mode (placing, after the game's question or menu): not "Map", which would
