@@ -26,6 +26,7 @@ namespace FarthestSight.Map {
 			public const int Den = 120;
 			public const int Tree = 200;
 			public const int Things = 300;
+			public const int Selected = 340;
 			public const int Marks = 350;
 			public const int Ground = 400;
 			public const int Units = 800;
@@ -61,6 +62,8 @@ namespace FarthestSight.Map {
 			Add("den", Order.Den, c => DenName(c.Den));
 			Add("tree", Order.Tree, c => GameNames.OfTree(c.Tree), kind: c => c.Tree == null ? null : c.Tree is FruitTreeResource ? "orchard" : "tree");
 			Add("things", Order.Things, ThingsText, kind: ThingsKind);
+			// What the clear or manage tool has selected, before its panel acts on it.
+			Add("selected", Order.Selected, c => c.Selected ? Loc.T("map.cell.selected") : null, kind: c => c.Selected ? "selected" : null);
 			// What the box tools have marked: Ctrl+arrow stops at the edge of a marked area.
 			Add("marks", Order.Marks, c => c.MarkedForClearing ? Loc.T("map.cell.marked.clear")
 				: c.MarkedForHarvest ? Loc.T("map.cell.marked.harvest") : null);

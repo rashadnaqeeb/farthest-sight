@@ -293,6 +293,15 @@ Decided or found while building step 9:
 - Decided with the owner after phase 4: grades, not counts, for a hunter's animals, as for forage; "unworked" on leaving the last work area; deep water keeps its footstep as its warning; the height tone stays a glide on change; Tab into a box tool's window is right. The tools should follow VisionNotIncluded's extensive tool design wherever it fits.
 - Not checked by ear: the rig has no audio device. What played was read back from the mod (the glide's steps, the buzz, the thud's footstep name).
 
+Follow-ups from VisionNotIncluded's tools, chosen with the owner after phase 4:
+
+- Box tools say what a box caught. Harvest: "3 by 4, 10 marked", the things in the box now marked for harvest, each once, trees and pits included; Shift+Space: "3 by 4, 4 unmarked". Clear and manage: "3 by 4, 6 selected", the whole selection the tool's panel will act on; Shift+Space: "1 by 1 removed, 2 selected". Said once the game has finished: harvest marks trees over a few frames and ends with a callback, which the mod wraps.
+- With clear or manage on, a cell holding something in the tool's selection says "selected" (the game's `selectedObjs`), and Ctrl+arrow stops at the selection's edge.
+- Shift+R turns a building the other way, as the game's "Rotate Building Opposite".
+- The game's own sounds for the tools' steps: its click when a box's corner is set and when the box is taken. The game's grid tick and its button click are the same clip in this build ("general_click"). The game has no refusal sound: refusals stay speech.
+- Still to build: wall rectangles (a key turns wall placing between a line and a hollow rectangle), a ruler (Ctrl+B sets it at the cursor's row and column, Ctrl+Shift+B clears it; Ctrl+arrow stops at it), and which service buildings cover a cell in the readout (wells, markets, churches and other radii), likely with phase 5.
+- Not chosen: a separate "nothing to select" (the count says 0), and naming the tool's switched-off kinds on entry.
+
 ### Phase 5: the game's screens
 
 The HUD, building panels, the town overview, villagers, trade, knowledge, notifications and events, tooltips, items.
@@ -357,3 +366,4 @@ Raids and their direction, towers, walls and the bell, then unit control: select
 - Step 8 done: harvest, clear and manage with grid boxes, the tools' windows on Tab, marks in the readout, and the flatten tool. Checked on the rig: 7 trees marked in a 7 by 7 box and one unmarked with Shift+Space, a tree selected and cleared, the fence selected for managing with Salvage refused at its confirmation, a flatten area placed.
 - Step 9 done, and with it phase 4: the big cursor and its summary, the height glide, the thud on unwalkable land and the buzz on steep ground. Checked on the rig: sizes up and down, a 5 by 5 square stepped and summarised, a 21 by 21 summary timed, glides up and down a hillside, the buzz on a steep cell before the glide, a 3 by 3 square marked for harvest in one press.
 - After the owner's answers on phase 4: hunter grades by the panel's arrows, "unworked" on leaving work areas, Ctrl+Shift+Down for a one-cell cursor. Checked on the rig.
+- VisionNotIncluded follow-ups, first part: box counts, "selected" on cells, Shift+R, the game's click for box steps. Checked on the rig: a 21 by 21 square marked (71) and unmarked (70; one mark was the game's own), a 4 by 4 box marked, a clear selection read on its cells and one cell taken out, a barn turned both ways.

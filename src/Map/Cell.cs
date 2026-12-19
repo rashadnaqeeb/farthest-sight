@@ -241,8 +241,11 @@ namespace FarthestSight.Map {
 			else if (resource.IsSetToBeHarvested()) _markedHarvest = true;
 		}
 
-		// A pit has a footprint; everything else lies at a point.
-		private bool Covers(Resource resource) {
+		private bool Covers(Resource resource) => Covers(resource, Rect);
+
+		/// <summary>Whether a thing lies in <paramref name="area"/>: a pit by its footprint,
+		/// everything else at its point.</summary>
+		internal static bool Covers(Resource resource, Rect area) {
 			BoxCollider footprint = null;
 			switch (resource) {
 				case StonePitResource stone: footprint = stone.gridCollider; break;
@@ -251,10 +254,41 @@ namespace FarthestSight.Map {
 			}
 			if (footprint != null) {
 				var bounds = footprint.bounds;
-				return new Rect(bounds.min.x, bounds.min.z, bounds.size.x, bounds.size.z).Overlaps(Rect);
+				return new Rect(bounds.min.x, bounds.min.z, bounds.size.x, bounds.size.z).Overlaps(area);
 			}
 			var at = resource.transform.position;
-			return Rect.Contains(new Vector2(at.x, at.z));
+			return area.Contains(new Vector2(at.x, at.z));
+		}
+
+		// ---- the clear and manage tools' selection ----
+
+		private bool? _selected;
+
+		/// <summary>Something on the cell is in the clear or manage tool's selection, waiting for
+		/// its panel's buttons. The game empties the selection when the tool is turned off.</summary>
+		public bool Selected {
+			get {
+				if (_selected != null) return _selected.Value;
+				_selected = false;
+				var chosen = Game?.uiManager?.objectSelection?.selectedObjs;
+				if (chosen == null || chosen.Count == 0) return false;
+				foreach (var obj in chosen) {
+					if (obj == null) continue;
+					var building = obj.GetComponent<Building>();
+					if (building != null) {
+						if (Buildings.Contains(building)) return (_selected = true).Value;
+						continue;
+					}
+					var road = obj.GetComponentInParent<SplineRoadContainer>();
+					if (road != null) {
+						if (Road == road) return (_selected = true).Value;
+						continue;
+					}
+					var resource = obj.GetComponent<Resource>();
+					if (resource != null && Covers(resource)) return (_selected = true).Value;
+				}
+				return false;
+			}
 		}
 
 		// ---- villagers ----

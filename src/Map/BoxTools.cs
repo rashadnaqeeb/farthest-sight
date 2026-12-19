@@ -14,7 +14,8 @@ namespace FarthestSight.Map {
 	/// (<see cref="GamePointer.Selecting"/>) through its own "area selected" signal, so its
 	/// selection, sounds and panels follow as for a drag.
 	///
-	/// Space sets the first corner, then selects from it to the cursor. Shift+Space does the same,
+	/// Space sets the first corner (the game's grid tick), then selects from it to the cursor (the
+	/// game's click, then what the box caught). Shift+Space does the same,
 	/// but takes things out, as the game's Shift does. Escape with a corner set clears it;
 	/// otherwise it is the game's, which turns the tool off.
 	/// </summary>
@@ -73,7 +74,27 @@ namespace FarthestSight.Map {
 			return true;
 		}
 
-		internal override void Tick() { }
+		// The count after a box, said once the game has finished selecting: harvest marks trees
+		// over a few frames and calls back (without trees, or unmarking, it is done at once, and
+		// the callback has gone before it can be wrapped: the frame limit ends the wait). Clear and
+		// manage may take a frame for trees.
+		private Func<string> _report;
+		private bool _reportReady;
+		private int _reportSince;
+		private const int ReportMinFrames = 2, ReportMaxFrames = 10;
+
+		internal override void Tick() {
+			if (_report == null) return;
+			int frames = Time.frameCount - _reportSince;
+			if (frames < ReportMinFrames || (!_reportReady && frames < ReportMaxFrames)) return;
+			var report = _report;
+			_report = null;
+			Tts.Speak(report(), interrupt: true);
+		}
+
+		public override void OnLeave(MapModeEnd end) {
+			_report = null;
+		}
 
 		/// <summary>The tool's own windows as the map's first HUD stop, while a box tool is on:
 		/// what kinds of thing it selects (the game's checkboxes), then, once something is
@@ -125,6 +146,7 @@ namespace FarthestSight.Map {
 			}
 			if (_corner == null) {
 				_corner = here;
+				FarthestSight.Game.GameSounds.Grid();
 				Tts.Speak(Loc.T("map.area.corner"), interrupt: true);
 				return;
 			}
@@ -133,11 +155,52 @@ namespace FarthestSight.Map {
 			var a = MapGrid.Rect(new Vector2Int(Mathf.Min(from.x, here.x), Mathf.Min(from.y, here.y)));
 			var b = MapGrid.Rect(new Vector2Int(Mathf.Max(from.x, here.x), Mathf.Max(from.y, here.y)));
 			var area = Rect.MinMaxRect(a.xMin, a.yMin, b.xMax, b.yMax);
+			var size = Size(from, here);
+			bool harvest = _state is Input_HarvestArea;
+			int before = harvest ? MarkedIn(area) : 0;
 			// The signal the game's drag ends with: the tool selects at once.
 			var machine = Game.inputManager.inputStateMachine;
 			GamePointer.Selecting(area, remove, () => machine.PushGlobalSignal(new AreaSelectedSignal(Vector2.zero, Vector2.one)));
-			var size = Size(from, here);
-			Tts.Speak(Loc.T(remove ? "map.box.removed" : "map.box.selected", new { width = size.x, depth = size.y }), interrupt: true);
+			// The game's drag ends silently; its click marks the box taken.
+			FarthestSight.Game.GameSounds.Click();
+			_reportSince = Time.frameCount;
+			_reportReady = !harvest || remove;
+			if (!_reportReady) {
+				// Harvest marks in a coroutine that ends with the tool's callback.
+				var terrain = Game.terrainManager;
+				var callback = terrain.selectionCallback;
+				terrain.selectionCallback = rect => {
+					callback?.Invoke(rect);
+					_reportReady = true;
+				};
+			}
+			var args = new { width = size.x, depth = size.y };
+			_report = () => {
+				if (harvest) {
+					int after = MarkedIn(area);
+					return remove
+						? Localization.Plurals.Text("map.box.unmarked", Mathf.Max(0, before - after), new { args.width, args.depth, count = Mathf.Max(0, before - after) })
+						: Localization.Plurals.Text("map.box.marked", after, new { args.width, args.depth, count = after });
+				}
+				int selected = Game?.uiManager?.objectSelection?.selectedObjs?.Count ?? 0;
+				return Localization.Plurals.Text(remove ? "map.box.removed" : "map.box.selected", selected, new { args.width, args.depth, count = selected });
+			};
+		}
+
+		// The things in the rectangle marked for harvest, each once: trees (an object of their own
+		// once marked), stone, forage. A pit counts if its footprint reaches in.
+		private static int MarkedIn(Rect area) {
+			var terrain = Game?.terrainManager;
+			if (terrain == null) return 0;
+			var seen = new System.Collections.Generic.HashSet<int>();
+			foreach (var obj in terrain.GetObjectsInRect(area)) {
+				if (obj == null) continue;
+				var resource = obj.GetComponent<Resource>();
+				if (resource == null || resource is Building || resource.setToBeCleared || !resource.IsSetToBeHarvested()) continue;
+				if (!Cell.Covers(resource, area)) continue;
+				seen.Add(resource.GetInstanceID());
+			}
+			return seen.Count;
 		}
 	}
 }

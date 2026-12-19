@@ -12,13 +12,14 @@ namespace FarthestSight.Map {
 	/// active on the map, and it ends when the game stops placing, whoever stopped it.
 	///
 	/// The mode keys, shared by every placement: Space places (and goes on placing, where the game
-	/// does), Enter places and stops, R turns the building a quarter.
+	/// does), Enter places and stops, R turns the building a quarter, Shift+R back.
 	/// </summary>
 	internal static class Placement {
 		public static class Actions {
 			public const string Place = "map.place.place";
 			public const string Finish = "map.place.finish";
 			public const string Rotate = "map.place.rotate";
+			public const string RotateBack = "map.place.rotateBack";
 		}
 
 		// A placement state whose mode failed to start: not tried again every frame.
@@ -28,6 +29,7 @@ namespace FarthestSight.Map {
 			SettlementMap.Keys.RegisterModeKey(Actions.Place, "map.bind.place.place").AddBinding(Key.Space);
 			SettlementMap.Keys.RegisterModeKey(Actions.Finish, "map.bind.place.finish").AddBinding(Key.Enter);
 			SettlementMap.Keys.RegisterModeKey(Actions.Rotate, "map.bind.place.rotate").AddBinding(Key.R);
+			SettlementMap.Keys.RegisterModeKey(Actions.RotateBack, "map.bind.place.rotateBack").AddBinding(Key.R, shift: true);
 			SettlementMap.Keys.RegisterModeKey(BoxMode.Remove, "map.bind.box.remove").AddBinding(Key.Space, shift: true);
 		}
 
@@ -182,7 +184,10 @@ namespace FarthestSight.Map {
 					Place(finish: true);
 					return true;
 				case Placement.Actions.Rotate:
-					Rotate();
+					Rotate(-90f);
+					return true;
+				case Placement.Actions.RotateBack:
+					Rotate(90f);
 					return true;
 			}
 			return false; // the cursor's own keys move it; its speech comes to OnCursorSpeech
@@ -251,11 +256,12 @@ namespace FarthestSight.Map {
 				machine.PushGlobalSignal(new EscapeSignal());
 		}
 
-		// R, as the game's own key does it on the grid: a quarter turn. The corner stays on the
-		// cursor, so the footprint is aimed again before the readout.
-		private void Rotate() {
+		// R, as the game's own key does it on the grid: a quarter turn; Shift+R the other way, as
+		// its "Rotate Building Opposite". The corner stays on the cursor, so the footprint is
+		// aimed again before the readout.
+		private void Rotate(float degrees) {
 			if (Ghost == null) return;
-			Game.inputManager.inputStateMachine.PushGlobalSignal(new RotateSignal(-90f));
+			Game.inputManager.inputStateMachine.PushGlobalSignal(new RotateSignal(degrees));
 			Aim();
 			Defer(() => Spoken.Join(Size(), Doors(), Facts()), interrupt: true);
 		}
