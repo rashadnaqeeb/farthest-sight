@@ -132,7 +132,7 @@ Decided with the owner on 2026-12-19. What the Against the Storm mod and VisionN
 - Sounds: footsteps by ground, a scanner direction beep (off by default), a height tone, and warning tones for unwalkable cells, deep water and steep slopes. Sound design draws on the Against the Storm, Songs of Conquest, RimWorld and Civilization V mods.
 - Trees in the scanner are grouped into forests, but not just by touching: a better clustering of contiguous forest is needed. Every tree is in some entry: a small group is listed on its own, or merged into a group close to it.
 - The readout names villagers and animals on the cell, near the end; Ctrl+arrow skips ignore them.
-- Scanner top-level categories, each its own: buildings (subcategories as the build menu), construction sites, resources (deposits and pits, forests, forage, fish), animals and their dens, places (raider camps, ruins, salvage and excavation sites), villagers, needs attention.
+- Scanner top-level categories, each its own: buildings (subcategories as the build menu), construction sites, resources (deposits and pits, forests, forage, fish), animals, dens, raiders (the game's "Raiders", `UnitWidgetDisplayName_Raider`; every hostile unit, invaders too), places (raider camps, ruins, salvage and excavation sites), villagers, needs attention.
 - The game's map keys are blocked where the mod does the same job (camera, saved camera positions, overlays). The rest, such as control groups, wait for phases 5 and 6.
 - Escape while placing the first town centre keeps the game's own options menu, read as a screen.
 - Game speed goes on Shift with the number row. Bookmarks move off Shift: Ctrl+Shift with a digit sets one, Ctrl with a digit jumps to it, Alt with a digit gives the way there.
