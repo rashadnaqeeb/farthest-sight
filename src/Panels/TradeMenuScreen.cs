@@ -61,7 +61,7 @@ namespace FarthestSight.Panels {
 		private static void Names(GraphBuilder b, ViewReader reader, Transform menu) {
 			var stock = menu.GetComponent<UITradingPostStockItemPanel>();
 			if (stock != null) {
-				reader.Skip(stock.helpToggle);
+				if (stock.helpToggle != null) reader.Use(stock.helpToggle, ControlNodes.Toggle(stock.helpToggle, () => GameText.Get("Label_Hints")));
 				// Each count field has its name above it, in the group they share.
 				foreach (var field in new[] { stock.settlementValueText, stock.tradingPostValueText }) {
 					if (field == null) continue;
@@ -80,7 +80,7 @@ namespace FarthestSight.Panels {
 			}
 			var trade = menu.GetComponent<UITradingPostBuySellPanel>();
 			if (trade == null) return;
-			reader.Skip(trade.helpToggle);
+			if (trade.helpToggle != null) reader.Use(trade.helpToggle, ControlNodes.Toggle(trade.helpToggle, () => GameText.Get("Label_Hints")));
 			// Left buys and Right sells, as drawn. Said as the game's word for the way and the count.
 			Func<string> amount = () => Way(UiText.Of(trade.sliderLabel), Count(trade.sliderBuyValueText?.text));
 			if (trade.buySellSlider != null)

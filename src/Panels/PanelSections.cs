@@ -86,8 +86,8 @@ namespace FarthestSight.Panels {
 				reader.Use(production, ControlNodes.Toggle(production, () => !production.isOn, () => GameText.Get("BuildingWindow_Tab_Production")));
 		}
 
-		// A group of bars under a title ("Basic Needs:", "State Breakdown:"): each bar says what it
-		// is ("Working: 40%"), so the title alone is no line, and a group with no bar is left out.
+		// A group of bars under a title ("Basic Needs:", "State Breakdown:"): the title is said on
+		// entering its bars, so each bar is heard with it ("Basic Needs, Food: 40%").
 		private static void Titled(GraphBuilder b, ViewReader reader, Transform group) {
 			var title = group.Find("Title Text");
 			if (title == null) return;
@@ -96,8 +96,12 @@ namespace FarthestSight.Panels {
 				var child = group.GetChild(i);
 				any = child != title && child.gameObject.activeSelf && child.GetComponent<GenericTooltipDataProvider>() != null;
 			}
-			if (any) reader.Skip(title);
-			else reader.Skip(group);
+			if (!any) return;
+			reader.At(group, () => {
+				b.PushContext(TextUtil.WithoutColon(UiText.Of(title)), positions: false);
+				Reader(b).Skip(title).Read(group);
+				b.PopContext();
+			});
 		}
 
 		// A home's desirability, and the desirability each tier of the home needs, as the game marks
@@ -432,7 +436,7 @@ namespace FarthestSight.Panels {
 		}
 
 		// What a villager has: each kind's caption before its items, as the context of the first
-		// ("Clothing, Shoes"); a kind with nothing is left out.
+		// ("Clothing, Shoes"); a kind with nothing is its caption and the game's "None".
 		private static void VillagerStorage(GraphBuilder b, UIVillagerStorageWindow widget) {
 			if (widget.storageNameValue != null) b.Text(widget.storageNameValue);
 			var inside = new ViewReader(b).On<UIBuildingInfoWindowStorageModuleItem>(item => StorageItem(b, item));
@@ -441,11 +445,17 @@ namespace FarthestSight.Panels {
 				var items = grid.transform;
 				bool any = false;
 				for (int i = 0; i < items.childCount && !any; i++) any = items.GetChild(i).gameObject.activeSelf;
-				if (!any) continue;
 				Graphic caption = null;
 				UiText.Under(items.parent, _texts);
 				foreach (var text in _texts)
 					if (!text.transform.IsChildOf(items)) { caption = text; break; }
+				if (!any) {
+					var shown = caption;
+					if (shown != null)
+						b.AddItem(ControlId.Referenced(grid, "storage.none:" + grid.GetInstanceID()),
+							FarthestSight.UI.GraphNodes.Text(() => Spoken.Join(UiText.Of(shown), GameText.Get("UIMultiselectDropdown_None"))));
+					continue;
+				}
 				if (caption != null) b.PushContext(UiText.Of(caption), positions: false);
 				for (int i = 0; i < items.childCount; i++) inside.Read(items.GetChild(i));
 				if (caption != null) b.PopContext();

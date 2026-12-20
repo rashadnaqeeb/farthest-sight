@@ -9,7 +9,7 @@ namespace FarthestSight.Overview {
 	/// <summary>
 	/// The game's tables: a row of column names ("Column Headers"), then rows of as many texts.
 	/// Each row is one line, its first cell, then each other cell after its column's name, the
-	/// empty and zero ones left out: "Protein, Produced: 50, Consumed: 36". A row the game opens
+	/// empty ones left out: "Protein, Produced: 50, Consumed: 0". A row the game opens
 	/// and closes (a category of the annual report) is its button: Enter opens it.
 	/// </summary>
 	internal static class Tables {
@@ -55,7 +55,7 @@ namespace FarthestSight.Overview {
 			var parts = new List<string> { UiText.Of(cells[0]) };
 			for (int i = 1; i < cells.Count && i < heads.Count; i++) {
 				string value = UiText.Of(cells[i]);
-				if (string.IsNullOrWhiteSpace(value) || value.Trim() == "0") continue;
+				if (string.IsNullOrWhiteSpace(value)) continue;
 				string name = UiText.Of(heads[i]);
 				parts.Add(string.IsNullOrWhiteSpace(name) ? value : name.Trim().TrimEnd(':') + ": " + value.Trim());
 			}

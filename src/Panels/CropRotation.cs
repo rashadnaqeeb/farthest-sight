@@ -38,7 +38,7 @@ namespace FarthestSight.Panels {
 		internal static void Declare(GraphBuilder b, ViewReader reader, Transform window) {
 			var crops = window.GetComponentInChildren<UICropInfoWindow>(false);
 			if (crops != null) {
-				if (crops.helpToggle != null) reader.Skip(crops.helpToggle);
+				if (crops.helpToggle != null) reader.Use(crops.helpToggle, ControlNodes.Toggle(crops.helpToggle, () => GameText.Get("Label_Hints")));
 				// The game's clear buttons act on the selected crop where the mouse is (the window's
 				// click handler measures the pointer against them): the mod presses the button, for
 				// its sound, and clears the crop as that handler does.

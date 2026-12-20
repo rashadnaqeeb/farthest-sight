@@ -221,7 +221,8 @@ namespace FarthestSight.Panels {
 			var reader = new ViewReader(b);
 			var trader = title.Find("Trader Name BG");
 			if (trader != null) reader.Skip(trader.gameObject);
-			reader.Skip(view.helpToggle, CloseControl(view));
+			reader.Skip(CloseControl(view));
+			if (view.helpToggle != null) reader.Use(view.helpToggle, ControlNodes.Toggle(view.helpToggle, () => GameText.Get("Label_Hints")));
 			if (view.relocateButton != null)
 				reader.Use(view.relocateButton, ControlNodes.Button(view.relocateButton, () => GameText.Get("BuildingInfo_ButtonRelocate")));
 			if (view.salvageButton != null)
