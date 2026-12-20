@@ -40,6 +40,7 @@
 	"map.cell.pasture": "{building}放牧區域",
 	"map.cell.den": "{animal}穴",
 	"map.cell.deer_den": "鹿穴",
+	"map.cell.more": "另有{count}",
 	"map.ground.soil": "泥土",
 	"map.ground.sand": "沙地",
 	"map.ground.rock": "岩石",

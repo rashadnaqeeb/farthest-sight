@@ -197,7 +197,7 @@ Decided or found while building step 3:
 - No custom categories and no details key yet; both wait until there is something to put in them.
 - "1 of 12" counts the instances of one item; villagers each have their own name, so each is an item.
 - Closing a prompt from the map with an answer (search results, "Cancelled") no longer says "Map" after it: the map's owed "Map" is dropped when anything answered a key since the return.
-- Not checked live yet: the buildings and needs-attention categories, since the rig's settlement has no finished building. They are checked in step 4. Also open: whether roads and bridges are in the buildings list.
+- Not checked live yet: the buildings and needs-attention categories, since the rig's settlement has no finished building. They are checked in step 4. Bridges are in the buildings list (from the game's bridge manager, which the building list leaves out); roads are not, since the map reads them on their cells.
 - The game-over window is not read yet. Phase 5.
 
 How building placement is built (step 4):
@@ -409,6 +409,8 @@ A performance pass against a busy town followed (2026-12-20). The town is made b
 - The hitch log now names the slowest piece of the mod in a slow frame (a key, a screen's read, a scan, a notification hook), and logs any piece over 50 ms as `[slow]`.
 - The Crop Summary tab, as the owner chose: a field is one group, "Crop Field #3, 9 x 9, Workers 4 / 4, Max Workers: 8", closed until Right opens it (`OverviewPages.CropField`). Inside: each year the game shows as a line ("Year I, Beans, March to July"), the field's diseases, the game's Expand as a switch (the game swaps it for a button with no name that folds the years away; the two are one switch), and Go to Crop Field. Years are read here and edited in the field's own panel; the summary's Clear Selected Crop has nothing to act on and is left out. The yield at the top is one line, "Estimated Yearly Yield: 0 / 0" (the game draws the label and the numbers as two groups). 119 lines for 116 fields where there were 816, and the tab's read is 10 ms.
 - Found on the way: the scanner named raiders by their code tag ("RaiderUnit_Warrior"). It now says the game's name ("Raider Warrior").
+- A second run with roads (2026-12-20): `busytown.py roads` lays dirt roads by the mod's keys in the gaps between the middle lots, 1,406 road cells. Saved as the rig's `busy-town-roads` snapshot. The cursor's steps and skips stay at 3 to 9 ms on average, so the road test on each cell costs nothing to notice. The scanner's keys average 30 to 57 ms, its first press 276 ms. The slow keys are Down on a window's tab list, up to a second: the tab opens as focus lands on it, and the game's own switch, timed without the mod, is as slow (Crop Summary 566 ms, Military 426 ms, Professions 161 ms).
+- Found on that run: 500 new arrivals standing on the town centre were all named on its cell. A cell now names five animals or villagers and counts the rest ("Annala, 15 more").
 
 The generic reader learned four things on the way, for every screen (and one fix: the pointer the mod moves over a focused control selected it, which opened things that open on selection, such as a crop field's year; a hover now selects nothing):
 
@@ -489,9 +491,8 @@ Settled with the owner on 2026-12-20, everything but combat:
 
 Still open:
 
-- Data that lives in game assets, not code: the default key bindings, the pathfinding node size, building footprints and costs, whether translated text holds icon tags. Needs an asset extractor or a look in the running game.
-- How the Mono build performs in a real late-game town. A cheat-built town of 362 buildings and 512 villagers has been measured and fixed against (under phase 5), but it has no roads, no trade and a year of history at most: a town a player grew is still to be tried.
-- Roads in the busy town: laying spline roads by script did not work, so a cell's road test with many roads is unmeasured.
+- Data that lives in game assets, not code: the default key bindings, the pathfinding node size, building footprints and costs. Translated game text holds the same tags as English (colour, bold, italic, size) and no icon tags: checked in all 14 languages' dumps.
+- A town a player grew. No one shares saves: the Workshop takes saved games (the game reads a "SavedGame" item), but on 2026-12-20 its 145 items were all mods, and the forums have none. So the cheat-built town stands in, now with roads (below).
 
 ## Log
 
@@ -547,4 +548,14 @@ Still open:
 - A review and bug-fix pass before the owner's first test. Fixed: exploration points under fog missing from the scanner; a graveyard being moved read as one cell and aimed from its centre; moving a well or market counted the homes it already serves as not new; Escape after setting exploration points said "cancelled"; setting one searched the whole scene twice (about 400 ms on the rig); a top bar window the game closed itself left the mod's window screen waiting to come back; the crop field's clear button cleared a crop the game's would not, and after a refused click; selecting a crop left the last one outlined; moving the crop growing now said nothing of the game's dialog; line breaks between two one-word lines ("Work" over "Rate") read with a comma; a tooltip's short name taken from any term, not only descriptions ("April" could read "Month"); a lone colon or markup in a row read as its own part; the full-width colon not seen as a label's; text after a panel section landing in that section's stop; the input gate warning repeated every frame if the gate failed; a mod key's modifiers let go in the frame it fired leaving its bare key to the game. Checked on the rig: each of these, on a fresh settlement with free building.
 - A performance pass against a cheat-built busy town, recorded under phase 5. Checked on the rig, before and after, with `tools/rig/perfrun.py`: the big cursor, the scanner, the HUD, the windows, the building panels and the idle tick. Also checked: the HUD's bars and the victory and game-over windows are still found; compost spread on a field from the list, through the game's own button; 463 unit tests and the string check pass. The last timings were taken with the machine under other load, so they read slower than the first.
 - The Crop Summary as a group per field. Checked on the rig in the busy town: 116 fields as 116 closed groups; one opened, Expand switched off and on (one year, then three); Go to Crop Field opened the field's panel, Beans planted there, and the summary then read "Year I, Beans, March to July"; F6 reopened the summary after it. The yield read as one line.
-
+- The owner's open questions settled, recorded under open questions.
+- The mod's strings machine-translated into the game's other 14 languages, after the game's own language codes (Swedish and Ukrainian added, the unused ones dropped). Every table is complete and the string check passes; German forced on the rig spoke German.
+- The rig gaps checked before the owner's first test, with what they found fixed:
+  - The Save page: New Save speaks its name field. The legacy text field the game uses there threw an error every frame and was silent; the text entry now takes both kinds of field. A save row's play time and date are now apart.
+  - Bridges: placed across a lake and read along their cells. They were missing from the scanner; now under buildings.
+  - A fishing shack: its placing stats, panel and work area border.
+  - Livestock bought at a trading post: the choose-a-barn window names the building on each step and labels the barn's workers, herd size and statuses.
+  - A temple's relic slots: named by their relic, or why they are locked; the relic list opens without the game's blank entry; the heading is said before the list.
+  - A tab that is open is never said to be disabled. A panel's greyed name field is left out.
+  - Also checked: a real economic victory, an upgrade's requirements tooltip, a home missing a service, key capture in the in-game menu.
+- The performance check, with roads in the busy town since no grown town's save could be found. Recorded under phase 5.

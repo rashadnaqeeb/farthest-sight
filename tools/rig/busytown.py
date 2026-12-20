@@ -12,6 +12,7 @@ Steps, each optional and in the order given:
   buildings[=N]  N by N lots (26 by default) round the town centre, two homes in three
   fruit          rows of apple trees south of the town
   fields         crop fields west and east of the town
+  roads[=N]      dirt roads in the gaps between the middle N by N lots (18 by default)
   villagers=N    N more villagers at the town centre
   save           the game's autosave, which Continue on the main menu then loads
 
@@ -53,6 +54,13 @@ def ev(code):
 def jump(x, y):
     ev(f"FarthestSight.Map.SettlementMap.Cursor.JumpTo(new UnityEngine.Vector2Int({x},{y}), false)")
     time.sleep(0.15)
+
+
+def key(keys):
+    out = post("/key", keys, settle=0)
+    if out.startswith("["):
+        sys.exit("key failed: " + out.strip()[:400])
+    time.sleep(0.1)
 
 
 def act(action):
@@ -122,6 +130,28 @@ def fields():
     act("ui.back")
 
 
+def roads(side):
+    # A road is laid as a player lays one, by keys: placing it by jumps alone leaves the ghost a step behind.
+    # Pieces two lots long, so a lot whose building spills into the gap costs only its own piece.
+    gaps = [HOME + i * PITCH + PITCH // 2 for i in range(-side // 2, side // 2)]
+    span = 2 * PITCH
+    pieces = [((a, g), "RightArrow") for g in gaps for a in range(gaps[0], gaps[-1], span)]
+    pieces += [((g, a), "UpArrow") for g in gaps for a in range(gaps[0], gaps[-1], span)]
+    for n, ((x, y), arrow) in enumerate(pieces):
+        ev(f"{G}.inputManager.ExitBuildingPlacement()")
+        time.sleep(0.1)
+        jump(x, y)
+        ev(f'{G}.inputManager.BeginSplineSegmentPlacement(ConstructionType.CONSTRUCT, "DirtSplineRoad", true)')
+        time.sleep(0.2)
+        key("LeftArrow RightArrow")
+        key("Space")
+        key(" ".join([arrow] * span))
+        key("Enter")
+        if n % 50 == 49:
+            print(" ", n + 1, "pieces tried", flush=True)
+    ev(f"{G}.inputManager.ExitBuildingPlacement()")
+
+
 def villagers(n):
     for _ in range(max(1, n // 50)):
         ev(f"var g = {G}; var at = FarthestSight.Map.MapGrid.Center(FarthestSight.Map.MapGrid.Home());"
@@ -144,6 +174,7 @@ def main():
         elif name == "buildings": buildings(int(arg or 26))
         elif name == "fruit": fruit()
         elif name == "fields": fields()
+        elif name == "roads": roads(int(arg or 18))
         elif name == "villagers": villagers(int(arg or 500))
         elif name == "save": save()
         else: sys.exit("unknown step: " + step)

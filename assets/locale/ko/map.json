@@ -40,6 +40,7 @@
 	"map.cell.pasture": "{building} 방목지",
 	"map.cell.den": "{animal} 소굴",
 	"map.cell.deer_den": "사슴 소굴",
+	"map.cell.more": "외 {count}",
 	"map.ground.soil": "흙",
 	"map.ground.sand": "모래",
 	"map.ground.rock": "바위",

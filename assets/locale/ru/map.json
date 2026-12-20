@@ -54,6 +54,7 @@
 	"map.cell.pasture": "пастбище: {building}",
 	"map.cell.den": "Логово: {animal}",
 	"map.cell.deer_den": "Оленье логово",
+	"map.cell.more": "ещё {count}",
 	"map.ground.soil": "почва",
 	"map.ground.sand": "песок",
 	"map.ground.rock": "камень",

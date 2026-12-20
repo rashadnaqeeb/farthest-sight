@@ -212,6 +212,9 @@ namespace FarthestSight.Map {
 			}
 		}
 
+		// The most units a cell names; a crowd, such as new arrivals at the town centre, is counted past them.
+		private const int NamedUnits = 5;
+
 		// Animals by their kind, then villagers by name.
 		private static string UnitsText(Cell cell) {
 			var parts = new List<string>();
@@ -223,7 +226,13 @@ namespace FarthestSight.Map {
 				string name = villager.villagerName;
 				if (!string.IsNullOrEmpty(name)) parts.Add(name);
 			}
-			return parts.Count == 0 ? null : string.Join(", ", parts);
+			if (parts.Count == 0) return null;
+			if (parts.Count > NamedUnits + 1) {
+				int rest = parts.Count - NamedUnits;
+				parts.RemoveRange(NamedUnits, rest);
+				parts.Add(Loc.T("map.cell.more", new { count = rest }));
+			}
+			return string.Join(", ", parts);
 		}
 	}
 }
