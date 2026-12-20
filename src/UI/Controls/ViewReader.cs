@@ -167,7 +167,8 @@ namespace FarthestSight.UI.Controls {
 			if (_sections.Count < 2 || !_sections.Contains(heading)) return;
 			if (_inSection) _b.EndGroup();
 			_b.BeginGroup(ControlId.Referenced(heading.transform, "view:section:" + heading.GetInstanceID()),
-				GraphNodes.Group(() => UiText.Of(heading), searchInside: true));
+				// The game's tooltip on a heading says what its section is for.
+				GraphNodes.Group(() => UiText.Of(heading), searchInside: true).WithControlDetails(heading));
 			_inSection = true;
 		}
 

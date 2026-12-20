@@ -441,18 +441,33 @@ namespace FarthestSight.UI.Controls {
 			return node;
 		}
 
-		/// <summary>Details that are a plain text with a header. One paragraph is the node's
-		/// description as well: spoken with it, under the player's Description setting.</summary>
+		/// <summary>Details that are a plain text with a header. The text is the node's description
+		/// as well: spoken with it, under the player's Description setting.</summary>
 		public static NodeVtable WithText(this NodeVtable node, Func<string> header, Func<string> body) {
 			node.OnDetails = Details.OfText(header, body);
-			return node.With(GraphNodes.TooltipPart(() => TooltipReader.OneParagraph(body())));
+			return node.With(GraphNodes.TooltipPart(() => {
+				var parts = new List<string>();
+				foreach (string paragraph in TextUtil.Paragraphs(body())) {
+					string said = TextUtil.StripRichText(paragraph);
+					if (!GameData.IsMissing(said)) parts.Add(said);
+				}
+				return TooltipReader.Join(parts);
+			}));
 		}
 
 		/// <summary>The same for a control the game may replace under the node.</summary>
 		public static NodeVtable WithControlDetails(this NodeVtable node, Func<Component> source) {
-			node.OnDetails = () => Details.OpenControl(source());
 			var name = node.SearchText;
+			node.OnDetails = () => OpenTooltip(source(), name?.Invoke());
 			return node.With(GraphNodes.TooltipPart(() => TooltipReader.DescriptionOf(source(), name?.Invoke())));
+		}
+
+		// Space on a control whose whole tooltip is its description: a page to read line by line
+		// when the tooltip is longer than one line; one line is said again.
+		private static void OpenTooltip(Component source, string name) {
+			var parts = Details.Seeking ? null : TooltipReader.DescriptionParts(source, name);
+			if (parts != null && parts.Count == 1) Tts.Speak(parts[0], interrupt: true);
+			else Details.OpenControl(source);
 		}
 
 		/// <summary>What the look key (F2) describes on a node whose details are not about a thing.</summary>
@@ -467,12 +482,13 @@ namespace FarthestSight.UI.Controls {
 			return node;
 		}
 
-		/// <summary>What the game's tooltip on an object says about a node. One paragraph, such as what a
-		/// button does, is the node's description: spoken with it, under the player's Description
-		/// setting. Space opens the whole tooltip, which is where a longer one is read.</summary>
+		/// <summary>What the game's tooltip on an object says about a node: the whole of it is the
+		/// node's description, spoken with it under the player's Description setting, less what only
+		/// repeats the node's name. Space opens it as a page to read line by line, or says it again
+		/// when it is one line.</summary>
 		public static NodeVtable WithControlDetails(this NodeVtable node, Component source) {
-			node.OnDetails = Details.OfControl(source);
 			var name = node.SearchText;
+			node.OnDetails = () => OpenTooltip(source, name?.Invoke());
 			return node.With(GraphNodes.TooltipPart(() => TooltipReader.DescriptionOf(source, name?.Invoke())));
 		}
 

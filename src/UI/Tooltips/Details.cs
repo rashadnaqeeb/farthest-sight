@@ -65,6 +65,10 @@ namespace FarthestSight.UI.Tooltips {
 		internal static object OpenedFrom;
 
 		private static bool _seeking;
+
+		/// <summary>A details action is being run only to learn what it would open (<see cref="Behind"/>):
+		/// it must open nothing and say nothing.</summary>
+		internal static bool Seeking => _seeking;
 		private static object _behind;
 
 		/// <summary>The thing whose details an action would open, without opening them: what a node is

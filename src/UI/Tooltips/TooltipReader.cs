@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Text;
 using FarthestSight.UI.Tooltips.Renderers;
 using UnityEngine;
 
@@ -17,14 +19,45 @@ namespace FarthestSight.UI.Tooltips {
 			return GameData.IsBlank(text.Header) ? null : TextUtil.StripRichText(text.Header);
 		}
 
-		/// <summary>The tooltip's text when it is one paragraph and says more than the control's
-		/// name: spoken as the control's description. Null otherwise.</summary>
-		public static string DescriptionOf(Component control, string name) {
-			if (control == null) return null;
-			if (!(Read(control) is PlainDetails text) || text.Lines.Count > 0) return null;
-			string only = OneParagraph(text.Body);
-			if (only == null || string.Equals(only, TextUtil.StripRichText(name), StringComparison.OrdinalIgnoreCase)) return null;
-			return only;
+		/// <summary>The whole tooltip, spoken as the control's description: its heading, every
+		/// paragraph and every line, less any that only repeat the control's name. Null when it says
+		/// nothing more than the name.</summary>
+		public static string DescriptionOf(Component control, string name) => Join(DescriptionParts(control, name));
+
+		/// <summary>The parts of <see cref="DescriptionOf"/>, one a line of the tooltip's page, cleaned.
+		/// Empty when there is nothing beyond the name; null when there is no tooltip.</summary>
+		public static List<string> DescriptionParts(Component control, string name) {
+			if (control == null || !(Read(control) is PlainDetails text)) return null;
+			string same = Comparable(name);
+			var parts = new List<string>();
+			void Add(string part, bool heading = false) {
+				part = TextUtil.StripRichText(part)?.Trim();
+				if (GameData.IsMissing(part)) return;
+				if (same != null && Comparable(part) == same) return;
+				parts.Add(heading && !TextUtil.EndsWithColon(part) ? part + ":" : part);
+			}
+			if (!GameData.IsBlank(text.Header)) Add(text.Header);
+			foreach (string paragraph in TextUtil.Paragraphs(text.Body)) Add(paragraph);
+			foreach (var line in text.Lines) Add(line.Text, line.Heading);
+			return parts;
+		}
+
+		/// <summary>Parts read as one: a part that ends a sentence is followed by a space, any other
+		/// by a comma.</summary>
+		public static string Join(List<string> parts) {
+			if (parts == null || parts.Count == 0) return null;
+			var said = new StringBuilder();
+			foreach (string part in parts) {
+				if (said.Length > 0) said.Append(".!?:,\u3002".IndexOf(said[said.Length - 1]) >= 0 ? " " : ", ");
+				said.Append(part);
+			}
+			return said.ToString();
+		}
+
+		// A text as it compares with a name: no markup, case or closing stop or colon.
+		private static string Comparable(string text) {
+			text = TextUtil.StripRichText(text)?.Trim().TrimEnd('.', ':', '\uff1a', '\u3002', ' ');
+			return string.IsNullOrEmpty(text) ? null : text.ToLowerInvariant();
 		}
 
 		/// <summary>A text that is one paragraph, cleaned. Null for a longer one, and for none.</summary>
