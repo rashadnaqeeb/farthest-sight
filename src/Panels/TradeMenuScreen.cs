@@ -52,13 +52,13 @@ namespace FarthestSight.Panels {
 			var trade = menu.GetComponent<UITradingPostBuySellPanel>();
 			if (trade != null && trade.item != null)
 				b.AddItem(ControlId.Structural("trade.menu.item"), GraphNodes.Text(() => trade.item != null ? ItemNames.Of(trade.item) : null));
-			Names(reader, menu);
+			Names(b, reader, menu);
 			// The window itself is a button (a click beside its parts), so it is read part by part.
 			for (int i = 0; i < menu.childCount; i++) reader.Read(menu.GetChild(i));
 		}
 
 		// The game's names for a menu's controls where the reader would find none or the wrong one.
-		private static void Names(ViewReader reader, Transform menu) {
+		private static void Names(GraphBuilder b, ViewReader reader, Transform menu) {
 			var stock = menu.GetComponent<UITradingPostStockItemPanel>();
 			if (stock != null) {
 				reader.Skip(stock.helpToggle);
@@ -85,9 +85,27 @@ namespace FarthestSight.Panels {
 			Func<string> amount = () => Way(UiText.Of(trade.sliderLabel), Count(trade.sliderBuyValueText?.text));
 			if (trade.buySellSlider != null)
 				reader.Use(trade.buySellSlider, ControlNodes.Slider(trade.buySellSlider, () => GameText.Get("UITradingPostWindow_BuySell"), amount));
+			// Each side once: the inventory and whether the merchant buys or sells, as one line on
+			// the arrow; the inventory's own icon (the same count again) is left out.
+			Side(b, reader, trade.buyingArrowTooltipProvider, trade.tradingPostInventoryTooltipProvider);
+			Side(b, reader, trade.sellingArrowTooltipProvider, trade.merchantInventoryTooltipProvider);
+			var price = trade.itemPriceText != null ? trade.itemPriceText.GetComponentInParent<GenericTooltipDataProvider>() : null;
+			if (price != null)
+				reader.At(price, () => b.Line(price, () => Spoken.Join(TradeScreen.OfferedPrice(), UiText.Of(trade.itemPriceText))));
 			// Buy All and Sell All set the slider: they say where it is now.
 			foreach (var all in new[] { trade.buyAllButton, trade.sellAllButton })
 				if (all != null) reader.Use(all, ControlNodes.Button(all).WithResult(amount));
+		}
+
+		private static void Side(GraphBuilder b, ViewReader reader, GenericTooltipDataProvider arrow, GenericTooltipDataProvider inventory) {
+			if (arrow == null || inventory == null) return;
+			reader.Skip(inventory);
+			reader.At(arrow, () => b.Line(arrow, () => Spoken.Join(First(inventory), First(arrow))));
+		}
+
+		private static string First(GenericTooltipDataProvider tooltip) {
+			var rows = tooltip.toolTipRowKeyNames;
+			return rows != null && rows.Count > 0 ? TextUtil.StripRichText(rows[0]) : null;
 		}
 
 		// "Buy 5", "Sell 3", or the bare zero when nothing is set.

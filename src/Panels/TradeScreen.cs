@@ -81,10 +81,13 @@ namespace FarthestSight.Panels {
 			if (tabs.Count > 1)
 				foreach (var (button, index) in tabs) {
 					int i = index;
-					b.AddItem(ControlNodes.Id(button), GraphNodes.Tab(
+					var tab = GraphNodes.Tab(
 						() => post.GetVisitingTraderByIndex(i)?.merchantName,
 						() => view.visitingTraderIndex == i,
-						() => ControlNodes.Click(button)));
+						() => ControlNodes.Click(button));
+					// Switching trader redraws the whole window: only Enter does it, not passing over.
+					tab.PressOnFocus = null;
+					b.AddItem(ControlNodes.Id(button), tab);
 				}
 			if (view.traderNameText != null && view.traderNameText.gameObject.activeInHierarchy)
 				b.AddItem(ControlId.Structural("trade.trader"), GraphNodes.Text(() =>
@@ -135,13 +138,14 @@ namespace FarthestSight.Panels {
 			var primary = GraphNodes.Text(() => Name(entry));
 			if (buySell != null) {
 				primary.OnActivate = () => ControlNodes.Click(buySell);
-				primary.OnDetails = Details.OfControl(buySell);
+				primary.OnDetails = PriceDetails(entry);
 				primary = primary.WithRefusal(() => Reason(entry));
 			}
 			var cells = new NodeVtable[8];
 			cells[0] = Count(entry.globalStockText, entry.globalInventoryTooltipProvider);
 			cells[1] = Count(entry.tradingPostIconText, entry.tradingPostInventoryTooltipProvider);
-			cells[2] = Count(entry.itemPriceText, entry.buySellButtonTooltipProvider);
+			cells[2] = Count(entry.itemPriceText, null);
+			cells[2].OnDetails = PriceDetails(entry);
 			cells[3] = Count(entry.traderIconText, entry.traderInventoryTooltipProvider);
 			if (Usable(entry.stockItemButton)) cells[4] = ControlNodes.Button(entry.stockItemButton);
 			if (Usable(entry.keepInStockButton)) {
@@ -171,6 +175,28 @@ namespace FarthestSight.Panels {
 			var provider = entry.buySellButtonTooltipProvider;
 			if (provider == null || provider.toolTipRowKeyNames == null || provider.toolTipRowKeyNames.Count == 0) return null;
 			return TextUtil.StripRichText(provider.toolTipRowKeyNames[0]);
+		}
+
+		/// <summary>"Offered Price": the game's line for it without its mouse hint.</summary>
+		internal static string OfferedPrice() => Before(GameText.Get("UITradingPostWindow_Price"), '-').Trim();
+
+		// The price's tooltip on Space, without its mouse hint: the game's first line is "Offered
+		// Price - Click to open Buy / Sell window", and Enter on the row is what opens it here.
+		private static System.Action PriceDetails(UITradingPostItemEntry entry) {
+			var provider = entry.buySellButtonTooltipProvider;
+			if (provider == null) return null;
+			return Details.OfText(() => {
+				var rows = provider.toolTipRowKeyNames;
+				if (rows == null || rows.Count == 0) return null;
+				string first = rows[0];
+				return first == GameText.Get("UITradingPostWindow_Price") ? OfferedPrice() : TextUtil.StripRichText(first);
+			}, () => {
+				var rows = provider.toolTipRowKeyNames;
+				if (rows == null || rows.Count < 2) return null;
+				var rest = new List<string>();
+				for (int i = 1; i < rows.Count; i++) rest.Add(rows[i]);
+				return string.Join("\n", rest);
+			});
 		}
 
 		// A count the game shows, with its tooltip on Space.

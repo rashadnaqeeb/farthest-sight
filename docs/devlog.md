@@ -393,7 +393,7 @@ How trade is built (`TradeScreen`, `TradeMenuScreen`):
 
 - The trading post makes its own window, not the selection panel; the screen finds it through the town's trading posts. Escape presses its close button: the game has no key for it.
 - Three stops. The trader: the visiting traders as tabs when there are several (named by the merchant), who is shown and when they leave, the gold on both sides, Transfer Gold, Upgrade. The goods: a table, a row a good, its cells under the game's column headings (Town Storage, Your Inventory, Buy/Sell, Trader's Inventory), then Transfer Items, Keep In Stock and Request Item. Enter anywhere on a row is the game's Buy/Sell button; a refused one says the game's reason. The building: workers, the upgrade, relocate and salvage.
-- The small windows (buy and sell, transfer goods or gold, relic, tome) are their own screen over it, so closing one returns to the good. Escape presses their close button. The buy and sell slider says "Buy 5" or "Sell 3": Left buys, Right sells, as drawn; Buy All and Sell All say where they set it.
+- The small windows (buy and sell, transfer goods or gold, relic, tome) are their own screen over it, so closing one returns to the good. Escape presses their close button. The buy and sell slider says "Buy 5" or "Sell 3": Left buys, Right sells, as drawn; Buy All and Sell All say where they set it. Each side of the buy and sell window is one line, the inventory and whether the merchant buys or sells ("Trading Post Inventory: 0 Coal, Merchant Is Not Buying This Item"); the price is "Offered Price, 7", without the game's "Click to open Buy / Sell window", here and on Space in the table. A trader's tab switches trader on Enter only.
 
 How the top bar is built:
 
@@ -475,3 +475,4 @@ Raids and their direction, towers, walls and the bell, then unit control: select
 - The owner's answers on what was left of phase 5, recorded under phase 5.
 - Window keys moved to F1 to F11, and the speech reset off F9. Checked on the rig: F3, F6, F7, F9 and F11 open and close their windows.
 - The objectives as a HUD stop. Checked on the rig with the guided start switched on: the main and side objectives with their tasks, one marked done.
+- Trade wording, as the owner chose: the buy and sell window's sides said once, the price without its mouse hint, trader tabs on Enter. Checked on the rig.
