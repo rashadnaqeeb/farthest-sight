@@ -318,16 +318,18 @@ Decided with the owner:
 - Notifications: the mod speaks what the game shows, and the game's own notification switches decide what that is. Only the mod's own announcements get switches in the mod's settings.
 - The game's window keys (the bottom bars' letters) move to the function row. The exact layout is for the owner to confirm.
 
-Left for the owner, after everything that follows a settled design was built (2026-12-20):
+Decided with the owner on 2026-12-20, after the first half was built:
 
-- Window keys: confirm the function row layout (listed under "How the overview and windows are built"). The core's F9 speech reset clashes with the game's F9, Select All Military Units.
-- T and S: the game's T is Flatten Terrain, and S has no defense value, since the game's bar has none. Keep the game's letter keys or not, in general.
-- Knowledge: the five category names and the status words ("available", "locked, needs ...") are the mod's own, as the game has none fit to speak.
-- Crop rotation editing: the game's drag-and-drop schedule has no keyboard way yet.
-- Service coverage: how to hear the reach of wells, markets, chapels, entertainment on the map.
-- Objectives: they are spoken; whether they also want a key or a HUD stop to read the current one again.
-- Verbosity in trade: the Request Item tooltip is long; the buy and sell window says the arrow and the inventory twice; the price tooltip says "Click to open...". Tab onto a trader's tab switches the trader.
-- Small panel nits: a crop field's "I" button; a military panel's "Capacity:" split from its value; an upgrade's "Requires:", "Cost:", "Bonus:" read empty; a short "Map, Town Center" between the tutorial list closing and a tutorial opening.
+- Window keys: the game's keys are not kept unless they make sense. The function keys are discoverable in order: the eleven windows go on F1 to F11, unshifted, in the bottom bar's order. F12 is free for the mod. The game's F6 to F9 soldier keys are not kept.
+- F9's speech reset is removed from the mod's keys; it stays a dev server function.
+- The game's letter keys: a full key list at the end, worked through in groups.
+- S leaves defense out; phase 6 covers it.
+- Knowledge keeps the mod's category names and status words.
+- Crop rotation: each slot is a stop; Enter opens a list of the crops (and fallow) and the pick sets the slot through the game's own handling.
+- Service coverage, all of: a cell readout section naming the services that reach a cell (or are missing); a line in a service building's panel with how many houses it covers; while placing one, how many houses its reach would cover at the cursor. Houses missing a service are already in the scanner's attention category (the game's warning icons).
+- Objectives: a HUD stop with the current objective and its tasks, a line each, done or not.
+- Trade: the buy and sell window says the arrow and the inventory once; the price tooltip drops "Click to open..."; moving onto a trader's tab no longer switches trader, Enter does. The Request Item tooltip stays as it is.
+- Fix: the crop field's "I" button named from its tooltip; the military panel's "Capacity:" joined to its value; an upgrade's "Requires:", "Cost:", "Bonus:" read with their values; no "Map, Town Center" between the tutorial list and a tutorial.
 
 The plan, in order:
 
@@ -470,3 +472,4 @@ Raids and their direction, towers, walls and the bell, then unit control: select
 - The villager picker and the tutorial list. Checked on the rig: the picker for the trading post read, sorted by profession with focus following the villager, Enter employing and Escape cancelling; the tutorial list opened by Shift+F4, a tutorial opened from it.
 - The game's hints and the guided start's objectives, spoken queued as notifications and kept in the history. Checked on the rig: a hint with its place; objectives forced through the game's own sub-objective event, "Done: Construct Stockyard" and "Objective: Wells, Construct Basic Well".
 - The split of phase 5 is done: everything that followed a settled design is built. What is left needs the owner, listed under phase 5.
+- The owner's answers on what was left of phase 5, recorded under phase 5.
