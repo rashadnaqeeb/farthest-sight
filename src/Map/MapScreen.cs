@@ -19,8 +19,8 @@ namespace FarthestSight.Map {
 	/// - Map with a mode active (placement): the mode keys first, then the same.
 	///
 	/// The game's own keys: while the map has the keyboard, the game keeps every key the mod does
-	/// not use, except the camera's and the overlays', whose work the cursor and its number keys
-	/// do. Escape on the bare map is the game's: it opens its menu.
+	/// not use with the modifiers held, except those in <see cref="ReplacedHotkeys"/>. Escape on
+	/// the bare map is the game's: it opens its menu.
 	/// </summary>
 	public sealed class MapScreen: Screens.Screen {
 		private static readonly InputCategory[] Covered = { };
@@ -28,8 +28,11 @@ namespace FarthestSight.Map {
 		private static readonly InputCategory[] MapKeys = { InputCategory.Settlement, InputCategory.UI };
 		private static readonly InputCategory[] ModeKeys = { InputCategory.Placement, InputCategory.Settlement, InputCategory.UI };
 
-		// The game's map keys whose work the mod does: the camera, its saved positions, the overlays.
-		private static readonly HotkeyCommand[] ReplacedHotkeys = {
+		// The game's map keys the mod takes from it: the camera, its saved positions and the
+		// overlays, whose work the cursor does; the window letters, which the function keys replace
+		// (chosen with the owner); hiding the interface, which the mod reads; showing dropped items,
+		// which only draws; free building, which the mod's placing switches off again.
+		internal static readonly HotkeyCommand[] ReplacedHotkeys = {
 			HotkeyCommand.MoveCameraForward, HotkeyCommand.MoveCameraBackward, HotkeyCommand.MoveCameraLeft, HotkeyCommand.MoveCameraRight,
 			HotkeyCommand.ZoomCameraIn, HotkeyCommand.ZoomCameraOut, HotkeyCommand.RotateCameraLeft, HotkeyCommand.RotateCameraRight,
 			HotkeyCommand.TopDownCamera, HotkeyCommand.SelectTownCenter,
@@ -39,6 +42,10 @@ namespace FarthestSight.Map {
 			HotkeyCommand.SaveCameraPosition7, HotkeyCommand.RestoreCameraPosition7, HotkeyCommand.SaveCameraPosition8, HotkeyCommand.RestoreCameraPosition8,
 			HotkeyCommand.SaveCameraPosition9, HotkeyCommand.RestoreCameraPosition9,
 			HotkeyCommand.ToggleFertility, HotkeyCommand.ToggleWater, HotkeyCommand.ToggleDesirability,
+			HotkeyCommand.ToggleResourcesMenu, HotkeyCommand.ToggleProfessionMenu, HotkeyCommand.ToggleCropSummaryMenu,
+			HotkeyCommand.ToggleAchievementsMenu, HotkeyCommand.TogglePolicyMenu, HotkeyCommand.ToggleTechTree,
+			HotkeyCommand.ToggleSoldierManagementMenu,
+			HotkeyCommand.ToggleUI, HotkeyCommand.ShowDroppedResourceWidgets, HotkeyCommand.ToggleFreeBuild,
 		};
 
 		private int _settlement;         // the instance id of the GameManager this screen last stood on
@@ -132,8 +139,8 @@ namespace FarthestSight.Map {
 			return !Blocked().Contains(key);
 		}
 
-		// The keys of every live mod action, and the game's keys for what the map replaces. Worked
-		// out once a frame: the game asks for every key it polls.
+		// The keys of every live mod action whose modifiers are held, and the game's keys for what
+		// the map replaces. Worked out once a frame: the game asks for every key it polls.
 		private HashSet<KeyCode> Blocked() {
 			if (_blockedFrame == Time.frameCount) return _blocked;
 			_blockedFrame = Time.frameCount;
@@ -141,7 +148,8 @@ namespace FarthestSight.Map {
 			foreach (var action in ModInput.Actions) {
 				if (!ModInput.IsLive(action.Category)) continue;
 				foreach (var binding in action.Bindings)
-					if (binding is KeyboardBinding keyboard) {
+					// Only with its own modifiers held: the ruler's Ctrl+B leaves the game its B.
+					if (binding is KeyboardBinding keyboard && keyboard.ModifiersHeld()) {
 						var code = KeyCodes.Of(keyboard.Key);
 						if (code != KeyCode.None) _blocked.Add(code);
 					}

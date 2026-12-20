@@ -1,7 +1,5 @@
 {
-	"_hud.bind.time": "Key on the map: speak the time (paused, season and year, date, weather, speed).",
-	"hud.bind.time": "Time",
-	"_hud.bind.status": "Key on the map: speak the settlement's status (villagers and housing, happiness, the sick, food, gold).",
+	"_hud.bind.status": "Key on the map: speak the time (paused, season and year, date, weather, speed), then the settlement's status (villagers and housing, happiness, the sick, food, gold).",
 	"hud.bind.status": "Status",
 
 	"_hud.time.date": "The day of the year, as month name and day of the month. month is the game's month name.",

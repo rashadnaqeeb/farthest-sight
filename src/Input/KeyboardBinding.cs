@@ -27,6 +27,12 @@ namespace FarthestSight.Input {
 		// Modifiers must match exactly so Ctrl+A doesn't also fire a bare-A binding.
 		private bool ModifiersMatch(Keyboard kb) => Ctrl == CtrlHeld(kb) && Shift == ShiftHeld(kb) && Alt == AltHeld(kb);
 
+		/// <summary>Whether the modifiers held now are this binding's, exactly.</summary>
+		public bool ModifiersHeld() {
+			var kb = Keyboard.current;
+			return kb != null && ModifiersMatch(kb);
+		}
+
 		private bool Valid => Key != Key.None && Key <= Key.OEM5;
 
 		public override bool JustPressed() {

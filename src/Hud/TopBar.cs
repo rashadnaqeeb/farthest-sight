@@ -13,9 +13,9 @@ namespace FarthestSight.Hud {
 	/// The game's top bar (<c>UITopBar</c>): the date and weather, villagers and housing, the sick,
 	/// knowledge, months of food, the main resources and gold.
 	///
-	/// Two keys on the map speak parts of it without leaving the map: T the time (paused, the
-	/// season and year as the game words them, the date, the weather, the speed), S the status
-	/// (villagers and housing, happiness, the sick, food, gold). The whole bar is the HUD's first
+	/// S on the map speaks it without leaving the map: the time (paused, the season and year as
+	/// the game words them, the date, the weather, the speed), then the status (villagers and
+	/// housing, happiness, the sick, food, gold). T is the game's (flatten), as the owner chose. The whole bar is the HUD's first
 	/// stop on Tab, one line per value, each over the game's own entry so Space reads the game's
 	/// tooltip for it (the villagers' age brackets, the gold's monthly change).
 	///
@@ -25,8 +25,7 @@ namespace FarthestSight.Hud {
 		private static GameManager Game => FarthestSight.Game.FfState.Manager;
 
 		internal static void RegisterInput() {
-			SettlementMap.Keys.Register("hud.time", "hud.bind.time", () => Say(Time())).AddBinding(Key.T);
-			SettlementMap.Keys.Register("hud.status", "hud.bind.status", () => Say(Status())).AddBinding(Key.S);
+			SettlementMap.Keys.Register("hud.status", "hud.bind.status", () => Say(Spoken.Join(Time(), Status()))).AddBinding(Key.S);
 		}
 
 		private static void Say(string text) {

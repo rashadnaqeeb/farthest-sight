@@ -331,6 +331,14 @@ Decided with the owner on 2026-12-20, after the first half was built:
 - Trade: the buy and sell window says the arrow and the inventory once; the price tooltip drops "Click to open..."; moving onto a trader's tab no longer switches trader, Enter does. The Request Item tooltip stays as it is.
 - Fix: the crop field's "I" button named from its tooltip; the military panel's "Capacity:" joined to its value; an upgrade's "Requires:", "Cost:", "Bonus:" read with their values; no "Map, Town Center" between the tutorial list and a tutorial.
 
+Decided with the owner later on 2026-12-20, on the game's keys and the last of phase 5:
+
+- The game's window letters (R, P, O, Y, J, L, M) are blocked on the map: the function keys replace them. The bottom bar names the function key instead of the letter. B stays the game's build menu.
+- T goes back to the game (flatten); the time joins S, said before the status.
+- The game's tool letters stay: H, C, X, N, V and T.
+- Blocked on the map: right bracket (hides the interface the mod reads), period (shows dropped items while held), backquote (free building). Delete, minus and equals stay the game's.
+- A planted crop moves a month at a time with Left and Right, saying its new months.
+
 The plan, in order:
 
 - [x] T and S, and the top bar as a HUD stop.
@@ -401,8 +409,8 @@ How trade is built (`TradeScreen`, `TradeMenuScreen`):
 
 How the top bar is built:
 
-- T: "Paused, Early Spring - Year 1, April 9, Freezing Temp, Moderate Breeze, Speed 0.5". The season and year are the game's own string (`TimeManager.realWorldSeasonString`), the month its own name, the weather its own words.
-- S: "12 villagers, housing 0, Happiness 0%, 0 sick, Food 5 months, spoilage 0, Gold 0, 0 last month", then the game's raid warning while one shows. The game has no defense value on its bar, so S has none.
+- S, the time then the status. The time: "Paused, Early Spring - Year 1, April 9, Freezing Temp, Moderate Breeze, Speed 0.5". The season and year are the game's own string (`TimeManager.realWorldSeasonString`), the month its own name, the weather its own words.
+- The status: "12 villagers, housing 0, Happiness 0%, 0 sick, Food 5 months, spoilage 0, Gold 0, 0 last month", then the game's raid warning while one shows. The game has no defense value on its bar, so S has none.
 - The HUD's first stop (Tab) is the bar, a line a value: the time, villagers, happiness, the sick, knowledge with the months to the next point, food, the six resources by their game names, gold, the Annual Report button. Space on villagers reads the game's tooltip: age brackets, villagers, housing, fit to work, tools, schooling.
 
 ### Phase 6: combat
@@ -483,3 +491,4 @@ Raids and their direction, towers, walls and the bell, then unit control: select
 - The owner's small fixes: upgrade headings said with their rows, "Capacity: 0 / 0" as one line (a new rule of the generic reader). The crop field's "I" is the rotation's first year, so it goes with rotation editing. The flicker between the tutorial list and a tutorial did not come back in four tries on the rig.
 - Crop rotation editing: years, planted crops, the game's crop choices on Enter, removing with the game's clear button. Checked on the rig: Beans, field maintenance and Turnip planted, "Not enough room" from the game, Beans and field maintenance removed.
 - Service coverage on cells, panels and placing. Checked on the rig with three shelters, a well and a market: placing a well read "3 residences in reach, 0 new" and a market "3 residences in reach, 3 new"; both panels read "3 residences in reach"; the shelters' cells say nothing missing. A home missing a service was not tried on the rig. This ends the owner's list for phase 5.
+- The game's keys on the map, as the owner chose: window letters blocked and the bar naming the function keys, T back to flatten and the time on S, right bracket, period and backquote blocked. A mod key now holds its key from the game only with its own modifiers held, which had left B (the build menu) dead behind the ruler's Ctrl+B. Checked on the rig: B opens the build menu, T starts flattening, S says the time and status, R, P, M and the three blocked keys stay from the game.

@@ -1,4 +1,5 @@
 using FarthestSight.Game;
+using HotkeyManager;
 using FarthestSight.Map;
 using FarthestSight.UI.Controls;
 using FarthestSight.UI.Graph;
@@ -56,11 +57,33 @@ namespace FarthestSight.Hud {
 			return reader;
 		}
 
-		// The key the game shows on a control, if any.
+		// The game's windows whose letters the function keys replace, with the mod's action for each.
+		private static readonly System.Collections.Generic.Dictionary<HotkeyCommand, string> WindowActions =
+			new System.Collections.Generic.Dictionary<HotkeyCommand, string> {
+				{ HotkeyCommand.ToggleResourcesMenu, "window.items" },
+				{ HotkeyCommand.ToggleProfessionMenu, "window.professions" },
+				{ HotkeyCommand.ToggleCropSummaryMenu, "window.crops" },
+				{ HotkeyCommand.ToggleAchievementsMenu, "window.achievements" },
+				{ HotkeyCommand.TogglePolicyMenu, "window.policies" },
+				{ HotkeyCommand.ToggleTechTree, "window.knowledge" },
+				{ HotkeyCommand.ToggleSoldierManagementMenu, "window.military" },
+			};
+
+		// The key that does what a control does: the key the game shows on it, unless the map takes
+		// that key from the game, then the mod's key for the same window, or none.
 		private static string Key(Component control) {
 			var inside = ControlLabels.Inside(control);
 			string key = inside != null ? UiText.Of(inside) : null;
-			return key != null && key.Trim().Length <= 3 ? key.Trim() : null;
+			if (key == null || key.Trim().Length > 3) return null;
+			key = key.Trim();
+			var hotkeys = HotkeyManager.HotkeyManager.Instance;
+			if (hotkeys == null) return key;
+			foreach (var command in MapScreen.ReplacedHotkeys) {
+				var combo = hotkeys.hotkeys.GetKeyCombo(command);
+				if (combo.modifier != KeyCode.None || HotkeyManager.HotkeyManager.KeyCodeToString(combo.key) != key) continue;
+				return WindowActions.TryGetValue(command, out var action) ? Input.ModInput.KeyOf(action) : null;
+			}
+			return key;
 		}
 	}
 }
