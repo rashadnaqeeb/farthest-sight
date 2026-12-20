@@ -476,6 +476,19 @@ Raids and their direction, towers, walls and the bell, then unit control: select
 
 ## Open questions
 
+Settled with the owner on 2026-12-20, everything but combat:
+
+- Sounds are judged by ear in play; no preview list. The rig has never played them aloud.
+- Performance in a real late-game town: measured with a grown town's save downloaded from players, on the rig.
+- F12 stays free.
+- Overlays: decided after the owner has played with the number-row keys.
+- Before the owner's first test, the rig checks what its settlement lacked: bridges and fishing shacks (a map with water), buying livestock, a real victory, relic slots with relics, an upgrade's requirements tooltip, a home missing a service, key capture in the in-game menu, the Save page.
+- Text fields (settlement name, seed, save name) are checked by the owner in their first test.
+- Languages: the string tables are machine-translated into the game's other 14 languages now, and kept in step whenever English strings change.
+- Nothing ships yet: no public repository, Workshop or Loadstone release until combat is built.
+
+Still open:
+
 - Data that lives in game assets, not code: the default key bindings, the pathfinding node size, building footprints and costs, whether translated text holds icon tags. Needs an asset extractor or a look in the running game.
 - How the Mono build performs in a real late-game town. A cheat-built town of 362 buildings and 512 villagers has been measured and fixed against (under phase 5), but it has no roads, no trade and a year of history at most: a town a player grew is still to be tried.
 - Roads in the busy town: laying spline roads by script did not work, so a cell's road test with many roads is unmeasured.
