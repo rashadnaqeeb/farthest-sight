@@ -9,8 +9,12 @@ namespace FarthestSight.Input {
 		public static void Register() {
 			KeyTaps.Listen();
 			// ---- Global: always live ----
+#if DEBUG
+			// A developer's way out, with no key: the dev server's input route sends it
+			// (`ff.py input speech.reset`).
 			ModInput.Register("speech.reset", "common.bind.speech.reset", InputCategory.Global, Speech.SpeechManager.ResetToAutomatic)
-				.AddBinding(Key.F9);
+				.Fixed();
+#endif
 			// Handled by ModRegistration.
 			ModInput.Register("mod.menu", "common.bind.mod.menu", InputCategory.Global)
 				.AddBinding(Key.M, ctrl: true);

@@ -17,7 +17,7 @@ namespace FarthestSight.Screens.Mod {
 			public readonly List<string> Lines = new List<string>();
 		}
 
-		// Keys left out of the list: F9's speech reset is a way out for a developer, not a command.
+		// Actions left out of the list: the speech reset is a way out for a developer, not a command.
 		private static readonly HashSet<string> Unlisted = new HashSet<string> { "speech.reset" };
 
 		/// <summary>Read the keys now, before the help itself takes the keyboard.</summary>

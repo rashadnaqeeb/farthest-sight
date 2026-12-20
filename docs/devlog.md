@@ -320,8 +320,8 @@ Decided with the owner:
 
 Decided with the owner on 2026-12-20, after the first half was built:
 
-- Window keys: the game's keys are not kept unless they make sense. The function keys are discoverable in order: the eleven windows go on F1 to F11, unshifted, in the bottom bar's order. F12 is free for the mod. The game's F6 to F9 soldier keys are not kept.
-- F9's speech reset is removed from the mod's keys; it stays a dev server function.
+- Window keys: the game's keys are not kept unless they make sense. The function keys are discoverable in order: the eleven windows go on F1 to F11, unshifted, grouped by use (only six of them are on the bottom bar). F12 is free for the mod. The game's F6 to F9 soldier keys are not kept.
+- F9's speech reset is removed from the mod's keys; it stays a dev server function (`ff.py input speech.reset`, debug builds only).
 - The game's letter keys: a full key list at the end, worked through in groups.
 - S leaves defense out; phase 6 covers it.
 - Knowledge keeps the mod's category names and status words.
@@ -376,7 +376,7 @@ How the overview and windows are built:
 - The town overview (`TownOverviewScreen`): its eight tabs are the first stop, the open tab's page the second. Settlement items read each item by name and count, with "Production Halted" and "No Storage Depots"; the view options are switches. Professions are steppers: Left and Right press the game's minus and plus; the laborers' row holds the auto-refill switch.
 - The annual report and achievements are `GameWindowScreen`s. The report's tables are read a row a line, each figure after its column's name, zeros left out ("Protein, Produced: 50, Consumed: 36"); its graph is left out.
 - The bottom bars are the HUD's second stop: speed, pause, the game's window and tool buttons, each named by its tooltip, then the game's key for it.
-- Window keys, anywhere in a settlement, provisional: F1 town, F2 professions, F3 items, F4 happiness, F5 military, F10 crops, F11 knowledge, Shift+F1 policies, Shift+F2 the annual report, Shift+F3 achievements, Shift+F4 tutorials. Each sends the game's own signal where the game has a key. F6 to F9 are the game's keys for selecting soldiers, and F12 is Steam's screenshot, so they are left alone.
+- Window keys, anywhere in a settlement, chosen with the owner: F1 town, F2 happiness, F3 policies, F4 professions, F5 items, F6 crops, F7 knowledge, F8 military, F9 the annual report, F10 achievements, F11 tutorials. Each sends the game's own signal where the game has a key. The game's F6 to F9 (selecting soldiers) give way. F12 is free.
 
 How the knowledge tree is built (`KnowledgeScreen`), after the Civ V mod's:
 
@@ -387,7 +387,7 @@ How the knowledge tree is built (`KnowledgeScreen`), after the Civ V mod's:
 
 The villager picker (`VillagerListScreen`), opened by a building's empty worker place: a line a villager (name, profession, schooling, bedridden, commute), read from the list's data because the game draws only the rows on screen. Enter employs: the game's selection of the row, then its Confirm. The sort buttons are named by their columns. Escape presses Cancel.
 
-The tutorial list is a `GameWindowScreen`; Enter on a title opens that tutorial in the tutorial screen. Its bottom bar button is named "Tutorials / Hints", and Shift+F4 presses it (provisional, with the other window keys).
+The tutorial list is a `GameWindowScreen`; Enter on a title opens that tutorial in the tutorial screen. Its bottom bar button is named "Tutorials / Hints", and F11 presses it.
 
 How trade is built (`TradeScreen`, `TradeMenuScreen`):
 
@@ -473,3 +473,4 @@ Raids and their direction, towers, walls and the bell, then unit control: select
 - The game's hints and the guided start's objectives, spoken queued as notifications and kept in the history. Checked on the rig: a hint with its place; objectives forced through the game's own sub-objective event, "Done: Construct Stockyard" and "Objective: Wells, Construct Basic Well".
 - The split of phase 5 is done: everything that followed a settled design is built. What is left needs the owner, listed under phase 5.
 - The owner's answers on what was left of phase 5, recorded under phase 5.
+- Window keys moved to F1 to F11, and the speech reset off F9. Checked on the rig: F3, F6, F7, F9 and F11 open and close their windows.

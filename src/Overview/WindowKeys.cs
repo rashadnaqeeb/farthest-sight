@@ -12,30 +12,28 @@ namespace FarthestSight.Overview {
 	/// mod opens them as the town centre and the top bar do, and closes the overview when that page
 	/// is already open. The tutorial list has none either: the mod presses its bottom bar button.
 	///
-	/// The layout is provisional, for the owner to confirm (see the devlog). F6 to F9 are left to
-	/// the game, which selects military units with them, and F12 to Steam's screenshot.
+	/// F1 to F11, in an order chosen with the owner, grouped by use so they can be found in turn.
+	/// The game's own F6 to F9 (selecting soldiers) give way to them. F12 is free.
 	/// </summary>
 	internal static class WindowKeys {
 		internal static void RegisterInput() {
 			Bind("town", Key.F1, () => Page(UITownOverview.OverviewTab.TOWN, m => m.OpenTownCenterMenu()));
-			Bind("professions", Key.F2, () => Signal(new ToggleProfessionMenuSignal()));
-			Bind("items", Key.F3, () => Signal(new ToggleResourcesMenuSignal()));
-			Bind("happiness", Key.F4, () => Page(UITownOverview.OverviewTab.HAPPINESS, m => m.OpenTownCenterHappinessMenu()));
-			Bind("military", Key.F5, () => Signal(new ToggleSoldierMenuSignal()));
-			Bind("crops", Key.F10, () => Signal(new ToggleCropMenuSignal()));
-			Bind("knowledge", Key.F11, () => Signal(new ToggleTechTreeSignal()));
-			Bind("policies", Key.F1, shift: true, () => Signal(new TogglePolicyMenuSignal()));
-			Bind("report", Key.F2, shift: true, () => Signal(new ToggleReportWindowSignal()));
-			Bind("achievements", Key.F3, shift: true, () => Signal(new ToggleAchievementsWindowSignal()));
-			Bind("tutorials", Key.F4, shift: true, Tutorials);
+			Bind("happiness", Key.F2, () => Page(UITownOverview.OverviewTab.HAPPINESS, m => m.OpenTownCenterHappinessMenu()));
+			Bind("policies", Key.F3, () => Signal(new TogglePolicyMenuSignal()));
+			Bind("professions", Key.F4, () => Signal(new ToggleProfessionMenuSignal()));
+			Bind("items", Key.F5, () => Signal(new ToggleResourcesMenuSignal()));
+			Bind("crops", Key.F6, () => Signal(new ToggleCropMenuSignal()));
+			Bind("knowledge", Key.F7, () => Signal(new ToggleTechTreeSignal()));
+			Bind("military", Key.F8, () => Signal(new ToggleSoldierMenuSignal()));
+			Bind("report", Key.F9, () => Signal(new ToggleReportWindowSignal()));
+			Bind("achievements", Key.F10, () => Signal(new ToggleAchievementsWindowSignal()));
+			Bind("tutorials", Key.F11, Tutorials);
 		}
 
-		private static void Bind(string name, Key key, Action press) => Bind(name, key, false, press);
-
-		private static void Bind(string name, Key key, bool shift, Action press) =>
+		private static void Bind(string name, Key key, Action press) =>
 			ModInput.Register("window." + name, "overview.bind." + name, InputCategory.SettlementAnywhere, () => {
 				if (SettlementMap.Loaded) press();
-			}).AddBinding(key, shift: shift);
+			}).AddBinding(key);
 
 		private static void Signal(Signal signal) =>
 			Game.FfState.Manager?.inputManager?.inputStateMachine?.PushGlobalSignal(signal);
