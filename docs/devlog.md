@@ -352,7 +352,7 @@ How notifications are built:
 - For three seconds after a settlement loads nothing is said; the game replays its standing notifications then, and they are said after as one line, "Alerts: ...".
 - The game's short messages after an action ("Not Enough Gold Available", "Crop field has no room") are spoken, from `UIDirectFeedback.Init`. Placement's two (an invalid spot, fog) are left out: placing says its own refusals.
 - The game's hints ("Build Sites need resources, but none have been selected for harvest!") are spoken the same way, from `UIHintMessage.Initalize`, with the place of what they are about.
-- The guided start's objectives are spoken as the game changes its checklist, from `UIBlurbObjectives.UpdateAllObjectives`: "Done: Construct Stockyard", then "Objective: Wells, Construct Basic Well" with the tasks not yet done; the subheading is kept in the history. The game keys most objectives by an empty id, so the mod tells them apart by their names' keys. Nothing is said while a save loads.
+- The guided start's objectives are spoken as the game changes its checklist, from `UIBlurbObjectives.UpdateAllObjectives`: "Done: Construct Stockyard", then "Objective: Wells, Construct Basic Well" with the tasks not yet done; the subheading is kept in the history. The game keys most objectives by an empty id, so the mod tells them apart by their names' keys. Nothing is said while a save loads. They are also a HUD stop between the top and bottom bars: the objective, then its tasks a line each ("Select Crop Field, done"), then the side objective the same way.
 - The raider warning ("Increased Raider Activity" and the game's text) goes to the history always. With the game set not to pause for it, the window opens and closes in one call, so the line is spoken; otherwise its screen reads it.
 
 The event windows (immigrants, more arrivals, a ransom, a relic dug up, raiders defeated, salvage, the raider warning) are one generic screen, `EventWindowScreen`: the title as its name, then the game's text and buttons in order. Escape presses OK on the windows that have one; the ones that ask have none, so the player answers.
@@ -474,3 +474,4 @@ Raids and their direction, towers, walls and the bell, then unit control: select
 - The split of phase 5 is done: everything that followed a settled design is built. What is left needs the owner, listed under phase 5.
 - The owner's answers on what was left of phase 5, recorded under phase 5.
 - Window keys moved to F1 to F11, and the speech reset off F9. Checked on the rig: F3, F6, F7, F9 and F11 open and close their windows.
+- The objectives as a HUD stop. Checked on the rig with the guided start switched on: the main and side objectives with their tasks, one marked done.
