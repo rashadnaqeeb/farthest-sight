@@ -151,46 +151,55 @@ namespace FarthestSight.UI.Graph {
 		}
 
 		/// <summary>A node's own readout: its effective announcement parts, resolved live, non-empty ones
-		/// joined — plus, for an expandable group, its expanded/collapsed state word. The first part is
+		/// joined — plus, for an expandable group, its expanded/collapsed state word, said before the
+		/// description (the tooltip part, which may be long), and its "n of m" last. The first part is
 		/// the control's label, so path dedupe's prefix check applies.</summary>
 		public static string LeafText(GraphNode node) => LeafText(node, null);
 
 		/// <summary>The node's own readout without the parts of one kind (null = all parts).</summary>
 		public static string LeafText(GraphNode node, string withoutKind) {
 			var anns = EffectiveAnnouncements(node);
+			string state = State(node);
 			var sb = new StringBuilder();
 			for (int i = 0; i < anns.Count; i++) {
 				if (anns[i].Kind == AnnouncementKinds.Hint) continue; // Compose puts it last
 				if (withoutKind != null && anns[i].Kind == withoutKind) continue;
 				string t = PartText(anns[i]);
 				if (string.IsNullOrEmpty(t)) continue;
-				// A description that only says what the line has said already.
-				if (anns[i].Kind == AnnouncementKinds.Tooltip && Says(sb.ToString(), t)) continue;
-				if (sb.Length > 0) sb.Append(", ");
-				sb.Append(t);
-			}
-			if (node != null && node.Expandable && !node.Vtable.SpeaksOwnExpansion && (SubmenuText != null || ExpandedStateText != null)) {
-				// Nothing opens or closes in submenus. That the line leads into one is a role word.
-				var state = SubmenuText == null ? ExpandedStateText(node.Expanded)
-					: PartFilter == null || PartFilter(node.Vtable.ControlType, RoleProbe) ? SubmenuText() : null;
-				if (!string.IsNullOrEmpty(state)) {
-					if (sb.Length > 0) sb.Append(", ");
-					sb.Append(state);
+				if (anns[i].Kind == AnnouncementKinds.Tooltip) {
+					// A description that only says what the line has said already.
+					if (Says(sb.ToString(), t)) continue;
+					Append(sb, state);
+					state = null;
 				}
+				Append(sb, t);
 			}
-
-			// The auto-stamped sibling position, unless the node carries its own position-kind part.
-			// Honors the user's per-kind setting.
-			if (node != null && node.PositionCount > 1 && PositionText != null
-				&& !HasKind(node.Vtable.Announcements, AnnouncementKinds.Position)
-				&& (PartFilter == null || PartFilter(node.Vtable.ControlType, AutoPositionProbe))) {
-				var pos = PositionText(node.PositionIndex, node.PositionCount);
-				if (!string.IsNullOrEmpty(pos)) {
-					if (sb.Length > 0) sb.Append(", ");
-					sb.Append(pos);
-				}
-			}
+			Append(sb, state);
+			Append(sb, Position(node));
 			return sb.Length > 0 ? sb.ToString() : null;
+		}
+
+		private static void Append(StringBuilder sb, string part) {
+			if (string.IsNullOrEmpty(part)) return;
+			if (sb.Length > 0) sb.Append(", ");
+			sb.Append(part);
+		}
+
+		// An expandable group's state word. Nothing opens or closes in submenus: that the line leads
+		// into one is a role word.
+		private static string State(GraphNode node) {
+			if (node == null || !node.Expandable || node.Vtable.SpeaksOwnExpansion || (SubmenuText == null && ExpandedStateText == null)) return null;
+			return SubmenuText == null ? ExpandedStateText(node.Expanded)
+				: PartFilter == null || PartFilter(node.Vtable.ControlType, RoleProbe) ? SubmenuText() : null;
+		}
+
+		// The auto-stamped sibling position, unless the node carries its own position-kind part.
+		// Honors the user's per-kind setting.
+		private static string Position(GraphNode node) {
+			if (node == null || node.PositionCount <= 1 || PositionText == null
+				|| HasKind(node.Vtable.Announcements, AnnouncementKinds.Position)
+				|| (PartFilter != null && !PartFilter(node.Vtable.ControlType, AutoPositionProbe))) return null;
+			return PositionText(node.PositionIndex, node.PositionCount);
 		}
 
 		// Compared as spoken: one of the two may still have the game's markup, and the line may
