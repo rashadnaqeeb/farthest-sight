@@ -33,7 +33,6 @@ namespace FarthestSight.Map {
 		/// <summary>Every frame, before the screens: modes that follow the game's state.</summary>
 		public static void Tick() {
 			Placement.Tick();
-			Scanner.Bookmarks.Tick();
 		}
 
 		public static void Dispose() {
@@ -44,7 +43,6 @@ namespace FarthestSight.Map {
 			MapTones.Dispose();
 			Scanner.ScannerSettings.Reset();
 			Scanner.MapScanner.Instance.Reset();
-			Scanner.Bookmarks.Reset();
 			Ruler.Reset();
 		}
 	}
