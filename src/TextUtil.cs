@@ -41,9 +41,10 @@ namespace FarthestSight {
 		private static readonly Regex LineBreakTag = new Regex(@"<br\s*/?>", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 		private static readonly Regex Whitespace = new Regex(@"\s+", RegexOptions.Compiled);
 		// A line break between two lines that each stand alone ("This Year: 0" over "Last Year: 0"):
-		// the first ends in a word, a number or a closing sign, the next starts with a capital. A
-		// break the game puts inside a sentence goes on in lower case, and stays a space.
-		private static readonly Regex LineApart = new Regex(@"(?<=[\p{L}\p{N}%)\]])[ \t]*\r?\n\s*(?=\p{Lu})", RegexOptions.Compiled);
+		// the first ends in a word, a number or a closing sign, the next starts with a capital or a
+		// number (a save's play time over its date). A break the game puts inside a sentence goes on
+		// in lower case, and stays a space.
+		private static readonly Regex LineApart = new Regex(@"(?<=[\p{L}\p{N}%)\]])[ \t]*\r?\n\s*(?=\p{Lu}|\p{N})", RegexOptions.Compiled);
 		// "‑5" and "–5": the game's minus signs, only where a number follows.
 		private static readonly Regex TypographicMinus = new Regex(@"[\u2011\u2013\u2212](?=\d)", RegexOptions.Compiled);
 		private static readonly Regex Arrow = new Regex(@"\s*(?:->|\u2192)\s*", RegexOptions.Compiled);

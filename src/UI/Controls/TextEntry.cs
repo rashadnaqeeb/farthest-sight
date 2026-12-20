@@ -1,7 +1,9 @@
 using System;
 using FarthestSight.Input;
 using TMPro;
+using UnityEngine;
 using UnityEngine.EventSystems;
+using LegacyField = UnityEngine.UI.InputField;
 using UnityEngine.InputSystem;
 
 namespace FarthestSight.UI.Controls {
@@ -26,12 +28,17 @@ namespace FarthestSight.UI.Controls {
 	/// "auto focus text boxes" option does that when some popups open) is put down again: the
 	/// player would otherwise be typing into a search box without knowing it. Starting an edit is
 	/// always the player's own Enter on the field.
+	///
+	/// The game has fields of both kinds: TextMeshPro's (names, seeds, quotas) and Unity's older
+	/// one (the save name). <see cref="Field"/> reads either the same way. The older field always
+	/// puts the old text back on Escape, so a field of several lines of that kind cannot keep it.
 	/// </summary>
 	public static class TextEntry {
 		private enum Phase { Idle, Waiting, Editing, Ending }
 
 		private static Phase _phase;
-		private static TMP_InputField _field;
+		private static Field _field;
+		private static Action _ended;
 		private static string _last;
 		private static int _caret;
 		private static int _focusFrame;
@@ -45,17 +52,26 @@ namespace FarthestSight.UI.Controls {
 
 		/// <summary>Start editing a field. <paramref name="label"/> is its spoken name. Returns false
 		/// when the field cannot be used.</summary>
-		public static bool Begin(TMP_InputField field, Func<string> label) {
+		public static bool Begin(TMP_InputField field, Func<string> label) =>
+			field != null && Begin(new Field(field, null), label, null);
+
+		/// <summary>Start editing one of the game's older text fields. <paramref name="ended"/> runs
+		/// once the edit has ended and its result been said.</summary>
+		public static bool Begin(LegacyField field, Func<string> label, Action ended = null) =>
+			field != null && Begin(new Field(null, field), label, ended);
+
+		private static bool Begin(Field field, Func<string> label, Action ended) {
 			if (Active) return false;
-			if (!Press.CanPress(field)) return false;
+			if (!Press.CanPress(field.Component)) return false;
 			_field = field;
+			_ended = ended;
 			_phase = Phase.Waiting;
 			ModInput.SuppressInput = true;
-			_multiline = field.lineType == TMP_InputField.LineType.MultiLineNewline;
+			_multiline = field.Multiline;
 			string name = null;
 			try { name = label?.Invoke(); } catch (Exception e) { Main.Log?.Error("[text] label threw: " + e.Message); }
 			Tts.Speak(Loc.T(_multiline ? "common.edit.begin_lines" : "common.edit.begin", new {
-				label = name ?? "", value = Shown(field.text), escape = Input.KeyboardBinding.KeyName(UnityEngine.InputSystem.Key.Escape),
+				label = name ?? "", value = Shown(field.Text), escape = Input.KeyboardBinding.KeyName(UnityEngine.InputSystem.Key.Escape),
 			}), interrupt: true);
 			return true;
 		}
@@ -67,14 +83,13 @@ namespace FarthestSight.UI.Controls {
 					PutDownStrayFocus();
 					break;
 				case Phase.Waiting:
-					if (_field == null || !Press.CanPress(_field)) { Finish(); break; }
+					if (!_field.Alive || !Press.CanPress(_field.Component)) { Finish(); break; }
 					if (KeysDown()) break;
-					_restoreOnEscape = _field.restoreOriginalTextOnEscape;
-					if (_multiline) _field.restoreOriginalTextOnEscape = false;
-					_field.Select();
-					_field.ActivateInputField();
-					_field.MoveTextEnd(false);
-					_last = _field.text;
+					_restoreOnEscape = _field.RestoreOnEscape;
+					if (_multiline) _field.RestoreOnEscape = false;
+					_field.Activate();
+					_field.MoveTextEnd();
+					_last = _field.Text;
 					_caret = _last.Length;
 					_focusFrame = UnityEngine.Time.frameCount;
 					_settled = false;
@@ -82,9 +97,9 @@ namespace FarthestSight.UI.Controls {
 					_phase = Phase.Editing;
 					break;
 				case Phase.Editing:
-					if (_field == null) { Finish(); break; }
+					if (!_field.Alive) { Finish(); break; }
 					// The field takes the focus in its own late update, so give it two frames.
-					if (!_field.isFocused) {
+					if (!_field.Focused) {
 						if (_settled || UnityEngine.Time.frameCount - _focusFrame >= 2) End();
 						break;
 					}
@@ -93,9 +108,9 @@ namespace FarthestSight.UI.Controls {
 						// the caret at the end instead, so typing adds to what was read out, and
 						// start echoing from here.
 						_settled = true;
-						_field.MoveTextEnd(false);
-						_last = _field.text ?? "";
-						_caret = _field.caretPosition;
+						_field.MoveTextEnd();
+						_last = _field.Text ?? "";
+						_caret = _field.Caret;
 						break;
 					}
 					Echo();
@@ -109,8 +124,8 @@ namespace FarthestSight.UI.Controls {
 		// Speak what changed since last frame: the typed run, the deleted run, or, when only the
 		// caret moved, the character now under it.
 		private static void Echo() {
-			string now = _field.text ?? "";
-			int caret = _field.caretPosition;
+			string now = _field.Text ?? "";
+			int caret = _field.Caret;
 			if (now != _last) {
 				int prefix = 0;
 				int max = Math.Min(now.Length, _last.Length);
@@ -135,28 +150,32 @@ namespace FarthestSight.UI.Controls {
 		// The field let go: say how it ended and what it now holds (the game may have changed the
 		// text in its end-of-edit listener: an empty town name becomes a random one).
 		private static void End() {
-			string value = Shown(_field.text);
-			bool cancelled = _field.wasCanceled && !_multiline;
+			string value = Shown(_field.Text);
+			bool cancelled = _field.WasCanceled && (!_multiline || _field.Legacy != null);
 			// What was typed has just been echoed: when the whole text is that last echo (a number
 			// typed in one go), confirming does not say it a second time.
 			if (cancelled) Tts.Speak(Loc.T("common.edit.cancelled", new { value }), interrupt: true);
-			else if (_field.text != _echoed) Tts.Speak(value, interrupt: true);
-			_field.restoreOriginalTextOnEscape = _restoreOnEscape;
+			else if (_field.Text != _echoed) Tts.Speak(value, interrupt: true);
+			_field.RestoreOnEscape = _restoreOnEscape;
 			_phase = Phase.Ending;
+			var ended = _ended;
+			_ended = null;
+			try { ended?.Invoke(); } catch (Exception e) { Main.Log?.Error("[text] ended threw: " + e.Message); }
 		}
 
 		private static void Finish() {
 			_phase = Phase.Idle;
-			_field = null;
+			_field = default;
+			_ended = null;
 			_last = null;
 			ModInput.SuppressInput = false;
 		}
 
 		/// <summary>Drop any edit and give the keys back (module unload).</summary>
 		public static void Reset() {
-			if (_phase == Phase.Editing && _field != null) {
-				_field.restoreOriginalTextOnEscape = _restoreOnEscape;
-				try { _field.DeactivateInputField(); } catch (Exception e) { Main.Log?.Error("[text] deactivate threw: " + e.Message); }
+			if (_phase == Phase.Editing && _field.Alive) {
+				_field.RestoreOnEscape = _restoreOnEscape;
+				try { _field.Deactivate(); } catch (Exception e) { Main.Log?.Error("[text] deactivate threw: " + e.Message); }
 			}
 			Finish();
 		}
@@ -164,8 +183,8 @@ namespace FarthestSight.UI.Controls {
 		private static void PutDownStrayFocus() {
 			if (!FocusMode.Blocking || !GameState.TypingInField) return;
 			var eventSystem = EventSystem.current;
-			var field = eventSystem.currentSelectedGameObject.GetComponent<TMP_InputField>();
-			field.DeactivateInputField();
+			var selected = eventSystem.currentSelectedGameObject;
+			new Field(selected.GetComponent<TMP_InputField>(), selected.GetComponent<LegacyField>()).Deactivate();
 			eventSystem.SetSelectedGameObject(null);
 		}
 
@@ -178,5 +197,44 @@ namespace FarthestSight.UI.Controls {
 		private static string Shown(string text) => string.IsNullOrEmpty(text) ? Loc.T("common.value.blank") : text;
 
 		private static string Spoken(string run) => run == " " ? Loc.T("common.edit.space") : run;
+
+		// One of the game's text fields, of either kind.
+		private readonly struct Field {
+			private readonly TMP_InputField _tmp;
+			public readonly LegacyField Legacy;
+
+			public Field(TMP_InputField tmp, LegacyField legacy) { _tmp = tmp; Legacy = legacy; }
+
+			public bool Alive => _tmp != null || Legacy != null;
+			public Component Component => _tmp != null ? _tmp : (Component)Legacy;
+			public string Text => _tmp != null ? _tmp.text : Legacy.text;
+			public bool Focused => _tmp != null ? _tmp.isFocused : Legacy.isFocused;
+			public int Caret => _tmp != null ? _tmp.caretPosition : Legacy.caretPosition;
+			public bool WasCanceled => _tmp != null ? _tmp.wasCanceled : Legacy.wasCanceled;
+			public bool Multiline => _tmp != null
+				? _tmp.lineType == TMP_InputField.LineType.MultiLineNewline
+				: Legacy.lineType == LegacyField.LineType.MultiLineNewline;
+
+			// The older field has no such switch: it always puts the old text back.
+			public bool RestoreOnEscape {
+				get => _tmp == null || _tmp.restoreOriginalTextOnEscape;
+				set { if (_tmp != null) _tmp.restoreOriginalTextOnEscape = value; }
+			}
+
+			public void Activate() {
+				if (_tmp != null) { _tmp.Select(); _tmp.ActivateInputField(); }
+				else if (Legacy != null) { Legacy.Select(); Legacy.ActivateInputField(); }
+			}
+
+			public void Deactivate() {
+				if (_tmp != null) _tmp.DeactivateInputField();
+				else if (Legacy != null) Legacy.DeactivateInputField();
+			}
+
+			public void MoveTextEnd() {
+				if (_tmp != null) _tmp.MoveTextEnd(false);
+				else Legacy.MoveTextEnd(false);
+			}
+		}
 	}
 }

@@ -50,6 +50,8 @@ namespace FarthestSight.Tests {
 		[InlineData("Basic Needs:\nFood", "Basic Needs: Food")]
 		[InlineData("Done.\nNext", "Done. Next")]
 		[InlineData("Work\nRate", "Work Rate")]
+		[InlineData("Total Play Time: 0h21m\n12/19/2026 - 22:29", "Total Play Time: 0h21m, 12/19/2026 - 22:29")]
+		[InlineData("Year\n1", "Year 1")]
 		[InlineData("Academy\nEach worker counts", "Academy, Each worker counts")]
 		[InlineData("Deer: Rare\nBoar: Plentiful", "Deer: Rare, Boar: Plentiful")]
 		public void TagsGoAndContentStays(string raw, string spoken) {

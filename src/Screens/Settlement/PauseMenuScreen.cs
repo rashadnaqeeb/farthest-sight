@@ -141,11 +141,23 @@ namespace FarthestSight.Screens.Settlement {
 				}
 				b.StartRow("save");
 				b.AddItem(ControlId.Referenced(save, "save:" + save.GetInstanceID()),
-					GraphNodes.Button(() => LoadGameScreen.Name(save), save.OnClick).WithValue(() => LoadGameScreen.Facts(save), live: false));
+					GraphNodes.Button(() => LoadGameScreen.Name(save), () => Open(save)).WithValue(() => LoadGameScreen.Facts(save), live: false));
 				if (save.rerollButton != null) b.Button(save.rerollButton, () => Game.GameText.Get("ButtonText_RestartMap"));
 				if (save.deleteButton != null) b.Button(save.deleteButton, () => Game.GameText.Get("ResourceInfo_Button_Delete"));
 				b.EndRow();
 			}
+		}
+
+		// A save saves over it or loads it. New Save shows the game's name field, filled with the
+		// settlement's name; the edit is the player's, and Enter saves under the name typed.
+		private static void Open(UISavedGameWidget save) {
+			save.OnClick();
+			if (!save.isEmptySlot || save.inputField == null || !save.inputField.gameObject.activeInHierarchy) return;
+			UI.Controls.TextEntry.Begin(save.inputField, () => LoadGameScreen.Name(save), () => {
+				// A name the game refuses (a character a file name cannot hold) keeps the field open.
+				if (save.invalidNameText != null && save.invalidNameText.gameObject.activeInHierarchy)
+					Tts.Speak(UiText.Of(save.invalidNameText), interrupt: false);
+			});
 		}
 
 		private static object[] MakePages() {
