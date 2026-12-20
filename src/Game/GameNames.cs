@@ -51,13 +51,48 @@ namespace FarthestSight.Game {
 		private static readonly Dictionary<string, string> _plain = new Dictionary<string, string>();
 		private static int _frame = -1;
 
-		/// <summary>A thing on the map: its widget's name, else the title its window shows, from its
-		/// own English name with the spaces taken out (an explore flag).</summary>
+		/// <summary>A thing on the map: its widget's name, else its widget's tooltip title (a
+		/// deceased villager), else the title its window shows, from its own English name with the
+		/// spaces taken out (an explore flag).</summary>
 		public static string OfThing(Resource thing) {
 			if (thing == null) return null;
-			string name = Of(thing.widgetBlackboard);
+			var board = thing.widgetBlackboard;
+			string name = Of(board);
+			if (name == null && board is ResourceWidgetBlackboard resource && !string.IsNullOrEmpty(resource.tooltipLocTag))
+				name = TextUtil.StripRichText(GameText.Get(resource.tooltipLocTag));
 			if (name != null || string.IsNullOrEmpty(thing.displayName)) return name;
 			return GameText.Get("ResourceInfo_Title_" + thing.displayName.Replace(" ", ""));
+		}
+
+		/// <summary>What a thing on the map has left, as its widget counts it with the game's
+		/// detailed widgets on: "40", "+50%" for a fishing bonus, the game's "Unlimited" for a
+		/// deep deposit. Read live. Null when the thing keeps no count: salvage and excavation
+		/// sites only say that something is there.</summary>
+		public static string Amount(Component thing) {
+			if (thing == null) return null;
+			var board = thing.GetComponent<ResourceWidgetBlackboard>();
+			if (board == null) return null;
+			int count = board.resourceCount;
+			// UIResourceWidget's own forms.
+			if (board.countIsPercentage) return "+" + count.ToString("N0") + "%";
+			if (board.hasInfiniteResources) return GameText.Get("SettingsMenu_Unlimited") ?? MiscUtilities.infString;
+			if (count == 0 && board.hasResourcesAvailable) return null;
+			return count.ToString("N0");
+		}
+
+		/// <summary>A name with what the thing has left after it ("Rock 40"), or the name alone.</summary>
+		public static string WithAmount(string name, Component thing) {
+			if (string.IsNullOrEmpty(name)) return name;
+			string amount = Amount(thing);
+			return amount == null ? name : Loc.T("map.amount", new { name, amount });
+		}
+
+		/// <summary>A villager by name, with what they are doing now as their window says it
+		/// ("Chopping Trees").</summary>
+		public static string OfVillager(Villager villager) {
+			if (villager == null || string.IsNullOrEmpty(villager.villagerName)) return null;
+			string task = TextUtil.StripRichText(villager.GetStateString());
+			return string.IsNullOrEmpty(task) ? villager.villagerName : Loc.T("map.villager", new { name = villager.villagerName, task });
 		}
 
 		/// <summary>A tree species by its prefab, as the game's window names a tree once it is cut:

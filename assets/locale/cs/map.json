@@ -54,6 +54,8 @@
 	"map.cell.pasture": "pastvina: {building}",
 	"map.cell.den": "Doupě: {animal}",
 	"map.cell.deer_den": "Doupě vysoké",
+	"map.amount": "{name} {amount}",
+	"map.villager": "{name} {task}",
 	"map.ground.soil": "půda",
 	"map.ground.sand": "písek",
 	"map.ground.rock": "skála",

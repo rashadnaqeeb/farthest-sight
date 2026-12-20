@@ -47,6 +47,8 @@
 	"map.cell.pasture": "área de pastagem de {building}",
 	"map.cell.den": "Covil de {animal}",
 	"map.cell.deer_den": "Covil de cervos",
+	"map.amount": "{name} {amount}",
+	"map.villager": "{name} {task}",
 	"map.ground.soil": "terra",
 	"map.ground.sand": "areia",
 	"map.ground.rock": "rocha",

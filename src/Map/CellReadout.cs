@@ -59,8 +59,8 @@ namespace FarthestSight.Map {
 			Add("site", Order.Site, SiteText);
 			Add("area", Order.Area, AreaText, kind: AreaKind);
 			Add("pasture", Order.Pasture, PastureText, kind: PastureKind);
-			Add("den", Order.Den, c => DenName(c.Den));
-			Add("tree", Order.Tree, c => GameNames.OfTree(c.Tree), kind: c => c.Tree == null ? null : c.Tree is FruitTreeResource ? "orchard" : "tree");
+			Add("den", Order.Den, c => GameNames.WithAmount(DenName(c.Den), c.Den));
+			Add("tree", Order.Tree, TreeText, kind: c => c.Tree == null ? null : c.Tree is FruitTreeResource ? "orchard" : "tree");
 			Add("things", Order.Things, ThingsText, kind: ThingsKind);
 			// What the clear or manage tool has selected, before its panel acts on it.
 			Add("selected", Order.Selected, c => c.Selected ? Loc.T("map.cell.selected") : null, kind: c => c.Selected ? "selected" : null);
@@ -164,12 +164,19 @@ namespace FarthestSight.Map {
 			}
 		}
 
+		// A wild tree is its species' prefab, with nothing of its own to count; a planted fruit tree
+		// is a live object and says what fruit it has.
+		private static string TreeText(Cell cell) {
+			string name = GameNames.OfTree(cell.Tree);
+			return cell.Tree is FruitTreeResource fruit ? GameNames.WithAmount(name, fruit) : name;
+		}
+
 		private static string ThingsText(Cell cell) {
 			var things = cell.Things;
 			if (things.Count == 0) return null;
 			var names = new List<string>(things.Count);
 			foreach (var thing in things) {
-				string name = GameNames.OfThing(thing);
+				string name = GameNames.WithAmount(GameNames.OfThing(thing), thing);
 				if (!string.IsNullOrEmpty(name) && !names.Contains(name)) names.Add(name);
 			}
 			return string.Join(", ", names);
@@ -212,7 +219,7 @@ namespace FarthestSight.Map {
 			}
 		}
 
-		// Animals by their kind, then villagers by name.
+		// Animals by their kind, then villagers by name with what each is doing.
 		private static string UnitsText(Cell cell) {
 			var parts = new List<string>();
 			foreach (var animal in cell.Animals) {
@@ -220,7 +227,7 @@ namespace FarthestSight.Map {
 				if (!string.IsNullOrEmpty(name)) parts.Add(name);
 			}
 			foreach (var villager in cell.Villagers) {
-				string name = villager.villagerName;
+				string name = GameNames.OfVillager(villager);
 				if (!string.IsNullOrEmpty(name)) parts.Add(name);
 			}
 			return parts.Count == 0 ? null : string.Join(", ", parts);

@@ -83,6 +83,10 @@
 	"map.cell.den": "{animal} Den",
 	"_map.cell.deer_den": "Where deer gather and come back to. The game names it only 'Deer Sighted!'.",
 	"map.cell.deer_den": "Deer Den",
+	"_map.amount": "A thing on the map with what it has left, as the game's detailed map widget counts it. name is the game's name; amount is a number, a fishing bonus such as +50%, or the game's word for a deposit that never runs out.",
+	"map.amount": "{name} {amount}",
+	"_map.villager": "A villager on the map: their name, then what they are doing now, in the game's words (Chopping Trees).",
+	"map.villager": "{name} {task}",
 
 	"_map.ground.soil": "Bare ground in the game's land biome. The game has no word for it.",
 	"map.ground.soil": "soil",

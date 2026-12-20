@@ -180,31 +180,42 @@ namespace FarthestSight.Map.Scanner {
 			var resources = Manager?.resourceManager;
 			if (resources != null)
 				foreach (var rock in resources.stoneResourceInstancesRO)
-					if (rock != null) yield return Found.Of(rock, Deposits, GameNames.Of(rock));
+					if (rock != null) yield return Found.Counted(rock, Deposits, GameNames.Of(rock));
 			var minerals = Manager?.mineralManager;
 			if (minerals == null) yield break;
 			if (minerals.claySites != null)
 				foreach (var site in minerals.claySites)
-					if (site?.claySite != null) yield return Found.Of(site.claySite.transform, Deposits, GameNames.Of(site.claySite.transform));
+					if (site?.claySite != null) yield return Found.Counted(site.claySite.transform, Deposits, GameNames.Of(site.claySite.transform));
 			if (minerals.sandSites != null)
 				foreach (var site in minerals.sandSites)
-					if (site?.sandSite != null) yield return Found.Of(site.sandSite.transform, Deposits, GameNames.Of(site.sandSite.transform));
+					if (site?.sandSite != null) yield return Found.Counted(site.sandSite.transform, Deposits, GameNames.Of(site.sandSite.transform));
 			if (minerals.stoneSites != null)
 				foreach (var site in minerals.stoneSites)
-					if (site?.stoneSite != null) yield return Found.Of(site.stoneSite.transform, Deposits, GameNames.Of(site.stoneSite.transform));
-			// Iron, gold and coal: markers on the ground, kept by the game as data only.
-			if (minerals.mineralSitePrefabData != null)
+					if (site?.stoneSite != null) yield return Found.Counted(site.stoneSite.transform, Deposits, GameNames.Of(site.stoneSite.transform));
+			// Iron, gold and coal: the game keeps each as data, and puts a deposit object exactly where
+			// the data says, which holds its name and what it has left. The game keeps no list of
+			// those objects.
+			if (minerals.mineralSitePrefabData != null) {
+				var deposits = new Dictionary<Vector2Int, MineralDeposit>();
+				foreach (var deposit in UnityEngine.Object.FindObjectsOfType<MineralDeposit>())
+					deposits[Spot(deposit.transform.position)] = deposit;
 				foreach (var site in minerals.mineralSitePrefabData) {
 					var at = site.position;
+					deposits.TryGetValue(Spot(at), out var placed);
+					string item = (placed != null ? GameNames.Of(placed) : null) ?? OreName(site.type);
 					yield return new Found {
 						Thing = minerals,
 						Where = () => at,
 						Subcategory = Deposits,
-						Item = OreName(site.type),
+						Item = item,
 						Id = site.type + "@" + Mathf.RoundToInt(at.x) + "," + Mathf.RoundToInt(at.z),
+						Spoken = placed != null ? () => GameNames.WithAmount(item, placed) : (Func<string>)null,
 					};
 				}
+			}
 		}
+
+		private static Vector2Int Spot(Vector3 at) => new Vector2Int(Mathf.RoundToInt(at.x), Mathf.RoundToInt(at.z));
 
 		private static string OreName(MineralSite.MineralType type) {
 			switch (type) {
@@ -219,7 +230,7 @@ namespace FarthestSight.Map.Scanner {
 			var resources = Manager?.resourceManager;
 			if (resources == null) yield break;
 			foreach (var plant in resources.forageableResourceInstancesRO)
-				if (plant != null) yield return Found.Of(plant, Forage, GameNames.Of(plant));
+				if (plant != null) yield return Found.Counted(plant, Forage, GameNames.Of(plant));
 		}
 
 		private static IEnumerable<Found> FishThings() {
@@ -227,7 +238,7 @@ namespace FarthestSight.Map.Scanner {
 			if (schools == null) yield break;
 			string name = GameText.Get("ResourceInfo_Title_FishSchool");
 			foreach (var school in schools)
-				if (school != null) yield return Found.Of(school, Fish, name);
+				if (school != null) yield return Found.Counted(school, Fish, name);
 		}
 
 		// ---- animals, raiders, villagers ----
@@ -269,7 +280,12 @@ namespace FarthestSight.Map.Scanner {
 			var resources = Manager?.resourceManager;
 			if (resources == null) yield break;
 			foreach (var villager in resources.villagersRO)
-				if (villager != null) yield return Found.Of(villager, null, villager.villagerName);
+				if (villager != null) {
+					var found = Found.Of(villager, null, villager.villagerName);
+					var v = villager;
+					found.Spoken = () => GameNames.OfVillager(v);
+					yield return found;
+				}
 		}
 
 		// ---- places ----
@@ -282,7 +298,7 @@ namespace FarthestSight.Map.Scanner {
 				foreach (var tower in resources.raiderCampGuardTowersRO)
 					if (tower != null) yield return Found.Of(tower, Camps, GameNames.Of(tower));
 				foreach (var ruin in resources.stoneRuinsResourceInstancesRO)
-					if (ruin != null) yield return Found.Of(ruin, Ruins, GameNames.Of(ruin));
+					if (ruin != null) yield return Found.Counted(ruin, Ruins, GameNames.Of(ruin));
 				foreach (var ruin in resources.buildingRuinsRO)
 					if (ruin != null) yield return Found.Of(ruin, Ruins, TextUtil.StripRichText(ruin.buildingDisplayName) ?? GameNames.Of(ruin));
 				foreach (var ruin in resources.tCBuildingRuinsRO)
@@ -295,7 +311,7 @@ namespace FarthestSight.Map.Scanner {
 			var animals = Manager?.animalManager;
 			if (animals != null)
 				foreach (var den in animals.animalDensRO)
-					if (den != null) yield return Found.Of(den, Dens, CellReadout.DenName(den));
+					if (den != null) yield return Found.Counted(den, Dens, CellReadout.DenName(den));
 		}
 
 		// The player's exploration points; the game's other flags are combat's.
