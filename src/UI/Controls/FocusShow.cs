@@ -20,8 +20,9 @@ namespace FarthestSight.UI.Controls {
 		/// nothing more to play here yet.</summary>
 		public static void Moved(Component to) { }
 
-		/// <summary>The move went round from one end of a list to the other.</summary>
-		public static void Wrapped() { }
+		/// <summary>The move went round from one end of a list to the other: the mod's wrap sound,
+		/// in place of a hover sound (the game has none).</summary>
+		public static void Wrapped() => Audio.InterfaceSounds.Wrap();
 
 		// What the pointer is over now: the control and every object it is in, as Unity hovers them
 		// for the mouse (a hover reaches the parents too: the town centre's bell toggles, the season

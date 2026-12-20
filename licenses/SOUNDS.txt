@@ -1,6 +1,6 @@
-Footstep sounds in Farthest Sight
+Sounds in Farthest Sight
 
-The sounds in assets/sounds/footsteps are listed below with their sources. All are under Creative Commons 0 or were made by the mod's author. They come from the author's Against the Storm and Civilization V accessibility mods, and were trimmed and levelled with tools/sounds/normalize.py.
+The sounds in assets/sounds/footsteps and assets/sounds/interface are listed below with their sources. All are under Creative Commons 0 or were made by the mod's author. They come from the author's Against the Storm and Civilization V accessibility mods. The footsteps were trimmed and levelled with tools/sounds/normalize.py; the wrap sound was cut to its first 45 ms, its quiet tail faded out.
 
 bridge.wav: made by the mod's author for the Civilization V accessibility mod (bridge.wav)
 building.wav: "Knocking on Wood Door (1)" by Flem0527, Creative Commons 0, https://freesound.org/people/Flem0527/sounds/629987/
@@ -19,3 +19,4 @@ stone.wav: made by the mod's author for the Civilization V accessibility mod
 tree-stone.wav: "tap stone" by nettimato, Creative Commons 0, https://freesound.org/people/nettimato/sounds/350343/
 tree-wood.wav: made by the mod's author for the Civilization V accessibility mod
 water.wav: made by the mod's author for the Civilization V accessibility mod (water.wav)
+menu-wrap.wav: made by the mod's author for the Civilization V accessibility mod (menu_wrap.wav)

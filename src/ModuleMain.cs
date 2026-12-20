@@ -164,6 +164,7 @@ namespace FarthestSight {
 			Step("start", Screens.Start.StartRegistration.Dispose);
 			Step("map", Map.MapRegistration.Dispose);
 			Step("events", Events.EventsRegistration.Dispose);
+			Step("interface sounds", Audio.InterfaceSounds.Reset);
 			Step("cues", Audio.Cues.Dispose);
 			Step("screens", ScreenManager.Reset);
 			Step("navigation", UI.Navigation.Reset);

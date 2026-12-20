@@ -40,6 +40,7 @@ namespace FarthestSight.UI {
 
 		public GraphNavigator() {
 			_search.OnNoMatch = text => Speak(Loc.T("common.search.no_match", new { text }), interrupt: true);
+			_search.OnWrapped = Controls.FocusShow.Wrapped;
 			// The graph core reports the failures it contains (a throwing label, a duplicate id) here.
 			// Navigation.Reset replaces the navigator, and with it this hook, on every module load.
 			GraphErrors.OnError = message => LogOnce(Screen, message);

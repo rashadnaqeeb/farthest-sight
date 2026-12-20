@@ -41,6 +41,8 @@ namespace FarthestSight.UI {
 		private System.Action<int> _announceResult;
 		// Spoken when the buffer matches nothing (gets the buffer text).
 		public System.Action<string> OnNoMatch { get; set; }
+		// A step through the results went round from one end to the other (before the result is announced).
+		public System.Action OnWrapped { get; set; }
 
 		public TypeAheadSearch() {
 			_tierIndices = new List<int>[TierCount];
@@ -179,7 +181,9 @@ namespace FarthestSight.UI {
 		public void NavigateResults(int direction) {
 			if (_resultIndices.Count == 0) return;
 			int count = _resultIndices.Count;
-			_resultCursor = ((_resultCursor + direction) % count + count) % count;
+			int next = _resultCursor + direction;
+			_resultCursor = (next % count + count) % count;
+			if (next != _resultCursor) OnWrapped?.Invoke();
 			AnnounceCurrentResult();
 		}
 
