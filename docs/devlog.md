@@ -363,13 +363,15 @@ How the panels are built:
 - The game keeps one selection window per kind (`UIWindowManager.windowInstances`); one screen, `SelectionScreen`, follows whichever is open, named by what it shows. Escape is the game's: it closes the panel's own menus, then lets go of the selection.
 - The town centre has no panel: selecting it opens the town overview.
 - A building panel is read by the generic reader with a few handlers (`PanelSections`): its folding sections (occupancy, production, storage, the last year, details) are Tab stops; a workshop's recipes are one line each ("Meat 30, Pelts 2 from Carcasses 1, Work Rate: 80%"), a slider where the game lets the player share work between them; workers by name and task, Enter selecting them as the game's click does, with the game's button to take one out.
+- An upgrade's columns (requirements, cost, bonuses; the town centre's too) are not lines of their own: each heading is said on entering its rows ("Upgrade Cost, 10 Wood Planks").
 - A crop field's yield factors read name first. Its crop rotation is a drag-and-drop schedule; reading it works, editing it is on the list for the owner.
 
-The generic reader learned three things on the way, for every screen:
+The generic reader learned four things on the way, for every screen:
 
 - A part with a game tooltip and no control inside (an item icon and its count, a need's bar) is one line, named by the tooltip's first line where the part shows no words; Space reads the whole tooltip. A label whose value is only in the tooltip ("Stocked Shelters:") takes the value.
 - A horizontal row of two to four texts is one line ("0 villager(s) are sick.").
 - A control named only by its tooltip takes the tooltip's first line when the tooltip is longer than one paragraph (policies). A row of the game's own toggles is no label's row (the town centre's bell toggles were named by the tier text beside them).
+- A text ending in a colon with its value beside or below it, and nothing else in their group, is one line ("Capacity: 0 / 0"), the value's tooltip on Space.
 
 How the overview and windows are built:
 
@@ -476,3 +478,4 @@ Raids and their direction, towers, walls and the bell, then unit control: select
 - Window keys moved to F1 to F11, and the speech reset off F9. Checked on the rig: F3, F6, F7, F9 and F11 open and close their windows.
 - The objectives as a HUD stop. Checked on the rig with the guided start switched on: the main and side objectives with their tasks, one marked done.
 - Trade wording, as the owner chose: the buy and sell window's sides said once, the price without its mouse hint, trader tabs on Enter. Checked on the rig.
+- The owner's small fixes: upgrade headings said with their rows, "Capacity: 0 / 0" as one line (a new rule of the generic reader). The crop field's "I" is the rotation's first year, so it goes with rotation editing. The flicker between the tutorial list and a tutorial did not come back in four tries on the rig.

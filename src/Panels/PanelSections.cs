@@ -30,11 +30,50 @@ namespace FarthestSight.Panels {
 					var root = part.transform;
 					reader.At(root, () => {
 						b.BeginStop(key);
-						Reader(b).Read(root);
+						var inside = Reader(b);
+						Upgrades(b, inside, root);
+						inside.Read(root);
 					});
 				}
 			if (view is UICropInfoWindowGameLayer) CropRows(b, reader, view.transform);
+			Upgrades(b, reader, view.transform);
 			reader.Read(view.transform);
+		}
+
+		// An upgrade's requirements, cost and bonuses: each column's heading said with its rows
+		// ("Upgrade Cost, 10 Wood Planks"), not as a line of its own.
+		internal static void Upgrades(GraphBuilder b, ViewReader reader, Transform window) {
+			foreach (var panel in window.GetComponentsInChildren<UIBuildingProgressionSimple>(false))
+				foreach (var part in new[] { panel.upgradeReqsParent, panel.upgradeMaterialsParent, panel.upgradeBonusParent }) {
+					if (part == null) continue;
+					var column = part.transform;
+					var title = Title(column);
+					if (title == null) continue;
+					// The heading is said on entering its rows, so each row is heard with it.
+					reader.At(column, () => {
+						b.PushContext(TextUtil.WithoutColon(UiText.Of(title)), positions: false);
+						Reader(b).Skip(title).Read(column);
+						b.PopContext();
+					});
+				}
+		}
+
+		// A column's heading: its first text that ends in a colon ("Upgrade Cost:"), directly under
+		// it or in a backing just under it (the town centre's "Cost:").
+		private static TMPro.TMP_Text Title(Transform column) {
+			for (int i = 0; i < column.childCount; i++) {
+				var child = column.GetChild(i);
+				if (!child.gameObject.activeSelf) continue;
+				if (IsTitle(child)) return child.GetComponent<TMPro.TMP_Text>();
+				for (int j = 0; j < child.childCount; j++)
+					if (IsTitle(child.GetChild(j))) return child.GetChild(j).GetComponent<TMPro.TMP_Text>();
+			}
+			return null;
+		}
+
+		private static bool IsTitle(Transform t) {
+			var text = t.GetComponent<TMPro.TMP_Text>();
+			return text != null && t.gameObject.activeSelf && (UiText.Of(text) ?? "").TrimEnd().EndsWith(":");
 		}
 
 		// A crop field's yield factors are rows of a percentage, then a bar holding its name: one

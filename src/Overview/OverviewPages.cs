@@ -8,6 +8,8 @@ namespace FarthestSight.Overview {
 	internal static class OverviewPages {
 		internal static ViewReader Reader(GraphBuilder b, UITownOverview.OverviewTab tab, UnityEngine.GameObject content) {
 			var reader = new ViewReader(b);
+			// The town centre's upgrade: requirements and cost said with their rows.
+			Panels.PanelSections.Upgrades(b, reader, content.transform);
 			var slim = content.GetComponent<UIResourcesInStorageWindow_Slim>();
 			if (slim != null) {
 				// The view options are buttons with a check mark: read as switches.

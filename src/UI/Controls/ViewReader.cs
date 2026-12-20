@@ -196,6 +196,9 @@ namespace FarthestSight.UI.Controls {
 			if (provider != null && Find<CEToggle>() == null && !HoldsControl(t))
 				return TooltipRow(t, provider);
 
+			// A label and its value below or beside it ("Capacity:" and "0 / 0"): one line.
+			if (LabelAndTip(t)) return true;
+
 			// A row of texts that make one sentence ("0 villager(s) are sick."): one line.
 			if (Find<HorizontalLayoutGroup>() != null && TextRow(t)) return true;
 
@@ -253,6 +256,53 @@ namespace FarthestSight.UI.Controls {
 				// A label whose value is a bar beside it says nothing alone ("Food:"): the row reads it.
 				return line != null && line.TrimEnd().EndsWith(":") ? null : line;
 			}).WithDetails(Tooltips.Details.OfControl(provider));
+			return true;
+		}
+
+		// Exactly two shown parts: a text ending in a colon, then its value, a few texts with no
+		// control inside ("Capacity:" over "0 / 0"). One line; the value's tooltip, if it has one,
+		// on Space.
+		private bool LabelAndTip(Transform t) {
+			Transform first = null, second = null;
+			for (int i = 0; i < t.childCount; i++) {
+				var child = t.GetChild(i);
+				if (!child.gameObject.activeSelf || _skip.Contains(child)) continue;
+				if (first == null) first = child;
+				else if (second == null) second = child;
+				else return false;
+			}
+			if (second == null) return false;
+			var label = first.GetComponent<TMP_Text>();
+			if (label == null || _names.Contains(label) || !GraphBuilderControls.Shown(label)) return false;
+			string words = UiText.Of(label);
+			if (words == null || !words.TrimEnd().EndsWith(":")) return false;
+			if (HoldsControl(second)) return false;
+			// A value, not a panel: one to four texts, none named by a control, none with a tooltip of
+			// its own below the value itself.
+			UiText.Under(second, _rowTexts);
+			int shown = 0;
+			foreach (var text in _rowTexts) {
+				if (_names.Contains(text)) return false;
+				if (GraphBuilderControls.Shown(text) && !string.IsNullOrWhiteSpace(UiText.Of(text))) shown++;
+			}
+			if (shown < 1 || shown > 4) return false;
+			var provider = second.GetComponent<GenericTooltipDataProvider>();
+			foreach (var inner in second.GetComponentsInChildren<GenericTooltipDataProvider>(false))
+				if (inner != provider) return false;
+			var row = t;
+			var value = second;
+			var node = _b.Line(row, () => {
+				// Joined as they read on screen ("0 / 0").
+				var parts = new List<string> { UiText.Of(label)?.TrimEnd() };
+				UiText.Under(value, _rowTexts);
+				foreach (var text in _rowTexts)
+					if (GraphBuilderControls.Shown(text)) {
+						string said = UiText.Of(text);
+						if (!string.IsNullOrWhiteSpace(said)) parts.Add(said.Trim());
+					}
+				return string.Join(" ", parts);
+			});
+			if (provider != null) node.WithDetails(Tooltips.Details.OfControl(provider));
 			return true;
 		}
 
