@@ -19,12 +19,28 @@ namespace FarthestSight.UI.Controls {
 				foreach (string part in parts) {
 					if (string.IsNullOrWhiteSpace(part)) continue;
 					string trimmed = part.Trim();
+					string plain = TextUtil.StripRichText(trimmed);
+					if (!Says(plain)) {
+						// Markup or punctuation alone says nothing, but a colon on its own marks
+						// the part before it as a label ("Capacity", ":", "0 / 0").
+						if (said.Length > 0 && (plain == ":" || plain == "\uff1a")) {
+							said.Append(plain);
+							label = true;
+						}
+						continue;
+					}
 					if (said.Length > 0) said.Append(label ? " " : ", ");
 					said.Append(trimmed);
-					string plain = TextUtil.StripRichText(trimmed);
 					label = plain.EndsWith(":") || plain.EndsWith("\uff1a");
 				}
 			return said.Length == 0 ? null : said.ToString();
+		}
+
+		private static bool Says(string text) {
+			if (string.IsNullOrEmpty(text)) return false;
+			foreach (char c in text)
+				if (char.IsLetterOrDigit(c)) return true;
+			return false;
 		}
 
 		/// <summary>The same for parts listed in place.</summary>

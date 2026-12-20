@@ -110,7 +110,9 @@ namespace FarthestSight {
 			}
 			if (_bootFocusPending) {
 				FocusMode.Set(true);
-				if (FocusMode.Active) _bootFocusPending = false; // silent: Load has already said the mod is there
+				// Silent once on: Load has already said the mod is there. Without the host's gate it
+				// never comes on, and Set has said why: once is enough.
+				if (FocusMode.Active || !InputGate.Installed) _bootFocusPending = false;
 			}
 
 			Stage("hitches", Hitches.FrameStart); // first: times the mod's tick, notes a long last frame

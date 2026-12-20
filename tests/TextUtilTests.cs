@@ -49,6 +49,9 @@ namespace FarthestSight.Tests {
 		[InlineData("workers for this \noccupation", "workers for this occupation")]
 		[InlineData("Basic Needs:\nFood", "Basic Needs: Food")]
 		[InlineData("Done.\nNext", "Done. Next")]
+		[InlineData("Work\nRate", "Work Rate")]
+		[InlineData("Academy\nEach worker counts", "Academy, Each worker counts")]
+		[InlineData("Deer: Rare\nBoar: Plentiful", "Deer: Rare, Boar: Plentiful")]
 		public void TagsGoAndContentStays(string raw, string spoken) {
 			Assert.Equal(spoken, TextUtil.StripRichText(raw));
 		}

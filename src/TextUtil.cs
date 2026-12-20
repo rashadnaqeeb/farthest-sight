@@ -78,11 +78,25 @@ namespace FarthestSight {
 				// inside a word ("<color=#fff>W</color>ood"), where a space would split it.
 				s = RichTextTag.Replace(s, "");
 			}
-			if (s.IndexOf('\n') >= 0) s = LineApart.Replace(s.Trim(), ", ");
+			if (s.IndexOf('\n') >= 0) s = LineApart.Replace(s.Trim(), ApartOrNot);
 			s = Symbols(s);
 			s = Whitespace.Replace(s, " ");
 			return s.Trim();
 		}
+
+		// Two lines of one word each are one name broken in two ("Work" over "Rate", a column's
+		// heading): a space. Anything else that LineApart matched stands apart: a comma.
+		private static string ApartOrNot(Match m) {
+			string text = m.Result("$_");
+			int start = text.LastIndexOf('\n', System.Math.Max(0, m.Index - 1)) + 1;
+			int end = text.IndexOf('\n', m.Index + m.Length);
+			if (end < 0) end = text.Length;
+			string before = text.Substring(start, m.Index - start).Trim();
+			string after = text.Substring(m.Index + m.Length, end - m.Index - m.Length).Trim();
+			return OneWord(before) && OneWord(after) ? " " : ", ";
+		}
+
+		private static bool OneWord(string line) => line.Length > 0 && line.IndexOfAny(new[] { ' ', '\t' }) < 0;
 
 		/// <summary>A cleaned text's first sentence, without its full stop. The stop of a short form
 		/// or an ordinal ("5 оч. репутации", "2. úroveň") does not end it.</summary>
@@ -239,6 +253,13 @@ namespace FarthestSight {
 		/// <summary>A heading or label without the colon some of the game's end in ("Read More:"),
 		/// in any language's form of it. Null for null.</summary>
 		public static string WithoutColon(string s) => s?.TrimEnd(' ', '\u00a0', ':', '\uff1a');
+
+		/// <summary>Whether a text ends in a colon, the full-width one too (a label: "Food:").</summary>
+		public static bool EndsWithColon(string s) {
+			if (s == null) return false;
+			s = s.TrimEnd(' ', '\u00a0', '\t', '\n', '\r');
+			return s.EndsWith(":") || s.EndsWith("\uff1a");
+		}
 
 		/// <summary>Whether a text says a name as whole words, ignoring case ("Wood" is not said
 		/// by "Woodcutters").</summary>

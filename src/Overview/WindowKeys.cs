@@ -41,7 +41,7 @@ namespace FarthestSight.Overview {
 		// The game has no key for the tutorial list: the mod presses its button on the bottom bar,
 		// which also places the list as the game does.
 		private static void Tutorials() {
-			var bar = UnityEngine.Object.FindObjectOfType<UIBottomLeftBar>();
+			var bar = Hud.BottomBars.Left;
 			if (bar != null && bar.tutorialListButton != null) UI.Controls.ControlNodes.Click(bar.tutorialListButton);
 		}
 

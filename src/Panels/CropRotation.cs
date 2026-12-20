@@ -149,13 +149,35 @@ namespace FarthestSight.Panels {
 					ControlNodes.Refuse(() => Loc.T("panels.crop.none_selected"));
 					return;
 				}
-				ControlNodes.Click(button);
+				// The button clears only a crop of a year it belongs to, as the game's does
+				// (UICropInfoScheduleBar.ClearDragItem). In the field's window it is all three
+				// years' button; elsewhere a year may have its own.
+				if (!Clears(button, crops, selected)) {
+					ControlNodes.Refuse(() => Loc.T("panels.crop.none_selected"));
+					return;
+				}
+				if (!Press.Left(button)) {
+					ControlNodes.Refuse();
+					return;
+				}
 				crops.ClearDragItem(selected);
 			};
 			return node.WithResult(() => {
 				var selected = UIHorizontalDragItem.selected;
 				return selected != null && selected.data != null ? CropName(selected.data.typeID) : null;
 			}, crop => crop != null ? Loc.T("panels.crop.cleared", new { crop }) : null);
+		}
+
+		// Whether the button clears this crop: it is in a year the button belongs to, or the button
+		// belongs to no year.
+		private static bool Clears(Button button, UICropInfoWindow crops, UIHorizontalDragItem crop) {
+			bool any = false;
+			foreach (var bar in crops.GetComponentsInChildren<UICropInfoScheduleBar>(false)) {
+				if (bar.clearButton != button) continue;
+				any = true;
+				if (bar.draggableAreaComp != null && bar.draggableAreaComp.dragItemsRO.Contains(crop)) return true;
+			}
+			return !any;
 		}
 
 		private static TMPro.TMP_Text YearText(UICropInfoScheduleBar bar) =>
@@ -183,12 +205,21 @@ namespace FarthestSight.Panels {
 				// place, and the mod calls the same selection. Then the game's clear button takes it out.
 				var line = GraphNodes.Tab(() => Planting(bar, area, planted),
 					() => UIHorizontalDragItem.selected == planted,
-					() => planted.Select());
+					() => {
+						// As the game's click does: the crop selected before lets go first.
+						var was = UIHorizontalDragItem.selected;
+						if (was != null && was != planted) was.Deselect();
+						planted.Select();
+					});
 				line.PressOnFocus = null;
 				line.ControlType = ControlTypes.Button;
 				line.OnAdjust = (sign, large) => {
 					string was = Planting(bar, area, planted);
+					var asking = FfState.FindInputState<Input_ModalWindow>();
 					Move(area, planted, sign);
+					// The crop growing now is not moved at once: the game asks first, in its own
+					// dialog, which speaks for itself.
+					if (FfState.FindInputState<Input_ModalWindow>() != asking) return;
 					if (Planting(bar, area, planted) == was) ControlNodes.Refuse();
 				};
 				line.StateText = () => Planting(bar, area, planted);

@@ -55,17 +55,24 @@ namespace FarthestSight.Map {
 			return false;
 		}
 
-		private static bool Reaches(ResourceManager resources, Service service, Residence home) {
+		// Whether a building of the service reaches the home now, leaving out one building (the
+		// one being moved, which is counted at its new place, not its old).
+		private static bool Reaches(ResourceManager resources, Service service, Residence home, UnityEngine.Object except = null) {
 			switch (service) {
-				case Service.Water:
-					return resources.IsNearWaterSourceBuilding(home.transform.position);
+				case Service.Water: {
+					// The game's IsNearWaterSourceBuilding, with the exception.
+					var pos = home.transform.position;
+					foreach (var source in resources.waterSourcesRO)
+						if (source != null && source != except && Vector3.Distance(pos, source.transform.position) <= source.strategicPlanningRadius) return true;
+					return false;
+				}
 				case Service.Market:
 					foreach (var market in resources.marketBuildingsRO)
-						if (market != null && market.residencesInRangeRO != null && market.residencesInRangeRO.Contains(home)) return true;
+						if (market != null && market != except && market.residencesInRangeRO != null && market.residencesInRangeRO.Contains(home)) return true;
 					return false;
 			}
 			foreach (var building in resources.allBuildingsRO) {
-				if (building == null || Points(building, service) <= 0) continue;
+				if (building == null || building == except || Points(building, service) <= 0) continue;
 				var homes = Homes(building, service);
 				if (homes != null && homes.Contains(home)) return true;
 			}
@@ -134,6 +141,8 @@ namespace FarthestSight.Map {
 			var resources = FfState.Manager?.resourceManager;
 			if (service == null || resources == null || ghost == null) return null;
 			var at = ghost.transform.position;
+			// When moving a building, the building itself, at its old place.
+			UnityEngine.Object moving = ghost.sceneObject != null ? ghost.sceneObject.GetComponent<Building>() : null;
 			int count, fresh;
 			switch (service.Value) {
 				case Service.Market: {
@@ -144,13 +153,13 @@ namespace FarthestSight.Map {
 					count = inRange.Count;
 					fresh = 0;
 					foreach (var home in inRange)
-						if (!Reaches(resources, Service.Market, home)) fresh++;
+						if (!Reaches(resources, Service.Market, home, moving)) fresh++;
 					break;
 				}
 				case Service.Water: {
 					var fresh1 = new int[1];
 					count = InReach(resources, at, prefab.strategicPlanningRadius, flat: false, lived: false,
-						home => { if (!resources.IsNearWaterSourceBuilding(home.transform.position)) fresh1[0]++; });
+						home => { if (!Reaches(resources, Service.Water, home, moving)) fresh1[0]++; });
 					fresh = fresh1[0];
 					break;
 				}
@@ -159,7 +168,7 @@ namespace FarthestSight.Map {
 					var fresh1 = new int[1];
 					var kind = service.Value;
 					count = InReach(resources, at, radius, flat: true, lived: true,
-						home => { if (!Reaches(resources, kind, home)) fresh1[0]++; });
+						home => { if (!Reaches(resources, kind, home, moving)) fresh1[0]++; });
 					fresh = fresh1[0];
 					break;
 				}

@@ -25,8 +25,18 @@ namespace FarthestSight.Game {
 			return name.Trim();
 		}
 
-		// Every text of the game's language, to the term it is kept under. Made once per language:
-		// the game's texts do not change while it runs.
+		// The ends of the terms the game keeps descriptions under. Only these: a term like
+		// "Month_04" would otherwise give "April" the short name "Month".
+		private static readonly string[] DescriptionEnds = { "_desc", "_description", "_tooltip", "_tt" };
+
+		private static bool IsDescriptionTerm(string term) {
+			foreach (var end in DescriptionEnds)
+				if (term.EndsWith(end, System.StringComparison.OrdinalIgnoreCase)) return true;
+			return false;
+		}
+
+		// Every description of the game's language, to the term it is kept under. Made once per
+		// language: the game's texts do not change while it runs.
 		private static System.Collections.Generic.Dictionary<string, string> _byText;
 		private static string _byTextLanguage;
 
@@ -37,7 +47,7 @@ namespace FarthestSight.Game {
 			foreach (var source in I2.Loc.LocalizationManager.Sources)
 				foreach (var data in source.mTerms) {
 					string term = data.Term;
-					if (term == null || term.LastIndexOf('_') <= 0) continue;
+					if (term == null || term.LastIndexOf('_') <= 0 || !IsDescriptionTerm(term)) continue;
 					string text = Get(term);
 					if (string.IsNullOrWhiteSpace(text)) continue;
 					text = text.Trim();

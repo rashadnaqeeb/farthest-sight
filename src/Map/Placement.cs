@@ -282,6 +282,10 @@ namespace FarthestSight.Map {
 			Vector2 size = ghost != null ? ghost.gridSize : (Data != null ? Data.gridSize : Vector2.one);
 			// An orchard places a square of trees at once: the ghost is one tree, its grid that many.
 			if (ghost != null && ghost.multiplacementCount > 1) size *= ghost.multiplacementCount;
+			// A graveyard being moved is a resizeable ghost of one cell; the game sizes its grid
+			// to the graveyard's and aims by that (Input_RelocateObject.OnUpdate).
+			if (ghost is ResizeablePlaceable && ghost.terrainGridInstance != null)
+				size = new Vector2(ghost.terrainGridInstance.gridWidth, ghost.terrainGridInstance.gridHeight);
 			int w = Mathf.Max(1, Mathf.CeilToInt(size.x)), d = Mathf.Max(1, Mathf.CeilToInt(size.y));
 			if (ghost != null) {
 				float y = MiscUtilities.SnapAngleToClosest(ghost.transform.eulerAngles.y, 90f);

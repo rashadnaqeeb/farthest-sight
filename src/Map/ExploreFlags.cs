@@ -15,6 +15,7 @@ namespace FarthestSight.Map {
 	/// </summary>
 	internal sealed class ExploreMode: FollowingMode {
 		private readonly Input_ExploreMode _state;
+		private bool _set; // a flag was set since the mode started
 
 		internal ExploreMode(Input_ExploreMode state) {
 			_state = state ?? throw new ArgumentNullException(nameof(state));
@@ -30,7 +31,7 @@ namespace FarthestSight.Map {
 		// The game's name for it: the bottom bar's tooltip ("Set Exploration Point").
 		private static string Name {
 			get {
-				var bar = UnityEngine.Object.FindObjectOfType<UIBottomRightBar>();
+				var bar = FarthestSight.Hud.BottomBars.Right;
 				var toggles = bar != null ? bar.commandToggles : null;
 				string name = toggles != null && toggles.Count > 0 && toggles[0] != null ? ControlLabels.TooltipName(toggles[0]) : null;
 				return name ?? FarthestSight.Game.GameText.Get("Hotkey_ToggleExploreFlag");
@@ -60,7 +61,7 @@ namespace FarthestSight.Map {
 			string name = Name;
 			Game.inputManager.inputStateMachine.PushGlobalSignal(new EscapeSignal());
 			if (FarthestSight.Game.FfState.FindInputState<Input_ExploreMode>() != _state)
-				Tts.Speak(Loc.T("map.place.cancelled", new { name }), interrupt: true);
+				Tts.Speak(Loc.T(_set ? "map.place.finished" : "map.place.cancelled", new { name }), interrupt: true);
 			return true;
 		}
 
@@ -83,11 +84,14 @@ namespace FarthestSight.Map {
 				Tts.Speak(Loc.T("map.explore.unreachable"), interrupt: true);
 				return;
 			}
+			_set = true;
 			Tts.Speak(Loc.T("map.explore.set"), interrupt: true);
 			if (finish && ReferenceEquals(FarthestSight.Game.FfState.InputState, _state))
 				machine.PushGlobalSignal(new EscapeSignal());
 		}
 
-		private static int Flags() => UnityEngine.Object.FindObjectsOfType<ExploreFlagResource>().Length;
+		// The flags in the scene, by the tag each takes when made (ExploreFlagResource.Awake): the
+		// town's list of flags takes a new one only on its first frame.
+		private static int Flags() => GameObject.FindGameObjectsWithTag("ExploreFlag").Length;
 	}
 }

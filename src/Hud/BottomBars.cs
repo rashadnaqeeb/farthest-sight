@@ -13,16 +13,18 @@ namespace FarthestSight.Hud {
 	/// each the game's own control, read from the live bars in their order.
 	/// </summary>
 	internal static class BottomBars {
-		private static UIBottomLeftBar _left;
 		private static UIBottomMiddleBar _middle;
 		private static UIBottomRightBar _right;
 
+		// The game holds the left bar; the other two are searched for once per settlement (a
+		// search of the whole scene costs a fifth of a second in a big town).
+		internal static UIBottomLeftBar Left => Game.FfState.Manager?.uiManager?.bottomLeftBar;
+		internal static UIBottomMiddleBar Middle => _middle != null ? _middle : (_middle = Object.FindObjectOfType<UIBottomMiddleBar>(true));
+		internal static UIBottomRightBar Right => _right != null ? _right : (_right = Object.FindObjectOfType<UIBottomRightBar>(true));
+
 		internal static void RegisterHud() {
 			SettlementMap.Hud.Add("bottom.bars", 200, b => {
-				if (_left == null) _left = Object.FindObjectOfType<UIBottomLeftBar>(true);
-				if (_middle == null) _middle = Object.FindObjectOfType<UIBottomMiddleBar>(true);
-				if (_right == null) _right = Object.FindObjectOfType<UIBottomRightBar>(true);
-				foreach (Component bar in new Component[] { _left, _middle, _right })
+				foreach (Component bar in new Component[] { Left, Middle, Right })
 					if (bar != null && bar.gameObject.activeInHierarchy) Reader(b, bar).Read(bar.transform);
 			});
 		}

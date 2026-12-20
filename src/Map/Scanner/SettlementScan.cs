@@ -99,6 +99,8 @@ namespace FarthestSight.Map.Scanner {
 			yield return new ObjectsBackend("animals", Animals, AnimalThings);
 			yield return new ObjectsBackend("raiders", Raiders, RaiderThings);
 			yield return new ObjectsBackend("places", Places, PlaceThings);
+			// The player set these, mostly out in the fog they are meant to explore.
+			yield return new ObjectsBackend("exploration", Places, ExplorationThings, throughFog: true);
 			yield return new ObjectsBackend("villagers", Villagers, VillagerThings, throughFog: true);
 			yield return new AttentionBackend();
 		}
@@ -267,15 +269,19 @@ namespace FarthestSight.Map.Scanner {
 					if (site != null) yield return Found.Of(site, Salvage, GameNames.Of(site));
 				foreach (var site in resources.relicExtractionResourceInstancesRO)
 					if (site != null) yield return Found.Of(site, Excavation, GameNames.Of(site));
-				// The player's exploration points; the game's other flags are combat's.
-				if (resources.flags != null)
-					foreach (var flag in resources.flags)
-						if (flag is ExploreFlagResource explore && explore != null) yield return Found.Of(explore, Exploration, GameNames.OfThing(explore));
 			}
 			var animals = Manager?.animalManager;
 			if (animals != null)
 				foreach (var den in animals.animalDensRO)
 					if (den != null) yield return Found.Of(den, Dens, CellReadout.DenName(den));
+		}
+
+		// The player's exploration points; the game's other flags are combat's.
+		private static IEnumerable<Found> ExplorationThings() {
+			var flags = Manager?.resourceManager?.flags;
+			if (flags == null) yield break;
+			foreach (var flag in flags)
+				if (flag is ExploreFlagResource explore && explore != null) yield return Found.Of(explore, Exploration, GameNames.OfThing(explore));
 		}
 	}
 }

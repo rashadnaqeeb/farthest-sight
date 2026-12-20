@@ -17,6 +17,7 @@ namespace FarthestSight.Hud {
 		internal enum Kind { Food, Health, Knowledge, Happiness }
 
 		private static Kind? _kind;      // the window the player asked for, until closed
+		private static bool _wasOpen;    // that window has been seen open since it was asked for
 		private static string _title;
 
 		private static UITopBar Bar => TopBar.Bar;
@@ -36,6 +37,7 @@ namespace FarthestSight.Hud {
 			var bar = Bar;
 			if (bar == null) return;
 			_kind = kind;
+			_wasOpen = false;
 			_title = title?.Invoke();
 			// The mod's pointer rests on the value while focus is on its line: leaving the line for
 			// the window must not take it away, or the game closes the window again.
@@ -62,7 +64,16 @@ namespace FarthestSight.Hud {
 		protected override UIWindow Resolve() {
 			if (_kind == null) return null;
 			var bar = Bar;
-			return bar != null ? Traverse.Create(bar).Field(Field(_kind.Value)).GetValue() as UIWindow : null;
+			var window = bar != null ? Traverse.Create(bar).Field(Field(_kind.Value)).GetValue() as UIWindow : null;
+			if (window == null) return null;
+			if (IsShown(window)) _wasOpen = true;
+			else if (_wasOpen) {
+				// The game closed it (another window on its layer opened): the mouse has left, and
+				// the next time the game shows it on a hover is not the player's asking.
+				Leave(window);
+				return null;
+			}
+			return window;
 		}
 
 		protected override bool IsShown(UIWindow view) => view.isOpen && view.gameObject.activeInHierarchy;
@@ -75,9 +86,12 @@ namespace FarthestSight.Hud {
 		}
 
 		// The mouse leaving.
-		protected override void Close(UIWindow view) {
+		protected override void Close(UIWindow view) => Leave(view);
+
+		private static void Leave(UIWindow view) {
 			var kind = _kind;
 			_kind = null;
+			_wasOpen = false;
 			var bar = Bar;
 			if (bar == null || kind == null) { view.Close(); return; }
 			switch (kind.Value) {

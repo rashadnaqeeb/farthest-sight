@@ -38,6 +38,8 @@ namespace FarthestSight.Panels {
 						if (building.stateBreakdownGraph != null) Titled(b, inside, building.stateBreakdownGraph.transform);
 						Upgrades(b, inside, root);
 						inside.Read(root);
+						// What the panel holds after the section is the panel's again.
+						b.BeginStop("panel");
 					});
 				}
 			if (view is UIVillagerWindow_New villager) Villager(b, reader, villager);
@@ -108,8 +110,8 @@ namespace FarthestSight.Panels {
 				foreach (var tier in tiers) {
 					if (tier == null || !tier.gameObject.activeInHierarchy) continue;
 					var mark = UiText.First(tier.handleRect != null ? (Component)tier.handleRect : tier);
-					string label = mark != null ? UiText.Of(mark) : tier.name;
-					parts.Add(label + " " + Loc.T("common.value.percent", new { value = Mathf.RoundToInt(tier.value * 100f) }));
+					string label = mark != null ? UiText.Of(mark) : null;
+					parts.Add((string.IsNullOrWhiteSpace(label) ? "" : label + " ") + Loc.T("common.value.percent", new { value = Mathf.RoundToInt(tier.value * 100f) }));
 				}
 				return Spoken.Join(parts.ToArray());
 			}).WithDetails(Details.OfControl(tip)));
@@ -168,7 +170,7 @@ namespace FarthestSight.Panels {
 
 		private static bool IsTitle(Transform t) {
 			var text = t.GetComponent<TMPro.TMP_Text>();
-			return text != null && t.gameObject.activeSelf && (UiText.Of(text) ?? "").TrimEnd().EndsWith(":");
+			return text != null && t.gameObject.activeSelf && TextUtil.EndsWithColon(UiText.Of(text));
 		}
 
 		// A crop field's yield factors are rows of a percentage, then a bar holding its name: one
@@ -538,7 +540,9 @@ namespace FarthestSight.Panels {
 			var button = widget.toggleHeavyToolsButton;
 			if (button != null)
 				b.Toggle(button, () => widget.building != null && widget.building.userEnabledHeavyTools, () => Spoken.Join(
-					ShownText(widget.itemNameText) + (ShownText(widget.itemQuantityText) is string count ? " " + count : ""),
+					Spoken.Join(ShownText(widget.itemNameText)) is string tools
+						? tools + (ShownText(widget.itemQuantityText) is string count ? " " + count : "")
+						: null,
 					widget.slider != null && widget.slider.gameObject.activeInHierarchy ? ShownText(widget.sliderValueText) : null));
 			if (widget.descText != null) b.Text(widget.descText);
 		}
@@ -568,7 +572,7 @@ namespace FarthestSight.Panels {
 			if (piles != null && piles.parent != null) {
 				TMPro.TMP_Text title = null;
 				foreach (var text in piles.parent.GetComponentsInChildren<TMPro.TMP_Text>(false))
-					if (!text.transform.IsChildOf(piles) && UiText.Of(text)?.TrimEnd().EndsWith(":") == true) { title = text; break; }
+					if (!text.transform.IsChildOf(piles) && TextUtil.EndsWithColon(UiText.Of(text))) { title = text; break; }
 				if (title != null) {
 					inside.Skip(title);
 					var heading = title;

@@ -246,7 +246,7 @@ namespace FarthestSight.UI.Controls {
 				// A label with its value only in the tooltip ("Stocked Shelters:").
 				if (HasWords(shown)) {
 					string label = shown.TrimEnd();
-					if (!label.EndsWith(":")) return shown;
+					if (!TextUtil.EndsWithColon(label)) return shown;
 					if (value != null) return label + " " + value;
 					// Or the value ends the tooltip's heading ("Current Entertainment Value: 4%").
 					string heading = TextUtil.StripRichText(name);
@@ -259,13 +259,13 @@ namespace FarthestSight.UI.Controls {
 				// The tooltip's name may already hold the number shown ("Health: 250/250").
 				if (shown != null && name != null && name.Contains(shown.Trim())) shown = null;
 				// A name ending in a colon reads as a label with its value ("Idle: 100%").
-				if (name != null && value != null && name.TrimEnd().EndsWith(":")) {
+				if (name != null && value != null && TextUtil.EndsWithColon(name)) {
 					name = name.TrimEnd() + " " + value.Trim();
 					value = null;
 				}
 				string line = Spoken.Join(name, value, shown);
 				// A label whose value is a bar beside it says nothing alone ("Food:"): the row reads it.
-				return line != null && line.TrimEnd().EndsWith(":") ? null : line;
+				return TextUtil.EndsWithColon(line) ? null : line;
 			}).WithDetails(Tooltips.Details.OfControl(provider));
 			return true;
 		}
@@ -292,7 +292,7 @@ namespace FarthestSight.UI.Controls {
 			var label = first.GetComponent<TMP_Text>();
 			if (label == null || _names.Contains(label) || !GraphBuilderControls.Shown(label)) return false;
 			string words = UiText.Of(label);
-			if (words == null || !words.TrimEnd().EndsWith(":")) return false;
+			if (words == null || !TextUtil.EndsWithColon(words)) return false;
 			if (HoldsControl(second)) return false;
 			// A value, not a panel: one to four texts, none named by a control, none with a tooltip of
 			// its own below the value itself.

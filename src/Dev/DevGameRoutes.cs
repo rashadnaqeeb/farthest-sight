@@ -71,6 +71,10 @@ namespace FarthestSight.Dev {
 				_savedBackground = null;
 			}
 			lock (_keyJobs) {
+				// A job cut off between its steps would leave its keys down for the next module.
+				if (_keyJobs.Count > 0 && Keyboard.current != null) {
+					try { InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState()); } catch { }
+				}
 				foreach (var job in _keyJobs) job.Done.Set();
 				_keyJobs.Clear();
 			}

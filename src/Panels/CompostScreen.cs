@@ -85,7 +85,7 @@ namespace FarthestSight.Panels {
 			int fertility = Mathf.Clamp(Mathf.RoundToInt(field.GetFertility() * 100f), 0, 100);
 			return Spoken.Join(SelectionNames.Of(field.gameObject),
 				cell != null ? MapGrid.Coordinates(cell.Value) : null,
-				Loc.T("map.label.fertility") + " " + fertility + "%",
+				Loc.T("map.label.fertility") + " " + Loc.T("common.value.percent", new { value = fertility }),
 				Status(yard, field));
 		}
 

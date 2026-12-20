@@ -27,10 +27,14 @@ namespace FarthestSight.Input {
 		// Modifiers must match exactly so Ctrl+A doesn't also fire a bare-A binding.
 		private bool ModifiersMatch(Keyboard kb) => Ctrl == CtrlHeld(kb) && Shift == ShiftHeld(kb) && Alt == AltHeld(kb);
 
-		/// <summary>Whether the modifiers held now are this binding's, exactly.</summary>
+		/// <summary>Whether the modifiers held now are this binding's, exactly, or were when its key
+		/// went down this frame: a modifier may come up within the frame its key went down in, and
+		/// the binding still fires (see <see cref="KeyTaps.Modifiers"/>).</summary>
 		public bool ModifiersHeld() {
 			var kb = Keyboard.current;
-			return kb != null && ModifiersMatch(kb);
+			if (kb == null) return false;
+			if (ModifiersMatch(kb)) return true;
+			return Valid && KeyTaps.Pressed(kb, Key, Ctrl, Shift, Alt);
 		}
 
 		private bool Valid => Key != Key.None && Key <= Key.OEM5;
