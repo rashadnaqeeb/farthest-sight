@@ -364,9 +364,10 @@ How the panels are built:
 - The town centre has no panel: selecting it opens the town overview.
 - A building panel is read by the generic reader with a few handlers (`PanelSections`): its folding sections (occupancy, production, storage, the last year, details) are Tab stops; a workshop's recipes are one line each ("Meat 30, Pelts 2 from Carcasses 1, Work Rate: 80%"), a slider where the game lets the player share work between them; workers by name and task, Enter selecting them as the game's click does, with the game's button to take one out.
 - An upgrade's columns (requirements, cost, bonuses; the town centre's too) are not lines of their own: each heading is said on entering its rows ("Upgrade Cost, 10 Wood Planks").
-- A crop field's yield factors read name first. Its crop rotation is a drag-and-drop schedule; reading it works, editing it is on the list for the owner.
+- A crop field's yield factors read name first.
+- A crop field's rotation (`CropRotation`): each year is a line, "Year I, Beans, Field Maintenance"; each crop planted follows it, "Beans, March to September". Enter on a year does what a click on its bar does, selecting it, and the game opens its crop choices: a screen of their own (`CropChoiceScreen`), a crop a line, locked ones refused with the game's reason. Enter plants one where the year has room (the game says when it has none) and closes the choices; Escape closes them as a click elsewhere does. Enter on a planted crop selects it, and the game's Clear Selected Crop button takes it out ("Beans removed"). The game's clear works by where the mouse is, so the mod calls the clear its click handler calls. Moving a crop within its year (a drag) is not done.
 
-The generic reader learned four things on the way, for every screen:
+The generic reader learned four things on the way, for every screen (and one fix: the pointer the mod moves over a focused control selected it, which opened things that open on selection, such as a crop field's year; a hover now selects nothing):
 
 - A part with a game tooltip and no control inside (an item icon and its count, a need's bar) is one line, named by the tooltip's first line where the part shows no words; Space reads the whole tooltip. A label whose value is only in the tooltip ("Stocked Shelters:") takes the value.
 - A horizontal row of two to four texts is one line ("0 villager(s) are sick.").
@@ -479,3 +480,4 @@ Raids and their direction, towers, walls and the bell, then unit control: select
 - The objectives as a HUD stop. Checked on the rig with the guided start switched on: the main and side objectives with their tasks, one marked done.
 - Trade wording, as the owner chose: the buy and sell window's sides said once, the price without its mouse hint, trader tabs on Enter. Checked on the rig.
 - The owner's small fixes: upgrade headings said with their rows, "Capacity: 0 / 0" as one line (a new rule of the generic reader). The crop field's "I" is the rotation's first year, so it goes with rotation editing. The flicker between the tutorial list and a tutorial did not come back in four tries on the rig.
+- Crop rotation editing: years, planted crops, the game's crop choices on Enter, removing with the game's clear button. Checked on the rig: Beans, field maintenance and Turnip planted, "Not enough room" from the game, Beans and field maintenance removed.

@@ -12,6 +12,7 @@ namespace FarthestSight.Panels {
 
 		internal static void RegisterScreens() {
 			Screens.ScreenManager.Register(new SelectionScreen());
+			Screens.ScreenManager.Register(new CropChoiceScreen());
 			Screens.ScreenManager.Register(new TradeScreen());
 			Screens.ScreenManager.Register(new TradeMenuScreen());
 			Screens.ScreenManager.Register(new VillagerListScreen());

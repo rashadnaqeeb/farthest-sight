@@ -163,7 +163,15 @@ namespace FarthestSight.UI.Controls {
 		private static void Hover<T>(Component target, ExecuteEvents.EventFunction<T> handler) where T : IEventSystemHandler {
 			var eventSystem = EventSystem.current;
 			if (target == null || eventSystem == null || !target.gameObject.activeInHierarchy) return;
-			ExecuteEvents.Execute(target.gameObject, Pointer(eventSystem, target.gameObject, PointerEventData.InputButton.Left), handler);
+			// Only the pointer's place: a hover selects nothing, as the mouse's does not (selecting
+			// some controls opens things, a crop field's year its crop choices).
+			var data = new PointerEventData(eventSystem) {
+				button = PointerEventData.InputButton.Left,
+				position = ScreenCentre(target.gameObject),
+				pointerEnter = target.gameObject,
+				pointerCurrentRaycast = new RaycastResult { gameObject = target.gameObject },
+			};
+			ExecuteEvents.Execute(target.gameObject, data, handler);
 		}
 
 		/// <summary>Per frame. Nothing is held in this game yet; kept for the screen manager's tick.</summary>

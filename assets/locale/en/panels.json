@@ -8,5 +8,15 @@
 	"_panels.open.gone": "The thing picked from the list is no longer there.",
 	"panels.open.gone": "Gone",
 	"_panels.recipe": "One of a workshop's recipes: made is what it makes, each item with its count (\"Meat 30, Pelts 2\"); from is what it uses, the same way.",
-	"panels.recipe": "{made} from {from}"
+	"panels.recipe": "{made} from {from}",
+	"_panels.crop.year": "A crop field's rotation: one of its years, by the game's numeral (I, II, III).",
+	"panels.crop.year": "Year {year}",
+	"_panels.crop.empty": "A year of a crop field's rotation with nothing planted.",
+	"panels.crop.empty": "empty",
+	"_panels.crop.planting": "A crop planted in a year of the rotation: crop is the game's name, from and to the months it grows.",
+	"panels.crop.planting": "{crop}, {from} to {to}",
+	"_panels.crop.none_selected": "A crop field's clear button pressed with no planted crop selected.",
+	"panels.crop.none_selected": "No crop selected",
+	"_panels.crop.cleared": "A planted crop taken out of the rotation with the game's clear button: crop is its name.",
+	"panels.crop.cleared": "{crop} removed"
 }

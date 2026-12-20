@@ -35,7 +35,10 @@ namespace FarthestSight.Panels {
 						inside.Read(root);
 					});
 				}
-			if (view is UICropInfoWindowGameLayer) CropRows(b, reader, view.transform);
+			if (view is UICropInfoWindowGameLayer) {
+				CropRows(b, reader, view.transform);
+				CropRotation.Declare(b, reader, view.transform);
+			}
 			Upgrades(b, reader, view.transform);
 			reader.Read(view.transform);
 		}
