@@ -116,6 +116,12 @@ namespace FarthestSight.Hud {
 				var bar = Bar;
 				if (bar == null || !bar.gameObject.activeInHierarchy) return;
 				b.Line("time", Time);
+				// The difficulty icon: its window on Space, as the mouse resting there shows it.
+				foreach (var t in bar.GetComponentsInChildren<Transform>(false))
+					if (t.name == "DifficultyContainer") {
+						b.Line(t, DifficultyWindowScreen.Line).WithDetails(DifficultyWindowScreen.Opener(t));
+						break;
+					}
 				Entry(b, bar, "villagersValueText", Villagers, details: true);
 				Entry(b, bar, "Happiness Display", Happiness, byName: true, window: TopBarWindowScreen.Kind.Happiness);
 				Entry(b, bar, "TownHealthBarPreventionOnly", Sick, byName: true, window: TopBarWindowScreen.Kind.Health);
