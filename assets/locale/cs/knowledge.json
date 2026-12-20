@@ -1,0 +1,18 @@
+{
+	"knowledge.tier": "Úroveň {tier}",
+	"knowledge.category.agriculture": "Zemědělství",
+	"knowledge.category.economy": "Ekonomika",
+	"knowledge.category.civic": "Občanské",
+	"knowledge.category.military": "Vojenství",
+	"knowledge.category.industry": "Průmysl",
+	"knowledge.status.researched": "prozkoumáno",
+	"knowledge.status.available": "k dispozici",
+	"knowledge.status.locked": "uzamčeno",
+	"knowledge.needs": "vyžaduje: {what}",
+	"knowledge.needs.building": "{building} úrovně {tier}",
+	"knowledge.needs.either": "{building} úrovně {tier} nebo využité vědomosti: {points}",
+	"knowledge.rank": "stupeň {rank} z {ranks}",
+	"knowledge.points": "Zbývající vědomosti: {count}",
+	"knowledge.mode.grid": "mřížka",
+	"knowledge.mode.tree": "strom"
+}

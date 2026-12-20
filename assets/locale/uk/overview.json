@@ -1,0 +1,15 @@
+{
+	"overview.profession.count": "{assigned} з {available}",
+	"overview.profession.bedridden": "Непрацездатні: {count}",
+	"overview.bind.town": "Поселення",
+	"overview.bind.professions": "Професії",
+	"overview.bind.items": "Предмети",
+	"overview.bind.happiness": "Задоволеність",
+	"overview.bind.military": "Військові загони",
+	"overview.bind.crops": "Відомості про посів",
+	"overview.bind.knowledge": "Знання",
+	"overview.bind.policies": "Політики",
+	"overview.bind.report": "Щорічний звіт",
+	"overview.bind.achievements": "Досягнення",
+	"overview.bind.tutorials": "Підказки"
+}

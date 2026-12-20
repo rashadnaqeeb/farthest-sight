@@ -1,0 +1,18 @@
+{
+	"knowledge.tier": "Уровень {tier}",
+	"knowledge.category.agriculture": "Земледелие",
+	"knowledge.category.economy": "Экономика",
+	"knowledge.category.civic": "Общество",
+	"knowledge.category.military": "Армия",
+	"knowledge.category.industry": "Промышленность",
+	"knowledge.status.researched": "исследовано",
+	"knowledge.status.available": "доступно",
+	"knowledge.status.locked": "заблокировано",
+	"knowledge.needs": "требуется: {what}",
+	"knowledge.needs.building": "{building} уровня {tier}",
+	"knowledge.needs.either": "{building} уровня {tier} или вложено знаний: {points}",
+	"knowledge.rank": "уровень {rank} из {ranks}",
+	"knowledge.points": "Осталось знаний: {count}",
+	"knowledge.mode.grid": "сетка",
+	"knowledge.mode.tree": "древо"
+}

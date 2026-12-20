@@ -1,0 +1,18 @@
+{
+	"knowledge.tier": "Stufe {tier}",
+	"knowledge.category.agriculture": "Landwirtschaft",
+	"knowledge.category.economy": "Wirtschaft",
+	"knowledge.category.civic": "Bürger",
+	"knowledge.category.military": "Militär",
+	"knowledge.category.industry": "Industrie",
+	"knowledge.status.researched": "erforscht",
+	"knowledge.status.available": "verfügbar",
+	"knowledge.status.locked": "gesperrt",
+	"knowledge.needs": "benötigt {what}",
+	"knowledge.needs.building": "{building} Stufe {tier}",
+	"knowledge.needs.either": "{building} Stufe {tier} oder {points} Wissen investiert",
+	"knowledge.rank": "Rang {rank} von {ranks}",
+	"knowledge.points": "{count} Wissen übrig",
+	"knowledge.mode.grid": "Raster",
+	"knowledge.mode.tree": "Baum"
+}

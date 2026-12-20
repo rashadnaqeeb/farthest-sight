@@ -1,0 +1,9 @@
+{
+	"front.mainmenu.title": "メインメニュー",
+	"front.settings.unbound": "キーなし",
+	"front.settings.key_clash": "{key}、他でも使用中",
+	"front.settings.press_key": "キーを押してください",
+	"front.newsettlement.name": "集落の名前",
+	"front.maptype.back": "戻る",
+	"front.cinematic.title": "オープニング映像。エスケープでスキップ"
+}

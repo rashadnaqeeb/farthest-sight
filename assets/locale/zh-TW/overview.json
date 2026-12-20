@@ -1,0 +1,15 @@
+{
+	"overview.profession.count": "{assigned}，共 {available}",
+	"overview.profession.bedridden": "{count} 人臥病在床",
+	"overview.bind.town": "城鎮",
+	"overview.bind.professions": "職業",
+	"overview.bind.items": "物品",
+	"overview.bind.happiness": "開心程度",
+	"overview.bind.military": "軍事",
+	"overview.bind.crops": "作物",
+	"overview.bind.knowledge": "科技",
+	"overview.bind.policies": "政策",
+	"overview.bind.report": "年度報告",
+	"overview.bind.achievements": "成就",
+	"overview.bind.tutorials": "教學"
+}

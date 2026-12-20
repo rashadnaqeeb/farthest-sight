@@ -1,0 +1,18 @@
+{
+	"panels.bind.open": "Відкрити",
+	"panels.open.nothing": "Нічого відкрити",
+	"panels.open.title": "Відкрити",
+	"panels.open.gone": "Уже немає",
+	"panels.recipe": "{made}; витрата: {from}",
+	"panels.crop.year": "Рік {year}",
+	"panels.crop.empty": "порожньо",
+	"panels.crop.planting": "{crop}, початок: {from}, кінець: {to}",
+	"panels.crop.none_selected": "Культуру не вибрано",
+	"panels.crop.cleared": "{crop}: прибрано",
+	"panels.occupancy.slots": "відкрито місць: {count}",
+	"panels.storage.some": "частково",
+	"panels.forage.level": "запас {level} з 3",
+	"panels.cycle.previous": "Попередня споруда",
+	"panels.cycle.next": "Наступна споруда",
+	"panels.buildsite.next_builder": "Наступний будівельник"
+}

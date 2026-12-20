@@ -1,0 +1,9 @@
+{
+	"front.mainmenu.title": "主菜单",
+	"front.settings.unbound": "无按键",
+	"front.settings.key_clash": "{key}，另有他用",
+	"front.settings.press_key": "请按一个键",
+	"front.newsettlement.name": "定居点名称",
+	"front.maptype.back": "返回",
+	"front.cinematic.title": "开场动画。按Esc跳过"
+}

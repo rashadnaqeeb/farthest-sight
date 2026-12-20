@@ -1,0 +1,6 @@
+{
+	"plurals.times": {
+		"one": "{name}, {count} Stück",
+		"other": "{name}, {count} Stück"
+	}
+}

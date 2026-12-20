@@ -1,0 +1,15 @@
+{
+	"overview.profession.count": "{available}명 중 {assigned}명",
+	"overview.profession.bedridden": "병상 {count}명",
+	"overview.bind.town": "마을",
+	"overview.bind.professions": "직업",
+	"overview.bind.items": "아이템",
+	"overview.bind.happiness": "행복도",
+	"overview.bind.military": "군사",
+	"overview.bind.crops": "작물",
+	"overview.bind.knowledge": "지식",
+	"overview.bind.policies": "정책",
+	"overview.bind.report": "연례 보고",
+	"overview.bind.achievements": "도전 과제",
+	"overview.bind.tutorials": "튜토리얼"
+}

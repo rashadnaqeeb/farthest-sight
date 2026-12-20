@@ -1,0 +1,15 @@
+{
+	"overview.profession.count": "{assigned} de {available}",
+	"overview.profession.bedridden": "{count} de cama",
+	"overview.bind.town": "Cidade",
+	"overview.bind.professions": "Profissões",
+	"overview.bind.items": "Itens",
+	"overview.bind.happiness": "Felicidade",
+	"overview.bind.military": "Exército",
+	"overview.bind.crops": "Plantações",
+	"overview.bind.knowledge": "Conhecimento",
+	"overview.bind.policies": "Políticas",
+	"overview.bind.report": "Relatório anual",
+	"overview.bind.achievements": "Conquistas",
+	"overview.bind.tutorials": "Tutoriais"
+}

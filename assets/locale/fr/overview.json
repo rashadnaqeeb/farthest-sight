@@ -1,0 +1,15 @@
+{
+	"overview.profession.count": "{assigned} sur {available}",
+	"overview.profession.bedridden": "Alités : {count}",
+	"overview.bind.town": "Ville",
+	"overview.bind.professions": "Professions",
+	"overview.bind.items": "Objets",
+	"overview.bind.happiness": "Bonheur",
+	"overview.bind.military": "Armée",
+	"overview.bind.crops": "Cultures",
+	"overview.bind.knowledge": "Connaissance",
+	"overview.bind.policies": "Politiques",
+	"overview.bind.report": "Rapport annuel",
+	"overview.bind.achievements": "Succès",
+	"overview.bind.tutorials": "Tutoriel"
+}

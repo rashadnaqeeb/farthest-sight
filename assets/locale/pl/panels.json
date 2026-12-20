@@ -1,0 +1,18 @@
+{
+	"panels.bind.open": "Otwórz",
+	"panels.open.nothing": "Nie ma czego otworzyć",
+	"panels.open.title": "Otwórz",
+	"panels.open.gone": "Już tego nie ma",
+	"panels.recipe": "{made}, surowce: {from}",
+	"panels.crop.year": "Rok {year}",
+	"panels.crop.empty": "puste",
+	"panels.crop.planting": "{crop}, siew: {from}, zbiór: {to}",
+	"panels.crop.none_selected": "Nie wybrano uprawy",
+	"panels.crop.cleared": "Usunięto: {crop}",
+	"panels.occupancy.slots": "otwarte: {count}",
+	"panels.storage.some": "częściowo",
+	"panels.forage.level": "obfitość {level} z 3",
+	"panels.cycle.previous": "Poprzedni budynek",
+	"panels.cycle.next": "Następny budynek",
+	"panels.buildsite.next_builder": "Następny budowniczy"
+}

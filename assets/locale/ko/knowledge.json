@@ -1,0 +1,18 @@
+{
+	"knowledge.tier": "티어 {tier}",
+	"knowledge.category.agriculture": "농업",
+	"knowledge.category.economy": "경제",
+	"knowledge.category.civic": "도시",
+	"knowledge.category.military": "군사",
+	"knowledge.category.industry": "산업",
+	"knowledge.status.researched": "연구 완료",
+	"knowledge.status.available": "연구 가능",
+	"knowledge.status.locked": "잠김",
+	"knowledge.needs": "필요: {what}",
+	"knowledge.needs.building": "티어 {tier} {building}",
+	"knowledge.needs.either": "티어 {tier} {building} 또는 {points} 지식 투자",
+	"knowledge.rank": "{ranks}단계 중 {rank}단계",
+	"knowledge.points": "남은 지식 {count}",
+	"knowledge.mode.grid": "격자",
+	"knowledge.mode.tree": "트리"
+}

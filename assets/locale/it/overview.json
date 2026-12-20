@@ -1,0 +1,15 @@
+{
+	"overview.profession.count": "{assigned} di {available}",
+	"overview.profession.bedridden": "A letto: {count}",
+	"overview.bind.town": "Città",
+	"overview.bind.professions": "Professioni",
+	"overview.bind.items": "Oggetti",
+	"overview.bind.happiness": "Felicità",
+	"overview.bind.military": "Esercito",
+	"overview.bind.crops": "Colture",
+	"overview.bind.knowledge": "Conoscenza",
+	"overview.bind.policies": "Direttive",
+	"overview.bind.report": "Relazione annuale",
+	"overview.bind.achievements": "Achievement",
+	"overview.bind.tutorials": "Tutorial"
+}

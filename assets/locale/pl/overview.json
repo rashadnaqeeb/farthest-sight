@@ -1,0 +1,15 @@
+{
+	"overview.profession.count": "{assigned} z {available}",
+	"overview.profession.bedridden": "przykuci do łóżka: {count}",
+	"overview.bind.town": "Miasto",
+	"overview.bind.professions": "Zawody",
+	"overview.bind.items": "Przedmioty",
+	"overview.bind.happiness": "Zadowolenie",
+	"overview.bind.military": "Wojskowe",
+	"overview.bind.crops": "Uprawy",
+	"overview.bind.knowledge": "Wiedza",
+	"overview.bind.policies": "Polityki",
+	"overview.bind.report": "Roczny raport",
+	"overview.bind.achievements": "Osiągnięcia",
+	"overview.bind.tutorials": "Samouczki"
+}

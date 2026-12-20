@@ -1,0 +1,18 @@
+{
+	"panels.bind.open": "Öppna",
+	"panels.open.nothing": "Inget att öppna",
+	"panels.open.title": "Öppna",
+	"panels.open.gone": "Finns inte längre",
+	"panels.recipe": "{made} av {from}",
+	"panels.crop.year": "År {year}",
+	"panels.crop.empty": "tomt",
+	"panels.crop.planting": "{crop}, {from} till {to}",
+	"panels.crop.none_selected": "Ingen gröda vald",
+	"panels.crop.cleared": "Tog bort {crop}",
+	"panels.occupancy.slots": "{count} öppna",
+	"panels.storage.some": "delvis",
+	"panels.forage.level": "tillgång {level} av 3",
+	"panels.cycle.previous": "Föregående byggnad",
+	"panels.cycle.next": "Nästa byggnad",
+	"panels.buildsite.next_builder": "Nästa byggare"
+}

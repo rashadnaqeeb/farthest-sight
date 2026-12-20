@@ -1,0 +1,18 @@
+{
+	"panels.bind.open": "Öffnen",
+	"panels.open.nothing": "Nichts zu öffnen",
+	"panels.open.title": "Öffnen",
+	"panels.open.gone": "Nicht mehr da",
+	"panels.recipe": "{made} aus {from}",
+	"panels.crop.year": "Jahr {year}",
+	"panels.crop.empty": "leer",
+	"panels.crop.planting": "{crop}, {from} bis {to}",
+	"panels.crop.none_selected": "Keine Feldfrucht ausgewählt",
+	"panels.crop.cleared": "{crop} entfernt",
+	"panels.occupancy.slots": "{count} offen",
+	"panels.storage.some": "teilweise",
+	"panels.forage.level": "Häufigkeit {level} von 3",
+	"panels.cycle.previous": "Vorheriges Gebäude",
+	"panels.cycle.next": "Nächstes Gebäude",
+	"panels.buildsite.next_builder": "Nächster Bauhandwerker"
+}

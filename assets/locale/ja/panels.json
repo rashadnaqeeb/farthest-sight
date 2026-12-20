@@ -1,0 +1,18 @@
+{
+	"panels.bind.open": "開く",
+	"panels.open.nothing": "開けるものなし",
+	"panels.open.title": "開く",
+	"panels.open.gone": "もうありません",
+	"panels.recipe": "{from}から{made}",
+	"panels.crop.year": "{year}年目",
+	"panels.crop.empty": "空き",
+	"panels.crop.planting": "{crop}、{from}から{to}",
+	"panels.crop.none_selected": "作物が未選択",
+	"panels.crop.cleared": "{crop}を削除",
+	"panels.occupancy.slots": "{count}枠開放",
+	"panels.storage.some": "一部",
+	"panels.forage.level": "豊富さ、3段階中{level}",
+	"panels.cycle.previous": "前の建物",
+	"panels.cycle.next": "次の建物",
+	"panels.buildsite.next_builder": "次の建設者"
+}

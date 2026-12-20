@@ -1,0 +1,15 @@
+{
+	"overview.profession.count": "{available}人中{assigned}人",
+	"overview.profession.bedridden": "寝たきり{count}人",
+	"overview.bind.town": "町",
+	"overview.bind.professions": "職業",
+	"overview.bind.items": "品目",
+	"overview.bind.happiness": "幸福度",
+	"overview.bind.military": "軍事",
+	"overview.bind.crops": "作物",
+	"overview.bind.knowledge": "知識",
+	"overview.bind.policies": "ポリシー",
+	"overview.bind.report": "年次レポート",
+	"overview.bind.achievements": "実績",
+	"overview.bind.tutorials": "チュートリアル"
+}

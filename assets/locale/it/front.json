@@ -1,0 +1,9 @@
+{
+	"front.mainmenu.title": "Menu principale",
+	"front.settings.unbound": "nessun tasto",
+	"front.settings.key_clash": "{key}, usato anche altrove",
+	"front.settings.press_key": "Premi un tasto",
+	"front.newsettlement.name": "Nome dell'insediamento",
+	"front.maptype.back": "Indietro",
+	"front.cinematic.title": "Filmato introduttivo. Esc per saltare"
+}

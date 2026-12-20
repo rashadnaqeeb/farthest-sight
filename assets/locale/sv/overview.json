@@ -1,0 +1,15 @@
+{
+	"overview.profession.count": "{assigned} av {available}",
+	"overview.profession.bedridden": "{count} sängbundna",
+	"overview.bind.town": "Samhälle",
+	"overview.bind.professions": "Yrken",
+	"overview.bind.items": "Föremål",
+	"overview.bind.happiness": "Lycka",
+	"overview.bind.military": "Militär",
+	"overview.bind.crops": "Grödor",
+	"overview.bind.knowledge": "Kunskap",
+	"overview.bind.policies": "Policyer",
+	"overview.bind.report": "Årsrapport",
+	"overview.bind.achievements": "Prestationer",
+	"overview.bind.tutorials": "Handledning"
+}

@@ -1,0 +1,18 @@
+{
+	"knowledge.tier": "ティア{tier}",
+	"knowledge.category.agriculture": "農業",
+	"knowledge.category.economy": "経済",
+	"knowledge.category.civic": "共同体",
+	"knowledge.category.military": "軍事",
+	"knowledge.category.industry": "産業",
+	"knowledge.status.researched": "研究済み",
+	"knowledge.status.available": "研究可能",
+	"knowledge.status.locked": "ロック中",
+	"knowledge.needs": "必要：{what}",
+	"knowledge.needs.building": "ティア{tier} {building}",
+	"knowledge.needs.either": "ティア{tier} {building}または{points}ポイントの知識投資",
+	"knowledge.rank": "全{ranks}ランク中{rank}",
+	"knowledge.points": "残り知識{count}",
+	"knowledge.mode.grid": "グリッド",
+	"knowledge.mode.tree": "ツリー"
+}

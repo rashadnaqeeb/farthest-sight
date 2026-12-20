@@ -42,12 +42,11 @@ def translatable(value):
 # Plural entries: {"one": "...", "other": "..."}. The categories each language uses, as the mod's PluralRules.cs.
 KNOWN_CATEGORIES = ("zero", "one", "two", "few", "many", "other")  # the Unicode order
 CATEGORIES = {
-    "en": ("one", "other"), "de": ("one", "other"), "es": ("one", "other"), "es-LATAM": ("one", "other"),
-    "fr": ("one", "other"), "pt": ("one", "other"), "it": ("one", "other"),
-    "pl": ("one", "few", "many"), "ru": ("one", "few", "many"), "ua": ("one", "few", "many"),
+    "en": ("one", "other"), "de": ("one", "other"), "es": ("one", "other"), "fr": ("one", "other"),
+    "pt": ("one", "other"), "it": ("one", "other"), "sv": ("one", "other"),
+    "pl": ("one", "few", "many"), "ru": ("one", "few", "many"), "uk": ("one", "few", "many"),
     "cs": ("one", "few", "other"),
-    "th": ("other",), "zh-CN": ("other",), "zh-CT": ("other",), "ja": ("other",), "ko": ("other",),
-    "hu": ("other",), "tr": ("other",),  # a counted noun stays singular
+    "zh-CN": ("other",), "zh-TW": ("other",), "ja": ("other",), "ko": ("other",),
 }
 
 

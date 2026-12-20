@@ -1,0 +1,18 @@
+{
+	"knowledge.tier": "Nível {tier}",
+	"knowledge.category.agriculture": "Agricultura",
+	"knowledge.category.economy": "Economia",
+	"knowledge.category.civic": "Cívico",
+	"knowledge.category.military": "Exército",
+	"knowledge.category.industry": "Indústria",
+	"knowledge.status.researched": "pesquisada",
+	"knowledge.status.available": "disponível",
+	"knowledge.status.locked": "bloqueada",
+	"knowledge.needs": "requer {what}",
+	"knowledge.needs.building": "{building} de nível {tier}",
+	"knowledge.needs.either": "{building} de nível {tier} ou {points} de conhecimento investido",
+	"knowledge.rank": "ranque {rank} de {ranks}",
+	"knowledge.points": "Restam {count} de conhecimento",
+	"knowledge.mode.grid": "grade",
+	"knowledge.mode.tree": "árvore"
+}

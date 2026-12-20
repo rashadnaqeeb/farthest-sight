@@ -23,20 +23,17 @@ namespace FarthestSight.Localization {
 			switch (language) {
 				case "pl":
 				case "ru":
-				case "ua":
+				case "uk":
 					return OneFewMany;
 				case "cs":
 					return OneFewOther;
-				case "th":
 				case "zh-CN":
-				case "zh-CT":
+				case "zh-TW":
 				case "ja":
 				case "ko":
-				case "hu": // a counted noun stays singular in Hungarian and Turkish
-				case "tr":
 					return OnlyOther;
 				default:
-					return OneOther; // en, de, es, es-LATAM, fr, pt, it, and English for anything else
+					return OneOther; // en, de, es, fr, pt, it, sv, and English for anything else
 			}
 		}
 
@@ -45,7 +42,7 @@ namespace FarthestSight.Localization {
 			int n = count < 0 ? -count : count;
 			switch (language) {
 				case "ru":
-				case "ua": {
+				case "uk": {
 					int last = n % 10, lastTwo = n % 100;
 					if (last == 1 && lastTwo != 11) return One;
 					if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return Few;
@@ -62,13 +59,10 @@ namespace FarthestSight.Localization {
 				case "fr":
 				case "pt":
 					return n <= 1 ? One : Other; // 0 and 1 are singular
-				case "th":
 				case "zh-CN":
-				case "zh-CT":
+				case "zh-TW":
 				case "ja":
 				case "ko":
-				case "hu":
-				case "tr":
 					return Other;
 				default:
 					return n == 1 ? One : Other;

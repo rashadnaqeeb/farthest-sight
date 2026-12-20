@@ -1,0 +1,9 @@
+{
+	"front.mainmenu.title": "Menu principal",
+	"front.settings.unbound": "aucune touche",
+	"front.settings.key_clash": "{key}, déjà utilisée ailleurs",
+	"front.settings.press_key": "Appuyez sur une touche",
+	"front.newsettlement.name": "Nom de la colonie",
+	"front.maptype.back": "Retour",
+	"front.cinematic.title": "Film d'introduction. Échap pour passer"
+}

@@ -1,0 +1,9 @@
+{
+	"front.mainmenu.title": "메인 메뉴",
+	"front.settings.unbound": "키 없음",
+	"front.settings.key_clash": "{key}, 다른 곳에서도 사용 중",
+	"front.settings.press_key": "키를 누르세요",
+	"front.newsettlement.name": "정착지 이름",
+	"front.maptype.back": "뒤로",
+	"front.cinematic.title": "인트로 영상. 이스케이프 키로 건너뛰기"
+}

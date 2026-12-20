@@ -1,0 +1,4 @@
+{
+	"settlement.build.amount": "{count} {item}",
+	"settlement.build.labelled": "{label} {value}"
+}

@@ -1,0 +1,18 @@
+{
+	"panels.bind.open": "Ouvrir",
+	"panels.open.nothing": "Rien à ouvrir",
+	"panels.open.title": "Ouvrir",
+	"panels.open.gone": "Disparu",
+	"panels.recipe": "{made} à partir de {from}",
+	"panels.crop.year": "An {year}",
+	"panels.crop.empty": "vide",
+	"panels.crop.planting": "{crop}, de {from} à {to}",
+	"panels.crop.none_selected": "Aucune culture sélectionnée",
+	"panels.crop.cleared": "Retiré : {crop}",
+	"panels.occupancy.slots": "places ouvertes : {count}",
+	"panels.storage.some": "partiel",
+	"panels.forage.level": "abondance {level} sur 3",
+	"panels.cycle.previous": "Bâtiment précédent",
+	"panels.cycle.next": "Bâtiment suivant",
+	"panels.buildsite.next_builder": "Bâtisseur suivant"
+}

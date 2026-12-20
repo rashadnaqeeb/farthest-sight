@@ -1,0 +1,7 @@
+{
+	"plurals.times": {
+		"one": "{name}: {count}",
+		"few": "{name}: {count}",
+		"many": "{name}: {count}"
+	}
+}

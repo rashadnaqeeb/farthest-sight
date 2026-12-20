@@ -1,0 +1,9 @@
+{
+	"front.mainmenu.title": "Головне меню",
+	"front.settings.unbound": "немає клавіші",
+	"front.settings.key_clash": "{key}, використовується й деінде",
+	"front.settings.press_key": "Натисніть клавішу",
+	"front.newsettlement.name": "Назва поселення",
+	"front.maptype.back": "Назад",
+	"front.cinematic.title": "Вступний ролик. Esc — пропустити"
+}

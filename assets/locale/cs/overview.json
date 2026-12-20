@@ -1,0 +1,15 @@
+{
+	"overview.profession.count": "{assigned} z {available}",
+	"overview.profession.bedridden": "v pracovní neschopnosti: {count}",
+	"overview.bind.town": "Město",
+	"overview.bind.professions": "Povolání",
+	"overview.bind.items": "Předměty",
+	"overview.bind.happiness": "Spokojenost",
+	"overview.bind.military": "Vojenství",
+	"overview.bind.crops": "Plodiny",
+	"overview.bind.knowledge": "Vědomosti",
+	"overview.bind.policies": "Opatření",
+	"overview.bind.report": "Roční zpráva",
+	"overview.bind.achievements": "Úspěchy",
+	"overview.bind.tutorials": "Návody"
+}

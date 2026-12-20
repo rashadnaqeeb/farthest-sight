@@ -1,0 +1,18 @@
+{
+	"knowledge.tier": "{tier}级",
+	"knowledge.category.agriculture": "农业",
+	"knowledge.category.economy": "经济",
+	"knowledge.category.civic": "市政",
+	"knowledge.category.military": "军队",
+	"knowledge.category.industry": "工业",
+	"knowledge.status.researched": "已研究",
+	"knowledge.status.available": "可研究",
+	"knowledge.status.locked": "已锁定",
+	"knowledge.needs": "需要{what}",
+	"knowledge.needs.building": "{building}达到{tier}级",
+	"knowledge.needs.either": "{building}达到{tier}级或投入{points}知识点",
+	"knowledge.rank": "第{rank}级，共{ranks}级",
+	"knowledge.points": "剩余{count}知识点",
+	"knowledge.mode.grid": "网格",
+	"knowledge.mode.tree": "树状"
+}

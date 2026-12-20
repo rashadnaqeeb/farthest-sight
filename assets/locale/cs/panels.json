@@ -1,0 +1,18 @@
+{
+	"panels.bind.open": "Otevřít",
+	"panels.open.nothing": "Není co otevřít",
+	"panels.open.title": "Otevřít",
+	"panels.open.gone": "Už tu není",
+	"panels.recipe": "{made}, suroviny: {from}",
+	"panels.crop.year": "Rok {year}",
+	"panels.crop.empty": "prázdné",
+	"panels.crop.planting": "{crop}, {from} až {to}",
+	"panels.crop.none_selected": "Není vybrána plodina",
+	"panels.crop.cleared": "Odebráno: {crop}",
+	"panels.occupancy.slots": "otevřeno: {count}",
+	"panels.storage.some": "částečně",
+	"panels.forage.level": "hojnost {level} ze 3",
+	"panels.cycle.previous": "Předchozí budova",
+	"panels.cycle.next": "Další budova",
+	"panels.buildsite.next_builder": "Další stavitel"
+}

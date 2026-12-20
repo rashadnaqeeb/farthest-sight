@@ -1,0 +1,19 @@
+{
+	"speech.settings": "Tal",
+	"speech.voice": "Röst",
+	"speech.voice.auto": "Automatisk (din skärmläsare eller standardrösten)",
+	"speech.voice.category_auto": "{category}: Standard",
+	"speech.voice.not_running": "{voice} (körs inte)",
+	"speech.voice.unknown": "Okänd röst",
+	"speech.voice.none": "ingen röst",
+	"speech.category.screen_readers": "Skärmläsare",
+	"speech.category.sapi5": "SAPI 5",
+	"speech.category.onecore": "OneCore-röster",
+	"speech.category.sapi4": "SAPI 4",
+	"speech.category.clipboard": "Urklipp",
+	"speech.params": "Röstinställningar",
+	"speech.params.rate": "Hastighet",
+	"speech.params.pitch": "Tonhöjd",
+	"speech.params.volume": "Volym",
+	"speech.reset": "Talet återställt till {voice}"
+}

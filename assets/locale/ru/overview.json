@@ -1,0 +1,15 @@
+{
+	"overview.profession.count": "{assigned} из {available}",
+	"overview.profession.bedridden": "Прикованы к постели: {count}",
+	"overview.bind.town": "Город",
+	"overview.bind.professions": "Профессии",
+	"overview.bind.items": "Предметы",
+	"overview.bind.happiness": "Счастье",
+	"overview.bind.military": "Военные отряды",
+	"overview.bind.crops": "Сводка посева",
+	"overview.bind.knowledge": "Знания",
+	"overview.bind.policies": "Указы",
+	"overview.bind.report": "Ежегодный отчёт",
+	"overview.bind.achievements": "Достижения",
+	"overview.bind.tutorials": "Обучение и подсказки"
+}

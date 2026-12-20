@@ -1,0 +1,18 @@
+{
+	"knowledge.tier": "Poziom {tier}",
+	"knowledge.category.agriculture": "Rolnictwo",
+	"knowledge.category.economy": "Gospodarka",
+	"knowledge.category.civic": "Cywilne",
+	"knowledge.category.military": "Wojskowe",
+	"knowledge.category.industry": "Przemysł",
+	"knowledge.status.researched": "zbadane",
+	"knowledge.status.available": "do zbadania",
+	"knowledge.status.locked": "zablokowane",
+	"knowledge.needs": "wymaga: {what}",
+	"knowledge.needs.building": "{building} na poziomie {tier}",
+	"knowledge.needs.either": "{building} na poziomie {tier} lub zainwestowana wiedza: {points}",
+	"knowledge.rank": "stopień {rank} z {ranks}",
+	"knowledge.points": "Pozostała wiedza: {count}",
+	"knowledge.mode.grid": "siatka",
+	"knowledge.mode.tree": "drzewo"
+}

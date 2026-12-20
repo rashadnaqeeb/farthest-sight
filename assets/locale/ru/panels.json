@@ -1,0 +1,18 @@
+{
+	"panels.bind.open": "Открыть",
+	"panels.open.nothing": "Нечего открыть",
+	"panels.open.title": "Открыть",
+	"panels.open.gone": "Уже нет",
+	"panels.recipe": "{made}; расход: {from}",
+	"panels.crop.year": "Год {year}",
+	"panels.crop.empty": "пусто",
+	"panels.crop.planting": "{crop}, начало: {from}, конец: {to}",
+	"panels.crop.none_selected": "Культура не выбрана",
+	"panels.crop.cleared": "{crop}: убрано",
+	"panels.occupancy.slots": "открыто мест: {count}",
+	"panels.storage.some": "частично",
+	"panels.forage.level": "запас {level} из 3",
+	"panels.cycle.previous": "Предыдущая постройка",
+	"panels.cycle.next": "Следующая постройка",
+	"panels.buildsite.next_builder": "Следующий строитель"
+}

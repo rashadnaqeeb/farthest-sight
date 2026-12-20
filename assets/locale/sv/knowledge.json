@@ -1,0 +1,18 @@
+{
+	"knowledge.tier": "Nivå {tier}",
+	"knowledge.category.agriculture": "Jordbruk",
+	"knowledge.category.economy": "Ekonomi",
+	"knowledge.category.civic": "Civilt",
+	"knowledge.category.military": "Militärt",
+	"knowledge.category.industry": "Industri",
+	"knowledge.status.researched": "utforskad",
+	"knowledge.status.available": "tillgänglig",
+	"knowledge.status.locked": "låst",
+	"knowledge.needs": "kräver {what}",
+	"knowledge.needs.building": "Nivå {tier} {building}",
+	"knowledge.needs.either": "Nivå {tier} {building} eller {points} kunskap investerad",
+	"knowledge.rank": "rang {rank} av {ranks}",
+	"knowledge.points": "{count} kunskap kvar",
+	"knowledge.mode.grid": "rutnät",
+	"knowledge.mode.tree": "träd"
+}

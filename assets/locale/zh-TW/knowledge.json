@@ -1,0 +1,18 @@
+{
+	"knowledge.tier": "階級 {tier}",
+	"knowledge.category.agriculture": "農業",
+	"knowledge.category.economy": "經濟",
+	"knowledge.category.civic": "民事",
+	"knowledge.category.military": "軍事",
+	"knowledge.category.industry": "工業",
+	"knowledge.status.researched": "已研究",
+	"knowledge.status.available": "可研究",
+	"knowledge.status.locked": "已鎖定",
+	"knowledge.needs": "需要{what}",
+	"knowledge.needs.building": "階級 {tier} {building}",
+	"knowledge.needs.either": "階級 {tier} {building}或投資 {points} 知識",
+	"knowledge.rank": "第 {rank} 階，共 {ranks} 階",
+	"knowledge.points": "剩餘 {count} 知識",
+	"knowledge.mode.grid": "網格",
+	"knowledge.mode.tree": "樹狀"
+}

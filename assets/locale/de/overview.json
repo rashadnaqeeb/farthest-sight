@@ -1,0 +1,15 @@
+{
+	"overview.profession.count": "{assigned} von {available}",
+	"overview.profession.bedridden": "{count} bettlägerig",
+	"overview.bind.town": "Siedlung",
+	"overview.bind.professions": "Berufe",
+	"overview.bind.items": "Gegenstände",
+	"overview.bind.happiness": "Zufriedenheit",
+	"overview.bind.military": "Militär",
+	"overview.bind.crops": "Feldfrüchte",
+	"overview.bind.knowledge": "Wissen",
+	"overview.bind.policies": "Richtlinien",
+	"overview.bind.report": "Jahresbericht",
+	"overview.bind.achievements": "Errungenschaften",
+	"overview.bind.tutorials": "Tutorials"
+}

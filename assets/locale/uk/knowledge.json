@@ -1,0 +1,18 @@
+{
+	"knowledge.tier": "Рівень {tier}",
+	"knowledge.category.agriculture": "Землеробство",
+	"knowledge.category.economy": "Економіка",
+	"knowledge.category.civic": "Громада",
+	"knowledge.category.military": "Військо",
+	"knowledge.category.industry": "Промисловість",
+	"knowledge.status.researched": "досліджено",
+	"knowledge.status.available": "доступно",
+	"knowledge.status.locked": "заблоковано",
+	"knowledge.needs": "потрібно: {what}",
+	"knowledge.needs.building": "{building} рівня {tier}",
+	"knowledge.needs.either": "{building} рівня {tier} або вкладено знань: {points}",
+	"knowledge.rank": "ранг {rank} з {ranks}",
+	"knowledge.points": "Залишилося знань: {count}",
+	"knowledge.mode.grid": "сітка",
+	"knowledge.mode.tree": "дерево"
+}
