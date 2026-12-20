@@ -453,6 +453,36 @@ How the top bar is built:
 
 Raids and their direction, towers, walls and the bell, then unit control: selection, control groups, orders, stances, the barracks flag, raider camps.
 
+Researched on 2026-12-20, code and rig, nothing built yet. The research is in `docs/research/combat/`:
+
+- `unit-control.md`: selecting, control groups, every order, formations, flags.
+- `military.md`: barracks, companies, soldier types, recruiting, pay, the military windows.
+- `raids.md`: how raids are scheduled, spawn, fight, retreat and end; armies, ransom, camps, predators; what the game shows and hides.
+- `defenses.md`: towers, the town centre, the bell, walls, gates, enclosure, damage and repair.
+- `fight-and-info.md`: the damage model, what the game shows about a unit, sounds, and the mod's seams.
+- `raid-data.md`: every raid of every difficulty, read from the live game.
+- `live-checks.md`: what was tried on the rig, what the mod says today, and what is still unchecked.
+
+What the research settles:
+
+- The orders that exist: move, attack-move, attack a target, three stances (Offensive, Defensive, Hold Position), retreat to the barracks, and the company's combat flag. There is no stop, patrol, guard or queue. The "Rally Stance" key makes a flag that draws no one: leave it out.
+- The game says nothing when an order is refused and little when it is taken. The mod reads the result back and says it: who was ordered, and where they were really sent, since an unwalkable cell moves the destination silently.
+- Selecting, control groups, stances, move, attack-move and the combat flag all go through the game's own signals with the mod's pointer aimed. Checked on the rig.
+- An attack order cannot: the game's right-click did not pick a raider under the mod's pointer. It needs the direct call `CommandUtility.CommandSelectedUnitsToAttack`, with a comment saying why. Box selection is a screen drag, so picking units by hand also needs the game's select calls.
+- Keys clash. The game's F6 to F9 select infantry, archers, cavalry and all; the mod's window keys take them, and the bottom bar still names them. The game's 1 to 9 and Ctrl with them are control groups; the mod uses 1 to 4 and Ctrl with digits on the map. The stance keys (Semicolon, DoubleQuote, Quote) are free. The combat keys have to be decided with the owner.
+- A raid has no countdown. Its first sign is `RaiderGroupSpawnedEvent`: "Raiders are approaching" on the top bar for 10 seconds, arrows at the screen edge, a banner on the minimap through fog. The mod says nothing then; it should. The count comes on first sighting, the result at the end with a rank ("Victory", "Pillaged!").
+- "Under attack" (`isVillageAttackAware`) only covers attackers within 300 m of the town centre. A raid fought farther out never set it. The mod follows `raidIncursionTrackersRO` and the groups' positions instead.
+- Combat notices repeat. The raid blurb updates in place under one title, so the mod spoke "The village is being raided!" a dozen times in one small raid, and "Predators are attacking!" fifteen times in 40 seconds. They need their own rule: speak what changed, hold repeats back.
+- Raiders are missing from the map: a raider's cell reads only the ground and Enter finds nothing. The game's raider window reads well once opened (`inputManager.SelectRaider`). Soldiers read as a bare name, the wounded with no word that they are wounded.
+- The Recruit popup cannot be used through the mod: its plus and minus buttons are out of reach. It needs its own handler. The barracks panel, the military overview and the bottom bars read, with gaps: veterancy is stars only, the company count has no label, the company buttons have no name, the dismiss button has no name, no control shows the current stance.
+- The combat flag: "Flag Combat Area" enters the game's flag mode, which the mod's explore mode does not speak for. The flag's cell reads "marked for harvest" by mistake, and its window is not read.
+- Already working: the ransom window, a camp's panel, a tower's panel, the bell's three toggles on the overview's Town tab.
+- The bell never ends by itself, has no key and no notice. Soldiers ignore it. Its sound is placed in the world and fades with the camera's distance.
+- Gates have no control: they close when a raider comes near. Whether the town is sealed can be read from the pathing grid's area ids (`GetAreaForNode` with `WallsAndGatesBlock`), comparing the town centre's node with one outside, such as a raid's spawn point. The game never tells the player.
+- Unit sounds are placed in the world, but the listener is on the camera, about 100 m south of the cursor and 80 m up. Direction to a raid is better spoken, or cued by the mod, than left to the game's sound.
+
+Not checked on the rig, for the build to cover: walls and gates (the busy town has none), a tower with guards, a real ransom, the rank banner, a destroyed camp's loot, Shelter Inside, the unpaid and desertion flow, cavalry, rams and catapults, formations set from code. The full list ends `live-checks.md`.
+
 ### Decisions made in phase 1
 
 - The core is ported from the Against the Storm mod's copy of the Wrath core, not from the Wrath mod itself: it is the newest copy and already runs under Wine on this Mac. Each piece was trimmed to what this game needs; anything that named the other game's types was cut or rewritten.
@@ -564,3 +594,4 @@ Still open:
 - The hover the mod gives the focused control now reaches every object the control sits in, entering and leaving them as Unity does for the mouse (`FocusShow`, `Press.Hover`). Some of the game's hover effects listen on the group around a control, not the control. Checked on the rig: resting on the top bar's food, knowledge and happiness lines shows the game's own hover window after its short wait, as the mouse does, and moving off closes it; Space and Escape still open and close them for reading. The happiness line is now tied to the game's happiness display, which it was not, so it had no hover at all. The town centre's bell and eject hovers belong to the icons the game draws over the building on the map, not its panel. The real mouse pointer is not moved, as with a controller: a sighted onlooker sees the highlight, not the arrow.
 - Rig check of buttons the generic reader leaves out because nothing names them, across every window, panel and the HUD in the busy town: the second face of the pause button, a panel's close button, the fold arrows of a panel's sections (which only hide what the mod reads anyway), and a second copy of the town centre's Upgrade in the overview. All useless to the player. Two matter for combat: each military company's button to its barracks in the military overview, and the bottom bar of company buttons, which turns off the ones that do not fit, so the mod must page it or use the overview.
 - The settlement's difficulty on the top bar, which the game shows only as an icon and a window on hover: "Difficulty: Custom", second on the bar. Space opens the game's window, Escape closes it, as the food and happiness lines do. The four challenges are drawn as one or two plus or minus signs coloured good, neutral or bad, and are said that way ("Hostile Forces: plus, bad"), with the game's description on Space; the map's terrain, shown only as an icon, is said as "Terrain: Idyllic Valley"; then the map size and the custom settings as the game lists them. Checked on the rig.
+- Research for phase 6, combat: no code. Five readings of the game's code (unit control, the military, raids, defenses, the fight and what is shown), then checks on the rig in the busy town with a company of ten recruited, two raids and a wolf pack spawned, the bell rung, and the ransom window, a camp and a tower opened. All of it is in `docs/research/combat/`, summed up under phase 6.
