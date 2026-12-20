@@ -17,6 +17,9 @@ namespace FarthestSight.Screens.Mod {
 			public readonly List<string> Lines = new List<string>();
 		}
 
+		// Actions left out of the list: the speech reset is a way out for a developer, not a command.
+		private static readonly HashSet<string> Unlisted = new HashSet<string> { "speech.reset" };
+
 		/// <summary>Read the keys now, before the help itself takes the keyboard.</summary>
 		public static List<Section> Capture() {
 			var sections = new List<Section>();
@@ -31,7 +34,7 @@ namespace FarthestSight.Screens.Mod {
 				var section = new Section { Title = CategoryName(category) };
 				var said = new HashSet<string>(); // the lines already given
 				foreach (var action in ModInput.Actions) {
-					if (action.Category != category) continue;
+					if (action.Category != category || Unlisted.Contains(action.Key)) continue;
 					if (category == InputCategory.UI && !MenuKeyWorks(action.Key, screen, node, tab)) continue;
 					// Actions that belong together (the four arrows, the ten numbered bookmarks) are one line.
 					if (!said.Add(action.HelpKey)) continue;
@@ -50,16 +53,20 @@ namespace FarthestSight.Screens.Mod {
 		public static string CategoryName(InputCategory category)
 			=> Loc.T("common.settings.input." + category.ToString().ToLowerInvariant());
 
-		/// <summary>An action's keys as a list, its Shift and Ctrl variants with them.</summary>
+		/// <summary>An action's keys as a list. A key's Shift and Ctrl variants are not said:
+		/// those are the same command in larger steps or with the game's modifier.</summary>
 		public static string Keys(InputAction action, IReadOnlyList<InputBinding> bindings) {
 			if (bindings.Count == 0) return Loc.T("common.key.none");
-			return string.Join(", ", bindings.Select(b => b.DisplayName));
+			return string.Join(", ", Main(action, bindings).Select(b => b.DisplayName));
 		}
+
+		private static IEnumerable<InputBinding> Main(InputAction action, IReadOnlyList<InputBinding> bindings)
+			=> bindings.Where(b => !KeyRebinding.IsVariant(action, b, bindings));
 
 		// The live keys of actions that share a line: the first key of each, then the second of each
 		// (the numpad's).
 		private static List<InputBinding> Together(IEnumerable<InputAction> actions)
-			=> actions.SelectMany(a => a.Bindings.Where(ModInput.IsLive).Select((key, place) => (key, place)))
+			=> actions.SelectMany(a => Main(a, a.Bindings.Where(ModInput.IsLive).ToList()).Select((key, place) => (key, place)))
 				.OrderBy(k => k.place).Select(k => k.key).ToList();
 
 		private static string Line(string action, string keys) => Loc.T("mod.help.line", new { action, keys });
