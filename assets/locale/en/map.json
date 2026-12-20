@@ -217,6 +217,8 @@
 	"map.bind.bookmark.jump": "Jump to bookmark",
 	"_map.bind.bookmark.way": "Key help: Alt with a digit says the way from the cursor to that bookmark.",
 	"map.bind.bookmark.way": "Way to bookmark",
+	"_map.bind.home": "Key help: Alt+H moves the cursor to the town centre, the zero of the coordinates (the middle of the map before there is one).",
+	"map.bind.home": "Jump to Town Center",
 
 	"_map.place.size": "While placing a building: its footprint in cells, east to west by south to north, as it is turned now.",
 	"map.place.size": "{width} by {depth}",

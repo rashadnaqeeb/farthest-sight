@@ -107,6 +107,7 @@
 	"map.bind.bookmark.set": "Placer un signet",
 	"map.bind.bookmark.jump": "Aller au signet",
 	"map.bind.bookmark.way": "Direction du signet",
+	"map.bind.home": "Aller à l'Hôtel de ville",
 	"map.place.size": "{width} sur {depth}",
 	"map.place.door": "porte {side} à {where}",
 	"map.place.value": "{label} {value}",

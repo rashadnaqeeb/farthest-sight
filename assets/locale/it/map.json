@@ -107,6 +107,7 @@
 	"map.bind.bookmark.set": "Imposta segnalibro",
 	"map.bind.bookmark.jump": "Vai al segnalibro",
 	"map.bind.bookmark.way": "Direzione del segnalibro",
+	"map.bind.home": "Vai al Centro città",
 	"map.place.size": "{width} per {depth}",
 	"map.place.door": "porta {side} a {where}",
 	"map.place.value": "{label} {value}",

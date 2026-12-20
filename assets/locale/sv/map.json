@@ -107,6 +107,7 @@
 	"map.bind.bookmark.set": "Sätt bokmärke",
 	"map.bind.bookmark.jump": "Hoppa till bokmärke",
 	"map.bind.bookmark.way": "Vägen till bokmärke",
+	"map.bind.home": "Hoppa till Stadskärna",
 	"map.place.size": "{width} gånger {depth}",
 	"map.place.door": "dörr åt {side} vid {where}",
 	"map.place.value": "{label} {value}",

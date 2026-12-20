@@ -107,6 +107,7 @@
 	"map.bind.bookmark.set": "Fijar marcador",
 	"map.bind.bookmark.jump": "Ir al marcador",
 	"map.bind.bookmark.way": "Dirección al marcador",
+	"map.bind.home": "Ir al Centro del asentamiento",
 	"map.place.size": "{width} por {depth}",
 	"map.place.door": "puerta al {side} en {where}",
 	"map.place.value": "{label} {value}",

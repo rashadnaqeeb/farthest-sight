@@ -98,6 +98,7 @@
 	"map.bind.bookmark.set": "북마크 설정",
 	"map.bind.bookmark.jump": "북마크로 이동",
 	"map.bind.bookmark.way": "북마크까지 방향",
+	"map.bind.home": "마을 회관으로 이동",
 	"map.place.size": "{width}×{depth}",
 	"map.place.door": "입구 {side}, {where}",
 	"map.place.value": "{label} {value}",

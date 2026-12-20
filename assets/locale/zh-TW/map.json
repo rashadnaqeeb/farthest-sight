@@ -98,6 +98,7 @@
 	"map.bind.bookmark.set": "設定書籤",
 	"map.bind.bookmark.jump": "跳到書籤",
 	"map.bind.bookmark.way": "到書籤的方向",
+	"map.bind.home": "跳到城鎮中心",
 	"map.place.size": "{width} 乘 {depth}",
 	"map.place.door": "門朝{side}，位於 {where}",
 	"map.place.value": "{label} {value}",

@@ -13,6 +13,8 @@ namespace FarthestSight.Map.Scanner {
 	/// so the marks a sighted player sets with the game's keys are the same marks. A new settlement
 	/// starts with none, as in the game.
 	///
+	/// Alt+H jumps to the town centre, the zero of the coordinates.
+	///
 	/// A jump goes through the scanner, so the scanner's Backspace comes back from it.
 	/// </summary>
 	internal static class Bookmarks {
@@ -31,6 +33,15 @@ namespace FarthestSight.Map.Scanner {
 					if (Have(digit, out var position)) MapScanner.Instance.SayWay(position);
 				}).HelpAs("map.bind.bookmark.way").Fixed().AddBinding(key, alt: true);
 			}
+			// Home: the town centre, the zero of the spoken coordinates. Not the game's Z, which selects
+			// the town centre and opens its panel; H is the game's harvest tool.
+			SettlementMap.Keys.Register("map.home", "map.bind.home", () => MapScanner.Instance.JumpCursor(Home()))
+				.Fixed().AddBinding(Key.H, alt: true);
+		}
+
+		private static ScanPos Home() {
+			var home = MapGrid.Home();
+			return new ScanPos(home.x, home.y);
 		}
 
 		// The game's slot for a digit: its keys 1 to 9 are slots 0 to 8; 0 is the last slot.

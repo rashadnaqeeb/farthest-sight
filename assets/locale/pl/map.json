@@ -116,6 +116,7 @@
 	"map.bind.bookmark.set": "Ustaw zakładkę",
 	"map.bind.bookmark.jump": "Skocz do zakładki",
 	"map.bind.bookmark.way": "Kierunek do zakładki",
+	"map.bind.home": "Skocz do Centrum miasta",
 	"map.place.size": "{width} na {depth}",
 	"map.place.door": "drzwi na {side}, pole {where}",
 	"map.place.value": "{label} {value}",

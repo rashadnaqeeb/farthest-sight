@@ -236,6 +236,7 @@
   "map.bind.cursor.reset": "4d5348b472296d62 e1d3497cac65955c",
   "map.bind.cursor.shrink": "3db075794e9f37ed b5390076ea18bc8f",
   "map.bind.cursor.skip": "b56ef5a347f2ba2a 9bb7ad70b2c28b46",
+  "map.bind.home": "cd70daf5020339dd 458bafa4f545c172",
   "map.bind.place.finish": "6fdfe8f65e86510e 42fc6975864ca7df",
   "map.bind.ruler.clear": "1a2e12859c3be5c8 f3679fcf9eb8ce0c",
   "map.bind.ruler.set": "473a17ee03a72e0d 7f55d6c4f72bacab",

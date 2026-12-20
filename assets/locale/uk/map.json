@@ -116,6 +116,7 @@
 	"map.bind.bookmark.set": "Встановити закладку",
 	"map.bind.bookmark.jump": "Перейти до закладки",
 	"map.bind.bookmark.way": "Напрямок до закладки",
+	"map.bind.home": "Перейти до Центру поселення",
 	"map.place.size": "{width} на {depth}",
 	"map.place.door": "двері: {side}, клітинка {where}",
 	"map.place.value": "{label} {value}",

@@ -116,6 +116,7 @@
 	"map.bind.bookmark.set": "Nastavit záložku",
 	"map.bind.bookmark.jump": "Přejít na záložku",
 	"map.bind.bookmark.way": "Směr k záložce",
+	"map.bind.home": "Přejít na Městské centrum",
 	"map.place.size": "{width} na {depth}",
 	"map.place.door": "dveře na {side}, políčko {where}",
 	"map.place.value": "{label} {value}",

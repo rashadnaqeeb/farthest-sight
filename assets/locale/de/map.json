@@ -107,6 +107,7 @@
 	"map.bind.bookmark.set": "Lesezeichen setzen",
 	"map.bind.bookmark.jump": "Zum Lesezeichen springen",
 	"map.bind.bookmark.way": "Weg zum Lesezeichen",
+	"map.bind.home": "Zum Stadtzentrum springen",
 	"map.place.size": "{width} mal {depth}",
 	"map.place.door": "Tür nach {side} bei {where}",
 	"map.place.value": "{label} {value}",

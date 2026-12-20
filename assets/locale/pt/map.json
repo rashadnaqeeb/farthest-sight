@@ -107,6 +107,7 @@
 	"map.bind.bookmark.set": "Definir marcador",
 	"map.bind.bookmark.jump": "Ir para o marcador",
 	"map.bind.bookmark.way": "Direção do marcador",
+	"map.bind.home": "Ir para o Centro da cidade",
 	"map.place.size": "{width} por {depth}",
 	"map.place.door": "porta ao {side} em {where}",
 	"map.place.value": "{label} {value}",

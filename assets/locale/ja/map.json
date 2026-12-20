@@ -98,6 +98,7 @@
 	"map.bind.bookmark.set": "ブックマークを設定",
 	"map.bind.bookmark.jump": "ブックマークへ移動",
 	"map.bind.bookmark.way": "ブックマークへの方向",
+	"map.bind.home": "中央集会所へ移動",
 	"map.place.size": "{width}×{depth}",
 	"map.place.door": "入口は{side}、{where}",
 	"map.place.value": "{label} {value}",
