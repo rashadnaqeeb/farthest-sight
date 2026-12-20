@@ -153,25 +153,23 @@ namespace FarthestSight.UI.Controls {
 
 		// ---- the pointer over a control ----
 
-		/// <summary>Tell an object the pointer has come over it, through Unity's event system, as
-		/// the mouse would: the game's hover sound, highlight and tooltip follow.</summary>
-		public static void PointerEnter(Component target) => Hover(target, ExecuteEvents.pointerEnterHandler);
-
-		/// <summary>Tell an object the pointer has left it.</summary>
-		public static void PointerExit(Component target) => Hover(target, ExecuteEvents.pointerExitHandler);
-
-		private static void Hover<T>(Component target, ExecuteEvents.EventFunction<T> handler) where T : IEventSystemHandler {
+		/// <summary>Tell an object the pointer has come over it or left it, through Unity's event
+		/// system, as the mouse would: the game's highlight and tooltip follow. <paramref name="target"/>
+		/// is the control the pointer is on, which may be inside <paramref name="receiver"/>.</summary>
+		public static void Hover(GameObject receiver, bool entering, GameObject target = null) {
 			var eventSystem = EventSystem.current;
-			if (target == null || eventSystem == null || !target.gameObject.activeInHierarchy) return;
+			if (receiver == null || eventSystem == null || !receiver.activeInHierarchy) return;
+			if (target == null || !target.activeInHierarchy) target = receiver;
 			// Only the pointer's place: a hover selects nothing, as the mouse's does not (selecting
 			// some controls opens things, a crop field's year its crop choices).
 			var data = new PointerEventData(eventSystem) {
 				button = PointerEventData.InputButton.Left,
-				position = ScreenCentre(target.gameObject),
-				pointerEnter = target.gameObject,
-				pointerCurrentRaycast = new RaycastResult { gameObject = target.gameObject },
+				position = ScreenCentre(target),
+				pointerEnter = target,
+				pointerCurrentRaycast = new RaycastResult { gameObject = target },
 			};
-			ExecuteEvents.Execute(target.gameObject, data, handler);
+			if (entering) ExecuteEvents.Execute(receiver, data, ExecuteEvents.pointerEnterHandler);
+			else ExecuteEvents.Execute(receiver, data, ExecuteEvents.pointerExitHandler);
 		}
 
 		/// <summary>Per frame. Nothing is held in this game yet; kept for the screen manager's tick.</summary>

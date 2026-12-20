@@ -23,19 +23,36 @@ namespace FarthestSight.UI.Controls {
 		/// <summary>The move went round from one end of a list to the other.</summary>
 		public static void Wrapped() { }
 
+		// What the pointer is over now: the control and every object it is in, as Unity hovers them
+		// for the mouse (a hover reaches the parents too: the town centre's bell toggles, the season
+		// bar and others listen on the group around the control). The control first, then upward.
+		private static readonly List<GameObject> _hovered = new List<GameObject>();
+		private static readonly List<GameObject> _want = new List<GameObject>();
+
 		/// <summary>The game object focus is on now, or null for none. Called every frame.</summary>
 		public static void On(Component control) {
 			if (ReferenceEquals(control, _shown)) return;
-			var left = _shown;
 			_shown = control;
 			try {
-				if (left != null && !Held(left)) Point(left, over: false);
-				if (control == null) return;
-				Point(control, over: true);
-				ScrollTo(control);
+				_want.Clear();
+				if (control != null) Chain(control, _want);
+				if (_held != null && !ReferenceEquals(_held, control) && Held(_held)) Chain(_held, _want);
+				// Left first, then entered, each from the innermost object out, as Unity does.
+				foreach (var left in _hovered)
+					if (!_want.Contains(left)) Press.Hover(left, entering: false);
+				foreach (var entered in _want)
+					if (!_hovered.Contains(entered)) Press.Hover(entered, entering: true, control != null ? control.gameObject : entered);
+				_hovered.Clear();
+				_hovered.AddRange(_want);
+				if (control != null) ScrollTo(control);
 			} catch (Exception e) {
 				Graph.GraphErrors.Report("showing the focus threw: " + e.Message);
 			}
+		}
+
+		private static void Chain(Component control, List<GameObject> into) {
+			for (var t = control.transform; t != null; t = t.parent)
+				if (!into.Contains(t.gameObject)) into.Add(t.gameObject);
 		}
 
 		/// <summary>Keep the focus shown on a control while a details page opened from it is open.</summary>
@@ -61,15 +78,8 @@ namespace FarthestSight.UI.Controls {
 		public static void Again() {
 			var shown = _shown;
 			_shown = null;
+			_hovered.Clear();
 			On(shown);
-		}
-
-		// The pointer comes over the control or leaves it, as the mouse would: the game's highlight,
-		// hover sound and tooltip.
-		private static void Point(Component control, bool over) {
-			if (control == null) return;
-			if (over) Press.PointerEnter(control);
-			else Press.PointerExit(control);
 		}
 
 		// Move every list the control is in just far enough that the whole control is inside its window.

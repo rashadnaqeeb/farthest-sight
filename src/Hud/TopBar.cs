@@ -117,7 +117,7 @@ namespace FarthestSight.Hud {
 				if (bar == null || !bar.gameObject.activeInHierarchy) return;
 				b.Line("time", Time);
 				Entry(b, bar, "villagersValueText", Villagers, details: true);
-				b.Line("happiness", Happiness).WithDetails(TopBarWindowScreen.Opener(TopBarWindowScreen.Kind.Happiness, Happiness));
+				Entry(b, bar, "Happiness Display", Happiness, byName: true, window: TopBarWindowScreen.Kind.Happiness);
 				Entry(b, bar, "TownHealthBarPreventionOnly", Sick, byName: true, window: TopBarWindowScreen.Kind.Health);
 				Entry(b, bar, "knowledgePointText", Knowledge, window: TopBarWindowScreen.Kind.Knowledge);
 				Entry(b, bar, "foodValueText", Food, window: TopBarWindowScreen.Kind.Food);
