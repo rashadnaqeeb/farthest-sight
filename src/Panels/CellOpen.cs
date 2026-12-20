@@ -10,8 +10,8 @@ namespace FarthestSight.Panels {
 	/// Enter on the map: open the panel of what is on the cursor's cell, as a click on it would.
 	/// One thing opens straight away; more than one gives a list to pick from, in the order the
 	/// cell readout says them (buildings, build sites, a field or graveyard, a den, a tree, things,
-	/// animals, villagers, wagons). Selecting goes through the game's own signals, so the game's
-	/// sounds, camera and panel come along.
+	/// ore deposits and fish, animals, villagers, wagons). Selecting goes through the game's own
+	/// signals, so the game's sounds, camera and panel come along.
 	///
 	/// The list holds each thing's instance id, not the thing: picking reads the cell again.
 	/// </summary>
@@ -88,6 +88,12 @@ namespace FarthestSight.Panels {
 			// A graveyard's plots open nothing of their own: the graveyard stands for them.
 			foreach (var thing in cell.Things)
 				if (!(thing is GravePlot)) AddObject(list, thing, GameNames.OfThing(thing));
+			// An ore deposit opens the game's resource window, as a click on its painted ground does.
+			foreach (var site in cell.OreSites) {
+				var deposit = cell.DepositOf(site);
+				if (deposit != null) AddObject(list, deposit, GameNames.Of(deposit) ?? GameNames.OfOre(site.type));
+			}
+			foreach (var school in cell.FishSchools) AddObject(list, school, GameText.Get("ResourceInfo_Title_FishSchool"));
 			foreach (var animal in cell.Animals) AddObject(list, animal, GameNames.Of(animal.widgetBlackboard));
 			foreach (var villager in cell.Villagers) {
 				var v = villager;

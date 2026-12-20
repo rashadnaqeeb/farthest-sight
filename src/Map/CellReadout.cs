@@ -26,6 +26,8 @@ namespace FarthestSight.Map {
 			public const int Den = 120;
 			public const int Tree = 200;
 			public const int Things = 300;
+			public const int Ore = 310;
+			public const int Fish = 320;
 			public const int Selected = 340;
 			public const int Marks = 350;
 			public const int Ground = 400;
@@ -62,6 +64,8 @@ namespace FarthestSight.Map {
 			Add("den", Order.Den, c => GameNames.WithAmount(DenName(c.Den), c.Den));
 			Add("tree", Order.Tree, TreeText, kind: c => c.Tree == null ? null : c.Tree is FruitTreeResource ? "orchard" : "tree");
 			Add("things", Order.Things, ThingsText, kind: ThingsKind);
+			Add("ore", Order.Ore, OreText, kind: OreKind);
+			Add("fish", Order.Fish, FishText, kind: c => c.FishSchools.Count > 0 ? "fish" : null);
 			// What the clear or manage tool has selected, before its panel acts on it.
 			Add("selected", Order.Selected, c => c.Selected ? Loc.T("map.cell.selected") : null, kind: c => c.Selected ? "selected" : null);
 			// What the box tools have marked: Ctrl+arrow stops at the edge of a marked area.
@@ -182,6 +186,40 @@ namespace FarthestSight.Map {
 			return string.Join(", ", names);
 		}
 
+		// Each deposit once, though its circles overlap.
+		private static string OreText(Cell cell) {
+			var sites = cell.OreSites;
+			if (sites.Count == 0) return null;
+			var names = new List<string>(sites.Count);
+			foreach (var site in sites) {
+				string name = GameNames.OfDeposit(cell.DepositOf(site), site.type);
+				if (!string.IsNullOrEmpty(name) && !names.Contains(name)) names.Add(name);
+			}
+			return string.Join(", ", names);
+		}
+
+		// One deposit across its circles; another overlapping it is a change.
+		private static string OreKind(Cell cell) {
+			var sites = cell.OreSites;
+			if (sites.Count == 0) return null;
+			var ids = new List<int>(sites.Count);
+			foreach (var site in sites) if (!ids.Contains(site.id)) ids.Add(site.id);
+			ids.Sort();
+			return "ore:" + string.Join(",", ids);
+		}
+
+		private static string FishText(Cell cell) {
+			var schools = cell.FishSchools;
+			if (schools.Count == 0) return null;
+			string name = GameText.Get("ResourceInfo_Title_FishSchool");
+			var names = new List<string>(schools.Count);
+			foreach (var school in schools) {
+				string line = GameNames.WithAmount(name, school);
+				if (!string.IsNullOrEmpty(line) && !names.Contains(line)) names.Add(line);
+			}
+			return string.Join(", ", names);
+		}
+
 		// By the kind of thing, so a forest's undergrowth of different bushes is one stretch.
 		private static string ThingsKind(Cell cell) {
 			var things = cell.Things;
@@ -203,7 +241,7 @@ namespace FarthestSight.Map {
 				case Ground.River: return Loc.T("map.ground.river");
 			}
 			if (cell.Buildings.Count > 0 || cell.Road != null || cell.Field != null || cell.Graveyard != null || cell.Sites.Count > 0
-				|| cell.Den != null || cell.Tree != null || cell.Things.Count > 0)
+				|| cell.Den != null || cell.Tree != null || cell.Things.Count > 0 || cell.OreSites.Count > 0)
 				return null;
 			return GroundWord(cell.Ground);
 		}

@@ -42,6 +42,10 @@ namespace FarthestSight.Panels {
 						b.BeginStop("panel");
 					});
 				}
+			// A resource's name, a field only a pet's window lets the player change: greyed, it only
+			// repeats the panel's title.
+			if (view is UIHarvestableResourceWindow harvest && harvest.nameInputField != null && !harvest.nameInputField.interactable)
+				reader.Skip(harvest.nameInputField);
 			if (view is UIVillagerWindow_New villager) Villager(b, reader, villager);
 			if (view is UIBuildsiteWindow_New site) BuildSite(b, reader, site);
 			if (view is UICropInfoWindowGameLayer) {

@@ -302,6 +302,34 @@ namespace FarthestSight.Map {
 			}
 		}
 
+		// ---- ore and fish ----
+
+		private List<MineralSite> _oreSites;
+		private List<FishSchool> _fish;
+
+		/// <summary>The ore sites the cell's middle lies in: iron, gold and coal under the ground.</summary>
+		public List<MineralSite> OreSites {
+			get {
+				if (_oreSites != null) return _oreSites;
+				var here = Scope.OreSites(Center);
+				_oreSites = here != null ? new List<MineralSite>(here) : new List<MineralSite>();
+				return _oreSites;
+			}
+		}
+
+		/// <summary>The deposit an ore site belongs to, with its name and count, or null.</summary>
+		public MineralDeposit DepositOf(MineralSite site) => Scope.Deposit(site);
+
+		/// <summary>The fish schools on the cell, in water.</summary>
+		public List<FishSchool> FishSchools {
+			get {
+				if (_fish != null) return _fish;
+				var here = Scope.FishSchools(Position);
+				_fish = here != null ? new List<FishSchool>(here) : new List<FishSchool>();
+				return _fish;
+			}
+		}
+
 		// ---- villagers ----
 
 		private List<Villager> _villagers;

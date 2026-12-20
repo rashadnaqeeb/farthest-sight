@@ -95,6 +95,24 @@ namespace FarthestSight.Game {
 			return string.IsNullOrEmpty(task) ? villager.villagerName : Loc.T("map.villager", new { name = villager.villagerName, task });
 		}
 
+		/// <summary>An ore by its kind, as the game names the item.</summary>
+		public static string OfOre(MineralSite.MineralType type) {
+			switch (type) {
+				case MineralSite.MineralType.Iron: return GameText.Get("ItemDescriptionSingular_IronOre");
+				case MineralSite.MineralType.Gold: return GameText.Get("ItemDescriptionSingular_GoldOre");
+				case MineralSite.MineralType.Coal: return GameText.Get("ItemDescriptionSingular_Coal");
+				default: return null;
+			}
+		}
+
+		/// <summary>An ore deposit as the cell and the scanner say it: the deposit's own name with
+		/// what it has left ("Iron Ore 11,712", "Deep Iron Deposit Unlimited"), or the ore alone
+		/// when the game has no deposit object for the site.</summary>
+		public static string OfDeposit(MineralDeposit deposit, MineralSite.MineralType type) {
+			if (deposit == null) return OfOre(type);
+			return WithAmount(Of(deposit) ?? OfOre(type), deposit);
+		}
+
 		/// <summary>A tree species by its prefab, as the game's window names a tree once it is cut:
 		/// the term is the prefab's English name with the spaces taken out (<c>TreeResource</c>).</summary>
 		public static string OfTree(TreeResource tree) {

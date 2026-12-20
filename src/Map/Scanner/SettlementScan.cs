@@ -193,16 +193,13 @@ namespace FarthestSight.Map.Scanner {
 				foreach (var site in minerals.stoneSites)
 					if (site?.stoneSite != null) yield return Found.Counted(site.stoneSite.transform, Deposits, GameNames.Of(site.stoneSite.transform));
 			// Iron, gold and coal: the game keeps each as data, and puts a deposit object exactly where
-			// the data says, which holds its name and what it has left. The game keeps no list of
-			// those objects.
-			if (minerals.mineralSitePrefabData != null) {
-				var deposits = new Dictionary<Vector2Int, MineralDeposit>();
-				foreach (var deposit in UnityEngine.Object.FindObjectsOfType<MineralDeposit>())
-					deposits[Spot(deposit.transform.position)] = deposit;
+			// the data says, which holds its name and what it has left.
+			if (minerals.mineralSitePrefabData != null)
 				foreach (var site in minerals.mineralSitePrefabData) {
 					var at = site.position;
-					deposits.TryGetValue(Spot(at), out var placed);
-					string item = (placed != null ? GameNames.Of(placed) : null) ?? OreName(site.type);
+					var spot = Spot(at);
+					var placed = CellScope.DepositAt(at, d => Spot(d.transform.position) == spot);
+					string item = (placed != null ? GameNames.Of(placed) : null) ?? GameNames.OfOre(site.type);
 					yield return new Found {
 						Thing = minerals,
 						Where = () => at,
@@ -212,19 +209,9 @@ namespace FarthestSight.Map.Scanner {
 						Spoken = placed != null ? () => GameNames.WithAmount(item, placed) : (Func<string>)null,
 					};
 				}
-			}
 		}
 
 		private static Vector2Int Spot(Vector3 at) => new Vector2Int(Mathf.RoundToInt(at.x), Mathf.RoundToInt(at.z));
-
-		private static string OreName(MineralSite.MineralType type) {
-			switch (type) {
-				case MineralSite.MineralType.Iron: return GameText.Get("ItemDescriptionSingular_IronOre");
-				case MineralSite.MineralType.Gold: return GameText.Get("ItemDescriptionSingular_GoldOre");
-				case MineralSite.MineralType.Coal: return GameText.Get("ItemDescriptionSingular_Coal");
-				default: return null;
-			}
-		}
 
 		private static IEnumerable<Found> ForageThings() {
 			var resources = Manager?.resourceManager;

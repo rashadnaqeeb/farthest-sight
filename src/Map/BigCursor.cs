@@ -9,7 +9,7 @@ namespace FarthestSight.Map {
 	/// cursor's cell, moved a whole square at a time, and read as a summary of what it holds.
 	///
 	/// The summary, in order: how much is unexplored, then of the explored cells the buildings,
-	/// build sites, fields, graveyards and pastures (each counted once, most first), the trees,
+	/// build sites, fields, graveyards, pastures and ore deposits (each counted once, most first), the trees,
 	/// the things lying there by name, the ground and water by share, the villagers and the
 	/// animals. Counts are of cells, except buildings and the like, which count once however many
 	/// cells they cover.
@@ -28,6 +28,7 @@ namespace FarthestSight.Map {
 			var ground = new Tally();
 			var villagers = new HashSet<int>();
 			var seen = new HashSet<int>();
+			var deposits = new HashSet<int>();
 			// One scope for the square: each of the game's lists is walked once, not once a cell.
 			var scope = CellScope.Around(middle, radius);
 			for (int dx = -radius; dx <= radius; dx++) {
@@ -50,6 +51,12 @@ namespace FarthestSight.Map {
 					if (cell.Den != null && seen.Add(cell.Den.GetInstanceID())) places.Add(CellReadout.DenName(cell.Den));
 					if (cell.Tree != null) trees++;
 					foreach (var thing in cell.Things) things.Add(GameNames.OfThing(thing));
+					foreach (var site in cell.OreSites)
+						if (deposits.Add(site.id)) {
+							var deposit = cell.DepositOf(site);
+							places.Add((deposit != null ? GameNames.Of(deposit) : null) ?? GameNames.OfOre(site.type));
+						}
+					foreach (var school in cell.FishSchools) things.Add(GameText.Get("ResourceInfo_Title_FishSchool"));
 					ground.Add(GroundName(cell.Ground));
 					foreach (var animal in cell.Animals) animals.Add(GameNames.Of(animal.widgetBlackboard));
 					foreach (var villager in cell.Villagers) villagers.Add(villager.GetInstanceID());

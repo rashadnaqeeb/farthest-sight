@@ -197,5 +197,73 @@ namespace FarthestSight.Map {
 						if (ground.Overlaps(MapGrid.Rect(new Vector2Int(_min.x + x, _min.y + y)))) Put(_resources, x * _depth + y, resource);
 			}
 		}
+
+		// ---- ore and fish ----
+
+		private List<MineralSite> _ore;
+		private Dictionary<int, MineralDeposit> _deposits;
+		private List<FishSchool>[] _fish;
+
+		/// <summary>The ore sites under a point, or null for none. Iron, gold and coal lie under the
+		/// ground as circles: a deposit is one or more of them sharing an id. The game paints the
+		/// same circles when a mine is being placed (<c>PlaceableResourceGridMinerals</c>).</summary>
+		public List<MineralSite> OreSites(Vector3 point) {
+			if (_ore == null) {
+				_ore = new List<MineralSite>();
+				var all = Game?.mineralManager?.mineralSites;
+				if (all != null)
+					foreach (var site in all)
+						if (site != null && Near(site.position, site.radius)) _ore.Add(site);
+			}
+			List<MineralSite> here = null;
+			foreach (var site in _ore) {
+				float dx = point.x - site.position.x, dz = point.z - site.position.z;
+				if (dx * dx + dz * dz <= site.radius * site.radius) (here ??= new List<MineralSite>()).Add(site);
+			}
+			return here;
+		}
+
+		/// <summary>The deposit object an ore site belongs to, which holds its name and what it has
+		/// left, or null.</summary>
+		public MineralDeposit Deposit(MineralSite site) {
+			if (site == null) return null;
+			_deposits ??= new Dictionary<int, MineralDeposit>();
+			if (!_deposits.TryGetValue(site.id, out var found))
+				_deposits[site.id] = found = DepositAt(site.position, d => d.id == site.id);
+			return found;
+		}
+
+		/// <summary>A deposit object whose ground takes in a point. The game keeps no list of them,
+		/// and a search of the scene takes a quarter of a second; each carries a sphere the size of
+		/// its ground (<c>MineralManager.CreateMineralSitePrefab</c>), which the physics finds at once.</summary>
+		public static MineralDeposit DepositAt(Vector3 point, System.Func<MineralDeposit, bool> which) {
+			foreach (var hit in Physics.OverlapSphere(point, 0.5f, ~0, QueryTriggerInteraction.Collide)) {
+				var deposit = hit != null ? hit.GetComponentInParent<MineralDeposit>() : null;
+				if (deposit != null && which(deposit)) return deposit;
+			}
+			return null;
+		}
+
+		/// <summary>The fish schools whose middle lies on a cell of the block. Null for none.</summary>
+		public List<FishSchool> FishSchools(Vector2Int cell) {
+			if (_fish == null) {
+				_fish = new List<FishSchool>[_width * _depth];
+				var all = Game?.fishingManager?.allFishSchools;
+				if (all != null)
+					foreach (var school in all) {
+						if (school == null) continue;
+						var at = school.transform.position;
+						if (_world.Contains(new Vector2(at.x, at.z))) Put(_fish, SlotAt(at.x, at.z), school);
+					}
+			}
+			return _fish[Slot(cell)];
+		}
+
+		// Whether a circle reaches into the block.
+		private bool Near(Vector3 centre, float radius) {
+			float x = Mathf.Clamp(centre.x, _world.xMin, _world.xMax) - centre.x;
+			float z = Mathf.Clamp(centre.z, _world.yMin, _world.yMax) - centre.z;
+			return x * x + z * z <= radius * radius;
+		}
 	}
 }
