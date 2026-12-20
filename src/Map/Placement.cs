@@ -8,7 +8,8 @@ using UnityEngine.InputSystem;
 namespace FarthestSight.Map {
 	/// <summary>
 	/// Placing a building follows the game's own placement state (<c>Input_PlaceBuilding</c>, the
-	/// first town centre included): while the game is placing, a <see cref="PlacementMode"/> is
+	/// first town centre included, and <c>Input_RelocateObject</c>, moving a building, a graveyard or
+	/// a planted bush from its panel's Relocate): while the game is placing, a <see cref="PlacementMode"/> is
 	/// active on the map, and it ends when the game stops placing, whoever stopped it.
 	///
 	/// The mode keys, shared by every placement: Space places (and goes on placing, where the game
@@ -42,6 +43,10 @@ namespace FarthestSight.Map {
 			StackState state = Game.FfState.FindInputState<Input_Placement>();
 			if (state == null) state = Game.FfState.FindInputState<Input_MoveWorkArea>();
 			if (state == null) state = BoxTool();
+			if (state == null) {
+				var explore = Game.FfState.FindInputState<Input_ExploreMode>();
+				if (ExploreMode.Explores(explore)) state = explore;
+			}
 			if (modes.Current is FollowingMode current) {
 				if (current.Follows(state)) {
 					current.Tick();
@@ -67,9 +72,11 @@ namespace FarthestSight.Map {
 				case Input_MoveWorkArea area: return new WorkAreaMode(area);
 				case StackState tool when BoxMode.IsTool(tool): return new BoxMode(tool);
 				case Input_PlaceBuilding building: return new PlacementMode(building);
+				case Input_RelocateObject relocation: return new PlacementMode(relocation);
 				case Input_PlaceSegments segments: return new SegmentMode(segments);
 				case Input_PlaceResizeable area: return new AreaMode(area);
 				case Input_PlaceGrazingArea grazing: return new GrazingMode(grazing);
+				case Input_ExploreMode explore: return new ExploreMode(explore);
 				default: return null;
 			}
 		}
@@ -130,14 +137,14 @@ namespace FarthestSight.Map {
 		// How long a move's readout waits for the game to move its ghost, at most.
 		private const int SettleFrames = 10;
 
-		private readonly Input_PlaceBuilding _state;
+		private readonly Input_ConstructionPlacement _state; // placing a building, or moving one
 
 		private bool _placed;             // something was placed since placing started
 		private Func<string> _pending;    // a readout waiting for the game to check the spot
 		private bool _pendingInterrupts;
 		private int _pendingSince;
 
-		internal PlacementMode(Input_PlaceBuilding state) {
+		internal PlacementMode(Input_ConstructionPlacement state) {
 			_state = state ?? throw new ArgumentNullException(nameof(state));
 		}
 
@@ -206,7 +213,7 @@ namespace FarthestSight.Map {
 			string name = Name;
 			Game.inputManager.inputStateMachine.PushGlobalSignal(new EscapeSignal());
 			// The game handles the signal at once: if placing has stopped, say so.
-			if (FarthestSight.Game.FfState.FindInputState<Input_PlaceBuilding>() != _state)
+			if (FarthestSight.Game.FfState.FindInputState<Input_ConstructionPlacement>() != _state)
 				Tts.Speak(Loc.T(_placed ? "map.place.finished" : "map.place.cancelled", new { name }), interrupt: true);
 			return true;
 		}

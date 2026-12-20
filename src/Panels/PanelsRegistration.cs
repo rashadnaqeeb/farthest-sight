@@ -16,6 +16,7 @@ namespace FarthestSight.Panels {
 			Screens.ScreenManager.Register(new TradeScreen());
 			Screens.ScreenManager.Register(new TradeMenuScreen());
 			Screens.ScreenManager.Register(new VillagerListScreen());
+			Screens.ScreenManager.Register(new ExploreFlagScreen());
 			Screens.ScreenManager.Register(new Overview.GameWindowScreen<UITutorialList>("tutorials", m => m.tutorialList,
 				w => Game.GameText.Get("TutorialWindow_Title"),
 				(reader, b, w) => reader.Skip(w.transform.Find("Top Bar/Title"), w.guideButton)));

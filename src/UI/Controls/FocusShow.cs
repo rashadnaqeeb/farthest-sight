@@ -12,6 +12,8 @@ namespace FarthestSight.UI.Controls {
 	/// </summary>
 	public static class FocusShow {
 		private static Component _shown;
+		private static Component _held;       // a control the pointer stays on while _holding says so
+		private static Func<bool> _holding;
 
 		/// <summary>A move the player made, to this control (null for a line with no game object).
 		/// The game's hover sound comes with the pointer arriving on the control (<see cref="On"/>);
@@ -27,7 +29,7 @@ namespace FarthestSight.UI.Controls {
 			var left = _shown;
 			_shown = control;
 			try {
-				if (left != null) Point(left, over: false);
+				if (left != null && !Held(left)) Point(left, over: false);
 				if (control == null) return;
 				Point(control, over: true);
 				ScrollTo(control);
@@ -38,6 +40,22 @@ namespace FarthestSight.UI.Controls {
 
 		/// <summary>Keep the focus shown on a control while a details page opened from it is open.</summary>
 		public static void Pin(Component control, Screens.Screen page) { }
+
+		/// <summary>Keep the pointer on a control after focus leaves it, while
+		/// <paramref name="holding"/> says so: a window the game shows only while the mouse rests
+		/// there (a top bar value's), opened for the player to read.</summary>
+		public static void Hold(Component control, Func<bool> holding) {
+			_held = control;
+			_holding = holding;
+		}
+
+		private static bool Held(Component control) {
+			if (!ReferenceEquals(control, _held)) return false;
+			if (_holding != null && _holding()) return true;
+			_held = null;
+			_holding = null;
+			return false;
+		}
 
 		/// <summary>Show the focus again after something took the pointer away.</summary>
 		public static void Again() {

@@ -85,7 +85,7 @@ namespace FarthestSight.Panels {
 					});
 				}
 			}
-			foreach (var thing in cell.Things) AddObject(list, thing, GameNames.Of(thing.widgetBlackboard));
+			foreach (var thing in cell.Things) AddObject(list, thing, GameNames.OfThing(thing));
 			foreach (var animal in cell.Animals) AddObject(list, animal, GameNames.Of(animal.widgetBlackboard));
 			foreach (var villager in cell.Villagers) {
 				var v = villager;

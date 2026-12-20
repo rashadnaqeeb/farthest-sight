@@ -43,6 +43,7 @@ namespace FarthestSight.Map.Scanner {
 		public const string Ruins = "ruins";
 		public const string Salvage = "salvage";
 		public const string Excavation = "excavation";
+		public const string Exploration = "exploration";
 
 		private static GameManager Manager => FfState.Manager;
 
@@ -78,7 +79,8 @@ namespace FarthestSight.Map.Scanner {
 				.Sub(Dens, ScanLabel.Key("scanner.places.dens"))
 				.Sub(Ruins, ScanLabel.Key("scanner.places.ruins"))
 				.Sub(Salvage, ScanLabel.Key("scanner.places.salvage"))
-				.Sub(Excavation, ScanLabel.Key("scanner.places.excavation"));
+				.Sub(Excavation, ScanLabel.Key("scanner.places.excavation"))
+				.Sub(Exploration, ScanLabel.Key("scanner.places.exploration"));
 
 			taxonomy.Add(new ScanCategoryDef(Villagers, ScanLabel.Key("scanner.villagers")));
 
@@ -265,6 +267,10 @@ namespace FarthestSight.Map.Scanner {
 					if (site != null) yield return Found.Of(site, Salvage, GameNames.Of(site));
 				foreach (var site in resources.relicExtractionResourceInstancesRO)
 					if (site != null) yield return Found.Of(site, Excavation, GameNames.Of(site));
+				// The player's exploration points; the game's other flags are combat's.
+				if (resources.flags != null)
+					foreach (var flag in resources.flags)
+						if (flag is ExploreFlagResource explore && explore != null) yield return Found.Of(explore, Exploration, GameNames.OfThing(explore));
 			}
 			var animals = Manager?.animalManager;
 			if (animals != null)

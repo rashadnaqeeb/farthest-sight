@@ -23,6 +23,7 @@ namespace FarthestSight.Map {
 			Hud.TopBar.RegisterHud();
 			Hud.ObjectivesHud.RegisterHud();
 			Hud.BottomBars.RegisterHud();
+			Screens.ScreenManager.Register(new Hud.TopBarWindowScreen());
 			var screen = new MapScreen();
 			SettlementMap.Screen = screen;
 			Screens.ScreenManager.Register(screen);

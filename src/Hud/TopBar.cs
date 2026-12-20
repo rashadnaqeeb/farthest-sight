@@ -107,7 +107,7 @@ namespace FarthestSight.Hud {
 
 		private static UITopBar _bar;
 
-		private static UITopBar Bar {
+		internal static UITopBar Bar {
 			get {
 				if (_bar == null) _bar = Object.FindObjectOfType<UITopBar>(true);
 				return _bar;
@@ -122,10 +122,10 @@ namespace FarthestSight.Hud {
 				if (bar == null || !bar.gameObject.activeInHierarchy) return;
 				b.Line("time", Time);
 				Entry(b, bar, "villagersValueText", Villagers, details: true);
-				b.Line("happiness", Happiness);
-				Entry(b, bar, "TownHealthBarPreventionOnly", Sick, byName: true);
-				Entry(b, bar, "knowledgePointText", Knowledge);
-				Entry(b, bar, "foodValueText", Food);
+				b.Line("happiness", Happiness).WithDetails(TopBarWindowScreen.Opener(TopBarWindowScreen.Kind.Happiness, Happiness));
+				Entry(b, bar, "TownHealthBarPreventionOnly", Sick, byName: true, window: TopBarWindowScreen.Kind.Health);
+				Entry(b, bar, "knowledgePointText", Knowledge, window: TopBarWindowScreen.Kind.Knowledge);
+				Entry(b, bar, "foodValueText", Food, window: TopBarWindowScreen.Kind.Food);
 				foreach (var (field, term) in Resources) {
 					var text = Field<TextMeshProUGUI>(bar, field);
 					if (text == null) continue;
@@ -149,7 +149,7 @@ namespace FarthestSight.Hud {
 		};
 
 		// A line over the game's entry for a value, so its tooltip is the line's details.
-		private static void Entry(GraphBuilder b, UITopBar bar, string field, System.Func<string> text, bool byName = false, int up = 0, bool details = false) {
+		private static NodeVtable Entry(GraphBuilder b, UITopBar bar, string field, System.Func<string> text, bool byName = false, int up = 0, bool details = false, TopBarWindowScreen.Kind? window = null) {
 			Component owner = null;
 			if (byName) {
 				foreach (var t in bar.GetComponentsInChildren<Transform>(false))
@@ -158,14 +158,14 @@ namespace FarthestSight.Hud {
 				owner = Field<Component>(bar, field);
 				for (int i = 0; i < up && owner != null && owner.transform.parent != null; i++) owner = owner.transform.parent;
 			}
-			if (owner == null) {
-				b.Line(field, text);
-				return;
-			}
-			var node = b.Line(owner, text);
+			var node = owner == null ? b.Line(field, text) : b.Line(owner, text);
+			// Space on these opens the window the game shows while the mouse rests on them.
+			if (window != null) return node.WithDetails(TopBarWindowScreen.Opener(window.Value, text, owner));
+			if (owner == null) return node;
 			// Space: the game's tooltip, where it says more than the line (the villagers' ages,
 			// workers, tools and schooling).
 			if (details) node.WithDetails(FarthestSight.UI.Tooltips.Details.OfControl(owner));
+			return node;
 		}
 	}
 }

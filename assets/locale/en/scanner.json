@@ -46,6 +46,8 @@
 	"scanner.places.salvage": "Salvage Sites",
 	"_scanner.places.excavation": "Scanner subcategory: excavation sites.",
 	"scanner.places.excavation": "Excavation Sites",
+	"_scanner.places.exploration": "Scanner subcategory: the exploration points (explore flags) the player has set.",
+	"scanner.places.exploration": "Exploration Points",
 	"_scanner.villagers": "Scanner category: every villager, by name.",
 	"scanner.villagers": "@ResourcesWindow_Description_villagers Villagers",
 	"_scanner.attention": "Scanner category: buildings showing one of the game's warning icons.",

@@ -169,7 +169,7 @@ namespace FarthestSight.Map {
 			if (things.Count == 0) return null;
 			var names = new List<string>(things.Count);
 			foreach (var thing in things) {
-				string name = GameNames.Of(thing.widgetBlackboard);
+				string name = GameNames.OfThing(thing);
 				if (!string.IsNullOrEmpty(name) && !names.Contains(name)) names.Add(name);
 			}
 			return string.Join(", ", names);

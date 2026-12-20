@@ -20,6 +20,15 @@ namespace FarthestSight.Game {
 			return TextUtil.StripRichText(name);
 		}
 
+		/// <summary>A thing on the map: its widget's name, else the title its window shows, from its
+		/// own English name with the spaces taken out (an explore flag).</summary>
+		public static string OfThing(Resource thing) {
+			if (thing == null) return null;
+			string name = Of(thing.widgetBlackboard);
+			if (name != null || string.IsNullOrEmpty(thing.displayName)) return name;
+			return GameText.Get("ResourceInfo_Title_" + thing.displayName.Replace(" ", ""));
+		}
+
 		/// <summary>A tree species by its prefab, as the game's window names a tree once it is cut:
 		/// the term is the prefab's English name with the spaces taken out (<c>TreeResource</c>).</summary>
 		public static string OfTree(TreeResource tree) {
