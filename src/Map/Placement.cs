@@ -377,6 +377,7 @@ namespace FarthestSight.Map {
 				// its work area would hold.
 				parts.Add(PanelValues(ghost));
 				var building = Prefab;
+				parts.Add(Coverage.Placing(ghost, building));
 				if (WorkAreaSurvey.HasWorkArea(building))
 					parts.Add(WorkAreaSurvey.Describe(building, ghost.transform.position, building.circleRadius));
 			}

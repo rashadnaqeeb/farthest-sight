@@ -19,6 +19,7 @@ namespace FarthestSight.Map {
 			GamePointer.Install();
 			SettlementMap.RegisterScreens();
 			Placement.RegisterScreens();
+			Coverage.RegisterPieces();
 			Hud.TopBar.RegisterHud();
 			Hud.ObjectivesHud.RegisterHud();
 			Hud.BottomBars.RegisterHud();

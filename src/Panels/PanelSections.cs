@@ -41,6 +41,12 @@ namespace FarthestSight.Panels {
 			}
 			Upgrades(b, reader, view.transform);
 			reader.Read(view.transform);
+			// A service building: the homes it reaches.
+			if (view is UIBuildingInfoWindow_New && view.targetObject != null) {
+				var target = view.targetObject.GetComponent<Building>();
+				// Back in the panel's own stop, after the folding sections' stops.
+				if (target != null) b.BeginStop("panel").Line("panel.coverage", () => Map.Coverage.Panel(target));
+			}
 		}
 
 		// An upgrade's requirements, cost and bonuses: each column's heading said with its rows

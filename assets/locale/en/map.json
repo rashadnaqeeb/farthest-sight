@@ -287,5 +287,14 @@
 	"_map.bind.place.rotate": "Key, while placing a building: turn it a quarter.",
 	"map.bind.place.rotate": "@CriticalControlDisplay_RotatePlaceable Rotate",
 	"_map.bind.place.rotateBack": "Key, while placing a building: turn it a quarter the other way.",
-	"map.bind.place.rotateBack": "@Hotkey_RotateBuildingOpposite Rotate Building Opposite"
+	"map.bind.place.rotateBack": "@Hotkey_RotateBuildingOpposite Rotate Building Opposite",
+
+	"_map.coverage.no": "A home's cell: a service of the town's that does not reach this home. service is the game's name for it (Water, Market, Entertainment, Spirituality).",
+	"map.coverage.no": "no {service}",
+	"_map.coverage.water": "The water service, when the game's own name for water cannot be found.",
+	"map.coverage.water": "Water",
+	"_map.coverage.reach": "A service building's panel (a well, a market, a chapel, a theatre): how many homes it reaches.",
+	"map.coverage.reach": "{count} residences in reach",
+	"_map.coverage.placing": "Placing a service building: count is how many homes it would reach at the cursor, fresh how many of those no building of its kind reaches now.",
+	"map.coverage.placing": "{count} residences in reach, {fresh} new"
 }
