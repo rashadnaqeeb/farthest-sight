@@ -47,7 +47,7 @@
 	"map.cell.pasture": "Weidefläche {building}",
 	"map.cell.den": "{animal}-Höhle",
 	"map.cell.deer_den": "Rehwild-Höhle",
-	"map.amount": "{name} {amount}",
+	"map.amount": "{name}, {amount}",
 	"map.villager": "{name} {task}",
 	"map.ground.soil": "Erde",
 	"map.ground.sand": "Sand",

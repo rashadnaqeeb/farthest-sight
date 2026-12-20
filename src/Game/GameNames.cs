@@ -66,8 +66,9 @@ namespace FarthestSight.Game {
 
 		/// <summary>What a thing on the map has left, as its widget counts it with the game's
 		/// detailed widgets on: "40", "+50%" for a fishing bonus, the game's "Unlimited" for a
-		/// deep deposit. Read live. Null when the thing keeps no count: salvage and excavation
-		/// sites only say that something is there.</summary>
+		/// deep deposit, the game's "Empty" for nothing (a plant picked or out of season, a den
+		/// whose animals are gone; what runs out for good the game removes). Read live. Null when
+		/// the thing keeps no count: salvage and excavation sites only say that something is there.</summary>
 		public static string Amount(Component thing) {
 			if (thing == null) return null;
 			var board = thing.GetComponent<ResourceWidgetBlackboard>();
@@ -77,10 +78,18 @@ namespace FarthestSight.Game {
 			if (board.countIsPercentage) return "+" + count.ToString("N0") + "%";
 			if (board.hasInfiniteResources) return GameText.Get("SettingsMenu_Unlimited") ?? MiscUtilities.infString;
 			if (count == 0 && board.hasResourcesAvailable) return null;
+			if (count == 0) return GameText.Get("CropFieldWindow_Status_Empty") ?? "0";
 			return count.ToString("N0");
 		}
 
-		/// <summary>A name with what the thing has left after it ("Rock 40"), or the name alone.</summary>
+		/// <summary>Whether a thing that counts what it has has nothing now.</summary>
+		public static bool IsEmpty(Component thing) {
+			var board = thing != null ? thing.GetComponent<ResourceWidgetBlackboard>() : null;
+			return board != null && !board.countIsPercentage && !board.hasInfiniteResources
+				&& board.resourceCount == 0 && !board.hasResourcesAvailable;
+		}
+
+		/// <summary>A name with what the thing has left after it ("Rock, 40"), or the name alone.</summary>
 		public static string WithAmount(string name, Component thing) {
 			if (string.IsNullOrEmpty(name)) return name;
 			string amount = Amount(thing);

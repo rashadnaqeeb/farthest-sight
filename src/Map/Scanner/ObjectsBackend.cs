@@ -15,7 +15,7 @@ namespace FarthestSight.Map.Scanner {
 		/// (several things that share one object). Null: the object's instance id.</summary>
 		public string Id;
 		/// <summary>The line as spoken now, read live when the scanner lands on it: the item's name
-		/// with what changes ("Rock 40"). Null: the item's name.</summary>
+		/// with what changes ("Rock, 40"). Null: the item's name.</summary>
 		public Func<string> Spoken;
 
 		public static Found Of(Component thing, string subcategory, string item) => new Found {
@@ -25,9 +25,11 @@ namespace FarthestSight.Map.Scanner {
 			Item = item,
 		};
 
-		/// <summary>A thing whose line says what it has left after its name (<see cref="Game.GameNames.Amount"/>).</summary>
+		/// <summary>A thing whose line says what it has left after its name (<see cref="Game.GameNames.Amount"/>).
+		/// The empty ones of a kind are an item of their own ("Blueberry Bush, Empty"); the rest are
+		/// one item whatever they hold.</summary>
 		public static Found Counted(Component thing, string subcategory, string item) {
-			var found = Of(thing, subcategory, item);
+			var found = Of(thing, subcategory, Game.GameNames.IsEmpty(thing) ? Game.GameNames.WithAmount(item, thing) : item);
 			found.Spoken = () => Game.GameNames.WithAmount(item, thing);
 			return found;
 		}
