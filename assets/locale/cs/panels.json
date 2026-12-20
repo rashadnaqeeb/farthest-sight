@@ -1,5 +1,6 @@
 {
 	"panels.bind.open": "Otevřít",
+	"panels.relic.slot": "Pozice pro relikvii {number}",
 	"panels.open.nothing": "Není co otevřít",
 	"panels.open.title": "Otevřít",
 	"panels.open.gone": "Už tu není",

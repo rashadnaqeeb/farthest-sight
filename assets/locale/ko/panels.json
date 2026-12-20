@@ -1,5 +1,6 @@
 {
 	"panels.bind.open": "열기",
+	"panels.relic.slot": "유물 슬롯 {number}",
 	"panels.open.nothing": "열 수 있는 것 없음",
 	"panels.open.title": "열기",
 	"panels.open.gone": "이제 없음",

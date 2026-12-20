@@ -1,5 +1,6 @@
 {
 	"panels.bind.open": "Apri",
+	"panels.relic.slot": "Slot reliquia {number}",
 	"panels.open.nothing": "Niente da aprire",
 	"panels.open.title": "Apri",
 	"panels.open.gone": "Non c'è più",

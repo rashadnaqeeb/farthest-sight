@@ -1,5 +1,6 @@
 {
 	"panels.bind.open": "Öppna",
+	"panels.relic.slot": "Reliksplats {number}",
 	"panels.open.nothing": "Inget att öppna",
 	"panels.open.title": "Öppna",
 	"panels.open.gone": "Finns inte längre",

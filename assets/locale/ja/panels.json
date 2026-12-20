@@ -1,5 +1,6 @@
 {
 	"panels.bind.open": "開く",
+	"panels.relic.slot": "聖遺物スロット{number}",
 	"panels.open.nothing": "開けるものなし",
 	"panels.open.title": "開く",
 	"panels.open.gone": "もうありません",

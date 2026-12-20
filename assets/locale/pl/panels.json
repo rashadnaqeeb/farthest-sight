@@ -1,5 +1,6 @@
 {
 	"panels.bind.open": "Otwórz",
+	"panels.relic.slot": "Gniazdo na relikwię {number}",
 	"panels.open.nothing": "Nie ma czego otworzyć",
 	"panels.open.title": "Otwórz",
 	"panels.open.gone": "Już tego nie ma",

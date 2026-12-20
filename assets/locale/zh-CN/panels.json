@@ -1,5 +1,6 @@
 {
 	"panels.bind.open": "打开",
+	"panels.relic.slot": "遗物槽{number}",
 	"panels.open.nothing": "无可打开项",
 	"panels.open.title": "打开",
 	"panels.open.gone": "已不存在",

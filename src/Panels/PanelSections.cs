@@ -292,18 +292,53 @@ namespace FarthestSight.Panels {
 			if (widget.nameInput != null)
 				inside.Use(widget.nameInput, ControlNodes.TextField(widget.nameInput, () => GameText.Get("UITemple_Controls_Button_Rename")));
 			if (widget.renameButton != null) inside.Skip(widget.renameButton);
+			// The relics the town holds, under the game's "Available Relics:", which it draws after
+			// them in its layout.
+			var relics = widget.relicDisplayEntryColumn1 != null ? widget.relicDisplayEntryColumn1.parent : null;
+			TMPro.TMP_Text heading = null;
+			foreach (var text in widget.GetComponentsInChildren<TMPro.TMP_Text>(true))
+				if (text.name == "Available Relics Text") heading = text;
+			if (relics != null && heading != null) {
+				inside.Skip(heading);
+				inside.At(relics, () => {
+					b.Text(heading);
+					var list = Reader(b);
+					for (int i = 0; i < relics.childCount; i++) list.Read(relics.GetChild(i));
+				});
+			}
 			for (int i = 0; i < widget.transform.childCount; i++) inside.Read(widget.transform.GetChild(i));
 		}
 
-		// A temple's relic slot: the game's list of relics to put in it, named by the relic there
-		// (or the slot's tooltip). A slot without the priests to open it says why.
+		// A temple's relic slot: the game's list of relics to put in it, named by the relic there.
+		// An empty slot is numbered; one the player cannot use yet is named by its tooltip, which
+		// says why (more priests, an upgrade, a recent change).
 		private static void RelicSlot(GraphBuilder b, UIRelicSlot slot) {
 			var dropdown = slot.dropdown;
-			System.Func<string> name = () => ShownText(slot.nameText) ?? (slot.tooltip != null ? TooltipSources.FirstRow(slot.tooltip).name : null);
-			if (dropdown != null && dropdown.gameObject.activeInHierarchy && slot.button != null && slot.button.interactable)
-				b.Add(dropdown, () => ControlNodes.Dropdown(dropdown, name));
-			else if (slot.button != null)
-				b.Button(slot.button, name);
+			bool usable = dropdown != null && dropdown.gameObject.activeInHierarchy && slot.button != null && slot.button.interactable;
+			int number = slot.transform.GetSiblingIndex() + 1;
+			// A relic in the slot is drawn as its icon; the game's list then shows a blank entry.
+			// A slot that cannot be used adds the game's reason: locked after a change, too few priests.
+			System.Func<string> why = () => usable || slot.tooltip == null ? null : TooltipSources.FirstRow(slot.tooltip).name;
+			System.Func<string> name = () => slot.relic != null ? Spoken.Join(GameText.Get(slot.relic.titleTag), why())
+				: usable ? Loc.T("panels.relic.slot", new { number }) : why();
+			// One identity whatever the slot shows, so focus stays on it when a new relic locks it.
+			var id = ControlId.Referenced(slot, "relicslot:" + slot.GetInstanceID());
+			if (usable) {
+				var node = ControlNodes.Dropdown(dropdown, name);
+				// The game's last entry is a blank one it shows while a relic sits in the slot.
+				node.OnActivate = () => {
+					if (!Press.CanPress(dropdown)) { ControlNodes.Refuse(); return; }
+					var options = new System.Collections.Generic.List<string>();
+					for (int i = 0; i < dropdown.options.Count - 1; i++) options.Add(dropdown.options[i].text);
+					int current = dropdown.value < options.Count ? dropdown.value : -1;
+					Screens.ChoiceSubmenuScreen.Open(name(), options, current, index => {
+						if (!Set.Dropdown(dropdown, index)) ControlNodes.Refuse();
+					});
+				};
+				b.AddItem(id, node);
+			} else if (slot.button != null) {
+				b.AddItem(id, ControlNodes.Button(slot.button, name));
+			}
 		}
 
 		// A work camp's balance between logs and stone: the slider's value is the two shares the game

@@ -1,5 +1,6 @@
 {
 	"panels.bind.open": "開啟",
+	"panels.relic.slot": "聖物欄位{number}",
 	"panels.open.nothing": "無可開啟項目",
 	"panels.open.title": "開啟",
 	"panels.open.gone": "已不存在",

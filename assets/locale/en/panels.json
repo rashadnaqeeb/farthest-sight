@@ -1,6 +1,8 @@
 {
 	"_panels.bind.open": "Key on the map: open the panel of what is on the cursor's cell, or a list to pick from when there is more than one thing.",
 	"panels.bind.open": "Open",
+	"_panels.relic.slot": "An empty relic slot in a temple's panel, which the player can fill from a list of relics. number counts the temple's slots from 1.",
+	"panels.relic.slot": "Relic slot {number}",
 	"_panels.open.nothing": "Enter on a map cell with nothing on it that has a panel.",
 	"panels.open.nothing": "Nothing to open",
 	"_panels.open.title": "The name of the list of things on a map cell, to pick one and open its panel.",

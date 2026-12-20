@@ -1,5 +1,6 @@
 {
 	"panels.bind.open": "Відкрити",
+	"panels.relic.slot": "Комірка реліквії {number}",
 	"panels.open.nothing": "Нічого відкрити",
 	"panels.open.title": "Відкрити",
 	"panels.open.gone": "Уже немає",

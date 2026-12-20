@@ -1,5 +1,6 @@
 {
 	"panels.bind.open": "Открыть",
+	"panels.relic.slot": "Ячейка реликвии {number}",
 	"panels.open.nothing": "Нечего открыть",
 	"panels.open.title": "Открыть",
 	"panels.open.gone": "Уже нет",
