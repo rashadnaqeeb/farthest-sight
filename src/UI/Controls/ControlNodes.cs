@@ -391,7 +391,9 @@ namespace FarthestSight.UI.Controls {
 		/// from the view. Enter clicks it.</summary>
 		public static NodeVtable Tab(Component button, Func<bool> selected, Func<string> label = null) {
 			var node = GraphNodes.Tab(NameOf(button, label), selected, () => Click(button));
-			var parts = new List<NodeAnnouncement>(node.Announcements) { GraphNodes.DisabledPart(Usable(button)) };
+			// The game greys the open tab's button: open is all that says.
+			var usable = Usable(button);
+			var parts = new List<NodeAnnouncement>(node.Announcements) { GraphNodes.DisabledPart(() => selected() || usable()) };
 			node.Announcements = parts;
 			node.StateText = Unrefused(node.StateText);
 			return Finish(node, button);

@@ -71,6 +71,9 @@ namespace FarthestSight.Panels {
 		// on when work is stopped, and is named by its long tooltip in some buildings.
 		private static void Top(GraphBuilder b, ViewReader reader, UIBuildingInfoWindow_New w) {
 			reader.Skip(w.buildingCategoryImage);
+			// The building's name, a field the game shows greyed where the building cannot be
+			// renamed: then it only repeats the panel's title.
+			if (w.nameInputField != null && !w.nameInputField.interactable) reader.Skip(w.nameInputField);
 			// A storehouse's help switch, which shows the game's hint on storage limits.
 			if (w.helpToggle != null) reader.Use(w.helpToggle, ControlNodes.Toggle(w.helpToggle, () => GameText.Get("Label_Hints")));
 			if (w.descriptionText != null) reader.Skip(w.descriptionText.transform.parent.Find("Building Info Title Text"));

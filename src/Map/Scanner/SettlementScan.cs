@@ -145,6 +145,14 @@ namespace FarthestSight.Map.Scanner {
 			if (resources == null) yield break;
 			foreach (var building in resources.allBuildingsRO)
 				if (building != null) yield return Found.Of(building, BuildSubOf(building), Name(building));
+			// Bridges are buildings the game keeps apart, with their bridge manager. A bridge is
+			// found by the end it was started from.
+			var bridges = Manager?.bridgeManager?.bridgeContainers;
+			if (bridges == null) yield break;
+			foreach (var container in bridges) {
+				var bridge = container != null ? container.bridgeBuilding : null;
+				if (bridge != null) yield return Found.Of(bridge, BuildSubOf(bridge), Name(bridge));
+			}
 		}
 
 		/// <summary>A building's name as the game shows it.</summary>
