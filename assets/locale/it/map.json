@@ -47,7 +47,6 @@
 	"map.cell.pasture": "Area di pascolo: {building}",
 	"map.cell.den": "Tana di {animal}",
 	"map.cell.deer_den": "Tana di cervo",
-	"map.cell.more": "altri {count}",
 	"map.ground.soil": "terra",
 	"map.ground.sand": "sabbia",
 	"map.ground.rock": "roccia",

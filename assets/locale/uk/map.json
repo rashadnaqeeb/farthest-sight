@@ -54,7 +54,6 @@
 	"map.cell.pasture": "пасовище: {building}",
 	"map.cell.den": "Лігво: {animal}",
 	"map.cell.deer_den": "Оленяче лігво",
-	"map.cell.more": "ще {count}",
 	"map.ground.soil": "ґрунт",
 	"map.ground.sand": "пісок",
 	"map.ground.rock": "камінь",

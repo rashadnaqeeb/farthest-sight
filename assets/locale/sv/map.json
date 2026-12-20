@@ -47,7 +47,6 @@
 	"map.cell.pasture": "Betesmark {building}",
 	"map.cell.den": "{animal}-lya",
 	"map.cell.deer_den": "Hjortlya",
-	"map.cell.more": "{count} till",
 	"map.ground.soil": "jord",
 	"map.ground.sand": "sand",
 	"map.ground.rock": "berg",

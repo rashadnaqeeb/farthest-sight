@@ -32,6 +32,7 @@ The owner is blind and uses a screen reader. Everything written here, in the doc
 - Localize every string the mod speaks. Text that comes from the game is already localized: pass it through.
 - English is the source table. Every other language's table is machine-translated from it and kept in step: a change to an English string changes it in every language in the same commit.
 - Prefer the game's own text. When the game has a string for something, speak it, or use its localization key; never invent wording where the game's exists. Use the game's words for things, never the names in its code.
+- Never hide information from the player. No list is cut short and no count stands in for what is there. Leave out only what repeats what was just said or says nothing.
 - Speech values the player's time: terse and professional. "max", not "cannot increase this value". No filler, no repeating what was just said.
 - Only speech that answers a key the player just pressed may interrupt. Everything the game starts queues.
 - Everything the module hooks is undone when it is disposed, or a hot reload doubles it.

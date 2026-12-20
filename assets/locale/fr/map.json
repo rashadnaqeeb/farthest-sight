@@ -47,7 +47,6 @@
 	"map.cell.pasture": "Pâturage ({building})",
 	"map.cell.den": "Antre ({animal})",
 	"map.cell.deer_den": "Antre de cerf",
-	"map.cell.more": "{count} de plus",
 	"map.ground.soil": "terre",
 	"map.ground.sand": "sable",
 	"map.ground.rock": "roche",

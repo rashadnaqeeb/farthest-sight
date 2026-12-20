@@ -83,8 +83,6 @@
 	"map.cell.den": "{animal} Den",
 	"_map.cell.deer_den": "Where deer gather and come back to. The game names it only 'Deer Sighted!'.",
 	"map.cell.deer_den": "Deer Den",
-	"_map.cell.more": "After the first five names of animals and villagers on a cell: how many more stand there. count is a number.",
-	"map.cell.more": "{count} more",
 
 	"_map.ground.soil": "Bare ground in the game's land biome. The game has no word for it.",
 	"map.ground.soil": "soil",

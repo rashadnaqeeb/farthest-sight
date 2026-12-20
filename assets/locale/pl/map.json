@@ -54,7 +54,6 @@
 	"map.cell.pasture": "pastwisko: {building}",
 	"map.cell.den": "Kryjówka: {animal}",
 	"map.cell.deer_den": "Kryjówka jeleni",
-	"map.cell.more": "jeszcze {count}",
 	"map.ground.soil": "gleba",
 	"map.ground.sand": "piasek",
 	"map.ground.rock": "skała",
