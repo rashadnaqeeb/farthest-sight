@@ -259,19 +259,25 @@ namespace FarthestSight.UI.Controls {
 			return true;
 		}
 
-		// Exactly two shown parts: a text ending in a colon, then its value, a few texts with no
-		// control inside ("Capacity:" over "0 / 0"). One line; the value's tooltip, if it has one,
-		// on Space.
+		// Two shown parts: a text ending in a colon, then its value, a few texts with no control
+		// inside ("Capacity:" over "0 / 0"); and maybe after them an info icon, a tooltip with no
+		// words of its own. One line; the value's tooltip, else the icon's, on Space.
 		private bool LabelAndTip(Transform t) {
-			Transform first = null, second = null;
+			Transform first = null, second = null, third = null;
 			for (int i = 0; i < t.childCount; i++) {
 				var child = t.GetChild(i);
 				if (!child.gameObject.activeSelf || _skip.Contains(child)) continue;
 				if (first == null) first = child;
 				else if (second == null) second = child;
+				else if (third == null) third = child;
 				else return false;
 			}
 			if (second == null) return false;
+			GenericTooltipDataProvider info = null;
+			if (third != null) {
+				info = third.GetComponentInChildren<GenericTooltipDataProvider>(false);
+				if (info == null || HoldsControl(third) || HasWords(Spoken.Texts(third))) return false;
+			}
 			var label = first.GetComponent<TMP_Text>();
 			if (label == null || _names.Contains(label) || !GraphBuilderControls.Shown(label)) return false;
 			string words = UiText.Of(label);
@@ -303,6 +309,7 @@ namespace FarthestSight.UI.Controls {
 				return string.Join(" ", parts);
 			});
 			if (provider != null) node.WithDetails(Tooltips.Details.OfControl(provider));
+			else if (info != null) node.WithDetails(Tooltips.Details.OfControl(info));
 			return true;
 		}
 

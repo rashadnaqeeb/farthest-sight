@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using FarthestSight.Game;
 using FarthestSight.Screens;
@@ -15,11 +16,24 @@ namespace FarthestSight.Panels {
 	/// In the panel each year is one line, "Year I, Beans March to May", and Enter on it does what a
 	/// click on the bar does: selects it, which opens the game's crop choices (<see cref="CropChoiceScreen"/>).
 	/// Each crop planted follows its year as a line of its own; Enter selects it as the game's click
-	/// does, so the game's Clear Selected Crop button takes it out.
+	/// does, so the game's Clear Selected Crop button takes it out. Left and Right plant it a month
+	/// earlier or later, through the game's own drag of it.
 	/// </summary>
 	internal static class CropRotation {
-		// The bar runs a year from this day, as the game draws it (UICropInfoScheduleBar).
+		// The bar runs from this day of the year, as the game draws it (UICropInfoScheduleBar).
 		private const int FirstDay = 78;
+
+		// The bar's length in days: the year less the winter cut-off, as the game's drag measures it
+		// (CropInfoWindowDataHandler.AttemptDrag).
+		private static int BarDays {
+			get {
+				var farming = FfState.Manager != null ? FfState.Manager.agricultureManager : null;
+				return 360 - (farming != null ? farming.numWinterCropCutoffDays : 60);
+			}
+		}
+
+		// A month's move, in days.
+		private const int MonthDays = 30;
 
 		internal static void Declare(GraphBuilder b, ViewReader reader, Transform window) {
 			var crops = window.GetComponentInChildren<UICropInfoWindow>(false);
@@ -33,6 +47,8 @@ namespace FarthestSight.Panels {
 						var clear = button;
 						reader.Use(clear, Clear(clear, crops));
 					}
+				Workers(b, reader, crops);
+				Soil(reader, crops);
 			}
 			foreach (var bar in window.GetComponentsInChildren<UICropInfoScheduleBar>(false)) {
 				var area = bar.GetComponent<UIHorizontalDraggableArea>();
@@ -45,6 +61,84 @@ namespace FarthestSight.Panels {
 				if (year != null) reader.Skip(year);
 				reader.At(bar.transform, () => Year(b, bar, area, year));
 			}
+		}
+
+		// The field's workers: "Max Workers: 4", then the assigned workers as a stepper, Left and
+		// Right pressing the game's minus and plus ("Assigned Workers, 2 / 2"). The game draws each
+		// label and number apart, and names neither button.
+		private static void Workers(GraphBuilder b, ViewReader reader, UICropInfoWindow crops) {
+			var max = crops.workerCountMaxText;
+			var maxRow = max != null ? Segment(max.transform) : null;
+			if (maxRow != null) {
+				var label = maxRow.Find("MaxWorkers");
+				// Joined as it reads on screen ("Max Workers: 4").
+				reader.At(maxRow, () => b.Line(maxRow, () =>
+					((label != null ? string.Concat(Texts(label)).Trim() : "") + " " + UiText.Of(max)).Trim()));
+			}
+			var count = crops.workerCountText;
+			var allocated = crops.workerCountAllocatedText;
+			var row = count != null ? Segment(count.transform) : null;
+			if (row == null || allocated == null) return;
+			var minus = row.Find("ButtonArea/Background/DecreaseSlots");
+			var plus = row.Find("ButtonArea/Background/IncreaseSlots");
+			var area = row.Find("Workers Assigned Area");
+			if (minus == null || plus == null || area == null) return;
+			var name = crops.assignedWorkersLabel;
+			if (name != null) reader.Skip(name);
+			reader.Skip(minus.parent.parent.gameObject);
+			reader.At(area, () => b.Stepper(
+				() => name != null ? UiText.Of(name)?.TrimEnd().TrimEnd(':') : null,
+				() => UiText.Of(count) + " / " + UiText.Of(allocated), minus, plus));
+		}
+
+		// The row a worker number sits in: the game's "WorkersSegment".
+		private static Transform Segment(Transform text) {
+			for (var t = text; t != null; t = t.parent)
+				if (t.name.StartsWith("WorkersSegment")) return t;
+			return null;
+		}
+
+		private static IEnumerable<string> Texts(Transform under) {
+			foreach (var text in under.GetComponentsInChildren<TMPro.TMP_Text>(false))
+				if (GraphBuilderControls.Shown(text)) yield return UiText.Of(text);
+		}
+
+		// Add Clay and Add Sand, each with how much the field has asked for. The two pull one
+		// balance: adding clay first takes back sand, and the other way round. A press says what
+		// changed, by the items' names ("Clay 10", "Clay 0").
+		private static void Soil(ViewReader reader, UICropInfoWindow crops) {
+			// The game's fields are crossed: its clay button adds sand and its sand button clay.
+			var clay = Amount(crops.sandIncrButton);
+			var sand = Amount(crops.clayIncrButton);
+			if (clay == null || sand == null) return;
+			reader.Skip(clay, sand);
+			Func<string> before = () => UiText.Of(clay) + "|" + UiText.Of(sand);
+			Func<string, string> result = was => {
+				var parts = was.Split('|');
+				string clayNow = UiText.Of(clay), sandNow = UiText.Of(sand);
+				return Spoken.Join(
+					parts[0] != clayNow ? Item("ItemClay") + " " + clayNow : null,
+					parts.Length > 1 && parts[1] != sandNow ? Item("ItemSand") + " " + sandNow : null);
+			};
+			foreach (var pair in new[] { (crops.sandIncrButton, clay), (crops.clayIncrButton, sand) }) {
+				var button = pair.Item1;
+				var amount = pair.Item2;
+				var label = button.GetComponentInChildren<TMPro.TMP_Text>(false);
+				reader.Use(button, ControlNodes.Button(button, () => Spoken.Join(UiText.Of(label), UiText.Of(amount)))
+					.WithResult(before, result));
+			}
+		}
+
+		private static TMPro.TMP_Text Amount(Button button) {
+			if (button == null) return null;
+			foreach (var text in button.transform.parent.parent.GetComponentsInChildren<TMPro.TMP_Text>(false))
+				if (text.name == "AmountText" && text.transform.IsChildOf(button.transform.parent)) return text;
+			return null;
+		}
+
+		private static string Item(string id) {
+			var info = FfState.Manager?.resourceManager?.GetItemInfo(id);
+			return info != null && info.item != null ? ItemNames.Of(info.item) : id;
 		}
 
 		private static NodeVtable Clear(Button button, UICropInfoWindow crops) {
@@ -92,8 +186,28 @@ namespace FarthestSight.Panels {
 					() => planted.Select());
 				line.PressOnFocus = null;
 				line.ControlType = ControlTypes.Button;
+				line.OnAdjust = (sign, large) => {
+					string was = Planting(bar, area, planted);
+					Move(area, planted, sign);
+					if (Planting(bar, area, planted) == was) ControlNodes.Refuse();
+				};
+				line.StateText = () => Planting(bar, area, planted);
 				b.AddItem(ControlId.Referenced(planted, "crop.planted:" + planted.GetInstanceID()), line);
 			}
+		}
+
+		// A month earlier or later: the game's own drag of the crop, by a month's width of its bar.
+		// The game stops it at its neighbours and the year's ends.
+		private static void Move(UIHorizontalDraggableArea area, UIHorizontalDragItem item, int sign) {
+			var bar = area.draggableAreaData;
+			if (bar == null || bar.width <= 0f || item == null || item.data == null) return;
+			// Half a day over the month, so the game's rounding down of the width to days keeps it whole.
+			float width = sign * (MonthDays + 0.5f) / BarDays * bar.width;
+			var drag = new PointerEventData(EventSystem.current) {
+				button = PointerEventData.InputButton.Left,
+				delta = new Vector2(width, 0f),
+			};
+			item.OnDrag(drag);
 		}
 
 		// The crops in a year, in the order they grow.
@@ -111,12 +225,12 @@ namespace FarthestSight.Panels {
 			float width = area.draggableAreaData != null ? area.draggableAreaData.width : 0f;
 			if (width <= 0f) return crop;
 			string from = Month(item.data.x / width);
-			string to = Month((item.data.x + item.data.width) / width - 1f / 360f);
+			string to = Month((item.data.x + item.data.width) / width - 1f / BarDays);
 			return Loc.T("panels.crop.planting", new { crop, from, to });
 		}
 
 		private static string Month(float share) {
-			int day = (FirstDay + Mathf.FloorToInt(Mathf.Clamp01(share) * 360f)) % 360;
+			int day = (FirstDay + Mathf.FloorToInt(Mathf.Clamp01(share) * BarDays)) % 360;
 			return GameText.Get("Month_" + (day / 30 + 1).ToString("00"));
 		}
 
