@@ -7,7 +7,9 @@ using UnityEngine;
 namespace FarthestSight.Screens.Front {
 	/// <summary>
 	/// The main menu's settings: the page buttons (General, Interface, Video, Audio, Controls,
-	/// Language) and the open page. Two Tab stops: the pages, and the open page's rows. A page is
+	/// Language) and the open page. Two Tab stops: the pages, and the open page's rows. A page of
+	/// several headings has a group for each, closed until Right opens it; a page of one is named
+	/// by it. A page is
 	/// read from the live panel: each row is its control, named by the row's label, with a
 	/// slider's value as the game shows it ("10 Minutes"). Key binding rows say the action and its
 	/// key; Enter starts the game's own capture of a new key.
@@ -96,8 +98,23 @@ namespace FarthestSight.Screens.Front {
 	internal static class SettingsPage {
 		public static ViewReader Reader(GraphBuilder b) => new ViewReader(b)
 			.RowValues()
+			.Headings(IsHeading)
 			// A key binding: the action, then its key. Enter starts the game's capture of a new key.
 			.On<UIRebindHotkey>(row => b.Button(row.cetoggle, () => Action(row)).WithValue(() => Key(row)));
+
+		// The game's headings on its settings pages: the page's title ("Interface Settings"), a
+		// list's ("Notifications", "Hints"), and a group of key bindings' ("Camera Settings", "UI",
+		// "Combat"), the text of an object the game calls "... Parent".
+		private static bool IsHeading(UnityEngine.UI.Graphic text) {
+			switch (text.name) {
+				case "Settings Label":
+				case "Header Text":
+				case "HeaderText":
+					return true;
+			}
+			var parent = text.transform.parent;
+			return parent != null && parent.name.EndsWith(" Parent", System.StringComparison.Ordinal);
+		}
 
 		private static string Action(UIRebindHotkey row) => UiText.Of(row.labelText)?.TrimEnd(':', ' ');
 

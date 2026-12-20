@@ -30,7 +30,7 @@ namespace FarthestSight.UI.Controls {
 	///   class), call the screen instead and do not read inside it;
 	/// - <see cref="At"/>: the same for one particular object;
 	/// - <see cref="Use"/>: use the screen's own node for one control;
-	/// - <see cref="Headings"/>: the view is made of sections with a heading each.
+	/// - <see cref="Headings"/>: the view is made of sections, each from a heading to the next.
 	/// </summary>
 	public sealed class ViewReader {
 		private readonly GraphBuilder _b;
@@ -43,8 +43,10 @@ namespace FarthestSight.UI.Controls {
 		private readonly Dictionary<Slider, Graphic> _sliderValues = new Dictionary<Slider, Graphic>();
 		private bool _rowValues;  // a slider's row shows its value as a text beside the label
 
-		private string _headings; // how the names of heading texts start, or null
-		private bool _groups;     // sections are groups that open and close, not headings
+		private Func<Graphic, bool> _isHeading;                       // which texts are headings, or null
+		private readonly HashSet<Graphic> _headings = new HashSet<Graphic>(); // every heading met, kept or not
+		private readonly List<Graphic> _sections = new List<Graphic>();       // the headings with something under them
+		private bool _inSection; // a section's group is open
 
 		public ViewReader(GraphBuilder b) {
 			_b = b;
@@ -92,13 +94,14 @@ namespace FarthestSight.UI.Controls {
 		/// <summary>Whether the screen gave its own node for this control.</summary>
 		public bool Uses(Component control) => control != null && _own.ContainsKey(control);
 
-		/// <summary>An object with a shown child text the game named "Header", or
-		/// <paramref name="name"/>, is a section: the text is spoken on entering the section and is no line of its own, and Ctrl+Up and
-		/// Ctrl+Down jump between sections. With <paramref name="groups"/> each section is instead a
-		/// group, closed until Right opens it; typing still finds what is inside a closed one.</summary>
-		public ViewReader Headings(string name = "Header", bool groups = false) {
-			_headings = name;
-			_groups = groups;
+		/// <summary>The view is made of sections, each running from a heading to the next heading,
+		/// whatever objects hold them: <paramref name="isHeading"/> says which texts are headings. A
+		/// heading with nothing under it says nothing and is left out. With two or more sections,
+		/// each is a group, closed until Right opens it; typing still finds what is inside a closed
+		/// one. With one, there is nothing to choose between: its heading names everything instead,
+		/// and is no line of its own.</summary>
+		public ViewReader Headings(Func<Graphic, bool> isHeading) {
+			_isHeading = isHeading;
 			return this;
 		}
 
@@ -113,7 +116,59 @@ namespace FarthestSight.UI.Controls {
 		public void Read(Transform root) {
 			if (root == null || !root.gameObject.activeInHierarchy) return;
 			CollectNames(root);
+			if (_isHeading != null) FindSections(root);
+			bool named = _sections.Count == 1;
+			if (named) _b.PushList(UiText.Of(_sections[0]));
 			Walk(root);
+			if (named) _b.PopContext();
+			if (_inSection) _b.EndGroup();
+			_inSection = false;
+		}
+
+		// The headings in reading order, and which of them have something under them before the
+		// next: a control, or a text that is not a control's name.
+		private void FindSections(Transform root) {
+			_headings.Clear();
+			_sections.Clear();
+			Graphic open = null;
+			bool content = false;
+			_order.Clear();
+			_order.Add(root);
+			while (_order.Count > 0) {
+				var t = _order[_order.Count - 1];
+				_order.RemoveAt(_order.Count - 1);
+				if (!t.gameObject.activeSelf || _skip.Contains(t)) continue;
+				var text = (Graphic)t.GetComponent<TMP_Text>() ?? t.GetComponent<Text>();
+				bool words = text != null && !_names.Contains(text) && GraphBuilderControls.Shown(text) && !string.IsNullOrWhiteSpace(UiText.Of(text));
+				if (words && _isHeading(text)) {
+					if (open != null && content) _sections.Add(open);
+					_headings.Add(text);
+					open = text;
+					content = false;
+				} else if (words || IsControl(t)) {
+					content = true;
+				}
+				for (int i = t.childCount - 1; i >= 0; i--) _order.Add(t.GetChild(i));
+			}
+			if (open != null && content) _sections.Add(open);
+		}
+
+		private readonly List<Transform> _order = new List<Transform>();
+
+		private static bool IsControl(Transform t) {
+			if (t.GetComponent<CEToggle>() != null) return true;
+			var selectable = t.GetComponent<Selectable>();
+			return selectable != null && !(selectable is Scrollbar) && !(selectable is Slider slider && !Movable(slider));
+		}
+
+		// A heading met on the walk: with several sections, its group starts here and the last one
+		// ends. Never a line of its own.
+		private void Heading(Graphic heading) {
+			if (_sections.Count < 2 || !_sections.Contains(heading)) return;
+			if (_inSection) _b.EndGroup();
+			_b.BeginGroup(ControlId.Referenced(heading.transform, "view:section:" + heading.GetInstanceID()),
+				GraphNodes.Group(() => UiText.Of(heading), searchInside: true));
+			_inSection = true;
 		}
 
 		// The texts that name a control: spoken with it, so not also as lines. And the objects that
@@ -168,28 +223,16 @@ namespace FarthestSight.UI.Controls {
 			// game costs, and a long list has thousands of objects.
 			t.GetComponents(_components);
 			if (HiddenHere()) return;
+			if (_headings.Count > 0) {
+				var text = (Graphic)Find<TMP_Text>() ?? Find<Text>();
+				if (text != null && _headings.Contains(text)) {
+					Heading(text);
+					return;
+				}
+			}
 			if (Declare(t)) return;
-			var heading = _headings != null ? HeadingOf(t) : null;
-			if (heading != null && _groups) {
-				var id = ControlId.Referenced(t, "view:section:" + t.GetInstanceID());
-				_b.BeginGroup(id, GraphNodes.Group(() => UiText.Of(heading), searchInside: true));
-				// A closed section is not walked: the walk runs several times a second.
-				if (_b.IsExpanded(id))
-					WalkChildren(t, heading.transform);
-				_b.EndGroup();
-				return;
-			}
-			if (heading != null) _b.PushContext(UiText.Of(heading));
-			WalkChildren(t, heading != null ? heading.transform : null);
-			if (heading != null) _b.PopContext();
-		}
-
-		private void WalkChildren(Transform t, Transform except) {
 			int count = t.childCount;
-			for (int i = 0; i < count; i++) {
-				var child = t.GetChild(i);
-				if (except == null || child != except) Walk(child);
-			}
+			for (int i = 0; i < count; i++) Walk(t.GetChild(i));
 		}
 
 		// GraphBuilderControls.HiddenHere, from the components already fetched.
@@ -200,16 +243,6 @@ namespace FarthestSight.UI.Controls {
 				} else if (component is Canvas canvas && !canvas.enabled) return true;
 			}
 			return false;
-		}
-
-		private Graphic HeadingOf(Transform section) {
-			for (int i = 0; i < section.childCount; i++) {
-				var child = section.GetChild(i);
-				if (!child.gameObject.activeSelf || _skip.Contains(child) || !child.name.StartsWith(_headings, StringComparison.Ordinal)) continue;
-				var text = (Graphic)child.GetComponent<TMP_Text>() ?? child.GetComponent<Text>();
-				if (text != null && !_names.Contains(text) && !string.IsNullOrWhiteSpace(UiText.Of(text))) return text;
-			}
-			return null;
 		}
 
 		// One list for every object's components: the walk runs several times a second.
