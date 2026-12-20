@@ -133,17 +133,26 @@ namespace FarthestSight.UI.Controls {
 		/// <summary>A line of the game's own text (TextMeshPro or Unity's), read live. Skipped while
 		/// hidden or empty.</summary>
 		public static NodeVtable Text(this GraphBuilder b, Graphic text) {
-			if (!Shown(text) || string.IsNullOrWhiteSpace(UiText.Of(text))) return Detached();
+			// A text of markup alone ("<color=#FFF2CE>") or of punctuation alone (the colon the game
+			// draws apart from its label) says nothing.
+			if (!Shown(text) || !Says(TextUtil.StripRichText(UiText.Of(text)))) return Detached();
 			var node = ControlNodes.Text(text);
 			b.AddItem(TextId(text), node);
 			return node;
+		}
+
+		private static bool Says(string text) {
+			if (string.IsNullOrEmpty(text)) return false;
+			foreach (char c in text)
+				if (char.IsLetterOrDigit(c)) return true;
+			return false;
 		}
 
 		/// <summary>A line of text the screen composes itself (from the game's models or the mod's
 		/// strings), read live. <paramref name="key"/> is its identity on this screen. Skipped while
 		/// the text is empty.</summary>
 		public static NodeVtable Line(this GraphBuilder b, string key, Func<string> text) {
-			if (string.IsNullOrWhiteSpace(TextNow(text))) return Detached();
+			if (string.IsNullOrWhiteSpace(TextUtil.StripRichText(TextNow(text)))) return Detached();
 			var node = GraphNodes.Text(text);
 			b.AddItem(ControlId.Structural(key), node);
 			return node;

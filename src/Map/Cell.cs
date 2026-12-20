@@ -69,12 +69,22 @@ namespace FarthestSight.Map {
 			if (_buildings != null) return;
 			_buildings = new List<Building>();
 			var occupants = Node?.occupantsAtNode;
-			if (occupants == null) return;
-			foreach (var occupant in occupants) {
-				if (occupant.IsNull()) continue;
-				if (occupant is Building building) {
-					if (!_buildings.Contains(building)) _buildings.Add(building);
-				} else if (occupant is AnimalDen den && _den == null) _den = den;
+			if (occupants != null)
+				foreach (var occupant in occupants) {
+					if (occupant.IsNull()) continue;
+					if (occupant is Building building) {
+						if (!_buildings.Contains(building)) _buildings.Add(building);
+					} else if (occupant is AnimalDen den && _den == null) _den = den;
+				}
+			// A supply wagon stands on the ground without taking cells of the pathing grid: it is on
+			// the cells its body covers.
+			var wagons = Game?.resourceManager?.supplyWagonsRO;
+			if (wagons == null) return;
+			foreach (var wagon in wagons) {
+				if (wagon == null || _buildings.Contains(wagon)) continue;
+				var body = wagon.GetComponent<BoxCollider>();
+				var bounds = body != null ? body.bounds : new Bounds(wagon.transform.position, Vector3.zero);
+				if (new Rect(bounds.min.x, bounds.min.z, bounds.size.x, bounds.size.z).Overlaps(Rect)) _buildings.Add(wagon);
 			}
 		}
 

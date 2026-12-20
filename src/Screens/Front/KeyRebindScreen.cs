@@ -15,7 +15,7 @@ namespace FarthestSight.Screens.Front {
 		public override bool AllowsGameKey(KeyCode key) => true;
 		public override bool AllowsTypeahead => false;
 
-		protected override UISettingsPanel Locate() => Object.FindObjectOfType<UISettingsPanel>(true);
+		protected override UISettingsPanel Locate() => StartMenu.SettingsPanel;
 		protected override bool IsShown(UISettingsPanel panel) => panel.isListeningForKeyRebind;
 
 		protected override string Title(UISettingsPanel panel) {
@@ -35,7 +35,7 @@ namespace FarthestSight.Screens.Front {
 		public override string Key => "front.keyclash";
 		public override int Layer => Layers.Popup;
 
-		protected override UISettingsPanel Locate() => Object.FindObjectOfType<UISettingsPanel>(true);
+		protected override UISettingsPanel Locate() => StartMenu.SettingsPanel;
 		protected override bool IsShown(UISettingsPanel panel) =>
 			panel.duplicateKeybindWindowObject != null && panel.duplicateKeybindWindowObject.activeInHierarchy;
 

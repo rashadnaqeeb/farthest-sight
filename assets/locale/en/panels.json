@@ -18,5 +18,17 @@
 	"_panels.crop.none_selected": "A crop field's clear button pressed with no planted crop selected.",
 	"panels.crop.none_selected": "No crop selected",
 	"_panels.crop.cleared": "A planted crop taken out of the rotation with the game's clear button: crop is its name.",
-	"panels.crop.cleared": "{crop} removed"
+	"panels.crop.cleared": "{crop} removed",
+	"_panels.occupancy.slots": "A workplace's worker count, after the game's assigned and most (\"0/4\"): how many of its places the player has opened for workers, which the minus and plus change.",
+	"panels.occupancy.slots": "{count} open",
+	"_panels.storage.some": "The state of a storehouse's switch for a whole kind of goods when some of its items are allowed and some are not; the other states are the usual on and off.",
+	"panels.storage.some": "some",
+	"_panels.forage.level": "How plentiful a resource is in a forager's work area, which the game draws as up to three chevrons: level is the number of chevrons, 0 to 3.",
+	"panels.forage.level": "abundance {level} of 3",
+	"_panels.cycle.previous": "The arrow button beside a building panel's title that selects the previous building of the same kind.",
+	"panels.cycle.previous": "Previous building",
+	"_panels.cycle.next": "The arrow button beside a building panel's title that selects the next building of the same kind.",
+	"panels.cycle.next": "Next building",
+	"_panels.buildsite.next_builder": "A build site's button, a picture only, that shows the next villager working on it, a different one each press.",
+	"panels.buildsite.next_builder": "Next builder"
 }

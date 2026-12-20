@@ -43,6 +43,7 @@ namespace FarthestSight.Map {
 			StackState state = Game.FfState.FindInputState<Input_Placement>();
 			if (state == null) state = Game.FfState.FindInputState<Input_MoveWorkArea>();
 			if (state == null) state = BoxTool();
+			if (state == null) state = Game.FfState.FindInputState<Input_MoveMobileBuilding>();
 			if (state == null) {
 				var explore = Game.FfState.FindInputState<Input_ExploreMode>();
 				if (ExploreMode.Explores(explore)) state = explore;
@@ -77,6 +78,7 @@ namespace FarthestSight.Map {
 				case Input_PlaceResizeable area: return new AreaMode(area);
 				case Input_PlaceGrazingArea grazing: return new GrazingMode(grazing);
 				case Input_ExploreMode explore: return new ExploreMode(explore);
+				case Input_MoveMobileBuilding move: return new MobileMoveMode(move);
 				default: return null;
 			}
 		}

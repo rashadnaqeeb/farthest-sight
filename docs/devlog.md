@@ -381,6 +381,23 @@ How the panels are built:
 - A compost yard: its piles under their heading ("Compost Pile Status, Empty, 0%"), Auto-Compost's choice named by its switch and shown only while it is on. Its Apply Compost (`Input_AddCompostToField`) opens a list of every crop field, nearest the yard first ("Crop Field, 12, minus 4, Fertility 52%, Add Compost"); Enter presses the field's own button where the game shows it, else raises what that button raises (the game shows buttons only over fields in view); a greyed one says the game's "No Compost" or "Compost Queued". Escape stops.
 - The game's window for choosing a building (which barn takes livestock bought at the trading post): its title, the building shown as a stepper by name and place with the window's count ("Barn, 12, minus 4, 1/3"), Left and Right pressing its arrows, then Confirm and Cancel.
 
+The building panels' audit, every building the game has (2026-12-20, after the owner asked that only combat be left):
+
+- The top: the help toggle is "Hints", the production toggle "Production, on" while the building works, desirability one line with its tiers ("Desirability: -28%, II 30%, III 60%, IV 80%, V 100%"), the cycle arrows "Previous building" and "Next building". The category icon and the repeated title are left out.
+- Sections with nothing to say (one text at most and no tooltip) are left out. Occupancy is a stepper, "Workers, 0/4, 3 open", Left and Right pressing the game's buttons. Bar groups (a shelter's basic needs, a building's state breakdown) drop their title line, or go whole when they have no bars.
+- Recipes say what they take and what stops them ("Tools 1 from Iron 4, Coal 1, Work Rate: 0%, Production Halted: Iron, Coal"); a recipe's slider says "Production Ratio 1". Heavy tools: a toggle "Heavy Tools x1, 100%". A work camp's ratio says both sides ("Logs 1, Stone 2").
+- Storage: a category is a switch, on, "some" or off, pressing the game's box; an item is "Grain 0", a switch the same way, Backspace opening the game's storage limits for it and Space its tooltip. Worn or broken items are named by their tooltip. The storage limits window (`ItemDetailsScreen`): Minimum Quota and Maximum Quota as steppers, Space their tooltip.
+- Barrels: stocking as a toggle, the total bonus, "Barrel Durability Remaining, 3/5, wears".
+- A forager's plants: "Berries, abundance 2 of 3", a toggle. An arborist's: "Plant Apple Trees, Trees: 0, [Sept - Oct]". The academy's paper, the temple's name field, relic slots (a dropdown where the game lets one be chosen), livestock sliders named by their buttons, a villager's carried goods under their kinds.
+- A villager: Follow and Shelter, hunger, warmth, happiness and health with their values.
+- A build site: Salvage, "Next builder", "Builders, 2 / 4" as a stepper, the required resources.
+- The storage cart: its cell lists it (the game keeps wagons off the cell grid, so the mod finds them by their bounds), and its Move Building is followed as placing is (`MobileMoveMode`): Space or Enter sends it, "Storage Cart on its way". A graveyard's plots are no longer each listed on Enter.
+- The victory window (`VictoryScreen`): its figures a line each, Continue and Return To Menu.
+- Long tooltip descriptions used as names are swapped for the game's own short term when it has one (`GameText.ShortFor`: "Herd Size" for the sentence describing it). Lines the game breaks inside one value are joined with a comma ("Healed This Year: 0, Healed Last Year: 0"). Texts of markup or punctuation only are not read. A part ending in a colon joins its value with a space.
+- Left as the game has them: the healer's slot lines ("Slot Disabled", "Unfilled"), the kennel's buttons named by their tooltip sentences, the healer's medicine line. Barracks and cavalry companies are phase 6.
+
+Performance in a large town: three screens that look for the settings window searched the whole scene every half second, about 200 ms each, which made the game stutter. They now look where the game keeps that window, under a millisecond.
+
 The generic reader learned four things on the way, for every screen (and one fix: the pointer the mod moves over a focused control selected it, which opened things that open on selection, such as a crop field's year; a hover now selects nothing):
 
 - A part with a game tooltip and no control inside (an item icon and its count, a need's bar) is one line, named by the tooltip's first line where the part shows no words; Space reads the whole tooltip. A label whose value is only in the tooltip ("Stocked Shelters:") takes the value.
@@ -448,7 +465,7 @@ Raids and their direction, towers, walls and the bell, then unit control: select
 ## Open questions
 
 - Data that lives in game assets, not code: the default key bindings, the pathfinding node size, building footprints and costs, whether translated text holds icon tags. Needs an asset extractor or a look in the running game.
-- How the Mono build performs in a large town.
+- How the Mono build performs in a large town. The one steady stutter found (scene-wide searches, under phase 5) is fixed; a real late-game town is still to be tried.
 
 ## Log
 
@@ -500,3 +517,4 @@ Raids and their direction, towers, walls and the bell, then unit control: select
 - The crop field finished: crops moved a month at a time, the worker stepper, the soil buttons with their amounts, "Max Workers: 4" and "Environment Fertility Factor: 42%" as one line each. Checked on the rig: Beans moved from March to August and stopped there, workers stepped 2 to 0 to 3 and back, clay and sand added and taken back.
 - Relocating, exploration points, and the top bar's hover windows. Checked on the rig: the well relocated six cells east; two flags set, one moved from its window; the food, sick, knowledge and happiness windows read and closed.
 - Compost and the choose-a-building window. Checked on the rig: a compost yard's panel; Apply Compost listing both crop fields with "No Compost"; the choose window shown through the game's own call with two fields. Not tried: spreading compost (the rig's yard has none), and the window from a real livestock purchase.
+- The building panels audited across every building, and fixed: the top, occupancy, recipes, storage and its limits window, barrels, foragers, arborists, the academy, temple, work camp, livestock, villagers, build sites, the storage cart and its move, the victory window, graveyards. Also the stutter from scene-wide searches. Checked on the rig, each building placed with free building on. Not tried: spreading compost, a livestock purchase, a real victory (the window was forced), relic slots with relics, an upgrade's requirements tooltip (free building empties it). With this, phase 5 is done; what is not accessible is combat, phase 6.

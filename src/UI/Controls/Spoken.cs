@@ -9,13 +9,22 @@ namespace FarthestSight.UI.Controls {
 	/// screen composes a line from these instead of gluing text itself.
 	/// </summary>
 	public static class Spoken {
-		/// <summary>The parts that have something to say, joined as a spoken list. Null when none has.</summary>
+		/// <summary>The parts that have something to say, joined as a spoken list. A part ending in
+		/// a colon is a label: the next part is its value, after a space ("Year: 1"). Null when
+		/// none has anything to say.</summary>
 		public static string Join(IEnumerable<string> parts) {
-			var said = new List<string>();
+			var said = new System.Text.StringBuilder();
+			bool label = false;
 			if (parts != null)
-				foreach (string part in parts)
-					if (!string.IsNullOrWhiteSpace(part)) said.Add(part.Trim());
-			return said.Count == 0 ? null : string.Join(", ", said);
+				foreach (string part in parts) {
+					if (string.IsNullOrWhiteSpace(part)) continue;
+					string trimmed = part.Trim();
+					if (said.Length > 0) said.Append(label ? " " : ", ");
+					said.Append(trimmed);
+					string plain = TextUtil.StripRichText(trimmed);
+					label = plain.EndsWith(":") || plain.EndsWith("\uff1a");
+				}
+			return said.Length == 0 ? null : said.ToString();
 		}
 
 		/// <summary>The same for parts listed in place.</summary>

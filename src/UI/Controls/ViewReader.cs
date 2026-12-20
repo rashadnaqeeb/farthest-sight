@@ -246,12 +246,23 @@ namespace FarthestSight.UI.Controls {
 				// A label with its value only in the tooltip ("Stocked Shelters:").
 				if (HasWords(shown)) {
 					string label = shown.TrimEnd();
-					return label.EndsWith(":") && value != null ? label + " " + value : shown;
+					if (!label.EndsWith(":")) return shown;
+					if (value != null) return label + " " + value;
+					// Or the value ends the tooltip's heading ("Current Entertainment Value: 4%").
+					string heading = TextUtil.StripRichText(name);
+					int colon = heading != null ? heading.LastIndexOf(':') : -1;
+					string after = colon > 0 ? heading.Substring(colon + 1).Trim() : null;
+					return !string.IsNullOrEmpty(after) && after.Length <= 24 ? label + " " + after : shown;
 				}
 				// A number or nothing takes the tooltip's name; an icon alone, whatever its tooltip
 				// says first (a warning's reason).
 				// The tooltip's name may already hold the number shown ("Health: 250/250").
 				if (shown != null && name != null && name.Contains(shown.Trim())) shown = null;
+				// A name ending in a colon reads as a label with its value ("Idle: 100%").
+				if (name != null && value != null && name.TrimEnd().EndsWith(":")) {
+					name = name.TrimEnd() + " " + value.Trim();
+					value = null;
+				}
 				string line = Spoken.Join(name, value, shown);
 				// A label whose value is a bar beside it says nothing alone ("Food:"): the row reads it.
 				return line != null && line.TrimEnd().EndsWith(":") ? null : line;

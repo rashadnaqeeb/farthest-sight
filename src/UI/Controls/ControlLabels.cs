@@ -103,8 +103,14 @@ namespace FarthestSight.UI.Controls {
 		}
 
 		/// <summary>The name the control's tooltip gives it, read at rest without showing the
-		/// tooltip. Null when it has none.</summary>
+		/// tooltip: the game's short name for what the tooltip describes where it has one ("Herd
+		/// Size" for "Set the maximum herd size..."). Null when it has none.</summary>
 		public static string TooltipName(Component control) {
+			string name = FromTooltip(control);
+			return Game.GameText.ShortFor(name) ?? name;
+		}
+
+		private static string FromTooltip(Component control) {
 			if (control == null) return null;
 			string name = Details.NameOfControl(control);
 			if (!string.IsNullOrWhiteSpace(name)) return name;

@@ -256,6 +256,22 @@ namespace FarthestSight.UI.Controls {
 		public static NodeVtable Toggle(Component button, Func<bool> isOn, Func<string> label = null)
 			=> ToggleNode(button, button, label, () => OnOff(isOn()));
 
+		/// <summary>A switch the game draws as one object per state, each a button of its own (an
+		/// allowed box and a not-allowed box): Enter presses whichever <paramref name="shown"/>
+		/// gives. <paramref name="state"/> is the spoken state.</summary>
+		public static NodeVtable Switch(Component owner, Func<Component> shown, Func<string> state, Func<string> label = null) {
+			var node = ToggleNode(owner, owner, label, state);
+			node.OnActivate = () => {
+				var pressed = shown();
+				if (pressed != null) Click(pressed);
+				else Refuse();
+			};
+			return node;
+		}
+
+		/// <summary>The spoken word for a switch's state.</summary>
+		public static string State(bool on) => OnOff(on);
+
 		// ---- sliders and steppers ----
 
 		/// <summary>A Unity Slider the player can move. Left and Right step it; with Shift a large

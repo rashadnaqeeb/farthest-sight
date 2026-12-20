@@ -24,17 +24,24 @@ namespace FarthestSight.Panels {
 			var reader = Reader(b);
 			// A building's panel: each of the game's folding sections is a Tab stop of its own,
 			// its header first.
+			if (view is UIBuildingInfoWindow_New top) Top(b, reader, top);
 			if (view is UIBuildingInfoWindow_New building)
 				foreach (var (key, part) in Sections(building)) {
 					if (part == null) continue;
 					var root = part.transform;
 					reader.At(root, () => {
+						if (Empty(root)) return;
 						b.BeginStop(key);
 						var inside = Reader(b);
+						if (key == "occupancy") Occupancy(b, inside, building);
+						if (building.shelterNeedsDisplay != null) Titled(b, inside, building.shelterNeedsDisplay.transform);
+						if (building.stateBreakdownGraph != null) Titled(b, inside, building.stateBreakdownGraph.transform);
 						Upgrades(b, inside, root);
 						inside.Read(root);
 					});
 				}
+			if (view is UIVillagerWindow_New villager) Villager(b, reader, villager);
+			if (view is UIBuildsiteWindow_New site) BuildSite(b, reader, site);
 			if (view is UICropInfoWindowGameLayer) {
 				CropRows(b, reader, view.transform);
 				CropRotation.Declare(b, reader, view.transform);
@@ -47,6 +54,85 @@ namespace FarthestSight.Panels {
 				// Back in the panel's own stop, after the folding sections' stops.
 				if (target != null) b.BeginStop("panel").Line("panel.coverage", () => Map.Coverage.Panel(target));
 			}
+		}
+
+		// A folding section that shows nothing but its heading ("Details" with no one working yet).
+		private static bool Empty(Transform section) {
+			UiText.Under(section, _texts);
+			if (_texts.Count > 1) return false;
+			return section.GetComponentInChildren<GenericTooltipDataProvider>(false) == null;
+		}
+
+		// The top of a building's panel. The build menu's category icon is left out: it says which
+		// tab of the build menu the building is in. So is the heading over the description. The
+		// production switch is on while the building works: the game's own switch is the reverse,
+		// on when work is stopped, and is named by its long tooltip in some buildings.
+		private static void Top(GraphBuilder b, ViewReader reader, UIBuildingInfoWindow_New w) {
+			reader.Skip(w.buildingCategoryImage);
+			// A storehouse's help switch, which shows the game's hint on storage limits.
+			if (w.helpToggle != null) reader.Use(w.helpToggle, ControlNodes.Toggle(w.helpToggle, () => GameText.Get("Label_Hints")));
+			if (w.descriptionText != null) reader.Skip(w.descriptionText.transform.parent.Find("Building Info Title Text"));
+			Desirability(b, reader, w);
+			// The arrows beside the title, which select the previous or next building of this kind.
+			if (w.cycleBuildingsLeft != null) reader.Use(w.cycleBuildingsLeft, ControlNodes.Button(w.cycleBuildingsLeft, () => Loc.T("panels.cycle.previous")));
+			if (w.cycleBuildingsRight != null) reader.Use(w.cycleBuildingsRight, ControlNodes.Button(w.cycleBuildingsRight, () => Loc.T("panels.cycle.next")));
+			var production = w.productionToggle;
+			if (production != null)
+				reader.Use(production, ControlNodes.Toggle(production, () => !production.isOn, () => GameText.Get("BuildingWindow_Tab_Production")));
+		}
+
+		// A group of bars under a title ("Basic Needs:", "State Breakdown:"): each bar says what it
+		// is ("Working: 40%"), so the title alone is no line, and a group with no bar is left out.
+		private static void Titled(GraphBuilder b, ViewReader reader, Transform group) {
+			var title = group.Find("Title Text");
+			if (title == null) return;
+			bool any = false;
+			for (int i = 0; i < group.childCount && !any; i++) {
+				var child = group.GetChild(i);
+				any = child != title && child.gameObject.activeSelf && child.GetComponent<GenericTooltipDataProvider>() != null;
+			}
+			if (any) reader.Skip(title);
+			else reader.Skip(group);
+		}
+
+		// A home's desirability, and the desirability each tier of the home needs, as the game marks
+		// them on its bar ("Desirability: 12%, II 30%, III 45%"). The factors behind it are on Space.
+		private static void Desirability(GraphBuilder b, ViewReader reader, UIBuildingInfoWindow_New w) {
+			var parent = w.desirabilityParent;
+			var tip = w.desirabilityPctTooltip;
+			if (parent == null || tip == null || w.desirabilitySlider == null) return;
+			var tiers = new[] { w.desirabilityTier2, w.desirabilityTier3, w.desirabilityTier4, w.desirabilityTier5 };
+			reader.At(parent.transform, () => b.Line(parent.transform, () => {
+				var (name, value) = TooltipSources.FirstRow(tip);
+				var parts = new List<string> { name != null && value != null ? name.TrimEnd() + " " + value : name ?? value };
+				foreach (var tier in tiers) {
+					if (tier == null || !tier.gameObject.activeInHierarchy) continue;
+					var mark = UiText.First(tier.handleRect != null ? (Component)tier.handleRect : tier);
+					string label = mark != null ? UiText.Of(mark) : tier.name;
+					parts.Add(label + " " + Loc.T("common.value.percent", new { value = Mathf.RoundToInt(tier.value * 100f) }));
+				}
+				return Spoken.Join(parts.ToArray());
+			}).WithDetails(Details.OfControl(tip)));
+		}
+
+		// A workplace's workers: the section's heading, the count and the game's minus and plus as one
+		// stepper ("Occupancy, 2/4, 3 open"). The game names neither button.
+		private static void Occupancy(GraphBuilder b, ViewReader reader, UIBuildingInfoWindow_New building) {
+			var info = building.occupancyInfo;
+			if (info == null || info.professionInfoObject == null || !info.professionInfoObject.activeInHierarchy) return;
+			var count = info.professionCountText;
+			var minus = info.decrementCountButton;
+			var plus = info.incrementCountButton;
+			if (count == null || minus == null || plus == null) return;
+			var heading = info.professionInfoObject.transform.parent.Find("SlotControls/Label");
+			var name = heading != null ? heading.GetComponent<TMPro.TMP_Text>() : null;
+			if (name != null) reader.Skip(name);
+			// The game's count is who works there out of the most it can take; the buttons open and
+			// close places, which the count does not show.
+			reader.At(info.professionInfoObject.transform, () => b.Stepper(
+				() => name != null ? UiText.Of(name) : null,
+				() => Spoken.Join(UiText.Of(count), info.assignments != null ? Loc.T("panels.occupancy.slots", new { count = info.assignments.GetCurrentSlotCount() }) : null),
+				minus, plus));
 		}
 
 		// An upgrade's requirements, cost and bonuses: each column's heading said with its rows
@@ -126,7 +212,339 @@ namespace FarthestSight.Panels {
 				else b.Line(icon, () => ItemIcon(icon));
 			})
 			.On<UIVillagerWindowResident>(row => Resident(b, row))
-			.On<UIBuildingInfoWidgetCompostYard>(widget => Compost(b, widget));
+			.On<UIBuildingInfoWidgetCompostYard>(widget => Compost(b, widget))
+			.On<UIBuildingSubWidgetHeavyTools>(widget => HeavyTools(b, widget))
+			.On<UIBuildingInfoWindowStorageModuleSlim>(grid => StorageGrid(b, grid))
+			.On<UIBuildingSubWidgetStorageBarrels>(widget => Barrels(b, widget))
+			.On<UIForagingIcon>(icon => Forage(b, icon))
+			.On<UIArboristInfo>(widget => Arborist(b, widget))
+			.On<UIVillagerStorageWindow>(widget => VillagerStorage(b, widget))
+			.On<UIBuildingInfoWindowWorkCampPanel>(widget => WorkCamp(b, widget))
+			.On<UIRelicSlot>(slot => RelicSlot(b, slot))
+			.On<UISubWidgetTempleControls>(widget => Temple(b, widget))
+			.On<UISubWidgetAcademyControls>(widget => Academy(b, widget))
+			.On<UISubWidgetLivestockStatus>(widget => LivestockStatus(b, widget))
+			.On<UISubWidgetLivestockControls>(widget => LivestockControls(b, widget));
+
+		// A forager's choice of what to gather first: a switch per resource, named by the resource,
+		// with how plentiful it is in the work area, which the game draws as up to three chevrons
+		// ("Berries, abundance 2 of 3").
+		private static void Forage(GraphBuilder b, UIForagingIcon icon) {
+			var toggle = icon.prioritizedToggle;
+			if (toggle == null) return;
+			var node = b.Toggle(toggle, () => {
+				string name = ItemNames.Of(icon.itemDisplayed) ?? TooltipSources.FirstRow(icon.tooltipProvider).name;
+				// While none grows there the game's one mark is its "unavailable" picture.
+				int level = icon.isUnavailable || icon.chevronImages == null ? 0 : icon.chevronImages.Count;
+				return Spoken.Join(name, Loc.T("panels.forage.level", new { level }));
+			});
+			if (icon.tooltipProvider != null) node.WithDetails(Details.OfControl(icon.tooltipProvider));
+		}
+
+		// An arborist's plant buttons, named by their tooltips, with the trees planted and when they
+		// bear fruit ("Plant Apple Trees, Trees: 0, [Sept - Oct]").
+		private static void Arborist(GraphBuilder b, UIArboristInfo widget) {
+			var inside = new ViewReader(b);
+			Fruit(inside, widget.fruitAppleTreeAmt, widget.fruitAppleTreeInfo);
+			Fruit(inside, widget.fruitPeachTreeAmt, widget.fruitPeachTreeInfo);
+			Fruit(inside, widget.fruitPearTreeAmt, widget.fruitPearTreeInfo);
+			for (int i = 0; i < widget.transform.childCount; i++) inside.Read(widget.transform.GetChild(i));
+		}
+
+		private static void Fruit(ViewReader reader, TMPro.TMP_Text count, TMPro.TMP_Text season) {
+			var button = count != null ? count.GetComponentInParent<Button>() : null;
+			if (button == null) return;
+			var tip = button.GetComponentInChildren<GenericTooltipDataProvider>(false);
+			reader.Use(button, ControlNodes.Button(button, () => Spoken.Join(
+				(tip != null ? TooltipSources.FirstRow(tip).name : null) ?? ControlLabels.Of(button),
+				ShownText(count), ShownText(season))));
+		}
+
+		// An academy: the paper it holds is a count on an icon, said with the item's name ("Paper
+		// 0"); the game's warning when there is none is on Space.
+		private static void Academy(GraphBuilder b, UISubWidgetAcademyControls widget) {
+			var inside = new ViewReader(b);
+			var count = widget.paperCountValue;
+			var icon = count != null ? count.GetComponentInParent<Button>() : null;
+			if (icon != null)
+				inside.At(icon, () => {
+					var node = b.Line(icon, () => {
+						var manager = FfState.Manager;
+						string name = manager != null && manager.workBucketManager != null ? ItemNames.Of(manager.workBucketManager.itemPaper) : null;
+						return Spoken.Join(name != null ? name + " " + UiText.Of(count) : UiText.Of(count));
+					});
+					var warning = widget.paperMissingObj != null && widget.paperMissingObj.activeInHierarchy
+						? widget.paperMissingObj.GetComponentInChildren<GenericTooltipDataProvider>(false) : null;
+					if (warning != null) node.WithDetails(Details.OfControl(warning));
+				});
+			for (int i = 0; i < widget.transform.childCount; i++) inside.Read(widget.transform.GetChild(i));
+		}
+
+		// A temple: its religion's name is a field named by the game's rename button, which only
+		// puts the cursor in the field; Enter types there directly.
+		private static void Temple(GraphBuilder b, UISubWidgetTempleControls widget) {
+			var inside = Reader(b);
+			if (widget.nameInput != null)
+				inside.Use(widget.nameInput, ControlNodes.TextField(widget.nameInput, () => GameText.Get("UITemple_Controls_Button_Rename")));
+			if (widget.renameButton != null) inside.Skip(widget.renameButton);
+			for (int i = 0; i < widget.transform.childCount; i++) inside.Read(widget.transform.GetChild(i));
+		}
+
+		// A temple's relic slot: the game's list of relics to put in it, named by the relic there
+		// (or the slot's tooltip). A slot without the priests to open it says why.
+		private static void RelicSlot(GraphBuilder b, UIRelicSlot slot) {
+			var dropdown = slot.dropdown;
+			System.Func<string> name = () => ShownText(slot.nameText) ?? (slot.tooltip != null ? TooltipSources.FirstRow(slot.tooltip).name : null);
+			if (dropdown != null && dropdown.gameObject.activeInHierarchy && slot.button != null && slot.button.interactable)
+				b.Add(dropdown, () => ControlNodes.Dropdown(dropdown, name));
+			else if (slot.button != null)
+				b.Button(slot.button, name);
+		}
+
+		// A work camp's balance between logs and stone: the slider's value is the two shares the game
+		// shows at its ends ("Logs 2, Stone 1"), not its position.
+		private static void WorkCamp(GraphBuilder b, UIBuildingInfoWindowWorkCampPanel widget) {
+			var inside = Reader(b);
+			var slider = widget.t1ratioSlider;
+			if (slider != null) {
+				if (widget.t1logRatioText != null) inside.Skip(widget.t1logRatioText);
+				if (widget.t1stoneRatioText != null) inside.Skip(widget.t1stoneRatioText);
+				inside.Use(slider, ControlNodes.Slider(slider, null, () => {
+					var items = FfState.Manager != null ? FfState.Manager.workBucketManager : null;
+					return Spoken.Join(
+						Share(items != null ? ItemNames.Of(items.itemLogs) : null, widget.t1logRatioText),
+						Share(items != null ? ItemNames.Of(items.itemStone) : null, widget.t1stoneRatioText));
+				}));
+			}
+			for (int i = 0; i < widget.transform.childCount; i++) inside.Read(widget.transform.GetChild(i));
+		}
+
+		private static string Share(string name, TMPro.TMP_Text value) {
+			string shown = ShownText(value);
+			return shown == null ? null : name != null ? name + " " + shown : shown;
+		}
+
+		// ---- a build site ----
+
+		// A build site: its builders as one stepper ("Builders, 2 / 4", Left and Right pressing the
+		// game's minus and plus); the game's Salvage and its button that shows the next builder at
+		// work, which have only pictures.
+		private static void BuildSite(GraphBuilder b, ViewReader reader, UIBuildsiteWindow_New w) {
+			Button minus = null, plus = null, find = null;
+			foreach (var button in w.GetComponentsInChildren<Button>(false))
+				switch (button.name) {
+					case "Decrement Builders Button": minus = button; break;
+					case "Increment Builders Button": plus = button; break;
+					case "Find Villager Button": find = button; break;
+				}
+			if (w.salvageButton != null)
+				reader.Use(w.salvageButton, ControlNodes.Button(w.salvageButton, () => GameText.Get("BuildingInfo_ButtonSalvage")));
+			if (find != null)
+				reader.Use(find, ControlNodes.Button(find, () => Loc.T("panels.buildsite.next_builder")));
+			// With everything delivered the list is empty: its heading alone says nothing.
+			var grid = w.requiredResourcesGrid != null ? w.requiredResourcesGrid.transform : null;
+			bool needs = false;
+			for (int i = 0; grid != null && i < grid.childCount && !needs; i++) needs = grid.GetChild(i).gameObject.activeSelf;
+			if (!needs && w.requiredResourcesTitleText != null) reader.Skip(w.requiredResourcesTitleText);
+			var assigned = w.workersAssignedText;
+			var available = w.workersAvailableText;
+			if (minus == null || plus == null || assigned == null || available == null) return;
+			var amount = assigned.transform.parent != null ? assigned.transform.parent.parent : null;
+			var tip = amount != null ? amount.GetComponentInChildren<GenericTooltipDataProvider>(false) : null;
+			reader.Skip(minus, plus);
+			if (amount == null) return;
+			reader.At(amount, () => {
+				var node = b.Stepper(() => GameText.Get("TutorialScreen_BuilderShortage_Title"),
+					() => UiText.Of(assigned) + " / " + UiText.Of(available), minus, plus);
+				if (tip != null) node.WithDetails(Details.OfControl(tip));
+			});
+		}
+
+		// ---- a villager ----
+
+		// A villager's panel: the game's two buttons beside the name, and the four needs as "Hunger:
+		// 0%", the bar's share where the tooltip gives no number (happiness), with the tooltip's
+		// breakdown on Space.
+		private static void Villager(GraphBuilder b, ViewReader reader, UIVillagerWindow_New w) {
+			foreach (var button in w.GetComponentsInChildren<Button>(false)) {
+				if (button.name == "FollowButton")
+					reader.Use(button, ControlNodes.Button(button, () => GameText.Get("Hotkey_FollowVillager")));
+				else if (button.name == "ShelterButton")
+					reader.Use(button, ControlNodes.Button(button, () => GameText.Get("BuildersData_DisplayName_Shelter")));
+			}
+			Need(b, reader, w.dietTooltipProvider, w.dietFillImage, invert: true);
+			Need(b, reader, w.exposureTooltipProvider, w.exposureFillImage, invert: false);
+			Need(b, reader, w.happinessTooltipProvider, w.happinessFillImage, invert: false);
+			Need(b, reader, w.healthTooltipProvider, w.healthFillImage, invert: false);
+		}
+
+		// Hunger's bar fills as the villager eats: the game's number is how hungry, the rest of it.
+		private static void Need(GraphBuilder b, ViewReader reader, GenericTooltipDataProvider tip, Image fill, bool invert) {
+			if (tip == null) return;
+			reader.At(tip, () => b.Line(tip, () => {
+				var (name, value) = TooltipSources.FirstRow(tip);
+				if (value == null && fill != null) {
+					float share = invert ? 1f - fill.fillAmount : fill.fillAmount;
+					value = Loc.T("common.value.percent", new { value = Mathf.RoundToInt(share * 100f) });
+				}
+				return name != null && value != null ? name.TrimEnd() + " " + value.Trim() : name ?? value;
+			}).WithDetails(Details.OfControl(tip)));
+		}
+
+		// What a villager has: each kind's caption before its items, as the context of the first
+		// ("Clothing, Shoes"); a kind with nothing is left out.
+		private static void VillagerStorage(GraphBuilder b, UIVillagerStorageWindow widget) {
+			if (widget.storageNameValue != null) b.Text(widget.storageNameValue);
+			var inside = new ViewReader(b).On<UIBuildingInfoWindowStorageModuleItem>(item => StorageItem(b, item));
+			foreach (var grid in new[] { widget.clothingItemsGrid, widget.occupationItemsGrid, widget.foodItemsGrid, widget.carriedItemsGrid }) {
+				if (grid == null || !grid.gameObject.activeInHierarchy) continue;
+				var items = grid.transform;
+				bool any = false;
+				for (int i = 0; i < items.childCount && !any; i++) any = items.GetChild(i).gameObject.activeSelf;
+				if (!any) continue;
+				Graphic caption = null;
+				UiText.Under(items.parent, _texts);
+				foreach (var text in _texts)
+					if (!text.transform.IsChildOf(items)) { caption = text; break; }
+				if (caption != null) b.PushContext(UiText.Of(caption), positions: false);
+				for (int i = 0; i < items.childCount; i++) inside.Read(items.GetChild(i));
+				if (caption != null) b.PopContext();
+			}
+		}
+
+		// ---- livestock and pets ----
+
+		// A herd's state. The feed and herd icons are pictures with a sentence for a tooltip: not
+		// lines of their own, but the details (Space) of the lines beside them.
+		private static void LivestockStatus(GraphBuilder b, UISubWidgetLivestockStatus widget) {
+			var inside = new ViewReader(b);
+			var feedTip = widget.feedTooltipProvider;
+			var herdTip = widget.herdSizeImg != null ? widget.herdSizeImg.GetComponentInParent<GenericTooltipDataProvider>() : null;
+			if (herdTip == widget.transform.GetComponent<GenericTooltipDataProvider>()) herdTip = null;
+			if (feedTip != null) inside.Skip(feedTip);
+			if (herdTip != null) inside.Skip(herdTip);
+			if (feedTip != null)
+				foreach (var text in new[] { widget.fodderQualityValueText, widget.feedStoresValueText })
+					if (text != null) inside.At(text, () => b.Text(text).WithDetails(Details.OfControl(feedTip)));
+			for (int i = 0; i < widget.transform.childCount; i++) inside.Read(widget.transform.GetChild(i));
+		}
+
+		// A herd's or a kennel's buttons, named as the game names them where it has a name (the
+		// generic reader finds it from the tooltip), and the number chosen for the open one of herd
+		// size, slaughter or dividing, named by that button.
+		private static void LivestockControls(GraphBuilder b, UISubWidgetLivestockControls widget) {
+			var inside = new ViewReader(b);
+			Count(inside, widget.herdSizeSlider, widget.herdSizeText, widget.herdSizeButton);
+			Count(inside, widget.slaughterCountSlider, widget.slaughterCountText, widget.slaughterButton);
+			Count(inside, widget.divideHerdSlider, null, widget.divideHerdButton);
+			for (int i = 0; i < widget.transform.childCount; i++) inside.Read(widget.transform.GetChild(i));
+		}
+
+		private static void Count(ViewReader reader, Slider slider, TMPro.TMP_Text shown, Button opener) {
+			if (slider == null) return;
+			if (shown != null) reader.Skip(shown);
+			reader.Use(slider, ControlNodes.Slider(slider, () => opener != null ? ControlLabels.Of(opener) : null,
+				shown != null ? (System.Func<string>)(() => UiText.Of(shown)) : null));
+		}
+
+		// A storehouse's barrels. The game's stocking button is a switch, named by the barrels'
+		// title and bonus ("Barrels, Spoilage Reduction, Bonus Per Barrel: 4%"); then the total bonus;
+		// then the barrels in one line: how many of the places hold one, and each one's wear.
+		private static void Barrels(GraphBuilder b, UIBuildingSubWidgetStorageBarrels widget) {
+			var store = widget.storageBuilding;
+			var button = widget.stockBarrelsButton;
+			System.Func<string> title = () => Spoken.Join(ShownText(widget.titleText), ShownText(widget.descText));
+			if (button != null && button.gameObject.activeInHierarchy && store != null) {
+				var node = b.Toggle(button, () => widget.storageBuilding != null && !widget.storageBuilding.userDefinedStopStockingBarrels, title);
+				if (widget.stockBarrelsTooltipProvider != null) node.WithDetails(Details.OfControl(widget.stockBarrelsTooltipProvider));
+			} else if (widget.titleText != null) {
+				b.Line(widget.titleText, title);
+			}
+			var amount = widget.amountText;
+			if (amount != null) {
+				var tip = amount.GetComponentInParent<GenericTooltipDataProvider>();
+				b.Line(amount, () => Spoken.Join(tip != null ? TooltipSources.FirstRow(tip).name : null, ShownText(amount)));
+			}
+			var entries = widget.barrelEntryList;
+			if (entries == null || entries.Count == 0 || store == null) return;
+			var first = entries[0];
+			var wearTip = first != null ? first.GetComponentInChildren<GenericTooltipDataProvider>(false) : null;
+			b.Line(widget.barrelEntryParent, () => {
+				var parts = new List<string>();
+				foreach (var entry in widget.barrelEntryList)
+					if (entry != null && entry.gameObject.activeInHierarchy && ShownText(entry.wearText) is string wear) parts.Add(wear);
+				string name = wearTip != null ? TooltipSources.FirstRow(wearTip).name : null;
+				return Spoken.Join(name, widget.storageBuilding != null ? widget.storageBuilding.numBarrelsInUse + "/" + widget.storageBuilding.maxBarrels : null,
+					parts.Count > 0 ? string.Join(", ", parts) : null);
+			});
+		}
+
+		// ---- what a building stores ----
+
+		// One kind of goods a building holds ("Raw Materials") and its items. In a storehouse the
+		// kind is a switch for all its items at once (on, some, off), and each item one for itself.
+		private static void StorageGrid(GraphBuilder b, UIBuildingInfoWindowStorageModuleSlim grid) {
+			var inside = new ViewReader(b).On<UIBuildingInfoWindowStorageModuleItem>(item => StorageItem(b, item));
+			var title = grid.titleObj;
+			var name = grid.storageNameValue;
+			var boxes = grid.checkBoxCanvasGroup;
+			if (title != null && name != null && boxes != null && boxes.alpha > 0.05f && boxes.interactable)
+				inside.At(title.transform, () => b.Add(boxes, () => ControlNodes.Switch(boxes,
+					() => Shown(grid.checkedObj) ?? Shown(grid.mixedObj) ?? Shown(grid.emptyObj),
+					() => Shown(grid.checkedObj) != null ? ControlNodes.State(true)
+						: Shown(grid.mixedObj) != null ? Loc.T("panels.storage.some") : ControlNodes.State(false),
+					() => UiText.Of(name))));
+			for (int i = 0; i < grid.transform.childCount; i++) inside.Read(grid.transform.GetChild(i));
+		}
+
+		// An item's name and count ("Grain 120"). Where the building takes it or not by the
+		// player's choice, the item is that switch: Enter presses the game's box. Backspace is the
+		// game's click on the item itself, which opens its storage limits where the building has
+		// them.
+		private static void StorageItem(GraphBuilder b, UIBuildingInfoWindowStorageModuleItem item) {
+			System.Func<string> label = () => {
+				// A worn or broken item is named so by its tooltip ("Worn Shoes").
+				bool marked = (item.warningIconParent != null && item.warningIconParent.activeInHierarchy)
+					|| (item.brokenIconParent != null && item.brokenIconParent.activeInHierarchy);
+				string name = (marked ? TooltipSources.FirstRow(item.tooltipDataProvider).name : null)
+					?? ItemNames.Of(item.item) ?? TooltipSources.FirstRow(item.tooltipDataProvider).name;
+				string count = item.countDisplayText != null && item.countDisplayText.gameObject.activeInHierarchy ? UiText.Of(item.countDisplayText) : null;
+				return name != null && count != null ? name + " " + count : name ?? count;
+			};
+			var box = item.checkbox;
+			var button = item.button;
+			bool limits = button != null && button.enabled && button.interactable;
+			NodeVtable node;
+			if (box != null && box.activeInHierarchy && item.allowedBox != null && item.disallowedBox != null)
+				node = b.Add(box.transform, () => ControlNodes.Switch(box.transform,
+					() => Shown(item.allowedBox) ?? Shown(item.disallowedBox),
+					() => ControlNodes.State(item.IsChecked()), label));
+			else if (limits)
+				node = b.Button(button, label);
+			else
+				node = b.Line(item, label);
+			if (limits && node.OnActivate != null && box != null && box.activeInHierarchy) node.OnSecondary = () => ControlNodes.Click(button);
+			if (item.tooltipDataProvider != null) node.WithDetails(Details.OfControl(item.tooltipDataProvider));
+		}
+
+		// The object's own button, while the game shows it.
+		private static Button Shown(GameObject o) =>
+			o != null && o.activeInHierarchy ? o.GetComponent<Button>() : null;
+
+		// Heavy tools: the game's button switches their use on and off. One switch, named by the
+		// item with how many are stocked and their wear ("Heavy Tools x1 100%"), then the game's
+		// line on what they are doing.
+		private static void HeavyTools(GraphBuilder b, UIBuildingSubWidgetHeavyTools widget) {
+			var button = widget.toggleHeavyToolsButton;
+			if (button != null)
+				b.Toggle(button, () => widget.building != null && widget.building.userEnabledHeavyTools, () => Spoken.Join(
+					ShownText(widget.itemNameText) + (ShownText(widget.itemQuantityText) is string count ? " " + count : ""),
+					widget.slider != null && widget.slider.gameObject.activeInHierarchy ? ShownText(widget.sliderValueText) : null));
+			if (widget.descText != null) b.Text(widget.descText);
+		}
+
+		private static string ShownText(Graphic text) =>
+			text != null && text.gameObject.activeInHierarchy ? UiText.Of(text) : null;
 
 		// ---- a compost yard ----
 
@@ -167,6 +585,8 @@ namespace FarthestSight.Panels {
 		// ---- recipes ----
 
 		private static void Recipes(GraphBuilder b, UIBuildingInfoWindowSubWidgetManufacturingSliders widget) {
+			// The ratio column's heading ("Production Ratio") goes with each slider's number.
+			var ratio = RatioHeading(widget);
 			for (int i = 0; i < widget.manuDefEntries.Count; i++) {
 				int index = i;
 				var entry = widget.manuDefEntries[i];
@@ -177,7 +597,7 @@ namespace FarthestSight.Panels {
 				};
 				var slider = entry.sliderWidget != null ? entry.sliderWidget.slider : null;
 				if (slider != null && slider.gameObject.activeInHierarchy)
-					b.Slider(slider, label, () => UiText.Of(entry.sliderWidget.numBatchesText));
+					b.Slider(slider, label, () => (ratio != null ? UiText.Of(ratio) + " " : "") + UiText.Of(entry.sliderWidget.numBatchesText));
 				else
 					b.Line(entry.producedItemsRow.transform, label);
 			}
@@ -185,33 +605,63 @@ namespace FarthestSight.Panels {
 				b.Line(widget.productionHaltedObj.transform, () => GameText.Get("ResourcesWindow_ProductionDetails_Status_Halted"));
 		}
 
-		private static string Recipe(UIBuildingInfoWindowSubWidgetManufacturingSliders.ManuDefEntry entry) {
-			string made = Icons(entry.producedItemWidgets);
-			string from = Icons(entry.sourceItemWidgets);
-			string rate = entry.workRateImage != null ? TooltipSources.FirstRow(entry.workRateImage.GetComponent<GenericTooltipDataProvider>()).name : null;
-			string recipe = from != null ? Loc.T("panels.recipe", new { made, from }) : made;
-			return Spoken.Join(recipe, rate);
+		private static Graphic RatioHeading(UIBuildingInfoWindowSubWidgetManufacturingSliders widget) {
+			if (widget.productionRatioParent == null) return null;
+			UiText.Under(widget.productionRatioParent.transform, _texts);
+			foreach (var text in _texts)
+				if (widget.productionRatioColumn == null || !text.transform.IsChildOf(widget.productionRatioColumn)) return text;
+			return null;
 		}
 
-		private static string Icons(List<UIBuildingInfoWindowSubWidgetManufactureItemIcon> icons) {
+		// "Tools 1 from Iron 4, Coal 1, Work Rate: 0%", and the materials there is not enough of
+		// after the game's word for it ("Production Halted: Iron, Coal"), once, not after each.
+		private static string Recipe(UIBuildingInfoWindowSubWidgetManufacturingSliders.ManuDefEntry entry) {
+			string made = Icons(entry.producedItemWidgets, halted: false);
+			string from = Icons(entry.sourceItemWidgets, halted: false);
+			string rate = entry.workRateImage != null ? TooltipSources.FirstRow(entry.workRateImage.GetComponent<GenericTooltipDataProvider>()).name : null;
+			string recipe = from != null ? Loc.T("panels.recipe", new { made, from }) : made;
+			string missing = Missing(entry.sourceItemWidgets);
+			return Spoken.Join(recipe, rate, missing != null ? GameText.Get("ResourcesWindow_ProductionDetails_Status_Halted") + ": " + missing : null);
+		}
+
+		private static string Icons(List<UIBuildingInfoWindowSubWidgetManufactureItemIcon> icons, bool halted) {
 			if (icons == null) return null;
 			var parts = new List<string>();
 			foreach (var icon in icons)
 				if (icon != null && icon.gameObject.activeInHierarchy) {
-					string said = ItemIcon(icon);
+					string said = halted ? ItemIcon(icon) : Named(icon);
 					if (!string.IsNullOrEmpty(said)) parts.Add(said);
 				}
 			return parts.Count == 0 ? null : string.Join(", ", parts);
 		}
 
-		private static string ItemIcon(UIBuildingInfoWindowSubWidgetManufactureItemIcon icon) {
-			string name = ItemNames.Of(icon.currentItem) ?? TooltipSources.FirstRow(icon.tooltipProvider).name;
-			string count = icon.itemCountText != null && icon.itemCountText.gameObject.activeInHierarchy ? UiText.Of(icon.itemCountText) : null;
-			string halted = icon.stoppedProductionObj != null && icon.stoppedProductionObj.activeInHierarchy
-				? GameText.Get("ResourcesWindow_ProductionDetails_Status_Halted") : null;
-			string named = name != null && count != null ? name + " " + count : name ?? count;
-			return Spoken.Join(named, halted);
+		// The materials whose icon carries the game's halted mark: not enough of them to begin.
+		private static string Missing(List<UIBuildingInfoWindowSubWidgetManufactureItemIcon> icons) {
+			if (icons == null) return null;
+			var parts = new List<string>();
+			foreach (var icon in icons)
+				if (icon != null && icon.gameObject.activeInHierarchy && Halted(icon)) {
+					string name = Name(icon);
+					if (!string.IsNullOrEmpty(name) && !parts.Contains(name)) parts.Add(name);
+				}
+			return parts.Count == 0 ? null : string.Join(", ", parts);
 		}
+
+		private static string Name(UIBuildingInfoWindowSubWidgetManufactureItemIcon icon) =>
+			ItemNames.Of(icon.currentItem) ?? TooltipSources.FirstRow(icon.tooltipProvider).name;
+
+		private static bool Halted(UIBuildingInfoWindowSubWidgetManufactureItemIcon icon) =>
+			icon.stoppedProductionObj != null && icon.stoppedProductionObj.activeInHierarchy;
+
+		// Its name and its count ("Iron 4").
+		private static string Named(UIBuildingInfoWindowSubWidgetManufactureItemIcon icon) {
+			string name = Name(icon);
+			string count = icon.itemCountText != null && icon.itemCountText.gameObject.activeInHierarchy ? UiText.Of(icon.itemCountText) : null;
+			return name != null && count != null ? name + " " + count : name ?? count;
+		}
+
+		private static string ItemIcon(UIBuildingInfoWindowSubWidgetManufactureItemIcon icon) =>
+			Spoken.Join(Named(icon), Halted(icon) ? GameText.Get("ResourcesWindow_ProductionDetails_Status_Halted") : null);
 
 		// ---- workers and residents ----
 

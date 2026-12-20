@@ -19,6 +19,18 @@ namespace FarthestSight.Screens.Front {
 			}
 		}
 
+		/// <summary>The settings panel the player can be in: the main menu's, or the one under the
+		/// game's menu in a settlement. Read from the object that holds it: a scene-wide search,
+		/// asked twice a second while it finds nothing, costs a fifth of a second in a big town.</summary>
+		public static UISettingsPanel SettingsPanel {
+			get {
+				var start = Manager;
+				if (start != null) return start.settingsPanel;
+				var pause = Game.FfState.Manager?.uiManager?.windowManager?.pauseWindow;
+				return pause != null ? pause.settingsPanel : null;
+			}
+		}
+
 		/// <summary>Which of the menu's panels is open.</summary>
 		public static StartSceneManager.ActiveTab Tab => Manager != null ? Manager.currentTab : StartSceneManager.ActiveTab.NONE;
 

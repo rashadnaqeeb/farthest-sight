@@ -43,6 +43,12 @@ namespace FarthestSight.Tests {
 		[InlineData("  several   spaces\tand\ttabs  ", "several spaces and tabs")]
 		[InlineData("line one\nline two", "line one line two")]
 		[InlineData("line one<br>line two", "line one line two")]
+		[InlineData("Healed This Year: 0\nHealed Last Year: 0", "Healed This Year: 0, Healed Last Year: 0")]
+		[InlineData("Spoilage Reduction\n<b>Bonus</b>: 4%", "Spoilage Reduction, Bonus: 4%")]
+		[InlineData("\nOccupants This Year: 0\nOccupants", "Occupants This Year: 0, Occupants")]
+		[InlineData("workers for this \noccupation", "workers for this occupation")]
+		[InlineData("Basic Needs:\nFood", "Basic Needs: Food")]
+		[InlineData("Done.\nNext", "Done. Next")]
 		public void TagsGoAndContentStays(string raw, string spoken) {
 			Assert.Equal(spoken, TextUtil.StripRichText(raw));
 		}

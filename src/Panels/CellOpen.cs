@@ -85,7 +85,9 @@ namespace FarthestSight.Panels {
 					});
 				}
 			}
-			foreach (var thing in cell.Things) AddObject(list, thing, GameNames.OfThing(thing));
+			// A graveyard's plots open nothing of their own: the graveyard stands for them.
+			foreach (var thing in cell.Things)
+				if (!(thing is GravePlot)) AddObject(list, thing, GameNames.OfThing(thing));
 			foreach (var animal in cell.Animals) AddObject(list, animal, GameNames.Of(animal.widgetBlackboard));
 			foreach (var villager in cell.Villagers) {
 				var v = villager;
