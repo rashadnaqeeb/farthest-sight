@@ -125,7 +125,44 @@ namespace FarthestSight.Panels {
 				if (icon.button != null) b.Button(icon.button, () => ItemIcon(icon));
 				else b.Line(icon, () => ItemIcon(icon));
 			})
-			.On<UIVillagerWindowResident>(row => Resident(b, row));
+			.On<UIVillagerWindowResident>(row => Resident(b, row))
+			.On<UIBuildingInfoWidgetCompostYard>(widget => Compost(b, widget));
+
+		// ---- a compost yard ----
+
+		// The piles under their heading, a line each ("Compost Pile Status, Empty 0%"); the
+		// Auto-Compost choice named by its switch, and shown only while the switch is on, as the
+		// game shows it.
+		private static void Compost(GraphBuilder b, UIBuildingInfoWidgetCompostYard widget) {
+			var inside = new ViewReader(b).On<UIBuildingInfoWidgetCompostPile>(pile => b.Line(pile, () => Spoken.Join(
+				pile.statusText != null && pile.statusText.gameObject.activeInHierarchy ? UiText.Of(pile.statusText) : null,
+				UiText.Of(pile.valueText))));
+			// A lone colon beside the switch: the switch's tooltip is its name.
+			foreach (var text in widget.GetComponentsInChildren<UnityEngine.UI.Graphic>(false))
+				if ((text is TMPro.TMP_Text || text is UnityEngine.UI.Text) && UiText.Of(text)?.Trim() == ":") inside.Skip(text);
+			var toggle = widget.autoCompostToggle;
+			var dropdown = widget.autoCompostDropdown;
+			if (dropdown != null) {
+				if (widget.compostDropdownGroup != null && widget.compostDropdownGroup.alpha < 0.05f) inside.Skip(dropdown);
+				else inside.Use(dropdown, ControlNodes.Dropdown(dropdown, () => toggle != null ? ControlLabels.Of(toggle) : null));
+			}
+			var piles = widget.compostPileWidgetLayout != null ? widget.compostPileWidgetLayout.transform : null;
+			if (piles != null && piles.parent != null) {
+				TMPro.TMP_Text title = null;
+				foreach (var text in piles.parent.GetComponentsInChildren<TMPro.TMP_Text>(false))
+					if (!text.transform.IsChildOf(piles) && UiText.Of(text)?.TrimEnd().EndsWith(":") == true) { title = text; break; }
+				if (title != null) {
+					inside.Skip(title);
+					var heading = title;
+					inside.At(piles, () => {
+						b.PushContext(TextUtil.WithoutColon(UiText.Of(heading)), positions: false);
+						for (int i = 0; i < piles.childCount; i++) inside.Read(piles.GetChild(i));
+						b.PopContext();
+					});
+				}
+			}
+			for (int i = 0; i < widget.transform.childCount; i++) inside.Read(widget.transform.GetChild(i));
+		}
 
 		// ---- recipes ----
 
