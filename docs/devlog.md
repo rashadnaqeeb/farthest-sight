@@ -523,6 +523,7 @@ Still open:
 
 - Data that lives in game assets, not code: the default key bindings, the pathfinding node size, building footprints and costs. Translated game text holds the same tags as English (colour, bold, italic, size) and no icon tags: checked in all 14 languages' dumps.
 - A town a player grew. No one shares saves: the Workshop takes saved games (the game reads a "SavedGame" item), but on 2026-12-20 its 145 items were all mods, and the forums have none. So the cheat-built town stands in, now with roads (below).
+- Tooltips behind value lines (panel bars and items, warnings, barrel stock, trade prices, the difficulty entries, the top bar): kept on Space for now, to revisit after more play. Control tooltips are spoken whole.
 
 ## Log
 
