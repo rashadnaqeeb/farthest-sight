@@ -23,6 +23,7 @@ namespace FarthestSight.UI.Controls {
 		/// switched-off Canvas.</summary>
 		public static bool Shown(Component control) {
 			if (control == null || !control.gameObject.activeInHierarchy) return false;
+			if (_building > 0) return Hides(control.transform) == 0;
 			// A group that ignores its parents' groups is not faded by them: the game fades its
 			// whole HUD out under a window that stands apart from it (the game-over window).
 			bool groups = true;
@@ -36,6 +37,40 @@ namespace FarthestSight.UI.Controls {
 				if (canvas != null && !canvas.enabled) return false;
 			}
 			return true;
+		}
+
+		// While a screen declares itself, nothing changes what is shown, and it asks this of every
+		// control and text it has: hundreds that share the same few ancestors. So during a build
+		// each object is looked at once, and what it and the objects above it hide is kept until
+		// the build ends. Outside a build (a line read when it is spoken) every ask climbs afresh.
+		private static int _building;
+		private static readonly Dictionary<int, byte> _hides = new Dictionary<int, byte>();
+		private const byte CanvasOff = 1, Faded = 2;
+
+		/// <summary>A screen starts declaring itself. Pair with <see cref="EndBuild"/>.</summary>
+		internal static void BeginBuild() {
+			if (_building++ == 0) _hides.Clear();
+		}
+
+		internal static void EndBuild() {
+			if (_building > 0 && --_building == 0) _hides.Clear();
+		}
+
+		// What hides an object, by itself or from above: the same answer as the climb in Shown.
+		private static byte Hides(Transform t) {
+			if (t == null) return 0;
+			int id = t.GetInstanceID();
+			if (_hides.TryGetValue(id, out byte state)) return state;
+			byte above = Hides(t.parent);
+			state = (byte)(above & CanvasOff);
+			var canvas = t.GetComponent<Canvas>();
+			if (canvas != null && !canvas.enabled) state |= CanvasOff;
+			var group = t.GetComponent<CanvasGroup>();
+			if (group == null) state |= (byte)(above & Faded);
+			else if (group.alpha <= 0.01f) state |= Faded;
+			else if (!group.ignoreParentGroups) state |= (byte)(above & Faded);
+			_hides[id] = state;
+			return state;
 		}
 
 		/// <summary>Whether this one object hides itself and everything under it while active.</summary>

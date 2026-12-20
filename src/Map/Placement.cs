@@ -84,11 +84,9 @@ namespace FarthestSight.Map {
 		}
 
 		// The box tool on, if any: harvest, clear or manage.
-		private static StackState BoxTool() {
-			foreach (var state in Game.FfState.InputStack)
-				if (state is StackState stack && BoxMode.IsTool(stack)) return stack;
-			return null;
-		}
+		private static StackState BoxTool() => Game.FfState.FindInputState<StackState>(IsBoxTool);
+
+		private static readonly Func<StackState, bool> IsBoxTool = BoxMode.IsTool;
 
 		internal static void Reset() => _failed = null;
 

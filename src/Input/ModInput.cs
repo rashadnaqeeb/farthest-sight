@@ -327,6 +327,7 @@ namespace FarthestSight.Input {
 		// whatever it does not consume fires the action's handler. Returns true when the navigator took it.
 		private static bool Dispatch(InputAction action) {
 			bool consumed = false;
+			long started = Hitches.Start();
 			try {
 				consumed = action.Category == InputCategory.UI
 					&& FarthestSight.UI.Navigation.DispatchJustPressed(action);
@@ -334,6 +335,7 @@ namespace FarthestSight.Input {
 			} catch (Exception e) {
 				Main.Log?.Error("[input] " + action.Key + " threw: " + e);
 			}
+			Hitches.End("key", action.Key, started);
 			return consumed;
 		}
 

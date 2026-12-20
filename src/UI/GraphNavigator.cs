@@ -164,6 +164,17 @@ namespace FarthestSight.UI {
 		// up to this late; a key press rebuilds at once.
 		private const float IdleRenderEvery = 0.5f;
 
+		// A screen that is slow to declare (a list of a hundred fields, thousands of objects to walk)
+		// is declared less often while idle: so that idle renders take at most one part in
+		// IdleShare of the time, and no less often than IdleRenderSlowest. A key press still
+		// renders at once, and the focused node's live parts are still watched every frame.
+		private const float IdleShare = 25f;
+		private const float IdleRenderSlowest = 2f;
+		private float _lastBuildSeconds;
+
+		private float IdleRenderPace =>
+			UnityEngine.Mathf.Clamp(_lastBuildSeconds * IdleShare, IdleRenderEvery, IdleRenderSlowest);
+
 		// A FocusStop request, applied by EnsureFocus at the next render that has content, like
 		// _pendingFocus: it resolves to the stop's landing node (remembered, else selected, else first)
 		// at that time, so it works when the caller can't know the node keys (a wizard page whose
@@ -229,10 +240,19 @@ namespace FarthestSight.UI {
 
 		private GraphRender BuildRender(Screens.Screen screen, bool forSearch = false, bool openAll = false) {
 			var b = new GraphBuilder(_state.Expanded) { ForSearch = forSearch, OpenAll = openAll }; // groups consult the persistent expansion set
+			long started = Hitches.Start();
 			try {
-				screen.Build(b);
-				var render = b.Build();
+				GraphRender render;
+				// What is shown is worked out once per object while the screen declares itself.
+				Controls.GraphBuilderControls.BeginBuild();
+				try {
+					screen.Build(b);
+					render = b.Build();
+				} finally {
+					Controls.GraphBuilderControls.EndBuild();
+				}
 				_failingSince = -1f;
+				_lastBuildSeconds = (float)(Hitches.End("build", screen.Key, started) / 1000.0);
 				return render;
 			} catch (Exception e) {
 				LogOnce(screen, "build threw: " + GraphErrors.Brief(e), e);
@@ -286,7 +306,7 @@ namespace FarthestSight.UI {
 			bool mustRender = _renderDue || (!BuildFailing && (_state.CurKey == null || _pendingFocus != null || _pendingStop != null));
 			_renderDue = false;
 			float now = UnityEngine.Time.unscaledTime;
-			if (!mustRender && now - _lastIdleRender < IdleRenderEvery) {
+			if (!mustRender && now - _lastIdleRender < IdleRenderPace) {
 				var cached = _graph.CurrentNode;
 				if (cached != null) WatchLive(cached);
 				return;

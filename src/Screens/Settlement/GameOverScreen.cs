@@ -12,13 +12,10 @@ namespace FarthestSight.Screens.Settlement {
 		public override string Key => "settlement.gameover";
 		public override int Layer => Layers.Popup + 20; // over everything the settlement had open
 
-		// The window lives in the settlement's scene from the start, hidden until the end.
-		private UIGameOver _found;
-
-		protected override UIGameOver Locate() {
-			if (_found == null) _found = Object.FindObjectOfType<UIGameOver>();
-			return _found;
-		}
+		// The window lives in the settlement's scene from the start, hidden until the end, on the
+		// game's root canvas.
+		protected override UIGameOver Locate() =>
+			Game.FfState.Scene == Game.FfState.GameScene ? Game.FfState.RootWindow<UIGameOver>() : null;
 
 		protected override bool IsShown(UIGameOver view) {
 			var canvas = view.group != null ? view.group.GetComponent<Canvas>() : null;

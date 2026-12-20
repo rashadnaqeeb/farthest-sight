@@ -17,7 +17,9 @@ The rig is a private copy of the game's Mono build in `~/ff-rig`, with its own W
 - `sh tools/rig/deploy.sh ~/ff-rig` copies the build in. With `--module-only` it copies only the module and string tables, which is safe while the game runs.
 - `sh tools/rig/launch.sh ~/ff-rig` starts the game unfocused and silent, with the dev server on, and waits for it.
 - `sh tools/rig/stop.sh ~/ff-rig` stops it.
-- `sh tools/rig/saves.sh` handles the rig's saves.
+- `sh tools/rig/saves.sh` handles the rig's saves. `~/ff-rig/saves/busy-town` is the busy town below; `small-town` is a settlement of four buildings.
+- `python3 tools/rig/busytown.py setup buildings save fruit villagers=500 save fields save` grows the loaded settlement into a busy town with the game's cheats and the mod's own placing: free buildings that finish at once, no starvation, the map revealed. Each word is a step; the file says what each does.
+- `python3 tools/rig/perfrun.py` times the mod on the loaded settlement: it presses the mod's keys across the map, the scanner, the HUD, the windows and the panels, and prints the worst and mean time of each key, each screen's read and each scanner backend. `perfrun.py scanner big` runs only those parts; `--over 5` leaves out what stayed under 5 ms. `idle` runs the game at top speed and prints the tick's stages. A debug build only.
 
 The rig runs windowed at 1280 by 800 with run-in-background on. Speech goes only to the dev server's log (the `dev-mute` marker), never to the owner's screen reader.
 

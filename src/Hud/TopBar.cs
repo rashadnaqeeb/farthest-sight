@@ -105,14 +105,9 @@ namespace FarthestSight.Hud {
 
 		// ---- the HUD stop ----
 
-		private static UITopBar _bar;
-
-		internal static UITopBar Bar {
-			get {
-				if (_bar == null) _bar = Object.FindObjectOfType<UITopBar>(true);
-				return _bar;
-			}
-		}
+		// The game's build manager holds the bar. Never a search of the scene: one costs a
+		// quarter of a second.
+		internal static UITopBar Bar => Game?.buildManager?.uiTopBar;
 
 		private static T Field<T>(UITopBar bar, string name) where T : class => Traverse.Create(bar).Field(name).GetValue() as T;
 

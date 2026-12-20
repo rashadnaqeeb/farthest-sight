@@ -40,9 +40,35 @@ namespace FarthestSight.Map.Scanner {
 			var words = new ScanDirectionWords(text, () => MapSettings.LongDirections);
 			var geometry = new SquareGeometry(words, position => MapGrid.Coordinates(new Vector2Int(position.X, position.Y)));
 			var nav = new ScanNav(taxonomy, geometry, this, text);
-			foreach (var backend in SettlementScan.CreateBackends()) nav.AddBackend(backend);
+			foreach (var backend in SettlementScan.CreateBackends()) nav.AddBackend(new Timed(backend));
 			_nav = nav;
 			_navSettlement = settlement;
+		}
+
+		// A backend whose scan is timed, so a slow one is named in the log (see Hitches). Its
+		// entries are still the inner backend's own.
+		private sealed class Timed: IScanBackend {
+			private readonly IScanBackend _inner;
+			private readonly List<ScanEntry> _found = new List<ScanEntry>();
+
+			public Timed(IScanBackend inner) { _inner = inner; }
+
+			public string Name => _inner.Name;
+
+			public IEnumerable<ScanEntry> Scan() {
+				long started = Hitches.Start();
+				_found.Clear();
+				try {
+					var found = _inner.Scan();
+					if (found != null) _found.AddRange(found);
+				} finally {
+					Hitches.End("scan", _inner.Name, started);
+				}
+				return _found;
+			}
+
+			public bool Validate(ScanEntry entry, ScanPos? cursor) => _inner.Validate(entry, cursor);
+			public string FormatName(ScanEntry entry) => _inner.FormatName(entry);
 		}
 
 		/// <summary>The navigator for the loaded settlement.</summary>

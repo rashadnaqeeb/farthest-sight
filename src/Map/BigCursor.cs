@@ -28,9 +28,11 @@ namespace FarthestSight.Map {
 			var ground = new Tally();
 			var villagers = new HashSet<int>();
 			var seen = new HashSet<int>();
+			// One scope for the square: each of the game's lists is walked once, not once a cell.
+			var scope = CellScope.Around(middle, radius);
 			for (int dx = -radius; dx <= radius; dx++) {
 				for (int dy = -radius; dy <= radius; dy++) {
-					var cell = Cell.At(middle + new Vector2Int(dx, dy));
+					var cell = Cell.At(middle + new Vector2Int(dx, dy), scope);
 					if (cell == null) continue;
 					total++;
 					if (!cell.Explored) {

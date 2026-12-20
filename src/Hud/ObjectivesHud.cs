@@ -11,12 +11,10 @@ namespace FarthestSight.Hud {
 	/// rows are rebuilt on every change.
 	/// </summary>
 	internal static class ObjectivesHud {
-		private static UIBlurbObjectives _panel;
-
 		internal static void RegisterHud() {
 			SettlementMap.Hud.Add("objectives", 150, b => {
-				if (_panel == null) _panel = Object.FindObjectOfType<UIBlurbObjectives>(true);
-				var panel = _panel;
+				// The game's manager holds the panel.
+				var panel = Game.FfState.Manager?.uiBlurbObjectives;
 				if (panel == null || !panel.gameObject.activeInHierarchy || !SettingsManager.guidedStart) return;
 				Objective(b, panel, panel.currentObjective, panel.objectiveText, panel.objectiveSubheader);
 				Objective(b, panel, panel.currentSideObjective, panel.sideObjectiveText, panel.sideObjectiveSubheader);

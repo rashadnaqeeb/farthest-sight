@@ -105,6 +105,9 @@ namespace FarthestSight.Map {
 			Announce();
 		}
 
+		// How many cells ahead a skip reads with one scope.
+		private const int SkipStretch = 16;
+
 		/// <summary>Move in a direction to the first cell of another kind (Ctrl+arrow): forest to
 		/// open ground, ground to water, a building starting or ending. Villagers and animals are
 		/// left out. With no change before the edge of the map, the cursor stays.</summary>
@@ -113,15 +116,18 @@ namespace FarthestSight.Map {
 			string here = CellReadout.Kind(Cell.At(Position));
 			var probe = Position;
 			int count = 0;
+			CellScope scope = null;
 			while (true) {
 				probe += delta;
+				// The cells ahead are read a stretch at a time, each stretch with one scope.
+				if (count % SkipStretch == 0) scope = CellScope.Along(probe, delta, SkipStretch);
 				count++;
 				if (!MapGrid.InBounds(probe)) {
 					Footsteps.Edge();
 					Speak(Loc.T("map.cursor.skip.none"));
 					return;
 				}
-				if (CellReadout.Kind(Cell.At(probe)) != here || Ruler.Enters(probe - delta, probe)) break;
+				if (CellReadout.Kind(Cell.At(probe, scope)) != here || Ruler.Enters(probe - delta, probe)) break;
 			}
 			Place(probe);
 			Say(() => Localization.Plurals.Text("map.cursor.skip.cells", count, new { count, cell = Describe() }));

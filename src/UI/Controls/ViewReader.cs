@@ -72,6 +72,7 @@ namespace FarthestSight.UI.Controls {
 		/// reader's own.</summary>
 		public ViewReader On<T>(Action<T> declare) where T : Component {
 			_handlers.Add(new KeyValuePair<Type, Action<Component>>(typeof(T), c => declare((T)c)));
+			_handlerFor.Clear();
 			return this;
 		}
 
@@ -115,13 +116,20 @@ namespace FarthestSight.UI.Controls {
 			Walk(root);
 		}
 
-		// The texts that name a control: spoken with it, so not also as lines.
+		// The texts that name a control: spoken with it, so not also as lines. And the objects that
+		// hold a control, for the rows that ask.
 		private void CollectNames(Transform root) {
 			// Only controls the reader declares take a name: a progress bar or a scrollbar must not
 			// swallow the heading beside it.
 			foreach (var selectable in root.GetComponentsInChildren<Selectable>(false))
-				if (!(selectable is Scrollbar) && !(selectable is Slider slider && !Movable(slider))) Name(selectable);
-			foreach (var toggle in root.GetComponentsInChildren<CEToggle>(false)) Name(toggle);
+				if (!(selectable is Scrollbar) && !(selectable is Slider slider && !Movable(slider))) {
+					Name(selectable);
+					Hold(selectable.transform, root);
+				}
+			foreach (var toggle in root.GetComponentsInChildren<CEToggle>(false)) {
+				Name(toggle);
+				Hold(toggle.transform, root);
+			}
 			if (!_rowValues) return;
 			foreach (var slider in root.GetComponentsInChildren<Slider>(false)) {
 				if (!Movable(slider)) continue;
@@ -134,11 +142,32 @@ namespace FarthestSight.UI.Controls {
 
 		private void Name(Component control) {
 			var text = ControlLabels.TextOf(control);
+			_textOf[control] = text;
 			if (text != null) _names.Add(text);
 		}
 
+		// The text that names each control, found once a read: a view of hundreds of buttons
+		// would otherwise search for each name twice.
+		private readonly Dictionary<Component, Graphic> _textOf = new Dictionary<Component, Graphic>();
+
+		// Whether anything names the control: a text, a placeholder or a tooltip.
+		private bool Named(Component control) =>
+			(_textOf.TryGetValue(control, out var text) && text != null) || !string.IsNullOrWhiteSpace(ControlLabels.Of(control));
+
+		// Every object of the view with a real control on it or under it. A row asks whether it
+		// holds one; searching under each row that asks reads a long list many times over.
+		private readonly HashSet<Transform> _holders = new HashSet<Transform>();
+
+		private void Hold(Transform control, Transform root) {
+			for (var t = control; t != null && _holders.Add(t) && t != root; t = t.parent) { }
+		}
+
 		private void Walk(Transform t) {
-			if (!t.gameObject.activeSelf || _skip.Contains(t) || GraphBuilderControls.HiddenHere(t)) return;
+			if (!t.gameObject.activeSelf || _skip.Contains(t)) return;
+			// The object's components are fetched once, for this and for Declare: every ask of the
+			// game costs, and a long list has thousands of objects.
+			t.GetComponents(_components);
+			if (HiddenHere()) return;
 			if (Declare(t)) return;
 			var heading = _headings != null ? HeadingOf(t) : null;
 			if (heading != null && _groups) {
@@ -146,15 +175,31 @@ namespace FarthestSight.UI.Controls {
 				_b.BeginGroup(id, GraphNodes.Group(() => UiText.Of(heading), searchInside: true));
 				// A closed section is not walked: the walk runs several times a second.
 				if (_b.IsExpanded(id))
-					for (int i = 0; i < t.childCount; i++)
-						if (t.GetChild(i) != heading.transform) Walk(t.GetChild(i));
+					WalkChildren(t, heading.transform);
 				_b.EndGroup();
 				return;
 			}
 			if (heading != null) _b.PushContext(UiText.Of(heading));
-			for (int i = 0; i < t.childCount; i++)
-				if (heading == null || t.GetChild(i) != heading.transform) Walk(t.GetChild(i));
+			WalkChildren(t, heading != null ? heading.transform : null);
 			if (heading != null) _b.PopContext();
+		}
+
+		private void WalkChildren(Transform t, Transform except) {
+			int count = t.childCount;
+			for (int i = 0; i < count; i++) {
+				var child = t.GetChild(i);
+				if (except == null || child != except) Walk(child);
+			}
+		}
+
+		// GraphBuilderControls.HiddenHere, from the components already fetched.
+		private bool HiddenHere() {
+			foreach (var component in _components) {
+				if (component is CanvasGroup group) {
+					if (group.alpha <= 0.01f) return true;
+				} else if (component is Canvas canvas && !canvas.enabled) return true;
+			}
+			return false;
 		}
 
 		private Graphic HeadingOf(Transform section) {
@@ -176,19 +221,45 @@ namespace FarthestSight.UI.Controls {
 			return null;
 		}
 
+		// Which handler takes each kind of component, or none: a view has thousands of components
+		// of a few dozen kinds.
+		private readonly Dictionary<Type, int> _handlerFor = new Dictionary<Type, int>();
+
+		private int HandlerFor(Type type) {
+			if (_handlerFor.TryGetValue(type, out int at)) return at;
+			at = int.MaxValue;
+			for (int i = 0; i < _handlers.Count; i++)
+				if (_handlers[i].Key.IsAssignableFrom(type)) {
+					at = i;
+					break;
+				}
+			_handlerFor[type] = at;
+			return at;
+		}
+
 		// True when the object was handled as a whole and its children are not to be read.
 		private bool Declare(Transform t) {
 			if (_at.TryGetValue(t, out var declare)) {
 				declare();
 				return true;
 			}
-			t.GetComponents(_components);
-			foreach (var handler in _handlers)
-				foreach (var component in _components)
-					if (handler.Key.IsInstanceOfType(component)) {
-						handler.Value(component);
-						return true;
+			if (_handlers.Count > 0) {
+				// The first handler, in the order they were added, that any component answers to.
+				int first = int.MaxValue;
+				Component its = null;
+				foreach (var component in _components) {
+					if (component == null) continue;
+					int at = HandlerFor(component.GetType());
+					if (at < first) {
+						first = at;
+						its = component;
 					}
+				}
+				if (its != null) {
+					_handlers[first].Value(its);
+					return true;
+				}
+			}
 
 			// A part with a tooltip of its own and no control inside (an item icon and its count, a
 			// need's bar): one line, named by the tooltip where the part shows no words.
@@ -222,12 +293,12 @@ namespace FarthestSight.UI.Controls {
 					case Scrollbar _: return true;
 					case Button _:
 						// A button nothing names is decoration (a click catcher, an icon with no tooltip).
-						if (_own.ContainsKey(selectable) || !string.IsNullOrWhiteSpace(ControlLabels.Of(selectable)))
+						if (_own.ContainsKey(selectable) || Named(selectable))
 							Add(selectable, () => ControlNodes.Button(selectable));
 						return true;
 					default:
 						// Another clickable of the game's (UISelectable and the like): a button when something names it.
-						if (_own.ContainsKey(selectable) || !string.IsNullOrWhiteSpace(ControlLabels.Of(selectable)))
+						if (_own.ContainsKey(selectable) || Named(selectable))
 							Add(selectable, () => ControlNodes.Button(selectable));
 						return true;
 				}
@@ -275,7 +346,9 @@ namespace FarthestSight.UI.Controls {
 		// words of its own. One line; the value's tooltip, else the icon's, on Space.
 		private bool LabelAndTip(Transform t) {
 			Transform first = null, second = null, third = null;
-			for (int i = 0; i < t.childCount; i++) {
+			int count = t.childCount;
+			if (count < 2) return false;
+			for (int i = 0; i < count; i++) {
 				var child = t.GetChild(i);
 				if (!child.gameObject.activeSelf || _skip.Contains(child)) continue;
 				if (first == null) first = child;
@@ -358,15 +431,8 @@ namespace FarthestSight.UI.Controls {
 
 		private readonly List<Graphic> _rowTexts = new List<Graphic>();
 
-		// A real control under the part: a progress bar or a scrollbar is none.
-		private static bool HoldsControl(Transform t) {
-			foreach (var selectable in t.GetComponentsInChildren<Selectable>(false)) {
-				if (selectable is Scrollbar) continue;
-				if (selectable is Slider slider && !Movable(slider)) continue;
-				return true;
-			}
-			return t.GetComponentInChildren<CEToggle>(false) != null;
-		}
+		// A real control on the part or under it: a progress bar or a scrollbar is none.
+		private bool HoldsControl(Transform t) => _holders.Contains(t);
 
 		private static bool HasWords(string text) {
 			if (string.IsNullOrEmpty(text)) return false;

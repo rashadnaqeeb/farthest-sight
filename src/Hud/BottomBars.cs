@@ -16,11 +16,16 @@ namespace FarthestSight.Hud {
 		private static UIBottomMiddleBar _middle;
 		private static UIBottomRightBar _right;
 
-		// The game holds the left bar; the other two are searched for once per settlement (a
-		// search of the whole scene costs a fifth of a second in a big town).
+		// The game holds the left bar; the other two are looked for once per settlement, among
+		// the toolbars only (a search of the whole scene costs a quarter of a second).
 		internal static UIBottomLeftBar Left => Game.FfState.Manager?.uiManager?.bottomLeftBar;
-		internal static UIBottomMiddleBar Middle => _middle != null ? _middle : (_middle = Object.FindObjectOfType<UIBottomMiddleBar>(true));
-		internal static UIBottomRightBar Right => _right != null ? _right : (_right = Object.FindObjectOfType<UIBottomRightBar>(true));
+		internal static UIBottomMiddleBar Middle => _middle != null ? _middle : (_middle = InToolbars<UIBottomMiddleBar>());
+		internal static UIBottomRightBar Right => _right != null ? _right : (_right = InToolbars<UIBottomRightBar>());
+
+		private static T InToolbars<T>() where T : Component {
+			var toolbars = Game.FfState.Manager?.uiManager?.toolbarCanvas;
+			return toolbars != null ? toolbars.GetComponentInChildren<T>(true) : null;
+		}
 
 		internal static void RegisterHud() {
 			SettlementMap.Hud.Add("bottom.bars", 200, b => {

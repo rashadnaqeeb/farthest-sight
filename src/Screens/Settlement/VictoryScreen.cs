@@ -13,21 +13,10 @@ namespace FarthestSight.Screens.Settlement {
 		public override string Key => "settlement.victory";
 		public override int Layer => Layers.Popup + 20; // over everything the settlement had open
 
-		// The window lives in the settlement's scene from the start, hidden until a victory, and
-		// nothing of the game's holds it. It is searched for once per settlement: a search of the
-		// whole scene costs a fifth of a second in a big town.
-		private UIVictory _found;
-		private GameManager _searchedIn;
-
-		protected override UIVictory Locate() {
-			var manager = FfState.Manager;
-			if (manager == null || FfState.Scene != FfState.GameScene) return null;
-			if (_found == null && !ReferenceEquals(_searchedIn, manager)) {
-				_searchedIn = manager;
-				_found = Object.FindObjectOfType<UIVictory>(true);
-			}
-			return _found;
-		}
+		// The window lives in the settlement's scene from the start, hidden until a victory, on the
+		// game's root canvas.
+		protected override UIVictory Locate() =>
+			FfState.Scene == FfState.GameScene ? FfState.RootWindow<UIVictory>() : null;
 
 		protected override bool IsShown(UIVictory view) {
 			var canvas = view.group != null ? view.group.GetComponent<Canvas>() : null;

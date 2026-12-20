@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace FarthestSight.Game {
@@ -16,9 +17,39 @@ namespace FarthestSight.Game {
 
 		public static string Of(WidgetBlackboard board) {
 			if (board == null || string.IsNullOrEmpty(board.displayName)) return null;
-			string name = board.nameNeedsTranslation ? GameText.Get(board.displayName) ?? board.displayName : board.displayName;
-			return TextUtil.StripRichText(name);
+			if (!board.nameNeedsTranslation) return Clean(board.displayName);
+			ThisFrame();
+			if (_translated.TryGetValue(board.displayName, out string name)) return name;
+			name = TextUtil.StripRichText(GameText.Get(board.displayName) ?? board.displayName);
+			_translated[board.displayName] = name;
+			return name;
 		}
+
+		/// <summary>A name of the game's with its markup taken out, as it is spoken. Null or empty
+		/// stays so.</summary>
+		public static string Clean(string raw) {
+			if (string.IsNullOrEmpty(raw)) return raw;
+			ThisFrame();
+			if (_plain.TryGetValue(raw, out string name)) return name;
+			name = TextUtil.StripRichText(raw);
+			_plain[raw] = name;
+			return name;
+		}
+
+		// A scan names thousands of things of a few dozen kinds, and translating and cleaning a
+		// name is the slow part: each name is worked out once a frame. Nothing is kept past the
+		// frame, so a change of language or of a name is read the next time.
+		private static void ThisFrame() {
+			int frame = Time.frameCount;
+			if (frame == _frame) return;
+			_frame = frame;
+			_translated.Clear();
+			_plain.Clear();
+		}
+
+		private static readonly Dictionary<string, string> _translated = new Dictionary<string, string>();
+		private static readonly Dictionary<string, string> _plain = new Dictionary<string, string>();
+		private static int _frame = -1;
 
 		/// <summary>A thing on the map: its widget's name, else the title its window shows, from its
 		/// own English name with the spaces taken out (an explore flag).</summary>

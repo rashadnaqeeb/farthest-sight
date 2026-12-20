@@ -52,6 +52,8 @@ namespace FarthestSight.Events {
 		}
 
 		private static void Prefix(UIBlurbDisplay __instance, BlurbContainer blurbContainer) {
+			// Timed: this runs inside the game's own update, where the tick's timing does not see it.
+			long started = Hitches.Start();
 			try {
 				if (blurbContainer == null || __instance == null || !__instance.gameObject.activeInHierarchy) return;
 				// A notification that waited is handed over again when room frees: said already.
@@ -70,12 +72,16 @@ namespace FarthestSight.Events {
 				GameEvents.Raise(GameEvents.Notification, title, description, Place(blurbContainer));
 			} catch (Exception e) {
 				LogOnce.Error("[events] blurb", e);
+			} finally {
+				Hitches.End("event", "blurb", started);
 			}
 		}
 
 		// The game's warning that raiders are preparing. Said from the call that fills it: with the
 		// game's pause on raids switched off it opens and closes at once.
 		private static void RaidPostfix(UIRaiderPreparationWarningWindow __instance) {
+			// Timed: this runs inside the game's own update, where the tick's timing does not see it.
+			long started = Hitches.Start();
 			try {
 				var text = __instance.windowText;
 				string title = FarthestSight.Game.GameText.Get("UIRaiderPreparationWarningWindow_Title");
@@ -83,12 +89,16 @@ namespace FarthestSight.Events {
 				GameEvents.Raise(GameEvents.Raid, Spoken.Join(title, text != null ? UiText.Of(text) : null), null, null, silent: __instance.isOpen);
 			} catch (Exception e) {
 				LogOnce.Error("[events] raid warning", e);
+			} finally {
+				Hitches.End("event", "raid warning", started);
 			}
 		}
 
 		// The game's short messages after an action of the player's ("Not enough gold"). Placing
 		// says its own refusals already (the map's placement modes), so those two are left out.
 		private static void FeedbackPostfix(UIDirectFeedback __instance, UIDirectFeedbackDefinition def) {
+			// Timed: this runs inside the game's own update, where the tick's timing does not see it.
+			long started = Hitches.Start();
 			try {
 				if (def == null || string.IsNullOrEmpty(def.message)) return;
 				var map = FarthestSight.Game.FfState.Manager?.assetMapManager?.uiAssetMap;
@@ -98,12 +108,16 @@ namespace FarthestSight.Events {
 				GameEvents.Raise(GameEvents.Feedback, text, null, null);
 			} catch (Exception e) {
 				LogOnce.Error("[events] feedback", e);
+			} finally {
+				Hitches.End("event", "feedback", started);
 			}
 		}
 
 		// The game's hints ("Your villagers need firewood"), shown at the side as the game decides,
 		// under its own hint settings. The place is the first thing the hint points at.
 		private static void HintPostfix(UIHintMessage __instance, UIHintMessageEntry messageEntry) {
+			// Timed: this runs inside the game's own update, where the tick's timing does not see it.
+			long started = Hitches.Start();
 			try {
 				string text = __instance.text != null ? UiText.Of(__instance.text) : null;
 				if (string.IsNullOrWhiteSpace(text)) return;
@@ -114,6 +128,8 @@ namespace FarthestSight.Events {
 				GameEvents.Raise(GameEvents.Hint, text, null, place);
 			} catch (Exception e) {
 				LogOnce.Error("[events] hint", e);
+			} finally {
+				Hitches.End("event", "hint", started);
 			}
 		}
 

@@ -50,7 +50,10 @@ namespace FarthestSight.Map.Scanner {
 		/// <summary>Whether the player has explored a cell.</summary>
 		public static bool Explored(Vector2Int cell) {
 			var fog = Manager?.fowSystem;
-			return fog == null || fog.revealCompletely || fog.IsExplored(MapGrid.Center(cell));
+			if (fog == null || fog.revealCompletely) return true;
+			// The fog is flat: the cell's middle without its height, which costs a terrain lookup.
+			var rect = MapGrid.Rect(cell);
+			return fog.IsExplored(new Vector3(rect.center.x, 0f, rect.center.y));
 		}
 
 		public static void BuildTaxonomy(ScanTaxonomy taxonomy) {
@@ -121,7 +124,14 @@ namespace FarthestSight.Map.Scanner {
 			return new List<(BuildingData.BuildCategory, string)>(found.Values);
 		}
 
-		private static string BuildSub(BuildingData.BuildCategory category) => "build:" + category;
+		// The key is the same for a category every time: made once, since naming an enum value is
+		// slow and a scan asks for every building.
+		private static readonly Dictionary<BuildingData.BuildCategory, string> _buildSubs = new Dictionary<BuildingData.BuildCategory, string>();
+
+		private static string BuildSub(BuildingData.BuildCategory category) {
+			if (!_buildSubs.TryGetValue(category, out string key)) _buildSubs[category] = key = "build:" + category;
+			return key;
+		}
 
 		/// <summary>The build menu category of a building, as a subcategory key, or null.</summary>
 		public static string BuildSubOf(Building building) {
@@ -139,7 +149,7 @@ namespace FarthestSight.Map.Scanner {
 
 		/// <summary>A building's name as the game shows it.</summary>
 		public static string Name(Building building) =>
-			TextUtil.StripRichText(building.displayName) ?? GameNames.Of(building.buildingWidgetBlackboard);
+			GameNames.Clean(building.displayName) ?? GameNames.Of(building.buildingWidgetBlackboard);
 
 		private static IEnumerable<Found> Sites() {
 			var sites = Manager?.resourceManager?.buildSiteByType;
@@ -236,12 +246,16 @@ namespace FarthestSight.Map.Scanner {
 			var combat = Manager?.combatManager;
 			if (combat == null) yield break;
 			foreach (var raider in combat.raidersRO)
-				if (raider != null) yield return Found.Of(raider, null, TextUtil.StripRichText(raider.displayNameTag) ?? GameNames.Of(raider));
+				if (raider != null) yield return Found.Of(raider, null, RaiderName(raider));
 			foreach (var ram in combat.batteringRamsRO)
 				if (ram != null) yield return Found.Of(ram, null, GameNames.Of(ram));
 			foreach (var catapult in combat.catapultsRO)
 				if (catapult != null) yield return Found.Of(catapult, null, GameNames.Of(catapult));
 		}
+
+		// A raider's name is a term the game translates for its window (UIRaiderInfo).
+		private static string RaiderName(Raider raider) =>
+			TextUtil.StripRichText(GameText.Get(raider.displayNameTag)) ?? GameNames.Of(raider);
 
 		private static IEnumerable<Found> VillagerThings() {
 			var resources = Manager?.resourceManager;

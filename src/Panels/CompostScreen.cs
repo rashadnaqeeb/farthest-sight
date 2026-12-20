@@ -17,12 +17,6 @@ namespace FarthestSight.Panels {
 	/// then queues the compost and stops. Escape stops, as the game's does.
 	/// </summary>
 	internal sealed class CompostScreen: ViewScreen<CompostYard> {
-		// How often the game's buttons are looked for again: they are widgets over the map.
-		private const float FindEvery = 0.5f;
-
-		private readonly Dictionary<Cropfield, UIAddCompostWidget> _widgets = new Dictionary<Cropfield, UIAddCompostWidget>();
-		private float _nextFind;
-
 		public override string Key => "panel.compost";
 		public override int Layer => Layers.Panel + 3;
 
@@ -51,7 +45,6 @@ namespace FarthestSight.Panels {
 				if (field != null) sorted.Add(field);
 			var from = view.transform.position;
 			sorted.Sort((a, c) => (a.transform.position - from).sqrMagnitude.CompareTo((c.transform.position - from).sqrMagnitude));
-			FindWidgets();
 			foreach (var field in sorted) {
 				var target = field;
 				var node = GraphNodes.Button(() => Line(view, target), () => Add(view, target))
@@ -60,13 +53,14 @@ namespace FarthestSight.Panels {
 			}
 		}
 
-		// The game's buttons over the fields in view, by field.
-		private void FindWidgets() {
-			if (Time.unscaledTime < _nextFind) return;
-			_nextFind = Time.unscaledTime + FindEvery;
-			_widgets.Clear();
-			foreach (var widget in Object.FindObjectsOfType<UIAddCompostWidget>())
-				if (widget.cropField != null && widget.addCompostButton != null) _widgets[widget.cropField] = widget;
+		// The game's button over a field, where it shows one: the field holds its widgets, so
+		// nothing is searched for.
+		private static UIAddCompostWidget Widget(Cropfield field) {
+			var handler = field.GetComponent<UIWidgetTargetHandler>();
+			if (handler == null) return null;
+			foreach (var parent in handler.widgetParents)
+				if (parent != null && parent.widgetInstance is UIAddCompostWidget widget && widget.cropField == field) return widget;
+			return null;
 		}
 
 		// As the game's button decides it can be pressed (UIAddCompostWidget.UpdateButton).
@@ -93,8 +87,8 @@ namespace FarthestSight.Panels {
 		// raises what that button raises (UIAddCompostWidget.OnAddCompost).
 		private void Add(CompostYard yard, Cropfield field) {
 			if (!Ready(yard, field)) { ControlNodes.Refuse(); return; }
-			if (_widgets.TryGetValue(field, out var widget) && widget != null && widget.cropField == field
-				&& widget.addCompostButton != null && widget.addCompostButton.isActiveAndEnabled) {
+			var widget = Widget(field);
+			if (widget != null && widget.addCompostButton != null && widget.addCompostButton.isActiveAndEnabled) {
 				ControlNodes.Click(widget.addCompostButton);
 				return;
 			}

@@ -43,6 +43,9 @@ namespace FarthestSight.Map.Scanner {
 			var labels = new string[Problems.Length];
 			for (int i = 0; i < Problems.Length; i++) labels[i] = Loc.T(Problems[i].LabelKey);
 			var has = new List<int>();
+			// Most buildings with a problem are alike ("Shelter, no water"): each line is put
+			// together once a scan, not once a building.
+			var lines = new Dictionary<string, string>();
 			foreach (var building in resources.allBuildingsRO) {
 				var board = building != null ? building.buildingWidgetBlackboard : null;
 				if (board == null) continue;
@@ -55,11 +58,19 @@ namespace FarthestSight.Map.Scanner {
 				var at = new ScanPos(cell.Value.x, cell.Value.y);
 				string name = SettlementScan.Name(building);
 				string key = "attention:" + building.GetInstanceID();
-				var parts = new List<string> { name };
-				foreach (int i in has) parts.Add(labels[i]);
-				yield return Entry(building, at, ScanTaxonomy.All, Spoken.Join(parts), key, subcategoryOnly: false);
-				foreach (int i in has)
-					yield return Entry(building, at, Problems[i].Key, Loc.T("scanner.attention.entry", new { name, problem = labels[i] }), key, subcategoryOnly: true);
+				string every = name + "\n" + string.Join(",", has);
+				if (!lines.TryGetValue(every, out string all)) {
+					var parts = new List<string> { name };
+					foreach (int i in has) parts.Add(labels[i]);
+					lines[every] = all = Spoken.Join(parts);
+				}
+				yield return Entry(building, at, ScanTaxonomy.All, all, key, subcategoryOnly: false);
+				foreach (int i in has) {
+					string one = name + "\n" + i;
+					if (!lines.TryGetValue(one, out string line))
+						lines[one] = line = Loc.T("scanner.attention.entry", new { name, problem = labels[i] });
+					yield return Entry(building, at, Problems[i].Key, line, key, subcategoryOnly: true);
+				}
 			}
 		}
 

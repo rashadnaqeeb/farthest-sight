@@ -11,31 +11,41 @@ namespace FarthestSight.Map {
 	/// footsteps, so each reads the same facts. Each fact is looked up the first time it is
 	/// asked. Never kept past the frame.
 	///
+	/// What the game keeps in lists of the whole map (villagers, planted trees, fields, the
+	/// terrain's objects) a cell asks of its <see cref="CellScope"/>. A readout of many cells
+	/// gives them all one scope, so each list is walked once.
+	///
 	/// The game has no single map of cells. A cell's contents come from: the pathing grid's node
 	/// (buildings, roads, walls, bridges, dens on it), the terrain's tree grid (one tree per
 	/// cell), the terrain's object space (resources and animals at points; pits and build sites
 	/// with a footprint), the villager list, the terrain's water and biomes, and the fog.
 	/// </summary>
 	public sealed class Cell {
-		/// <summary>How far round the cell the object space is searched, in metres, for things
-		/// whose footprint reaches into the cell from a middle further off (pits, build sites).</summary>
-		private const float FootprintReach = 25f;
-
 		public Vector2Int Position { get; }
 		public Rect Rect { get; }
 		public Vector3 Center { get; }
 		public AIGridNode Node { get; }
 
-		private Cell(Vector2Int position) {
+		private CellScope _scope;
+
+		private Cell(Vector2Int position, CellScope scope) {
 			Position = position;
 			Rect = MapGrid.Rect(position);
 			Center = MapGrid.Center(position);
 			Node = MapGrid.Node(position);
+			_scope = scope;
 		}
 
 		/// <summary>The live cell, or null outside the grid or with no settlement.</summary>
-		public static Cell At(Vector2Int position) =>
-			SettlementMap.Loaded && MapGrid.InBounds(position) ? new Cell(position) : null;
+		public static Cell At(Vector2Int position) => At(position, null);
+
+		/// <summary>The live cell, one of the many of <paramref name="scope"/> read together. A
+		/// scope that does not hold the cell is not used.</summary>
+		internal static Cell At(Vector2Int position, CellScope scope) =>
+			SettlementMap.Loaded && MapGrid.InBounds(position)
+				? new Cell(position, scope != null && scope.Holds(position) ? scope : null) : null;
+
+		private CellScope Scope => _scope ?? (_scope = CellScope.Of(Position));
 
 		private static GameManager Game => FarthestSight.Game.FfState.Manager;
 
@@ -126,16 +136,8 @@ namespace FarthestSight.Map {
 		private void Areas() {
 			if (_areasRead) return;
 			_areasRead = true;
-			var resources = FarthestSight.Game.FfState.Manager?.resourceManager;
-			if (resources == null) return;
-			foreach (var field in resources.cropFieldsRO) {
-				if (field == null || field.boundsList == null) continue;
-				foreach (var bounds in field.boundsList)
-					if (Inside(bounds)) { _field = field; break; }
-				if (_field != null) break;
-			}
-			foreach (var graveyard in resources.graveyardsRO)
-				if (graveyard != null && graveyard.gridCollider != null && Inside(graveyard.gridCollider.bounds)) { _graveyard = graveyard; break; }
+			_field = Scope.Field(Center);
+			_graveyard = Scope.Graveyard(Center);
 		}
 
 		private List<Herd> _pastures;
@@ -170,18 +172,20 @@ namespace FarthestSight.Map {
 			get {
 				if (_treeRead) return _tree;
 				_treeRead = true;
-				var fruit = Game?.resourceManager?.fruitTreeResourceInstancesRO;
-				if (fruit != null)
-					foreach (var planted in fruit)
-						if (planted != null && planted.gridCollider != null && Inside(planted.gridCollider.bounds)) return _tree = planted;
+				var planted = Scope.FruitTree(Center);
+				if (planted != null) return _tree = planted;
 				var data = TerrainData;
 				if (data == null) return null;
 				float step = data.WorldSize / data.TreeGridSize;
 				int x = Mathf.FloorToInt(Center.x / step), z = Mathf.FloorToInt(Center.z / step);
 				if (x < 0 || z < 0 || x >= data.TreeGridSize || z >= data.TreeGridSize) return null;
-				var tree = data.TreeGrid[x, z];
-				if (tree.prototype == null || tree.prototype.prefab == null) return null;
-				_tree = tree.prototype.prefab.GetComponent<TreeResource>();
+				// The grid's entries are large structs: only the one field is read, in place.
+				var trees = data.TreeGrid.Objects;
+				int index = x + data.TreeGrid.GetWidth() * z;
+				if (trees == null || index >= trees.Length) return null;
+				var kind = trees[index].prototype;
+				if (kind == null || kind.prefab == null) return null;
+				_tree = kind.prefab.GetComponent<TreeResource>();
 				return _tree;
 			}
 		}
@@ -218,25 +222,17 @@ namespace FarthestSight.Map {
 			_things = new List<Resource>();
 			_animals = new List<Resource>();
 			_sites = new List<BuildSite>();
-			var terrain = Game?.terrainManager;
-			if (terrain == null) return;
-			var around = new Rect(Rect.xMin - FootprintReach, Rect.yMin - FootprintReach,
-				Rect.width + 2 * FootprintReach, Rect.height + 2 * FootprintReach);
-			foreach (var obj in terrain.GetObjectsInRect(around)) {
-				if (obj == null) continue;
-				var resource = obj.GetComponent<Resource>();
-				if (resource == null || resource is Building) continue;
+			var scope = Scope;
+			foreach (var site in scope.Sites)
+				if (site != null && site.rect.Overlaps(Rect)) _sites.Add(site);
+			var here = scope.Resources(Position);
+			if (here == null) return;
+			foreach (var resource in here) {
 				if (resource is TreeResource) {
-					// A tree is an object only once it has been marked (or planted, for fruit).
-					if (!(resource is FruitTreeResource) && Covers(resource)) Mark(resource);
+					// A tree is an object only once it has been marked.
+					Mark(resource);
 					continue;
 				}
-				if (resource is BuildSiteResource) {
-					var site = obj.GetComponentInParent<BuildSite>();
-					if (site != null && !_sites.Contains(site) && site.rect.Overlaps(Rect)) _sites.Add(site);
-					continue;
-				}
-				if (!Covers(resource)) continue;
 				if (resource is LandAnimalResource) {
 					_animals.Add(resource);
 					continue;
@@ -256,18 +252,23 @@ namespace FarthestSight.Map {
 		/// <summary>Whether a thing lies in <paramref name="area"/>: a pit by its footprint,
 		/// everything else at its point.</summary>
 		internal static bool Covers(Resource resource, Rect area) {
+			var footprint = Footprint(resource);
+			if (footprint != null) return footprint.Value.Overlaps(area);
+			var at = resource.transform.position;
+			return area.Contains(new Vector2(at.x, at.z));
+		}
+
+		/// <summary>The ground a pit covers, or null for a thing that lies at a point.</summary>
+		internal static Rect? Footprint(Resource resource) {
 			BoxCollider footprint = null;
 			switch (resource) {
 				case StonePitResource stone: footprint = stone.gridCollider; break;
 				case SandPitResource sand: footprint = sand.gridCollider; break;
 				case ClayPitResource clay: footprint = clay.gridCollider; break;
 			}
-			if (footprint != null) {
-				var bounds = footprint.bounds;
-				return new Rect(bounds.min.x, bounds.min.z, bounds.size.x, bounds.size.z).Overlaps(area);
-			}
-			var at = resource.transform.position;
-			return area.Contains(new Vector2(at.x, at.z));
+			if (footprint == null) return null;
+			var bounds = footprint.bounds;
+			return new Rect(bounds.min.x, bounds.min.z, bounds.size.x, bounds.size.z);
 		}
 
 		// ---- the clear and manage tools' selection ----
@@ -309,14 +310,9 @@ namespace FarthestSight.Map {
 		public List<Villager> Villagers {
 			get {
 				if (_villagers != null) return _villagers;
-				_villagers = new List<Villager>();
-				var all = Game?.resourceManager?.villagersRO;
-				if (all == null) return _villagers;
-				foreach (var villager in all) {
-					if (villager == null) continue;
-					var at = villager.transform.position;
-					if (Rect.Contains(new Vector2(at.x, at.z))) _villagers.Add(villager);
-				}
+				// A list of the cell's own: the scope's is shared by every cell that asks.
+				var here = Scope.Villagers(Position);
+				_villagers = here != null ? new List<Villager>(here) : new List<Villager>();
 				return _villagers;
 			}
 		}

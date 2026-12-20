@@ -188,6 +188,16 @@ namespace FarthestSight.Panels {
 			return Loc.T("panels.crop.year", new { year = year != null ? UiText.Of(year) : "" });
 		}
 
+		/// <summary>A year as one line, where it is only shown and not edited (the crop summary):
+		/// "Year I, Beans March to May, Turnip June to August", or the year and "empty".</summary>
+		internal static string YearLine(UICropInfoScheduleBar bar) {
+			var area = bar.GetComponent<UIHorizontalDraggableArea>();
+			var crops = new List<string>();
+			if (area != null)
+				foreach (var item in Planted(area)) crops.Add(Planting(bar, area, item));
+			return Spoken.Join(YearName(bar), crops.Count > 0 ? Spoken.Join(crops) : Loc.T("panels.crop.empty"));
+		}
+
 		private static void Year(GraphBuilder b, UICropInfoScheduleBar bar, UIHorizontalDraggableArea area, TMPro.TMP_Text year) {
 			var node = GraphNodes.Button(() => {
 				var crops = new List<string>();

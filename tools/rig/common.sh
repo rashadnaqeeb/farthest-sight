@@ -33,7 +33,8 @@ rig_path() {
 rig_mods_dir() { printf '%s\n' "$1/game/Mods"; }
 rig_data_dir() { printf '%s\n' "$1/game/UserData/$MOD_NAME"; }
 rig_prefix() { printf '%s\n' "$1/compatdata/$APP_ID/pfx"; }
-rig_saves_dir() { printf '%s\n' "$1/compatdata/$APP_ID/pfx/drive_c/users/steamuser/AppData/LocalLow/Crate Entertainment/Farthest Frontier"; }
+# The game keeps its saves in Saved Games (it moved them out of AppData/LocalLow in an update).
+rig_saves_dir() { printf '%s\n' "$1/compatdata/$APP_ID/pfx/drive_c/users/steamuser/Saved Games/Farthest Frontier"; }
 
 # The rig's game processes, if any. Wine shows the path with Z: and backslashes, the launcher
 # shows the Mac path, so match the rig's full path with either separator. The owner's game never matches.
