@@ -741,4 +741,4 @@ Still open:
   - A fight's notification says how it stands, not its title alone; again within a minute, only how it stands ("11 raiders have been killed!"). Two raids at once are told apart.
   - Enter on a raider opens the game's window for them. A tooltip no longer repeats a name that has a count ("Berries 40, Berries").
   - Several identical notifications said as one keep each one's detail in the history (who died).
-  - Checked on the rig with two spawned raids, start to end. Not checked: a ransom refused, which should announce the party then.
+  - Checked on the rig with two spawned raids, start to end. A party held for a ransom is silent, and announced once released (set by hand; a real refusal was not played).
