@@ -46,6 +46,7 @@ namespace FarthestSight.Panels {
 			// repeats the panel's title.
 			if (view is UIHarvestableResourceWindow harvest && harvest.nameInputField != null && !harvest.nameInputField.interactable)
 				reader.Skip(harvest.nameInputField);
+			else if (view is UIHarvestableResourceWindow pet) Name(reader, pet.nameInputField, pet.editNameButton);
 			if (view is UIVillagerWindow_New villager) Villager(b, reader, villager);
 			if (view is UIBuildsiteWindow_New site) BuildSite(b, reader, site);
 			if (view is UICropInfoWindowGameLayer) {
@@ -96,19 +97,21 @@ namespace FarthestSight.Panels {
 		}
 
 		// A group of bars under a title ("Basic Needs:", "State Breakdown:"): the title is said on
-		// entering its bars, so each bar is heard with it ("Basic Needs, Food: 40%").
-		private static void Titled(GraphBuilder b, ViewReader reader, Transform group) {
-			var title = group.Find("Title Text");
+		// entering its bars, so each bar is heard with it ("Basic Needs, Food: 40%"). "also" is a
+		// bar that belongs with them and stands outside the group.
+		internal static void Titled(GraphBuilder b, ViewReader reader, Transform group, Component also = null) {
+			var title = group.Find("Title Text")?.GetComponent<TMPro.TMP_Text>();
 			if (title == null) return;
 			bool any = false;
 			for (int i = 0; i < group.childCount && !any; i++) {
 				var child = group.GetChild(i);
-				any = child != title && child.gameObject.activeSelf && child.GetComponent<GenericTooltipDataProvider>() != null;
+				any = child != title.transform && child.gameObject.activeSelf && child.GetComponent<GenericTooltipDataProvider>() != null;
 			}
 			if (!any) return;
 			reader.At(group, () => {
 				b.PushContext(TextUtil.WithoutColon(UiText.Of(title)), positions: false);
 				Reader(b).Skip(title).Read(group);
+				if (also != null) Reader(b).Read(also.transform);
 				b.PopContext();
 			});
 		}
@@ -466,16 +469,17 @@ namespace FarthestSight.Panels {
 
 		// A villager's panel in three parts, for Ctrl+arrows: who they are and what they do, with the
 		// share of their time spent working; the four needs, under the game's "Villager Needs"; then
-		// their belongings. The game's two buttons beside the name have only pictures. A need is
+		// their belongings. The game's button for their home has only a picture. A need is
 		// "Hunger: 0%", the bar's share where the tooltip gives no number (happiness), with the
 		// tooltip's breakdown on Space.
 		private static void Villager(GraphBuilder b, ViewReader reader, UIVillagerWindow_New w) {
 			foreach (var button in w.GetComponentsInChildren<Button>(false)) {
-				if (button.name == "FollowButton")
-					reader.Use(button, ControlNodes.Button(button, () => GameText.Get("Hotkey_FollowVillager")));
+				// Following only moves the camera along.
+				if (button.name == "FollowButton") reader.Skip(button);
 				else if (button.name == "ShelterButton")
 					reader.Use(button, ControlNodes.Button(button, () => GameText.Get("BuildersData_DisplayName_Shelter")));
 			}
+			if (w.villager != null) Name(reader, w.nameInputField, w.editNameButton);
 			b.SetRegion("villager");
 			var stats = w.villagerStatsParent;
 			if (stats == null) return;
@@ -483,7 +487,12 @@ namespace FarthestSight.Panels {
 			var time = w.timeInfoDataProvider;
 			if (time != null) reader.Skip(time);
 			reader.At(stats.transform, () => {
-				if (time != null) Reader(b).Read(time.transform);
+				// Its rows are shares of time; one of them is "Basic Needs", so say what of.
+				if (time != null)
+					b.Line(time, () => {
+						var (name, value) = TooltipSources.FirstRow(time);
+						return name != null ? GameText.Get("TownOverview_TimeManagement") + " " + name.TrimEnd() + " " + value : null;
+					}).WithDetails(Details.OfControl(time));
 				var needs = Reader(b);
 				Need(b, needs, w.dietTooltipProvider, w.dietFillImage, invert: true);
 				Need(b, needs, w.exposureTooltipProvider, w.exposureFillImage, invert: false);
@@ -493,6 +502,12 @@ namespace FarthestSight.Panels {
 				needs.Read(stats.transform);
 				b.PopContext().SetRegion("villager");
 			});
+		}
+
+		// A name the player can change: one field, and not also the game's button for it.
+		private static void Name(ViewReader reader, TMPro.TMP_InputField field, Button edit) {
+			if (field != null) reader.Use(field, ControlNodes.NameField(field, () => GameText.Get("AssignVillager_Name")));
+			if (edit != null) reader.Skip(edit);
 		}
 
 		// Hunger's bar fills as the villager eats: the game's number is how hungry, the rest of it.

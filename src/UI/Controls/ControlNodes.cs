@@ -382,6 +382,21 @@ namespace FarthestSight.UI.Controls {
 			return Finish(node, field);
 		}
 
+		/// <summary>A name the player can change, in a field the game keeps greyed until its own
+		/// button, which looks for the mouse, unlocks it: Enter unlocks it and types there.</summary>
+		public static NodeVtable NameField(TMP_InputField field, Func<string> label) {
+			var node = TextField(field, label);
+			var parts = new List<NodeAnnouncement>();
+			foreach (var part in node.Announcements)
+				if (part.Kind != AnnouncementKinds.Enabled) parts.Add(part);
+			node.Announcements = parts;
+			node.OnActivate = () => {
+				field.interactable = true;
+				if (!TextEntry.Begin(field, label)) Refuse();
+			};
+			return node;
+		}
+
 		/// <summary>A line of the game's own text, read live.</summary>
 		public static NodeVtable Text(Graphic text) => GraphNodes.Text(() => UiText.Of(text));
 

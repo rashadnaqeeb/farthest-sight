@@ -163,6 +163,7 @@ namespace FarthestSight {
 			Step("mod menu", Screens.Mod.ModRegistration.Dispose);
 			Step("start", Screens.Start.StartRegistration.Dispose);
 			Step("map", Map.MapRegistration.Dispose);
+			Step("panels", Panels.NameEdits.Dispose);
 			Step("events", Events.EventsRegistration.Dispose);
 			Step("interface sounds", Audio.InterfaceSounds.Reset);
 			Step("cues", Audio.Cues.Dispose);
