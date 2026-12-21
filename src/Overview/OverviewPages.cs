@@ -16,19 +16,15 @@ namespace FarthestSight.Overview {
 				// The view options are buttons with a check mark: read as switches.
 				Check(b, reader, slim.showEmptyItemsButton, slim.showEmptyItemsCheckmark);
 				Check(b, reader, slim.showEmptyItemsLastButton, slim.showEmptyItemsLastCheckmark);
-				Check(b, reader, slim.showCategoriesButton, slim.showCategoriesCheckmark);
-				Check(b, reader, slim.inlineCategoriesButton, slim.inlineCategoriesCheckmark);
+				// The items are always under their categories here: whether the game draws the
+				// categories, and in a line or apart, changes nothing.
+				foreach (var button in new[] { slim.showCategoriesButton, slim.inlineCategoriesButton })
+					if (button != null) reader.Skip(CheckRow(button));
+				foreach (var list in new[] { slim.categoryParent, slim.itemParent }) {
+					var shown = list;
+					if (shown != null) reader.At(shown, () => Items(b, shown));
+				}
 			}
-			// Settlement items: each category as its name and total, then its items, an item as its
-			// name and count. The game shows an icon and the count; Enter shows its details below.
-			reader.On<UIResourcesInStorageWindowCategory>(category => {
-				var title = category.categoryText != null ? category.categoryText.transform.parent : null;
-				if (title != null) b.Line(title, () => Spoken.Join(UiText.Of(category.categoryText), UiText.Of(category.categoryTotalCount)));
-				foreach (var item in category.uiItems)
-					if (item != null && item.gameObject.activeInHierarchy) StorageItem(b, item);
-			});
-			reader.On<UIResourcesInStorageWindowItem>(item => StorageItem(b, item));
-
 			// The crop summary: a field is a group, closed until it is opened.
 			reader.On<UICropSummarySection>(section => CropField(b, section));
 			// Its yield is drawn as two groups, the label with its colon and the two numbers: one
@@ -44,7 +40,26 @@ namespace FarthestSight.Overview {
 				}));
 			}
 
+			// The professions: the laborers and builders, then a group for each of the game's
+			// categories with its count ("Food, 4 of 10"), closed until Right opens it.
 			var professions = content.GetComponent<UIProfessionListWindow>();
+			var categories = professions != null && professions.hiResObjs != null ? professions.hiResObjs.categoryNameToCategoryUI : null;
+			if (categories != null)
+				foreach (var pair in categories) {
+					var category = pair.Value;
+					var root = category?.gameObject != null ? category.gameObject.transform : null;
+					if (root == null || root.childCount == 0) continue;
+					string name = pair.Key;
+					reader.At(root, () => {
+						var id = ControlId.Referenced(root, "professions:" + root.GetInstanceID());
+						b.BeginGroup(id, GraphNodes.Group(() => Spoken.Join(name,
+							Count(category.assignedText, category.availableText, category.bedriddenText)), searchInside: true));
+						if (b.IsExpanded(id))
+							// The first child is the category's own band.
+							for (int i = 1; i < root.childCount; i++) reader.Read(root.GetChild(i));
+						b.EndGroup();
+					});
+				}
 			reader.On<UIProfessionListWindowEntry>(entry => {
 				var row = Profession(b, entry);
 				var advice = Advice(professions, entry);
@@ -55,6 +70,8 @@ namespace FarthestSight.Overview {
 					var box = auto.transform.parent;
 					b.Toggle(auto, () => professions.autoSwapCheckbox.gameObject.activeSelf, () => Spoken.Texts(box));
 				}
+				var least = professions?.hiResObjs?.laborersMin;
+				if (least != null && least.transform.IsChildOf(entry.transform)) LeastLaborers(b, least);
 			});
 			return reader;
 		}
@@ -62,12 +79,56 @@ namespace FarthestSight.Overview {
 		private static void Check(GraphBuilder b, ViewReader reader, Button button, Image mark) {
 			if (button == null || mark == null) return;
 			// A box beside its words ("Auto-Refill Professions"): the row is the switch.
+			var row = CheckRow(button);
+			if (row != button.transform) reader.At(row, () => b.Toggle(button, () => mark.gameObject.activeSelf, () => Spoken.Texts(row)));
+			else reader.At(button, () => b.Toggle(button, () => mark.gameObject.activeSelf));
+		}
+
+		// The row of a box and its words, or the button itself when it has words of its own.
+		private static UnityEngine.Transform CheckRow(Button button) {
 			var row = button.transform.parent;
-			if (row != null && row.GetComponentsInChildren<Selectable>(true).Length == 1 && string.IsNullOrWhiteSpace(ControlLabels.Of(button))) {
-				reader.At(row, () => b.Toggle(button, () => mark.gameObject.activeSelf, () => Spoken.Texts(row)));
-				return;
+			return row != null && row.GetComponentsInChildren<Selectable>(true).Length == 1 && string.IsNullOrWhiteSpace(ControlLabels.Of(button))
+				? row : button.transform;
+		}
+
+		// The settlement's items: a group for each of the game's categories with its total ("Food,
+		// 120"), closed until Right opens it, whether the player has the game draw categories or not.
+		// Inside, an item is its name and count, in the game's order; Enter shows its details below.
+		private static void Items(GraphBuilder b, UnityEngine.Transform list) {
+			var kinds = new System.Collections.Generic.List<string>();
+			var items = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<UIResourcesInStorageWindowItem>>();
+			foreach (var item in list.GetComponentsInChildren<UIResourcesInStorageWindowItem>(false)) {
+				string kind = item.itemInfo?.item?.categoryLocTag;
+				if (string.IsNullOrEmpty(kind)) continue;
+				if (!items.TryGetValue(kind, out var of)) {
+					items[kind] = of = new System.Collections.Generic.List<UIResourcesInStorageWindowItem>();
+					kinds.Add(kind);
+				}
+				of.Add(item);
 			}
-			reader.At(button, () => b.Toggle(button, () => mark.gameObject.activeSelf));
+			// Items run out move to the end of the game's list: the categories keep one order.
+			kinds.Sort((x, y) => System.Array.IndexOf(Kinds, x).CompareTo(System.Array.IndexOf(Kinds, y)));
+			foreach (string kind in kinds) {
+				string tag = kind;
+				var id = ControlId.Structural("items:" + tag);
+				b.BeginGroup(id, GraphNodes.Group(() => Spoken.Join(GameText.Get(tag), Total(list, tag)), searchInside: true));
+				if (b.IsExpanded(id))
+					foreach (var item in items[tag]) StorageItem(b, item);
+				b.EndGroup();
+			}
+		}
+
+		// The game's order of categories (UIResourcesInStorageWindow_Slim.StandardSort).
+		private static readonly string[] Kinds = {
+			"UIResourceCategory_RawMaterials", "UIResourceCategory_Food", "UIResourceCategory_ProducedMaterials", "UIResourceCategory_UsableItems",
+		};
+
+		// As the game totals a category: what is in store and not spoken for.
+		private static string Total(UnityEngine.Transform list, string kind) {
+			uint total = 0;
+			foreach (var item in list.GetComponentsInChildren<UIResourcesInStorageWindowItem>(false))
+				if (item.itemInfo?.item?.categoryLocTag == kind) total += item.unusedCount;
+			return total.ToString("N0");
 		}
 
 		// A profession: its name, then assigned of the places for it, and the bedridden among them.
@@ -85,8 +146,66 @@ namespace FarthestSight.Overview {
 				return Spoken.Join(count, bedridden);
 			};
 			bool buttons = entry.assignedUpButton != null && entry.assignedUpButton.gameObject.activeInHierarchy;
-			if (buttons) return b.Stepper(label, value, entry.assignedDownButton, entry.assignedUpButton);
-			return b.Line(entry, () => Spoken.Join(label(), value()));
+			var node = buttons ? b.Stepper(label, value, entry.assignedDownButton, entry.assignedUpButton)
+				: b.Line(entry, () => Spoken.Join(label(), value()));
+			// The list speaks for itself when Enter has opened it, not the number.
+			var state = node.StateText;
+			int opened = -1;
+			if (state != null) node.StateText = () => opened == UnityEngine.Time.frameCount ? null : state();
+			node.OnActivate = () => {
+				opened = UnityEngine.Time.frameCount;
+				Who(UiText.Of(entry.professionText), entry.entryOccupation);
+			};
+			return node;
+		}
+
+		// Enter on a profession lists its villagers and what each is doing, and Enter there selects
+		// one. The game has a button without a name on each row, which selects the next of them at
+		// each press; which one cannot be told to it, so the pick is the signal it sends.
+		private static void Who(string profession, VillagerOccupation.Occupation occupation) {
+			var villagers = new System.Collections.Generic.List<Villager>();
+			var lines = new System.Collections.Generic.List<string>();
+			var all = Game.FfState.Manager?.resourceManager?.villagersRO;
+			if (all != null)
+				foreach (var villager in all) {
+					if (villager == null) continue;
+					var its = villager.GetOccupation();
+					if (its != occupation && !(Villager.occupationToTransitionOccupation.TryGetValue(occupation, out var turning) && turning == its)) continue;
+					villagers.Add(villager);
+					lines.Add(Spoken.Join(villager.villagerName, villager.GetStateString()));
+				}
+			if (villagers.Count == 0) {
+				Tts.Speak(GameText.Get("UIMultiselectDropdown_None"), interrupt: true);
+				return;
+			}
+			Screens.ChoiceSubmenuScreen.Open(profession, lines, -1, index => {
+				if (villagers[index] != null) Game.FfState.Manager?.inputManager?.SelectVillager(villagers[index], shouldFocus: true, shouldFollow: true);
+			});
+		}
+
+		// The laborers kept back when professions refill on their own: a number with the game's minus
+		// and plus, named by its tooltip (the game draws "MIN").
+		private static void LeastLaborers(GraphBuilder b, TMPro.TMP_Text shown) {
+			var part = shown.GetComponentInParent<UIProfessionListWindowEntry>();
+			if (part == null) return;
+			Button minus = null, plus = null;
+			foreach (var button in part.GetComponentsInChildren<Button>(false))
+				for (int i = 0; i < button.onClick.GetPersistentEventCount(); i++)
+					switch (button.onClick.GetPersistentMethodName(i)) {
+						case nameof(UIProfessionListWindow.OnLaborerMinDecreaseeClick): minus = button; break;
+						case nameof(UIProfessionListWindow.OnLaborerMinIncreaseClick): plus = button; break;
+					}
+			if (minus == null || plus == null) return;
+			b.Stepper(() => GameText.Get("ProfessionsWindow_Tooltip_MinimumLaborers"), () => UiText.Of(shown), minus, plus);
+		}
+
+		// A category's count, in the words of a profession's.
+		private static string Count(TMPro.TMP_Text assigned, TMPro.TMP_Text available, TMPro.TMP_Text bedridden) {
+			if (assigned == null || available == null) return null;
+			// The game shows the bedridden as "(-2)".
+			string ill = UiText.Of(bedridden)?.Trim('(', ')', '-', ' ');
+			return Spoken.Join(Loc.T("overview.profession.count", new { assigned = UiText.Of(assigned), available = UiText.Of(available) }),
+				string.IsNullOrEmpty(ill) ? null : Loc.T("overview.profession.bedridden", new { count = int.TryParse(ill, out int n) ? n : 0 }));
 		}
 
 		// The laborers' and builders' numbers turn orange when there are too few and red at none, and
