@@ -12,5 +12,6 @@
 	"overview.bind.report": "Rapport annuel",
 	"overview.bind.achievements": "Succès",
 	"overview.bind.tutorials": "Tutoriel",
-	"overview.tabs": "Onglets"
+	"overview.tabs": "Onglets",
+	"report.year": "Année {year} : {what}"
 }

@@ -12,5 +12,6 @@
 	"overview.bind.report": "Årsrapport",
 	"overview.bind.achievements": "Prestationer",
 	"overview.bind.tutorials": "Handledning",
-	"overview.tabs": "Flikar"
+	"overview.tabs": "Flikar",
+	"report.year": "År {year}: {what}"
 }

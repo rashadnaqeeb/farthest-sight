@@ -12,5 +12,6 @@
 	"overview.bind.report": "Informe anual",
 	"overview.bind.achievements": "Logros",
 	"overview.bind.tutorials": "Tutoriales",
-	"overview.tabs": "Pestañas"
+	"overview.tabs": "Pestañas",
+	"report.year": "Año {year}: {what}"
 }

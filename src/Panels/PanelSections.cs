@@ -31,6 +31,8 @@ namespace FarthestSight.Panels {
 			if (view is UIHarvestableResourceWindow harvest && harvest.nameInputField != null && !harvest.nameInputField.interactable)
 				reader.Skip(harvest.nameInputField);
 			else if (view is UIHarvestableResourceWindow pet) Name(reader, pet.nameInputField, pet.editNameButton);
+			if (view is UIHarvestableResourceWindow)
+				foreach (string title in new[] { "Yeilds Text", "ProductionTitle" }) Under(b, reader, view.transform, title);
 			if (view is UIVillagerWindow_New villager) Villager(b, reader, villager);
 			if (view is UIBuildsiteWindow_New site) BuildSite(b, reader, site);
 			if (view is UICropInfoWindowGameLayer) {
@@ -318,6 +320,23 @@ namespace FarthestSight.Panels {
 						b.PopContext();
 					});
 				}
+		}
+
+		// A list under a caption of its own ("Yields:", "Fruit Produced:"): the caption is said on
+		// entering its lines. The first is in a box of its own beside them.
+		private static void Under(GraphBuilder b, ViewReader reader, Transform window, string name) {
+			foreach (var text in window.GetComponentsInChildren<TMPro.TMP_Text>(false)) {
+				if (text.name != name) continue;
+				var title = text;
+				var place = title.transform.parent;
+				if (place.childCount == 1 && place.parent != null) place = place.parent;
+				reader.At(place, () => {
+					b.PushContext(TextUtil.WithoutColon(UiText.Of(title)), positions: false);
+					Reader(b).Skip(title).Read(place);
+					b.PopContext();
+				});
+				return;
+			}
 		}
 
 		// A column's heading: its first text that ends in a colon ("Upgrade Cost:"), directly under

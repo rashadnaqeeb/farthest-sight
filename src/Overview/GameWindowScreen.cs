@@ -8,8 +8,8 @@ using UnityEngine.UI;
 
 namespace FarthestSight.Overview {
 	/// <summary>
-	/// One of the game's plain windows that the window manager keeps (the annual report,
-	/// achievements): its name, then everything in it read in order by the generic reader.
+	/// One of the game's plain windows that the window manager keeps (the list of
+	/// tutorials, the choice of a barn): its name, then everything in it read in order by the generic reader.
 	/// Escape presses its close button.
 	/// </summary>
 	public sealed class GameWindowScreen<T>: ViewScreen<T> where T : UIWindow {

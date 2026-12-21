@@ -12,5 +12,6 @@
 	"overview.bind.report": "Roční zpráva",
 	"overview.bind.achievements": "Úspěchy",
 	"overview.bind.tutorials": "Návody",
-	"overview.tabs": "Karty"
+	"overview.tabs": "Karty",
+	"report.year": "Rok {year}: {what}"
 }

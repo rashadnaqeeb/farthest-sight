@@ -694,3 +694,6 @@ Still open:
     - "Jump to Target" and a herd's grazing area button only moved the camera. Now the map cursor goes there and says the cell.
     - Heavy tools no longer say "Barrel Durability Remaining": the game has the barrels' tooltip on them.
   - The trading post: its places for workers could not be changed, since the game's minus and plus have no names. They are a stepper now. The stops are named, the upgrade button stands with its bonuses, and the Tome of Knowledge is called that, not a whole sentence.
+  - The annual report. F9 lands on the page; the three pages are a stop of tabs before it. Each category is a group: its items could not be reached, since only a mouse click opened them. Zeros and dashes are left out. A villager figure is one line, not two. The years before, which the game shows only as a graph, are on Space, a line a year (`ReportGraph`).
+  - Achievements: every Mono build of the game has them off and covers the window with "Achievements Disabled". That is all it says now.
+  - A resource's panel has the game's "Yields" and "Fruit Produced" as headings.

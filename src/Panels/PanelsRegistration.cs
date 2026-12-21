@@ -25,10 +25,15 @@ namespace FarthestSight.Panels {
 				(reader, b, w) => reader.Skip(w.transform.Find("Top Bar/Title"), w.guideButton)));
 			Screens.ScreenManager.Register(new Overview.TownOverviewScreen());
 			Screens.ScreenManager.Register(new Overview.KnowledgeScreen());
-			Screens.ScreenManager.Register(new Overview.GameWindowScreen<UIReportWindow>("report", m => m.reportWindow,
-				w => Game.GameText.Get("UIAlertButtonAnnualReport_ButtonText"), Overview.Tables.Report));
+			Overview.ReportGraph.Install();
+			Screens.ScreenManager.Register(new Overview.ReportScreen());
+			// The game turns achievements off in every Mono build and covers the window with "Achievements
+			// Disabled": nothing under it can be used.
 			Screens.ScreenManager.Register(new Overview.GameWindowScreen<UIAchievementWindow>("achievements", m => m.achievementWindow,
-				w => Game.GameText.Get("Achievements_Title")));
+				w => Game.GameText.Get("Achievements_Title"), (reader, b, w) => {
+					reader.Skip(w.transform.Find("GenericWindow/GenericTopBar"));
+					if (w.disabledOverlay != null && w.disabledOverlay.alpha > 0.05f) reader.Skip(w.civicButton, w.survivalButton, w.productionButton, w.militaryButton);
+				}));
 			// Choosing a barn for livestock bought or moved.
 			Screens.ScreenManager.Register(new Overview.GameWindowScreen<UISelectGameObjectWindow>("selectobject", m => m.selectGameObjectWindow,
 				w => UI.Controls.UiText.Of(w.titleText), SelectObjectWindow.Steer));

@@ -435,6 +435,7 @@
   "c42e03609f5dbd7d": "Difficulty: {level}",
   "c436f128250eb521": "Exploration Points",
   "c5103b8a6be56d7f": "nw",
+  "c59f46e8577ab3bd": "Year {year}: {what}",
   "c5ae43239409ab4e": {
     "one": "desirability {change} for {count} residence",
     "other": "desirability {change} for {count} residences"

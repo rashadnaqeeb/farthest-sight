@@ -12,5 +12,6 @@
 	"overview.bind.report": "年度报告",
 	"overview.bind.achievements": "成就",
 	"overview.bind.tutorials": "教程",
-	"overview.tabs": "标签页"
+	"overview.tabs": "标签页",
+	"report.year": "第{year}年：{what}"
 }

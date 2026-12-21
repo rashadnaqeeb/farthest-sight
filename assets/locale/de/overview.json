@@ -12,5 +12,6 @@
 	"overview.bind.report": "Jahresbericht",
 	"overview.bind.achievements": "Errungenschaften",
 	"overview.bind.tutorials": "Tutorials",
-	"overview.tabs": "Registerkarten"
+	"overview.tabs": "Registerkarten",
+	"report.year": "Jahr {year}: {what}"
 }

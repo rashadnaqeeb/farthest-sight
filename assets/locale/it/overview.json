@@ -12,5 +12,6 @@
 	"overview.bind.report": "Relazione annuale",
 	"overview.bind.achievements": "Achievement",
 	"overview.bind.tutorials": "Tutorial",
-	"overview.tabs": "Schede"
+	"overview.tabs": "Schede",
+	"report.year": "Anno {year}: {what}"
 }

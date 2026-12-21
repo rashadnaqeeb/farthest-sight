@@ -12,5 +12,6 @@
 	"overview.bind.report": "Щорічний звіт",
 	"overview.bind.achievements": "Досягнення",
 	"overview.bind.tutorials": "Підказки",
-	"overview.tabs": "Вкладки"
+	"overview.tabs": "Вкладки",
+	"report.year": "Рік {year}: {what}"
 }

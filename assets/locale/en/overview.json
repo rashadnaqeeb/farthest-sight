@@ -26,5 +26,7 @@
 	"_overview.bind.tutorials": "Key anywhere in a settlement: open or close the list of tutorials and hints.",
 	"overview.bind.tutorials": "Tutorials",
 	"_overview.tabs": "Heading of the town overview's row of tabs.",
-	"overview.tabs": "Tabs"
+	"overview.tabs": "Tabs",
+	"_report.year": "A line of the annual report's history: a year and its figures, 'Year 2: Produced 40, Consumed 90'.",
+	"report.year": "Year {year}: {what}"
 }
