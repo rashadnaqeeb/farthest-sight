@@ -742,3 +742,4 @@ Still open:
   - Enter on a raider opens the game's window for them. A tooltip no longer repeats a name that has a count ("Berries 40, Berries").
   - Several identical notifications said as one keep each one's detail in the history (who died).
   - Checked on the rig with two spawned raids, start to end. A party held for a ransom is silent, and announced once released (set by hand; a real refusal was not played).
+- The owner reports achievements on Steam, typing in text fields, and the intro film's audio description all good (2026-12-21).
