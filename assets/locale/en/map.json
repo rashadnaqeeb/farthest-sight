@@ -273,7 +273,7 @@
 	"map.bind.segment.shape": "Line or rectangle",
 	"_map.ruler.set": "Ctrl+B on the map: an unseen ruler is set along the cursor's row and column; moving near it clicks, and Ctrl+arrow stops on it.",
 	"map.ruler.set": "ruler set",
-	"_map.ruler.cleared": "Ctrl+Shift+B on the map: the ruler is taken away.",
+	"_map.ruler.cleared": "Ctrl+Shift+B on the map, or Ctrl+B on the ruler's own cell: the ruler is taken away.",
 	"map.ruler.cleared": "ruler cleared",
 	"_map.bind.ruler.set": "Key on the map: set the ruler at the cursor.",
 	"map.bind.ruler.set": "Set ruler",

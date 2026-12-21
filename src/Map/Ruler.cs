@@ -3,8 +3,8 @@ using UnityEngine;
 namespace FarthestSight.Map {
 	/// <summary>
 	/// VisionNotIncluded's ruler: an unseen cross along the row and the column of a cell, to line
-	/// things up by. Ctrl+B sets it at the cursor, Ctrl+Shift+B clears it. One at a time, for the
-	/// settlement it was set in.
+	/// things up by. Ctrl+B sets it at the cursor, or clears it when it is already set there;
+	/// Ctrl+Shift+B clears it from anywhere. One at a time, for the settlement it was set in.
 	///
 	/// Moving near it clicks with the footstep: low within a cell of a line, high on a line, high
 	/// twice where the lines cross (<see cref="MapTones.Ruler"/>). Ctrl+arrow stops
@@ -29,6 +29,11 @@ namespace FarthestSight.Map {
 
 		private static void Set() {
 			if (!SettlementMap.Loaded) return;
+			// Set where it already is: taken away.
+			if (At == SettlementMap.Cursor.Position) {
+				Clear();
+				return;
+			}
 			_at = SettlementMap.Cursor.Position;
 			_settlement = FarthestSight.Game.FfState.Manager.GetInstanceID();
 			SettlementMap.Speak(Loc.T("map.ruler.set"));
