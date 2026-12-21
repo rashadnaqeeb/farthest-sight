@@ -126,6 +126,8 @@
 		"one": "{count} metre",
 		"other": "{count} metres"
 	},
+	"_map.value.varies": "The big cursor's average height and how far its ground usually is from it, in metres: 12 metres, varies by 5. {height} is map.value.height.",
+	"map.value.varies": "{height}, varies by {amount}",
 
 	"_map.time.paused": "The game paused, after the pause key.",
 	"map.time.paused": "Paused",

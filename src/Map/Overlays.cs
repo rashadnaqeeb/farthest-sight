@@ -11,7 +11,7 @@ namespace FarthestSight.Map {
 	/// be on together, as they are only words. All are off when a settlement opens.
 	///
 	/// With the big cursor an overlay says its value over the explored cells of the square: the
-	/// average, as the game gives a crop field's fertility, and for height the lowest and highest.
+	/// average, as the game gives a crop field's fertility, and for height also how much it varies.
 	/// </summary>
 	internal static class Overlays {
 		private sealed class Overlay {

@@ -58,6 +58,7 @@
 	"map.value.height": {
 		"other": "{count}米"
 	},
+	"map.value.varies": "{height}，起伏{amount}",
 	"map.time.paused": "已暂停",
 	"map.time.speed": "速度{speed}",
 	"map.settings": "地图",

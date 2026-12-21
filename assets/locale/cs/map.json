@@ -76,6 +76,7 @@
 		"few": "{count} metry",
 		"other": "{count} metrů"
 	},
+	"map.value.varies": "{height}, kolísá o {amount}",
 	"map.time.paused": "Pozastaveno",
 	"map.time.speed": "Rychlost {speed}",
 	"map.settings": "Mapa",

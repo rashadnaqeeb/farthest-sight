@@ -67,6 +67,7 @@
 		"one": "{count} meter",
 		"other": "{count} meter"
 	},
+	"map.value.varies": "{height}, varierar med {amount}",
 	"map.time.paused": "Pausat",
 	"map.time.speed": "Hastighet {speed}",
 	"map.settings": "Karta",

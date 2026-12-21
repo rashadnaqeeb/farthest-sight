@@ -34,16 +34,21 @@ namespace FarthestSight.Map {
 		/// <summary>Whole metres above the map's water level; negative under water.</summary>
 		public static int Height(Cell cell) => Mathf.RoundToInt(cell.Height);
 
-		/// <summary>"3 to 12 metres", the lowest and highest of some cells, or "12 metres" for one height.</summary>
+		/// <summary>"12 metres" for one cell; for more, their average and how far they usually are
+		/// from it, "12 metres, varies by 5": the standard deviation, worked out as the game does to
+		/// tell whether ground is flat enough for a building (<c>CalculateFlatness</c>). Not the
+		/// game's own call, which would count the cells under fog.</summary>
 		public static string HeightText(System.Collections.Generic.List<Cell> cells) {
-			int min = int.MaxValue, max = int.MinValue;
-			foreach (var cell in cells) {
-				int metres = Height(cell);
-				min = Mathf.Min(min, metres);
-				max = Mathf.Max(max, metres);
-			}
-			string count = min == max ? MapGrid.Signed(max) : Loc.T("map.place.range", new { min = MapGrid.Signed(min), max = MapGrid.Signed(max) });
-			return Localization.Plurals.Text("map.value.height", System.Math.Abs(max), new { count });
+			double sum = 0;
+			foreach (var cell in cells) sum += cell.Height;
+			double average = sum / cells.Count;
+			int metres = Mathf.RoundToInt((float)average);
+			string height = Localization.Plurals.Text("map.value.height", System.Math.Abs(metres), new { count = MapGrid.Signed(metres) });
+			if (cells.Count == 1) return height;
+			double squares = 0;
+			foreach (var cell in cells) squares += (cell.Height - average) * (cell.Height - average);
+			double varies = System.Math.Sqrt(squares / (cells.Count - 1));
+			return Loc.T("map.value.varies", new { height, amount = varies.ToString("0.#") });
 		}
 
 		private static Vector2 Middle(Cell cell) => new Vector2(cell.Center.x, cell.Center.z);
