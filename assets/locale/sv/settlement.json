@@ -16,5 +16,7 @@
 	"settlement.tutorial.hint.laborers": "Du kommer alltid att behöva några arbetare för att utföra dessa olika uppgifter. Om din stad någonsin har ett lägre antal än det rekommenderade antalet arbetare, kommer siffran att följas av en varning.",
 	"settlement.tutorial.hint.steps": "{less} och {more} ändrar antalet med 1, med Skift 10, med Ctrl 100.",
 	"settlement.tutorial.hint.crop": "(2) Tryck på {key} på en gröda för detaljerad information om den.",
+	"settlement.tutorial.hint.limits": "Tryck på {key} på en resurs för att ställa in en högsta och lägsta lagergräns för den varan.",
+	"settlement.tutorial.hint.limit": "({key} för att ställa in lagerbegränsningar)",
 	"settlement.tutorial.discover": "Tryck på {key} på en teknik för att upptäcka den"
 }

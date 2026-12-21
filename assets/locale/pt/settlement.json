@@ -16,5 +16,7 @@
 	"settlement.tutorial.hint.laborers": "Você sempre precisará de trabalhadores para executar essas diversas funções. Se sua cidade tiver menos do que o número recomendado de trabalhadores, este número será seguido de um aviso.",
 	"settlement.tutorial.hint.steps": "{less} e {more} alteram o número em 1, com Shift em 10, com Ctrl em 100.",
 	"settlement.tutorial.hint.crop": "(2) Pressione {key} em uma plantação para obter informações detalhadas sobre ela.",
+	"settlement.tutorial.hint.limits": "Pressione {key} em um recurso para definir um limite mínimo e máximo de armazenamento para aquele item.",
+	"settlement.tutorial.hint.limit": "({key} para definir os limites de armazenamento)",
 	"settlement.tutorial.discover": "Pressione {key} em uma tecnologia para descobri-la"
 }

@@ -16,5 +16,7 @@
 	"settlement.tutorial.hint.laborers": "Намагайтеся завжди призначати кілька робітників для таких завдань. Якщо в місті не вистачає рук, після кількості робітників буде попередження.",
 	"settlement.tutorial.hint.steps": "{less} і {more} змінюють число на 1, із Shift на 10, із Ctrl на 100.",
 	"settlement.tutorial.hint.crop": "(2) Натисніть {key} на культурі, щоб отримати докладну інформацію про неї.",
+	"settlement.tutorial.hint.limits": "Натисніть {key} на ресурсі, щоб встановити його мінімальний і максимальний ліміти.",
+	"settlement.tutorial.hint.limit": "({key}, щоб встановити ліміти зберігання)",
 	"settlement.tutorial.discover": "Натисніть {key} на технології, щоб відкрити її"
 }

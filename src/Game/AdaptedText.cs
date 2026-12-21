@@ -8,7 +8,7 @@ namespace FarthestSight.Game {
 	/// replaced, or a sentence is added to a line. Everything else stays the game's.
 	///
 	/// A text is known by what it says, in the game's language, so it is fitted wherever it is read
-	/// (<see cref="UI.Controls.UiText.Of"/>). Lines are the game's own, split at its line breaks,
+	/// (<see cref="UI.Controls.UiText.Of"/>, and the rows of a tooltip). Lines are the game's own, split at its line breaks,
 	/// which are the same in every language for the terms below.
 	///
 	/// The keys in our sentences are asked for as they are read, so a changed binding is right by
@@ -43,6 +43,9 @@ namespace FarthestSight.Game {
 			{ "ProfessionsWindow_HelpMessage_WorkerAssignment", new[] { Replace(2, "settlement.tutorial.hint.steps", rest: true) } },
 			// "Mouse over a crop to see detailed information"
 			{ "CropFieldWindow_HelpMessage_CropSelection", new[] { Replace(0, "settlement.tutorial.hint.crop") } },
+			// "Select a resource to set... storage limits", where Enter allows or forbids the resource.
+			{ "ResourcesWindow_StorageLimitHint", new[] { Replace(2, "settlement.tutorial.hint.limits") } },
+			{ "ResourcesWindow_SelectLimitTooltip", new[] { Replace(0, "settlement.tutorial.hint.limit") } },
 		};
 
 		// The texts of the terms above in the game's language, to the term. Made once per language:
@@ -107,6 +110,8 @@ namespace FarthestSight.Game {
 				case "settlement.tutorial.hint.steps":
 					return Loc.T("settlement.tutorial.hint.steps", new { less = ModInput.KeyOf("ui.left"), more = ModInput.KeyOf("ui.right") });
 				case "settlement.tutorial.hint.crop": return Loc.T("settlement.tutorial.hint.crop", new { key = ModInput.KeyOf("ui.details") });
+				case "settlement.tutorial.hint.limits": return Loc.T("settlement.tutorial.hint.limits", new { key = ModInput.KeyOf("ui.secondary") });
+				case "settlement.tutorial.hint.limit": return Loc.T("settlement.tutorial.hint.limit", new { key = ModInput.KeyOf("ui.secondary") });
 				default: return null;
 			}
 		}

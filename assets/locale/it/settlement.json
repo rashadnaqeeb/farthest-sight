@@ -16,5 +16,7 @@
 	"settlement.tutorial.hint.laborers": "Avrai sempre bisogno di braccianti per queste attività. Se la città ha un numero di braccianti inferiore a quello consigliato, questo numero sarà seguito da un avviso.",
 	"settlement.tutorial.hint.steps": "{less} e {more} cambiano il numero di 1, con Maiusc di 10, con Ctrl di 100.",
 	"settlement.tutorial.hint.crop": "(2) Premi {key} su una coltura per informazioni dettagliate.",
+	"settlement.tutorial.hint.limits": "Premi {key} su una risorsa per impostare i limiti di deposito minimo e massimo per quell'oggetto.",
+	"settlement.tutorial.hint.limit": "({key} per impostare i limiti di deposito)",
 	"settlement.tutorial.discover": "Premi {key} su una tecnologia per scoprirla"
 }

@@ -16,5 +16,7 @@
 	"settlement.tutorial.hint.laborers": "Du benötigst immer eine bestimmte Anzahl an Arbeitern für solche Aufgaben. Wenn deine Stadt einmal weniger als die empfohlene Anzahl an Arbeitern besitzt, folgt auf diese Zahl eine Warnung.",
 	"settlement.tutorial.hint.steps": "{less} und {more} ändern die Anzahl um 1, mit Umschalt um 10, mit Strg um 100.",
 	"settlement.tutorial.hint.crop": "(2) Drücke {key} auf einer Feldfrucht, um detaillierte Informationen dazu zu erhalten.",
+	"settlement.tutorial.hint.limits": "Drücke {key} auf einer Ressource, um minimale und maximale Lagerlimits dafür festzulegen.",
+	"settlement.tutorial.hint.limit": "({key}, um Lagerlimits festzulegen)",
 	"settlement.tutorial.discover": "Drücke {key} auf einer Technologie, um sie zu entdecken"
 }

@@ -196,6 +196,9 @@ namespace FarthestSight.Panels {
 		private static void Section(GraphBuilder b, UIBuildingInfoWindow_New w, string key, Transform root) {
 			if (!root.gameObject.activeInHierarchy || Empty(root)) return;
 			UiText.Under(root, _texts);
+			// While Hints is on, the hint is drawn over the storage's heading: a line, not the name.
+			var hint = w.storageHintLocalizeComp != null ? w.storageHintLocalizeComp.transform : null;
+			if (hint != null) _texts.RemoveAll(text => text.transform.IsChildOf(hint));
 			var heading = _texts.Count > 0 ? _texts[0] : null;
 			var inside = Reader(b);
 			if (heading != null) inside.Skip(heading);
@@ -1040,7 +1043,7 @@ namespace FarthestSight.Panels {
 					continue;
 				}
 				var id = ControlId.Referenced(grid, "storage.kind:" + grid.GetInstanceID());
-				b.BeginGroup(id, FarthestSight.UI.GraphNodes.Group(() => Spoken.Join(UiText.Of(shown), MarkedItems(items)), searchInside: true));
+				b.BeginGroup(id, FarthestSight.UI.GraphNodes.Group(() => Spoken.Join(UiText.Of(shown) + " " + Total(items), MarkedItems(items)), searchInside: true));
 				if (b.IsExpanded(id))
 					for (int i = 0; i < items.childCount; i++) inside.Read(items.GetChild(i));
 				b.EndGroup();
@@ -1144,7 +1147,8 @@ namespace FarthestSight.Panels {
 		// it. In a storehouse the kind is also a switch for all its items at once (on, some, off),
 		// which Enter presses, and each item one for itself. A home's goods come from the game as one
 		// long list with no kinds: they are put under the kinds the game gives its items. A list with
-		// no name in any other building is short, and stays a list.
+		// no name in any other building is short, and stays a list. A kind says how much of it is
+		// there ("Food 150"), and what is in stock comes before what is not.
 		private static void StorageGrid(GraphBuilder b, UIBuildingInfoWindowStorageModuleSlim grid) {
 			var inside = new ViewReader(b).On<UIBuildingInfoWindowStorageModuleItem>(item => StorageItem(b, item));
 			var title = grid.titleObj;
@@ -1155,28 +1159,46 @@ namespace FarthestSight.Panels {
 				return;
 			}
 			inside.Skip(title);
-			bool any = false;
-			foreach (var item in grid.GetComponentsInChildren<UIBuildingInfoWindowStorageModuleItem>(false)) any |= item != null;
+			var items = grid.GetComponentsInChildren<UIBuildingInfoWindowStorageModuleItem>(false);
+			System.Func<string> label = () => UiText.Of(name) + " " + Total(grid.transform);
 			var boxes = grid.checkBoxCanvasGroup;
 			NodeVtable header = null;
 			if (boxes != null && boxes.alpha > 0.05f && boxes.interactable) {
 				header = ControlNodes.Switch(boxes,
 					() => Shown(grid.checkedObj) ?? Shown(grid.mixedObj) ?? Shown(grid.emptyObj),
-					() => Shown(grid.checkedObj) != null ? ControlNodes.State(true)
-						: Shown(grid.mixedObj) != null ? Loc.T("panels.storage.some") : ControlNodes.State(false),
-					() => UiText.Of(name));
+					() => Shown(grid.checkedObj) != null ? Loc.T("panels.storage.allowed")
+						: Loc.T(Shown(grid.mixedObj) != null ? "panels.storage.some" : "panels.storage.forbidden"),
+					label);
 				header.SearchInside = true;
 			}
 			var id = ControlId.Referenced(grid, "storage.grid:" + grid.GetInstanceID());
-			if (!any) {
+			if (items.Length == 0) {
 				// The game's word for an empty list goes with its name.
 				b.AddItem(id, header ?? FarthestSight.UI.GraphNodes.Text(() => Spoken.Join(UiText.Of(name),
 					grid.emptyObject != null && grid.emptyObject.activeInHierarchy ? Spoken.Texts(grid.emptyObject.transform) : null)));
 				return;
 			}
-			b.BeginGroup(id, header ?? FarthestSight.UI.GraphNodes.Group(() => UiText.Of(name), searchInside: true));
-			if (b.IsExpanded(id)) Children(inside, grid.transform);
+			b.BeginGroup(id, header ?? FarthestSight.UI.GraphNodes.Group(label, searchInside: true));
+			if (b.IsExpanded(id)) {
+				foreach (var item in items) if (Count(item) > 0) StorageItem(b, item);
+				foreach (var item in items) if (Count(item) == 0) StorageItem(b, item);
+				Children(inside.Skip(items), grid.transform);
+			}
 			b.EndGroup();
+		}
+
+		// How many of an item the game draws: "20", or "20/50" of the most the building holds.
+		private static int Count(UIBuildingInfoWindowStorageModuleItem item) {
+			string text = item.countDisplayText != null && item.countDisplayText.gameObject.activeInHierarchy ? UiText.Of(item.countDisplayText) : null;
+			if (text == null) return 0;
+			int slash = text.IndexOf('/');
+			return int.TryParse((slash >= 0 ? text.Substring(0, slash) : text).Trim(), out int count) ? count : 0;
+		}
+
+		private static int Total(Transform items) {
+			int total = 0;
+			foreach (var item in items.GetComponentsInChildren<UIBuildingInfoWindowStorageModuleItem>(false)) total += Count(item);
+			return total;
 		}
 
 		private static void Children(ViewReader reader, Transform parent) {
@@ -1202,7 +1224,11 @@ namespace FarthestSight.Panels {
 			foreach (string kind in kinds) {
 				string tag = kind;
 				var id = ControlId.Structural("storage.kind:" + tag);
-				if (tag != "") b.BeginGroup(id, FarthestSight.UI.GraphNodes.Group(() => GameText.Get(tag), searchInside: true));
+				if (tag != "") b.BeginGroup(id, FarthestSight.UI.GraphNodes.Group(() => {
+					int total = 0;
+					foreach (var item in items[tag]) if (item != null) total += Count(item);
+					return GameText.Get(tag) + " " + total;
+				}, searchInside: true));
 				if (tag == "" || b.IsExpanded(id))
 					foreach (var item in items[tag]) StorageItem(b, item);
 				if (tag != "") b.EndGroup();
@@ -1228,7 +1254,7 @@ namespace FarthestSight.Panels {
 			if (box != null && box.activeInHierarchy && item.allowedBox != null && item.disallowedBox != null)
 				node = b.Add(box.transform, () => ControlNodes.Switch(box.transform,
 					() => Shown(item.allowedBox) ?? Shown(item.disallowedBox),
-					() => ControlNodes.State(item.IsChecked()), label));
+					() => Loc.T(item.IsChecked() ? "panels.storage.allowed" : "panels.storage.forbidden"), label));
 			else if (limits)
 				node = b.Button(button, label);
 			else

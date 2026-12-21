@@ -16,5 +16,7 @@
 	"settlement.tutorial.hint.laborers": "Siempre necesitarás jornaleros para realizar tareas diversas. Si tu asentamiento tiene en algún momento menos de los jornaleros recomendados, a este número le seguirá una advertencia.",
 	"settlement.tutorial.hint.steps": "{less} y {more} cambian el número en 1, con Mayús en 10 y con Ctrl en 100.",
 	"settlement.tutorial.hint.crop": "(2) Pulsa {key} sobre un cultivo para obtener información detallada sobre él.",
+	"settlement.tutorial.hint.limits": "Pulsa {key} sobre un recurso para establecer los límites mínimo y máximo de almacenamiento para ese artículo.",
+	"settlement.tutorial.hint.limit": "({key} para establecer los límites de almacenaje)",
 	"settlement.tutorial.discover": "Pulsa {key} sobre una tecnología para descubrirla"
 }

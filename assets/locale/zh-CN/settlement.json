@@ -16,5 +16,7 @@
 	"settlement.tutorial.hint.laborers": "你总是需要一些劳工来履行这些不同的职责。如果你的小镇的劳工数量少于建议的数量，这个数字后面会有警告。",
 	"settlement.tutorial.hint.steps": "{less}和{more}使数量变化1，按住Shift为10，按住Ctrl为100。",
 	"settlement.tutorial.hint.crop": "(2) 在作物上按{key}可获取有关该作物的详细信息。",
+	"settlement.tutorial.hint.limits": "在资源上按{key}可设置其储存下限及上限。",
+	"settlement.tutorial.hint.limit": "（按{key}设置存储限额）",
 	"settlement.tutorial.discover": "在科技上按{key}进行研究"
 }

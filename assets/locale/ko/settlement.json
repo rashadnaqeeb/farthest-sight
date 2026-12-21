@@ -16,5 +16,7 @@
 	"settlement.tutorial.hint.laborers": "이런 다양한 일을 수행하려면 항상 일꾼이 필요합니다. 마을에 일꾼의 수가 권장 일꾼 수보다 적어지면, 이 수치 뒤에 경고가 나옵니다.",
 	"settlement.tutorial.hint.steps": "{less} 및 {more} 키로 수를 1씩, Shift와 함께 누르면 10씩, Ctrl과 함께 누르면 100씩 변경합니다.",
 	"settlement.tutorial.hint.crop": "(2) 작물에서 {key} 키를 눌러 더 자세한 정보를 확인하세요.",
+	"settlement.tutorial.hint.limits": "자원에서 {key} 키를 눌러 해당 아이템의 최소 및 최대 저장 제한을 설정하세요.",
+	"settlement.tutorial.hint.limit": "({key} 키로 저장 제한 설정)",
 	"settlement.tutorial.discover": "기술에서 {key} 키를 눌러 연구"
 }

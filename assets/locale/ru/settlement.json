@@ -16,5 +16,7 @@
 	"settlement.tutorial.hint.laborers": "Старайтесь всегда иметь несколько рабочих для таких задач. Если в городе не хватает рук, после количества рабочих последует предупреждение.",
 	"settlement.tutorial.hint.steps": "{less} и {more} изменяют число на 1, с Shift на 10, с Ctrl на 100.",
 	"settlement.tutorial.hint.crop": "(2) Нажмите {key} на культуре, чтобы получить подробную информацию о ней.",
+	"settlement.tutorial.hint.limits": "Нажмите {key} на ресурсе, чтобы установить его минимальный и максимальный лимит.",
+	"settlement.tutorial.hint.limit": "({key}, чтобы установить лимиты хранения)",
 	"settlement.tutorial.discover": "Нажмите {key} на технологии, чтобы исследовать её"
 }

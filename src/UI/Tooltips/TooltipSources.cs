@@ -192,7 +192,7 @@ namespace FarthestSight.UI.Tooltips {
 					// Some of the game's names end in a colon of their own, some do not.
 					if (hasName && hasValue) sb.Append(TextUtil.WithoutColon(name.Trim())).Append(": ").Append(value.Trim());
 					else if (hasName && Heads(names, values, i)) sb.Append("<b>").Append(TextUtil.WithoutColon(name.Trim())).Append("</b>");
-					else sb.Append(hasName ? name.Trim() : value.Trim());
+					else sb.Append(hasName ? Game.AdaptedText.Of(name.Trim()) : value.Trim());
 				}
 				return sb.Length == 0 ? null : sb.ToString();
 			} finally {

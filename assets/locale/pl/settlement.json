@@ -16,5 +16,7 @@
 	"settlement.tutorial.hint.laborers": "Zawsze będziesz potrzebować robotników, którzy będą podejmowali się rozmaitych zadań. Jeśli w mieście będzie mniejsza liczba robotników niż wymagana, po tej liczbie nastąpi ostrzeżenie.",
 	"settlement.tutorial.hint.steps": "{less} i {more} zmieniają liczbę o 1, z klawiszem Shift o 10, z klawiszem Ctrl o 100.",
 	"settlement.tutorial.hint.crop": "(2) Naciśnij {key} na roślinie, aby uzyskać szczegółowe informacje.",
+	"settlement.tutorial.hint.limits": "Naciśnij {key} na zasobie, aby ustawić jego minimalny i maksymalny limit.",
+	"settlement.tutorial.hint.limit": "({key}, aby ustawić limity magazynowe)",
 	"settlement.tutorial.discover": "Naciśnij {key} na technologii, aby ją odkryć"
 }

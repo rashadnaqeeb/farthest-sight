@@ -16,5 +16,7 @@
 	"settlement.tutorial.hint.laborers": "こうしたさまざまなタスクを実行するには、常に何人かの労働者が必要になります。あなたの集落の労働者の数が推奨される数よりも少ない場合、この数字の後に警告が続きます。",
 	"settlement.tutorial.hint.steps": "{less}と{more}で数を1ずつ、Shiftを押しながらで10ずつ、Ctrlを押しながらで100ずつ変更します。",
 	"settlement.tutorial.hint.crop": "(2) 作物の上で{key}を押すと、その作物に関する詳細情報が読み上げられます。",
+	"settlement.tutorial.hint.limits": "リソースの上で{key}を押すと、そのアイテムの最小および最大貯蔵制限を設定できます。",
+	"settlement.tutorial.hint.limit": "({key}で貯蔵制限を設定)",
 	"settlement.tutorial.discover": "技術の上で{key}を押して発見する"
 }

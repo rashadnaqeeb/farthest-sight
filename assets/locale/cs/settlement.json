@@ -16,5 +16,7 @@
 	"settlement.tutorial.hint.laborers": "Na tyto úkoly budeš vždy potřebovat dělníky. Pokud tvé město občas mívá méně než doporučený počet dělníků, následuje za tímto číslem varování.",
 	"settlement.tutorial.hint.steps": "{less} a {more} změní počet o 1, s klávesou Shift o 10, s klávesou Ctrl o 100.",
 	"settlement.tutorial.hint.crop": "(2) Stisknutím {key} na plodině získáš podrobné informace o ní.",
+	"settlement.tutorial.hint.limits": "Stisknutím {key} na surovině nastavíš minimální a maximální množství, které se může uložit.",
+	"settlement.tutorial.hint.limit": "({key}: nastavit skladovací limity)",
 	"settlement.tutorial.discover": "Stisknutím {key} na technologii ji objevíš"
 }

@@ -16,5 +16,7 @@
 	"settlement.tutorial.hint.laborers": "Vous aurez toujours besoin d’ouvriers pour effectuer ces tâches. Si l’effectif d’ouvriers de votre colonie est insuffisant, ce nombre est alors suivi d’un avertissement.",
 	"settlement.tutorial.hint.steps": "{less} et {more} modifient le nombre de 1, avec Maj de 10, avec Ctrl de 100.",
 	"settlement.tutorial.hint.crop": "(2) Appuyez sur {key} sur une culture pour obtenir des informations détaillées.",
+	"settlement.tutorial.hint.limits": "Appuyez sur {key} sur une ressource pour définir sa limite max. et son seuil de stockage.",
+	"settlement.tutorial.hint.limit": "({key} pour définir les limites de stockage)",
 	"settlement.tutorial.discover": "Appuyez sur {key} sur une technologie pour la découvrir"
 }
