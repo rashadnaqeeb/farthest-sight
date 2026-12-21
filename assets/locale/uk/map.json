@@ -181,8 +181,16 @@
 	"map.bind.box.filters": "Фільтри",
 	"map.coverage.no": "{service}: немає",
 	"map.coverage.water": "Вода",
-	"map.coverage.reach": "Будинків у зоні охоплення: {count}",
-	"map.coverage.placing": "Будинків у зоні охоплення: {count}, нових: {fresh}",
+	"map.coverage.reach": {
+		"one": "Будинків у зоні охоплення: {count}",
+		"few": "Будинків у зоні охоплення: {count}",
+		"many": "Будинків у зоні охоплення: {count}"
+	},
+	"map.coverage.placing": {
+		"one": "Будинків у зоні охоплення: {count}, нових: {fresh}",
+		"few": "Будинків у зоні охоплення: {count}, нових: {fresh}",
+		"many": "Будинків у зоні охоплення: {count}, нових: {fresh}"
+	},
 	"map.place.desirability": {
 		"one": "привабливість {change}, будинків: {count}",
 		"few": "привабливість {change}, будинків: {count}",

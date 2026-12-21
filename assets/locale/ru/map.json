@@ -181,8 +181,16 @@
 	"map.bind.box.filters": "Фильтры",
 	"map.coverage.no": "{service}: нет",
 	"map.coverage.water": "Вода",
-	"map.coverage.reach": "Домов в зоне охвата: {count}",
-	"map.coverage.placing": "Домов в зоне охвата: {count}, новых: {fresh}",
+	"map.coverage.reach": {
+		"one": "Домов в зоне охвата: {count}",
+		"few": "Домов в зоне охвата: {count}",
+		"many": "Домов в зоне охвата: {count}"
+	},
+	"map.coverage.placing": {
+		"one": "Домов в зоне охвата: {count}, новых: {fresh}",
+		"few": "Домов в зоне охвата: {count}, новых: {fresh}",
+		"many": "Домов в зоне охвата: {count}, новых: {fresh}"
+	},
 	"map.place.desirability": {
 		"one": "привлекательность {change}, домов: {count}",
 		"few": "привлекательность {change}, домов: {count}",

@@ -316,7 +316,6 @@
   "87bf2bc08589f0bd": "Voice",
   "87ca528b4462ef03": "Construction Sites",
   "883361d5d682a157": "Right",
-  "89044eb2bedacf87": "{count} residences in reach, {fresh} new",
   "8a08fbb040c55ebc": "door {side} at {where}",
   "8a7843789f8d740a": "Plus",
   "8aa318eb7eaa233a": "Insert",
@@ -342,6 +341,10 @@
   "91280639c5cfc857": {
     "one": "{width} by {depth} removed, {count} selected",
     "other": "{width} by {depth} removed, {count} selected"
+  },
+  "915a54e4eaaeae7d": {
+    "one": "{count} residence in reach",
+    "other": "{count} residences in reach"
   },
   "915e3e8e30068798": "No details",
   "920e413c7d411b61": "Status",
@@ -372,6 +375,10 @@
   "a1cb100f57e971ca": "edge",
   "a1d9188021783121": "Scanner plays a direction beep",
   "a258209457908b7b": "Editing {label}, {value}",
+  "a2c1b8b4da125674": {
+    "one": "{count} residence in reach, {fresh} new",
+    "other": "{count} residences in reach, {fresh} new"
+  },
   "a2d46e5cee2a7ecf": "Num Lock",
   "a311c891fedecde8": "Scanner: next or previous instance of the item",
   "a330395cc0a53ad1": "list",
@@ -446,7 +453,6 @@
   "c2cb46f0e45762e4": "unexplored",
   "c2e98b2756bdec7c": "List available keys",
   "c3e2d78f3ff33572": "button",
-  "c3e7762937b92282": "{count} residences in reach",
   "c42e03609f5dbd7d": "Difficulty: {level}",
   "c436f128250eb521": "Exploration Points",
   "c5103b8a6be56d7f": "nw",

@@ -169,8 +169,14 @@
 	"map.bind.box.filters": "Filter",
 	"map.coverage.no": "utan {service}",
 	"map.coverage.water": "Vatten",
-	"map.coverage.reach": "{count} bostäder inom räckvidd",
-	"map.coverage.placing": "{count} bostäder inom räckvidd, {fresh} nya",
+	"map.coverage.reach": {
+		"one": "{count} bostad inom räckvidd",
+		"other": "{count} bostäder inom räckvidd"
+	},
+	"map.coverage.placing": {
+		"one": "{count} bostad inom räckvidd, {fresh} nya",
+		"other": "{count} bostäder inom räckvidd, {fresh} nya"
+	},
 	"map.place.desirability": {
 		"one": "efterfrågan {change} för {count} bostad",
 		"other": "efterfrågan {change} för {count} bostäder"

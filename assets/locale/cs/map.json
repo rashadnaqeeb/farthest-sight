@@ -181,8 +181,16 @@
 	"map.bind.box.filters": "Filtry",
 	"map.coverage.no": "chybí: {service}",
 	"map.coverage.water": "Voda",
-	"map.coverage.reach": "obydlí v dosahu: {count}",
-	"map.coverage.placing": "obydlí v dosahu: {count}, nová: {fresh}",
+	"map.coverage.reach": {
+		"one": "obydlí v dosahu: {count}",
+		"few": "obydlí v dosahu: {count}",
+		"other": "obydlí v dosahu: {count}"
+	},
+	"map.coverage.placing": {
+		"one": "obydlí v dosahu: {count}, nová: {fresh}",
+		"few": "obydlí v dosahu: {count}, nová: {fresh}",
+		"other": "obydlí v dosahu: {count}, nová: {fresh}"
+	},
 	"map.place.desirability": {
 		"one": "atraktivita {change}, obydlí: {count}",
 		"few": "atraktivita {change}, obydlí: {count}",

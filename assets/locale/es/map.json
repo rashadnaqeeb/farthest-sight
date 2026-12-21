@@ -169,8 +169,14 @@
 	"map.bind.box.filters": "Filtros",
 	"map.coverage.no": "sin {service}",
 	"map.coverage.water": "Agua",
-	"map.coverage.reach": "{count} residencias al alcance",
-	"map.coverage.placing": "{count} residencias al alcance, {fresh} nuevas",
+	"map.coverage.reach": {
+		"one": "{count} residencia al alcance",
+		"other": "{count} residencias al alcance"
+	},
+	"map.coverage.placing": {
+		"one": "{count} residencia al alcance, {fresh} nuevas",
+		"other": "{count} residencias al alcance, {fresh} nuevas"
+	},
 	"map.place.desirability": {
 		"one": "atractivo {change} para {count} residencia",
 		"other": "atractivo {change} para {count} residencias"

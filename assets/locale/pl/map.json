@@ -181,8 +181,16 @@
 	"map.bind.box.filters": "Filtry",
 	"map.coverage.no": "brak: {service}",
 	"map.coverage.water": "Woda",
-	"map.coverage.reach": "mieszkania w zasięgu: {count}",
-	"map.coverage.placing": "mieszkania w zasięgu: {count}, nowe: {fresh}",
+	"map.coverage.reach": {
+		"one": "mieszkania w zasięgu: {count}",
+		"few": "mieszkania w zasięgu: {count}",
+		"many": "mieszkania w zasięgu: {count}"
+	},
+	"map.coverage.placing": {
+		"one": "mieszkania w zasięgu: {count}, nowe: {fresh}",
+		"few": "mieszkania w zasięgu: {count}, nowe: {fresh}",
+		"many": "mieszkania w zasięgu: {count}, nowe: {fresh}"
+	},
 	"map.place.desirability": {
 		"one": "atrakcyjność {change}, mieszkania: {count}",
 		"few": "atrakcyjność {change}, mieszkania: {count}",

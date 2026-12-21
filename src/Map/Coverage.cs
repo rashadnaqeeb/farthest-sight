@@ -128,7 +128,7 @@ namespace FarthestSight.Map {
 					count = Homes(building, service.Value)?.Count ?? 0;
 					break;
 			}
-			return Loc.T("map.coverage.reach", new { count });
+			return Localization.Plurals.Text("map.coverage.reach", count, new { count });
 		}
 
 		// ---- placing one ----
@@ -173,7 +173,7 @@ namespace FarthestSight.Map {
 					break;
 				}
 			}
-			return Loc.T("map.coverage.placing", new { count, fresh });
+			return Localization.Plurals.Text("map.coverage.placing", count, new { count, fresh });
 		}
 
 		/// <summary>While placing a building the game shows its effect on homes for: how it would

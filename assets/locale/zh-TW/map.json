@@ -157,8 +157,12 @@
 	"map.bind.box.filters": "篩選",
 	"map.coverage.no": "無{service}",
 	"map.coverage.water": "水",
-	"map.coverage.reach": "涵蓋 {count} 間住宅",
-	"map.coverage.placing": "涵蓋 {count} 間住宅，新增 {fresh} 間",
+	"map.coverage.reach": {
+		"other": "涵蓋 {count} 間住宅"
+	},
+	"map.coverage.placing": {
+		"other": "涵蓋 {count} 間住宅，新增 {fresh} 間"
+	},
 	"map.place.desirability": {
 		"other": "{count} 間住宅嚮往程度 {change}"
 	},

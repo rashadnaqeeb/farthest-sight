@@ -343,9 +343,15 @@
 	"_map.coverage.water": "The water service, when the game's own name for water cannot be found.",
 	"map.coverage.water": "Water",
 	"_map.coverage.reach": "A service building's panel (a well, a market, a chapel, a theatre): how many homes it reaches.",
-	"map.coverage.reach": "{count} residences in reach",
+	"map.coverage.reach": {
+		"one": "{count} residence in reach",
+		"other": "{count} residences in reach"
+	},
 	"_map.coverage.placing": "Placing a service building: count is how many homes it would reach at the cursor, fresh how many of those no building of its kind reaches now.",
-	"map.coverage.placing": "{count} residences in reach, {fresh} new",
+	"map.coverage.placing": {
+		"one": "{count} residence in reach, {fresh} new",
+		"other": "{count} residences in reach, {fresh} new"
+	},
 	"_map.place.desirability": "Placing a building: how it would change the desirability of the homes in its reach. change is +10%, minus 5%, or a range of them (+4% to +10%); count is how many homes.",
 	"map.place.desirability": {
 		"one": "desirability {change} for {count} residence",
