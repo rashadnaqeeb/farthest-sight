@@ -454,7 +454,7 @@ namespace FarthestSight.UI.Controls {
 			int shown = 0;
 			foreach (var text in _rowTexts) {
 				if (_names.Contains(text)) return false;
-				if (!GraphBuilderControls.Shown(text) || string.IsNullOrWhiteSpace(UiText.Of(text))) continue;
+				if (LeftOut(text, t) || !GraphBuilderControls.Shown(text) || string.IsNullOrWhiteSpace(UiText.Of(text))) continue;
 				// Only a row's own texts, not a panel of rows: each text at most two levels down.
 				var up = text.transform;
 				for (int depth = 0; up != t; depth++, up = up.parent)
@@ -469,13 +469,21 @@ namespace FarthestSight.UI.Controls {
 				UiText.Under(row, _rowTexts);
 				var parts = new List<string>();
 				foreach (var text in _rowTexts)
-					if (GraphBuilderControls.Shown(text)) {
+					if (!LeftOut(text, row) && GraphBuilderControls.Shown(text)) {
 						string said = UiText.Of(text);
 						if (!string.IsNullOrWhiteSpace(said)) parts.Add(said.Trim());
 					}
 				return parts.Count == 0 ? null : string.Join(" ", parts);
 			});
 			return true;
+		}
+
+		// A text the screen left out, itself or by something over it within the row.
+		private bool LeftOut(Graphic text, Transform row) {
+			if (_skip.Count == 0) return false;
+			for (var up = text.transform; up != null && up != row; up = up.parent)
+				if (_skip.Contains(up)) return true;
+			return false;
 		}
 
 		private readonly List<Graphic> _rowTexts = new List<Graphic>();

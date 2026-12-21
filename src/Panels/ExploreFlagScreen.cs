@@ -44,7 +44,7 @@ namespace FarthestSight.Panels {
 
 		protected override Component CloseControl(UIExploreFlagWindow view) {
 			foreach (var button in view.GetComponentsInChildren<Button>(false))
-				if (button.name.IndexOf("Close", StringComparison.OrdinalIgnoreCase) >= 0) return button;
+				if (button.name == "Exit Button") return button;
 			return null;
 		}
 
