@@ -15,6 +15,8 @@
 	"panels.forage.level": "abundancia {level} de 3",
 	"panels.cycle.previous": "Edificio anterior",
 	"panels.cycle.next": "Edificio siguiente",
+	"panels.cycle.previous.field": "Campo anterior",
+	"panels.cycle.next.field": "Campo siguiente",
 	"panels.villagers.sort": "Ordenar: {column}",
 	"panels.crew.now": "Trabajando ahora: {count}"
 }

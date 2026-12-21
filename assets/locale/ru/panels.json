@@ -15,6 +15,8 @@
 	"panels.forage.level": "запас {level} из 3",
 	"panels.cycle.previous": "Предыдущая постройка",
 	"panels.cycle.next": "Следующая постройка",
+	"panels.cycle.previous.field": "Предыдущее поле",
+	"panels.cycle.next.field": "Следующее поле",
 	"panels.villagers.sort": "Сортировка: {column}",
 	"panels.crew.now": "Сейчас работают: {count}"
 }

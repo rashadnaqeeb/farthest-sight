@@ -500,7 +500,9 @@ namespace FarthestSight.Overview {
 				UiText.Of(item.resourceAmountText),
 				item.isProductionLimitedVisible ? GameText.Get("ResourcesWindow_ProductionDetails_Status_Halted") : null,
 				item.noStorageForItem ? GameText.Get("ResourcesWindow_Details_NoStorageDepots") : null);
-			if (button != null) b.Button(button, label);
+			// Without the game's tooltip: it repeats this, then says on every item that a click sets
+			// production limits.
+			if (button != null) b.AddItem(ControlNodes.Id(button), GraphNodes.Button(label, () => ControlNodes.Click(button)));
 			else b.Line(item, label);
 		}
 	}

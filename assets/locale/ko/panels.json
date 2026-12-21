@@ -15,6 +15,8 @@
 	"panels.forage.level": "풍부도 3단계 중 {level}",
 	"panels.cycle.previous": "이전 건물",
 	"panels.cycle.next": "다음 건물",
+	"panels.cycle.previous.field": "이전 밭",
+	"panels.cycle.next.field": "다음 밭",
 	"panels.villagers.sort": "정렬: {column}",
 	"panels.crew.now": "작업 중: {count}"
 }

@@ -24,6 +24,10 @@ namespace FarthestSight.Panels {
 				BuildingPanel(b, building);
 				return;
 			}
+			if (view is UICropInfoWindowGameLayer) {
+				CropField(b, view.transform);
+				return;
+			}
 			b.BeginStop("panel");
 			var reader = Reader(b);
 			// A resource's name, a field only a pet's window lets the player change: greyed, it only
@@ -35,10 +39,6 @@ namespace FarthestSight.Panels {
 				foreach (string title in new[] { "Yeilds Text", "ProductionTitle" }) Under(b, reader, view.transform, title);
 			if (view is UIVillagerWindow_New villager) Villager(b, reader, villager);
 			if (view is UIBuildsiteWindow_New site) BuildSite(b, reader, site);
-			if (view is UICropInfoWindowGameLayer) {
-				CropRows(b, reader, view.transform);
-				CropRotation.Declare(b, reader, view.transform);
-			}
 			Upgrades(b, reader, view.transform);
 			if (view is UIHarvestableResourceWindow dig)
 				Crew(b, reader, view.transform, () => GameText.Get("UIFertilityHUD_Title_NumWorkers"), dig.excavatorsAssignedText, dig.excavatorsAvailableText,
@@ -314,10 +314,14 @@ namespace FarthestSight.Panels {
 					var title = Title(column);
 					if (title == null) continue;
 					// The heading is said on entering its rows, so each row is heard with it.
+					// The town centre has its upgrade button in the column of the cost: it is no cost.
+					var button = panel.upgradeButton;
+					if (button != null && !button.transform.IsChildOf(column)) button = null;
 					reader.At(column, () => {
 						b.PushContext(TextUtil.WithoutColon(UiText.Of(title)), positions: false);
-						Reader(b).Skip(title).Read(column);
+						Reader(b).Skip(title).Skip(button).Read(column);
 						b.PopContext();
+						if (button != null) Reader(b).Read(button.transform);
 					});
 				}
 		}
@@ -355,6 +359,78 @@ namespace FarthestSight.Panels {
 		private static bool IsTitle(Transform t) {
 			var text = t.GetComponent<TMPro.TMP_Text>();
 			return text != null && t.gameObject.activeSelf && TextUtil.EndsWithColon(UiText.Of(text));
+		}
+
+		// ---- a crop field ----
+
+		// A crop field's panel: its workers, then the game's parts under their headings (the rotation,
+		// the yield factors, the soil, the yield, the storage), then what can be done with the field.
+		// The game draws the buttons first, and a title the screen already says.
+		private static void CropField(GraphBuilder b, Transform window) {
+			b.BeginStop("panel");
+			var reader = Reader(b);
+			CropRows(b, reader, window);
+			CropRotation.Declare(b, reader, window);
+			var parts = new Dictionary<string, Transform>();
+			foreach (var part in window.GetComponentsInChildren<Transform>(false))
+				if (!parts.ContainsKey(part.name)) parts[part.name] = part;
+			Transform Part(string name) => parts.TryGetValue(name, out var part) ? part : null;
+			var bar = Part("GenericTopBar (1)");
+			var schedule = Part("Crop Schedule Area");
+			var bars = Part("ScheduleBars");
+			var buttons = schedule != null ? schedule.Find("Building Buttons (Ignored Layout)") : null;
+			var clear = Part("ClearSelectedCrop");
+			var rotation = schedule != null ? schedule.Find("WorkersSegment/PanelTitleCropRotation") : null;
+			var yields = Part("EstimatedYieldArea");
+
+			b.SetRegion("field");
+			if (rotation != null) reader.Skip(rotation);
+			if (schedule != null)
+				foreach (string name in new[] { "WorkersSegment (1)", "WorkersSegment" }) reader.Read(schedule.Find(name));
+			b.SetRegion(null);
+			if (bars != null) {
+				b.PushContext(rotation != null ? UiText.Of(rotation.GetComponent<TMPro.TMP_Text>()) : null, positions: false);
+				reader.Read(bars);
+				if (clear != null) reader.Read(clear);
+				b.PopContext();
+				reader.Skip(clear);
+			}
+			Headed(b, reader, Part("YieldFactorsArea"), Part("PanelTitleCropInformation"));
+			Headed(b, reader, Part("SoilMixtureArea"), Part("SOIL MIXTURE TEXT"));
+			b.SetRegion("yield");
+			var yield = yields != null ? yields.Find("Yield Slider") : null;
+			if (yield != null) {
+				var tip = yield.GetComponentInChildren<CropYieldDetailsTooltipDataProvider>(false);
+				var node = b.Line(yields, () => {
+					string name = Spoken.Texts(yields.Find("TextGlow"));
+					return name != null ? TextUtil.WithoutColon(name) + ": " + Spoken.Texts(yield) : Spoken.Texts(yield);
+				});
+				if (tip != null) node.WithDetails(Details.OfControl(tip));
+			}
+			b.SetRegion(null);
+			Headed(b, reader, Part("StorageTemplate"), Part("Storage Title Bar Text"));
+			b.SetRegion("actions");
+			if (buttons != null) reader.Read(buttons);
+			var previous = Part("ArrowLeft")?.GetComponent<Button>();
+			var next = Part("ArrowRight")?.GetComponent<Button>();
+			var title = previous != null ? previous.transform.parent.Find("Text") : null;
+			if (title != null) reader.Skip(title);
+			reader.Skip(previous, next);
+			if (bar != null) reader.Read(bar);
+			if (previous != null) b.Button(previous, () => Loc.T("panels.cycle.previous.field"));
+			if (next != null) b.Button(next, () => Loc.T("panels.cycle.next.field"));
+			// Whatever else the window shows.
+			reader.Skip(bar, schedule, Part("YieldFactorsArea"), Part("SoilMixtureArea"), yields, Part("StorageTemplate"));
+			reader.Read(window);
+		}
+
+		private static void Headed(GraphBuilder b, ViewReader reader, Transform part, Transform title) {
+			if (part == null || !part.gameObject.activeInHierarchy) return;
+			var text = title != null ? title.GetComponent<TMPro.TMP_Text>() : null;
+			b.PushContext(text != null ? TextUtil.WithoutColon(UiText.Of(text)) : null, positions: false);
+			if (title != null) reader.Skip(title);
+			reader.Read(part);
+			b.PopContext();
 		}
 
 		// A crop field's yield factors are rows of a percentage, then a bar holding its name: one
@@ -644,13 +720,10 @@ namespace FarthestSight.Panels {
 		// "Hunger: 0%", the bar's share where the tooltip gives no number (happiness), with the
 		// tooltip's breakdown on Space.
 		private static void Villager(GraphBuilder b, ViewReader reader, UIVillagerWindow_New w) {
-			foreach (var button in w.GetComponentsInChildren<Button>(false)) {
-				// Following only moves the camera along.
-				if (button.name == "FollowButton") reader.Skip(button);
-				else if (button.name == "ShelterButton")
-					reader.Use(button, ControlNodes.Button(button, () => GameText.Get("BuildersData_DisplayName_Shelter")));
-			}
-			if (w.villager != null) Name(reader, w.nameInputField, w.editNameButton);
+			// The name is the panel's title already: the field to change it, and the way to their home,
+			// come after what they are doing.
+			var bar = w.nameInputField != null ? w.nameInputField.transform.parent : null;
+			if (bar != null) reader.Skip(bar);
 			b.SetRegion("villager");
 			var stats = w.villagerStatsParent;
 			if (stats == null) return;
@@ -664,6 +737,12 @@ namespace FarthestSight.Panels {
 						var (name, value) = TooltipSources.FirstRow(time);
 						return name != null ? GameText.Get("TownOverview_TimeManagement") + " " + name.TrimEnd() + " " + value : null;
 					}).WithDetails(Details.OfControl(time));
+				if (bar != null) {
+					var top = Reader(b);
+					if (w.villager != null) Name(top, w.nameInputField, w.editNameButton);
+					VillagerButtons(top, w);
+					top.Read(bar);
+				}
 				var needs = Reader(b);
 				Need(b, needs, w.dietTooltipProvider, w.dietFillImage, invert: true);
 				Need(b, needs, w.exposureTooltipProvider, w.exposureFillImage, invert: false);
@@ -673,6 +752,15 @@ namespace FarthestSight.Panels {
 				needs.Read(stats.transform);
 				b.PopContext().SetRegion("villager");
 			});
+		}
+
+		private static void VillagerButtons(ViewReader reader, UIVillagerWindow_New w) {
+			foreach (var button in w.GetComponentsInChildren<Button>(false)) {
+				// Following only moves the camera along.
+				if (button.name == "FollowButton") reader.Skip(button);
+				else if (button.name == "ShelterButton")
+					reader.Use(button, ControlNodes.Button(button, () => GameText.Get("BuildersData_DisplayName_Shelter")));
+			}
 		}
 
 		// A name the player can change: one field, and not also the game's button for it.

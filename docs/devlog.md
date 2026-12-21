@@ -697,3 +697,6 @@ Still open:
   - The annual report. F9 lands on the page; the three pages are a stop of tabs before it. Each category is a group: its items could not be reached, since only a mouse click opened them. Zeros and dashes are left out. A villager figure is one line, not two. The years before, which the game shows only as a graph, are on Space, a line a year (`ReportGraph`).
   - Achievements: every Mono build of the game has them off and covers the window with "Achievements Disabled". That is all it says now.
   - A resource's panel has the game's "Yields" and "Fruit Produced" as headings.
+  - A crop field's panel was 27 flat lines, buttons first. Now: its workers, then the game's headings (Crop Rotation, Yield Factors, Soil Mixture, the yield, Storage), then the buttons. The arrows to the previous and next field were not read; they are the last two buttons.
+  - A villager's panel opens on their occupation. The field for their name repeated the title and comes after what they do, with the way to their home.
+  - The town page's Upgrade button is no longer said to be a "Cost". An item in the settlement's list no longer says "(Select to set Production Limits)" each time.
