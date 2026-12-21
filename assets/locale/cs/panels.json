@@ -17,6 +17,6 @@
 	"panels.cycle.next": "Další budova",
 	"panels.cycle.previous.field": "Předchozí pole",
 	"panels.cycle.next.field": "Další pole",
-	"panels.villagers.sort": "Seřadit: {column}",
+	"panels.villagers.sort": "Seřadit",
 	"panels.crew.now": "Právě pracuje: {count}"
 }

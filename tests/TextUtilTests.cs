@@ -138,6 +138,12 @@ namespace FarthestSight.Tests {
 		}
 
 		[Fact]
+		public void ASentenceBrokenByHandIsOneParagraph() {
+			Assert.Equal(new[] { "This slot is unfilled.", "Assign enough workers for this occupation in the window.", "Logs", "Stone" },
+				TextUtil.Paragraphs("This slot is unfilled.\nAssign enough workers for this \noccupation in the window.\nLogs\nStone").ToArray());
+		}
+
+		[Fact]
 		public void ParagraphsSplitOnLineBreaksAndDropBlankLines() {
 			var parts = TextUtil.Paragraphs("<b>First</b>\n\n  Second <sprite name=grade2>\n<color=red></color>\n• Third<br>Fourth").ToList();
 			Assert.Equal(4, parts.Count);

@@ -25,10 +25,11 @@ namespace FarthestSight.Panels {
 				return;
 			}
 			if (view is UICropInfoWindowGameLayer) {
-				CropField(b, view.transform);
+				CropField(b, view.transform, view.targetObject);
 				return;
 			}
 			b.BeginStop("panel");
+			Alerts.Declare(b, view.targetObject);
 			var reader = Reader(b);
 			// A resource's name, a field only a pet's window lets the player change: greyed, it only
 			// repeats the panel's title.
@@ -40,7 +41,7 @@ namespace FarthestSight.Panels {
 				foreach (var button in view.GetComponentsInChildren<Button>(false))
 					if (button.transform.parent.name == "TitleArea") reader.Skip(button);
 			if (view is UITransportWagonInfoWindow) {
-				Wagon(b, view.transform);
+				Wagon(b, view.transform, view.targetObject);
 				return;
 			}
 			if (view is UIGraveyardInfoWindow graves) Graveyard(b, reader, graves);
@@ -64,8 +65,9 @@ namespace FarthestSight.Panels {
 		// A transport wagon: its driver under the game's "Driver:", what it carries, what it moved
 		// last year, then the game's Salvage, which it draws first. The title is a field nobody can
 		// type in, with a text left over from the game's making in it, and is left out.
-		private static void Wagon(GraphBuilder b, Transform window) {
+		private static void Wagon(GraphBuilder b, Transform window, GameObject wagon) {
 			b.BeginStop("panel");
+			Alerts.Declare(b, wagon);
 			Button salvage = null;
 			foreach (var button in window.GetComponentsInChildren<Button>(false))
 				if (button.name == "SalvageButton") salvage = button;
@@ -164,6 +166,7 @@ namespace FarthestSight.Panels {
 
 			b.BeginStop("panel").PushList(TextUtil.WithoutColon(GameText.Get("BuildingInfo_BuildingInfoLabel")));
 			b.SetRegion("building");
+			Alerts.Declare(b, w.targetObject);
 			Top(b, reader, w);
 			reader.Read(w.transform);
 			// A service building: the homes it reaches.
@@ -464,8 +467,9 @@ namespace FarthestSight.Panels {
 		// A crop field's panel: its workers, then the game's parts under their headings (the rotation,
 		// the yield factors, the soil, the yield, the storage), then what can be done with the field.
 		// The game draws the buttons first, and a title the screen already says.
-		private static void CropField(GraphBuilder b, Transform window) {
+		private static void CropField(GraphBuilder b, Transform window, GameObject field) {
 			b.BeginStop("panel");
+			Alerts.Declare(b, field);
 			var reader = Reader(b);
 			CropRows(b, reader, window);
 			CropRotation.Declare(b, reader, window);
@@ -673,7 +677,7 @@ namespace FarthestSight.Panels {
 				return;
 			}
 			var id = ControlId.Structural("temple.relics");
-			b.BeginGroup(id, FarthestSight.UI.GraphNodes.Group(() => title() + " " + held(), searchInside: true));
+			b.BeginGroup(id, FarthestSight.UI.GraphNodes.Group(() => Spoken.Join(title(), held().ToString()), searchInside: true));
 			if (b.IsExpanded(id)) {
 				var list = Reader(b);
 				for (int i = 0; i < relics.childCount; i++) list.Read(relics.GetChild(i));

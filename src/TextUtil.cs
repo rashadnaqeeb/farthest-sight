@@ -126,11 +126,28 @@ namespace FarthestSight {
 		public static IEnumerable<string> Paragraphs(string s) {
 			if (string.IsNullOrEmpty(s)) yield break;
 			if (s.IndexOf('<') >= 0) s = LineBreakTag.Replace(s, "\n");
+			string sentence = null;
 			foreach (string part in s.Split('\n')) {
-				if (string.IsNullOrWhiteSpace(StripRichText(part))) continue;
-				yield return Bullet.Replace(part.Trim(), "$1");
+				if (string.IsNullOrWhiteSpace(StripRichText(part))) {
+					if (sentence != null) yield return sentence;
+					sentence = null;
+					continue;
+				}
+				string line = Bullet.Replace(part.Trim(), "$1");
+				if (sentence != null && GoesOn(sentence, line)) {
+					sentence += " " + line;
+					continue;
+				}
+				if (sentence != null) yield return sentence;
+				sentence = line;
 			}
+			if (sentence != null) yield return sentence;
 		}
+
+		// A sentence the game broke by hand to fit its box ("enough workers for this\noccupation in
+		// the employment window."): the line before ends in a letter, the next starts with a small one.
+		private static bool GoesOn(string before, string line) =>
+			char.IsLower(line[0]) && char.IsLower(before[before.Length - 1]);
 
 		// The dash the game starts a list's items with ("-Lowers the chance..."), which is no minus.
 		private static readonly Regex Bullet = new Regex(@"^((?:<[^>]+>)*)-\s*(?=\p{L})", RegexOptions.Compiled);

@@ -17,6 +17,6 @@
 	"panels.cycle.next": "Nächstes Gebäude",
 	"panels.cycle.previous.field": "Vorheriges Feld",
 	"panels.cycle.next.field": "Nächstes Feld",
-	"panels.villagers.sort": "Sortieren: {column}",
+	"panels.villagers.sort": "Sortieren",
 	"panels.crew.now": "Arbeiten gerade: {count}"
 }

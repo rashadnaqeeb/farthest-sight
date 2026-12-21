@@ -17,6 +17,6 @@
 	"panels.cycle.next": "下一棟建築",
 	"panels.cycle.previous.field": "上一塊田",
 	"panels.cycle.next.field": "下一塊田",
-	"panels.villagers.sort": "排序：{column}",
+	"panels.villagers.sort": "排序",
 	"panels.crew.now": "正在工作：{count}"
 }

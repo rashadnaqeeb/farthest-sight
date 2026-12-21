@@ -17,6 +17,6 @@
 	"panels.cycle.next": "Bâtiment suivant",
 	"panels.cycle.previous.field": "Champ précédent",
 	"panels.cycle.next.field": "Champ suivant",
-	"panels.villagers.sort": "Trier : {column}",
+	"panels.villagers.sort": "Trier",
 	"panels.crew.now": "Au travail : {count}"
 }

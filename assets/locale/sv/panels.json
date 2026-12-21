@@ -17,6 +17,6 @@
 	"panels.cycle.next": "Nästa byggnad",
 	"panels.cycle.previous.field": "Föregående fält",
 	"panels.cycle.next.field": "Nästa fält",
-	"panels.villagers.sort": "Sortera: {column}",
+	"panels.villagers.sort": "Sortera",
 	"panels.crew.now": "Arbetar nu: {count}"
 }

@@ -116,6 +116,7 @@ namespace FarthestSight.UI.Graph {
 				if (resolved == null && state.KeyOrder != null && state.LastStopKey != null) {
 					int oldIndex = IndexOf(state.KeyOrder, old);
 					if (oldIndex >= 0) {
+						resolved = Replacement(render, state, oldIndex);
 						for (int off = 1; off < state.KeyOrder.Count && resolved == null; off++) {
 							resolved = StopSurvivorAt(render, state, oldIndex + off);
 							if (resolved == null) resolved = StopSurvivorAt(render, state, oldIndex - off);
@@ -179,6 +180,20 @@ namespace FarthestSight.UI.Graph {
 			GraphNode n;
 			if (!render.Nodes.TryGetValue(state.KeyOrder[index], out n)) return null;
 			return Equals(n.StopKey, state.LastStopKey) ? n.Id : null;
+		}
+
+		// A new line where the vanished one was, else null: right after the line that stood before it,
+		// or first in the stop. An empty worker place that was filled is the worker now.
+		private static ControlId Replacement(GraphRender render, GraphState state, int index) {
+			ControlId before = null;
+			for (int i = index - 1; i >= 0 && before == null; i--) before = StopSurvivorAt(render, state, i);
+			bool here = before == null;
+			foreach (var n in render.Order) {
+				if (!Equals(n.StopKey, state.LastStopKey) || !n.Focusable) continue;
+				if (here) return IndexOf(state.KeyOrder, n.Id) < 0 ? n.Id : null;
+				here = n.Id.Equals(before);
+			}
+			return null;
 		}
 
 		// Track the focused node's landing group (null when it has none) and its stop, for the

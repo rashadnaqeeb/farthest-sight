@@ -17,6 +17,6 @@
 	"panels.cycle.next": "次の建物",
 	"panels.cycle.previous.field": "前の畑",
 	"panels.cycle.next.field": "次の畑",
-	"panels.villagers.sort": "並べ替え: {column}",
+	"panels.villagers.sort": "並べ替え",
 	"panels.crew.now": "作業中: {count}"
 }

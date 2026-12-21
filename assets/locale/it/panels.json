@@ -17,6 +17,6 @@
 	"panels.cycle.next": "Edificio successivo",
 	"panels.cycle.previous.field": "Campo precedente",
 	"panels.cycle.next.field": "Campo successivo",
-	"panels.villagers.sort": "Ordina: {column}",
+	"panels.villagers.sort": "Ordina",
 	"panels.crew.now": "Al lavoro ora: {count}"
 }

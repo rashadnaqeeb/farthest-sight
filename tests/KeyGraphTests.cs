@@ -106,6 +106,24 @@ namespace FarthestSight.Tests {
 		}
 
 		[Fact]
+		public void ALineThatTookTheVanishedOnesPlaceGetsTheFocus() {
+			// An empty worker place is filled: the worker's line stands where it was.
+			var places = new System.Collections.Generic.List<string> { "count", "unfilled", "disabled" };
+			var state = new GraphState();
+			var g = new KeyGraph(() => {
+				var b = new GraphBuilder();
+				b.BeginStop("workers");
+				foreach (var place in places) b.AddItem(Id(place), Vt(place));
+				return b.Build();
+			}, state);
+			g.Rerender();
+			Assert.True(g.Focus(Id("unfilled")));
+			places[1] = "worker";
+			g.Rerender();
+			Assert.Equal(Id("worker"), state.CurKey);
+		}
+
+		[Fact]
 		public void AVanishedLineLandsOnTheNextLineOfItsStop() {
 			// "Return 12 Ale" is pressed and its line goes: focus belongs on "Return 16 Wine", not
 			// on the tab strip before the section.

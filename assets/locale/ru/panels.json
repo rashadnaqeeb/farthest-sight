@@ -17,6 +17,6 @@
 	"panels.cycle.next": "Следующая постройка",
 	"panels.cycle.previous.field": "Предыдущее поле",
 	"panels.cycle.next.field": "Следующее поле",
-	"panels.villagers.sort": "Сортировка: {column}",
+	"panels.villagers.sort": "Сортировка",
 	"panels.crew.now": "Сейчас работают: {count}"
 }
