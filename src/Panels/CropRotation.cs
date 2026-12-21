@@ -255,7 +255,7 @@ namespace FarthestSight.Panels {
 		private static List<UIHorizontalDragItem> Planted(UIHorizontalDraggableArea area) {
 			var list = new List<UIHorizontalDragItem>();
 			foreach (var item in area.dragItemsRO)
-				if (item != null && item.gameObject.activeInHierarchy && item.data != null) list.Add(item);
+				if (item != null && item.gameObject.activeSelf && item.data != null) list.Add(item);
 			list.Sort((a, c) => a.data.x.CompareTo(c.data.x));
 			return list;
 		}
@@ -340,10 +340,6 @@ namespace FarthestSight.Panels {
 					pressed?.Invoke();
 					if (button.interactable) Close(view);
 				};
-				var crop = icon.GetComponent<CropInfoTooltipDataProvider>();
-				node.OnDetails = crop != null
-					? UI.Tooltips.Details.OfText(() => CropRotation.ChoiceName(choice), () => crop.description)
-					: UI.Tooltips.Details.OfControl(icon);
 				b.AddItem(ControlNodes.Id(button), node);
 			}
 		}

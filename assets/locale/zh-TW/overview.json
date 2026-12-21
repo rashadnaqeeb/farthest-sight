@@ -1,6 +1,7 @@
 {
 	"overview.profession.count": "{assigned}，共 {available}",
 	"overview.profession.bedridden": "{count} 人臥病在床",
+	"overview.profession.no_laborers": "沒有空閒的勞工",
 	"overview.bind.town": "城鎮",
 	"overview.bind.professions": "職業",
 	"overview.bind.items": "物品",

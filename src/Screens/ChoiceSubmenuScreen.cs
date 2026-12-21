@@ -64,6 +64,8 @@ namespace FarthestSight.Screens {
 				var vt = GraphNodes.ChoiceOption(
 					() => label, () => idx == _current,
 					() => { _onSelect?.Invoke(idx); Close(); });
+				// With nothing chosen before, a line does something (go to this villager), it is no setting.
+				if (_current < 0) vt.ControlType = ControlTypes.Button;
 				if (_about != null) vt.With(GraphNodes.TooltipPart(() => _about(idx)));
 				if (_details != null) vt.OnDetails = () => _details(idx);
 				if (_look != null) vt.Look = () => _look(idx);

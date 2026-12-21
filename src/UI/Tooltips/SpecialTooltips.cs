@@ -20,12 +20,15 @@ namespace FarthestSight.UI.Tooltips {
 		internal static bool Reads(ITooltipDataProvider provider) =>
 			provider is CropDiseaseTooltipDataProvider || provider is CropRecordTooltipDataProvider
 			|| provider is CropYieldDetailsTooltipDataProvider || provider is ResidentDiseaseTooltipDataProvider
-			|| provider is VillagerTooltipDataProvider;
+			|| provider is VillagerTooltipDataProvider
+			// Field maintenance has the component too, empty: its own description is another tooltip.
+			|| provider is CropInfoTooltipDataProvider crop && !string.IsNullOrEmpty(crop.displayName);
 
 		/// <summary>What a line that is only this tooltip's icon is called.</summary>
 		internal static string Name(ITooltipDataProvider provider) {
 			switch (provider) {
 				case CropDiseaseTooltipDataProvider disease: return disease.diseaseData?.diseaseName;
+				case CropInfoTooltipDataProvider crop: return crop.displayName;
 				case CropRecordTooltipDataProvider _: return GameText.Get("CropFieldWindow_PlantingInfo");
 				case CropYieldDetailsTooltipDataProvider _: return GameText.Get("CropInfoWindow_Header_YieldFactors");
 				case ResidentDiseaseTooltipDataProvider _: return TextUtil.WithoutColon(GameText.Get("VillagerWindow_AilmentsLabel"));
@@ -41,6 +44,7 @@ namespace FarthestSight.UI.Tooltips {
 			switch (provider) {
 				case CropDiseaseTooltipDataProvider disease: return Disease(disease.diseaseData);
 				case CropRecordTooltipDataProvider record: return Record(record);
+				case CropInfoTooltipDataProvider crop: return Crop(crop);
 				case CropYieldDetailsTooltipDataProvider yield: return Yield(yield.yieldEstimates);
 				case ResidentDiseaseTooltipDataProvider illnesses: return Illnesses(illnesses);
 				case VillagerTooltipDataProvider villager: return Villager(villager, true);
@@ -59,6 +63,28 @@ namespace FarthestSight.UI.Tooltips {
 			rows.Add(data.diseaseDescription);
 			return rows.Text;
 		}
+
+		// What a crop needs and stands, as the panel writes it (CropInfoTooltip): marks out of ten, the
+		// days from sowing to rotting, and what a planting takes from the field's fertility.
+		private static string Crop(CropInfoTooltipDataProvider crop) {
+			crop.PreSendProviderToReceiver();
+			var rows = new Rows();
+			rows.Add(crop.displayName);
+			if (crop.locked) rows.Add(GameText.Get("CropInfoWindow_CropTooltip_LockedByTech"));
+			rows.Add("CropInfoWindow_CropYield", Mark(crop.yieldVal));
+			rows.Add("CropInfoWindow_Growtime", crop.growTimeInDays.ToString());
+			rows.Add("CropInfoWindow_FrostTolerance", Mark(crop.frostVal));
+			rows.Add("CropInfoWindow_HeatTolerance", Mark(crop.heatStressVal));
+			rows.Add("CropInfoWindow_DroughtTolerance", Mark(crop.droughtVal));
+			rows.Add("CropInfoWindow_RockinessResilience", Mark(crop.rockinessVal));
+			rows.Add("CropInfoWindow_WeedSuppression", Mark(crop.weedVal));
+			rows.Add("CropInfoWindow_ImpactsFertility", Percent(crop.fertilityVal / 100f));
+			rows.Add("CropInfoWindow_FertilityDependence", Mark(crop.fertilityDependenceVal));
+			rows.Add(crop.description);
+			return rows.Text;
+		}
+
+		private static string Mark(float share) => Mathf.Clamp(Mathf.RoundToInt(share * 10f), 0, 10) + "/10";
 
 		private static string Record(CropRecordTooltipDataProvider record) {
 			var data = record.deathData;

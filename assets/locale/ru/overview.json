@@ -1,6 +1,7 @@
 {
 	"overview.profession.count": "{assigned} из {available}",
 	"overview.profession.bedridden": "Прикованы к постели: {count}",
+	"overview.profession.no_laborers": "нет свободных рабочих",
 	"overview.bind.town": "Город",
 	"overview.bind.professions": "Профессии",
 	"overview.bind.items": "Предметы",

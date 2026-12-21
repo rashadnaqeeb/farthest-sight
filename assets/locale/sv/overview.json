@@ -1,6 +1,7 @@
 {
 	"overview.profession.count": "{assigned} av {available}",
 	"overview.profession.bedridden": "{count} sängbundna",
+	"overview.profession.no_laborers": "inga lediga arbetare",
 	"overview.bind.town": "Samhälle",
 	"overview.bind.professions": "Yrken",
 	"overview.bind.items": "Föremål",

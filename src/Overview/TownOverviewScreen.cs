@@ -54,6 +54,30 @@ namespace FarthestSight.Overview {
 
 		public override object InitialFocusStop => _tab;
 
+		// What the panel under this window is of, to notice a line here that selects something (a worker of a
+		// profession, a company's barracks). The game leaves this window over the panel of the one it
+		// selected: beside it on the screen, behind it for the keyboard. So the window closes.
+		private int _selected;
+
+		public override void OnUpdate() {
+			base.OnUpdate();
+			var view = View;
+			if (view == null) return;
+			var selected = Panels.SelectionScreen.Open()?.targetObject;
+			int id = selected != null ? selected.GetInstanceID() : 0;
+			bool changed = id != 0 && id != _selected && _seen;
+			_selected = id;
+			_seen = true;
+			if (changed && selected.GetComponent<TownCenter>() == null) Close(view);
+		}
+
+		private bool _seen;
+
+		public override void OnPop() {
+			base.OnPop();
+			_seen = false;
+		}
+
 		protected override Component CloseControl(UITownOverview w) {
 			foreach (var button in w.GetComponentsInChildren<Button>(false))
 				if (button.name.IndexOf("Close", System.StringComparison.OrdinalIgnoreCase) >= 0) return button;

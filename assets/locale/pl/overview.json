@@ -1,6 +1,7 @@
 {
 	"overview.profession.count": "{assigned} z {available}",
 	"overview.profession.bedridden": "przykuci do łóżka: {count}",
+	"overview.profession.no_laborers": "brak wolnych robotników",
 	"overview.bind.town": "Miasto",
 	"overview.bind.professions": "Zawody",
 	"overview.bind.items": "Przedmioty",

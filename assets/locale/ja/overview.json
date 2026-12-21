@@ -1,6 +1,7 @@
 {
 	"overview.profession.count": "{available}人中{assigned}人",
 	"overview.profession.bedridden": "寝たきり{count}人",
+	"overview.profession.no_laborers": "空いている労働者なし",
 	"overview.bind.town": "町",
 	"overview.bind.professions": "職業",
 	"overview.bind.items": "品目",

@@ -70,8 +70,14 @@ namespace FarthestSight.Screens.Mod {
 				case BindingSetting s: return KeyBindingNodes.Row(s);
 				case BoolSetting s: return GraphNodes.Toggle(label, s.Get, () => s.Set(!s.Get()));
 				case IntSetting s:
-					return GraphNodes.Slider(label, () => s.Get().ToString(),
-						(sign, large) => s.Set(s.Get() + Step(sign, large, s.Step)));
+					string end = null; // what a step that changed nothing says
+					var number = GraphNodes.Slider(label, () => s.Get().ToString(), (sign, large) => {
+						int was = s.Get();
+						s.Set(was + Step(sign, large, s.Step));
+						end = s.Get() != was ? null : Loc.T(sign > 0 ? "common.value.max" : "common.value.min");
+					});
+					number.StateText = () => end ?? s.Get().ToString();
+					return number;
 				case ChoiceSetting s: return GraphNodes.Dropdown(label, () => s.Current?.Label ?? "", () => Pick(s, label()));
 				case StringSetting s:
 					var field = GraphNodes.Dropdown(label, () => s.Get().Length == 0 ? Loc.T("common.value.blank") : s.Get(),

@@ -345,8 +345,24 @@ namespace FarthestSight.Overview {
 				return Spoken.Join(count, bedridden);
 			};
 			bool buttons = entry.assignedUpButton != null && entry.assignedUpButton.gameObject.activeInHierarchy;
+			// The builders have a pair of their own: how many are wanted, whoever fills the places.
+			var (fewer, more) = Pair(entry, nameof(UIProfessionListWindowEntry.DecreaseDesiredBuilders), nameof(UIProfessionListWindowEntry.IncreaseDesiredBuilders));
 			var node = buttons ? b.Stepper(label, value, entry.assignedDownButton, entry.assignedUpButton)
+				: fewer != null && more != null ? b.Stepper(label, value, fewer, more)
 				: b.Line(entry, () => Spoken.Join(label(), value()));
+			if (buttons) {
+				var step = node.OnAdjust;
+				node.OnAdjust = (sign, large) => {
+					// The game's plus stays usable with no laborer left to assign, and does nothing.
+					bool none = sign > 0 && entry.assignedUpButton.interactable && entry.entryOccupation != VillagerOccupation.Occupation.Builder
+						&& Game.FfState.Manager?.resourceManager?.GetAvailableLaborers() <= 0;
+					step(sign, large);
+					if (none) ControlNodes.Refuse(() => Loc.T("overview.profession.no_laborers"));
+				};
+				// Professions refill on their own: the game's reason, on its greyed buttons.
+				var tip = entry.assignedUpButton.GetComponent<GenericTooltipDataProvider>();
+				node.WithRefusal(() => entry.disabledTooltipAssigned != null && entry.disabledTooltipAssigned.enabled ? UI.Tooltips.TooltipSources.FirstRow(tip).name : null);
+			}
 			// The list speaks for itself when Enter has opened it, not the number.
 			var state = node.StateText;
 			int opened = -1;
@@ -382,18 +398,24 @@ namespace FarthestSight.Overview {
 			});
 		}
 
+		// The shown minus and plus of a row, told by what the game has them call.
+		private static (Button minus, Button plus) Pair(UIProfessionListWindowEntry row, string down, string up) {
+			Button minus = null, plus = null;
+			foreach (var button in row.GetComponentsInChildren<Button>(false))
+				for (int i = 0; i < button.onClick.GetPersistentEventCount(); i++) {
+					string called = button.onClick.GetPersistentMethodName(i);
+					if (called == down) minus = button;
+					else if (called == up) plus = button;
+				}
+			return (minus, plus);
+		}
+
 		// The laborers kept back when professions refill on their own: a number with the game's minus
 		// and plus, named by its tooltip (the game draws "MIN").
 		private static void LeastLaborers(GraphBuilder b, TMPro.TMP_Text shown) {
 			var part = shown.GetComponentInParent<UIProfessionListWindowEntry>();
 			if (part == null) return;
-			Button minus = null, plus = null;
-			foreach (var button in part.GetComponentsInChildren<Button>(false))
-				for (int i = 0; i < button.onClick.GetPersistentEventCount(); i++)
-					switch (button.onClick.GetPersistentMethodName(i)) {
-						case nameof(UIProfessionListWindow.OnLaborerMinDecreaseeClick): minus = button; break;
-						case nameof(UIProfessionListWindow.OnLaborerMinIncreaseClick): plus = button; break;
-					}
+			var (minus, plus) = Pair(part, nameof(UIProfessionListWindow.OnLaborerMinDecreaseeClick), nameof(UIProfessionListWindow.OnLaborerMinIncreaseClick));
 			if (minus == null || plus == null) return;
 			b.Stepper(() => GameText.Get("ProfessionsWindow_Tooltip_MinimumLaborers"), () => UiText.Of(shown), minus, plus);
 		}
@@ -434,11 +456,10 @@ namespace FarthestSight.Overview {
 		// name and size, its workers, a bar for each year of its rotation, its diseases, and
 		// buttons. Here a field is one group, "Crop Field #3, 9 x 9, Workers 4 / 4, Max Workers: 8",
 		// closed until Right opens it: a town has dozens of fields, and what is closed is not read.
-		// Inside: each year the game shows as a line ("Year I, Beans March to May"), the diseases,
-		// then the game's buttons. The game shows one year until its Expand button is pressed, and
-		// then swaps that button for one with no name that folds the years away again: the pair is
-		// one switch, "Expand, off". Years are edited in the field's own panel, which Go to Crop
-		// Field opens; the summary's Clear Selected Crop has nothing to act on here and is left out.
+		// Inside: each year as a line ("Year I, Beans March to May"), the diseases, then the game's
+		// button. The game draws one year until its Expand button is pressed; here opening the group
+		// is what expands it, so all three are read and the button is left out. Years are edited in
+		// the field's own panel, which Go to Crop Field opens; the summary's Clear Selected Crop has nothing to act on here and is left out.
 		private static void CropField(GraphBuilder b, UICropSummarySection section) {
 			var field = section.dataHandler != null && !section.dataHandler.Equals(null) ? section.dataHandler.gameObject : null;
 			// By the field, not the row: the game hands its rows out again as fields come and go.
@@ -447,23 +468,11 @@ namespace FarthestSight.Overview {
 			if (b.IsExpanded(id)) {
 				if (section.scheduleBars != null)
 					foreach (var bar in section.scheduleBars) {
-						if (bar == null || !bar.gameObject.activeInHierarchy) continue;
+						if (bar == null) continue;
 						var year = bar;
-						b.Line(year, () => Panels.CropRotation.YearLine(year));
+						b.AddItem(ControlNodes.Id(year), GraphNodes.Text(() => Panels.CropRotation.YearLine(year)));
 					}
 				if (section.diseasePanel != null) new ViewReader(b).Read(section.diseasePanel);
-				Button expand = null, retract = null;
-				foreach (var button in section.GetComponentsInChildren<Button>(true)) {
-					if (button.name == "ExpandButton") expand = button;
-					else if (button.name == "RetractButton") retract = button;
-				}
-				if (expand != null && retract != null) {
-					Button more = expand, fewer = retract;
-					b.AddItem(ControlId.Referenced(more, "crops.expand:" + more.GetInstanceID()), ControlNodes.Switch(more,
-						() => fewer.gameObject.activeInHierarchy ? fewer : more,
-						() => ControlNodes.State(fewer.gameObject.activeInHierarchy),
-						() => ControlLabels.Of(more)));
-				}
 				b.Button(section.findFieldButton);
 			}
 			b.EndGroup();

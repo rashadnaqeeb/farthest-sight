@@ -152,6 +152,8 @@
 	"common.settings.announcement.tooltip": "Beskrivning",
 	"common.settings.announcement.hint": "Tipstext",
 	"common.settings.announcement.position": "Position",
+	"common.value.max": "max",
+	"common.value.min": "min",
 	"common.press.unavailable": "Otillgänglig",
 	"common.edit.begin": "Redigerar {label}, {value}",
 	"common.edit.begin_lines": "Redigerar {label}, {value}. {escape} för att avsluta",

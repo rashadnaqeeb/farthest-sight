@@ -1,6 +1,7 @@
 {
 	"overview.profession.count": "{assigned} de {available}",
 	"overview.profession.bedridden": "{count} de cama",
+	"overview.profession.no_laborers": "nenhum trabalhador livre",
 	"overview.bind.town": "Cidade",
 	"overview.bind.professions": "Profissões",
 	"overview.bind.items": "Itens",

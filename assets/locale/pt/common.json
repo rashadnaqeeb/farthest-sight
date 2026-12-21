@@ -152,6 +152,8 @@
 	"common.settings.announcement.tooltip": "Descrição",
 	"common.settings.announcement.hint": "Explicação",
 	"common.settings.announcement.position": "Posição",
+	"common.value.max": "máximo",
+	"common.value.min": "mínimo",
 	"common.press.unavailable": "Indisponível",
 	"common.edit.begin": "Editando {label}, {value}",
 	"common.edit.begin_lines": "Editando {label}, {value}. {escape} para concluir",

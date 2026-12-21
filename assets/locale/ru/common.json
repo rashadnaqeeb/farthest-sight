@@ -152,6 +152,8 @@
 	"common.settings.announcement.tooltip": "Описание",
 	"common.settings.announcement.hint": "Текст подсказки",
 	"common.settings.announcement.position": "Позиция",
+	"common.value.max": "максимум",
+	"common.value.min": "минимум",
 	"common.press.unavailable": "Недоступно",
 	"common.edit.begin": "Редактирование: {label}, {value}",
 	"common.edit.begin_lines": "Редактирование: {label}, {value}. {escape} — завершить",

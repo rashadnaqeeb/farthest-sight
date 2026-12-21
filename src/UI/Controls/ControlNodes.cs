@@ -49,8 +49,8 @@ namespace FarthestSight.UI.Controls {
 				Main.Log?.Error("[controls] refusal reason threw: " + e.Message);
 			}
 			if (string.IsNullOrWhiteSpace(why)) {
-				if (_stepping) return;
-				why = Loc.T("common.press.unavailable");
+				if (_stepping && _end == null) return;
+				why = _end ?? Loc.T("common.press.unavailable");
 			}
 			Tts.Speak(why, interrupt: !_queued);
 		}
@@ -73,9 +73,22 @@ namespace FarthestSight.UI.Controls {
 		public static void Refuse(Func<string> reason) => Reasoned(reason, Refuse);
 
 		private static bool _stepping;
+		private static string _end; // what a refused step says when the node has no reason of its own
 
-		/// <summary>Run a Left or Right on a value. One that is refused without a reason stays
-		/// silent: the value is at its end, and "Unavailable" would sound like the control is.</summary>
+		/// <summary>Refuse a Left or Right: the value is at its end ("max"), or, when neither way is
+		/// open (<paramref name="usable"/> false), the control is unavailable. The node's own reason
+		/// (<see cref="WithRefusal"/>) goes before either.</summary>
+		public static void RefuseStep(int sign, bool usable) {
+			_end = Loc.T(!usable ? "common.press.unavailable" : sign > 0 ? "common.value.max" : "common.value.min");
+			try {
+				Refuse();
+			} finally {
+				_end = null;
+			}
+		}
+
+		/// <summary>Run a Left or Right on a value. One refused without a reason, by a control that
+		/// does not say which end it is at (<see cref="RefuseStep"/>), stays silent.</summary>
 		internal static void Step(Action adjust) {
 			_stepping = true;
 			try {
@@ -283,7 +296,9 @@ namespace FarthestSight.UI.Controls {
 			var node = GraphNodes.Slider(NameOf(slider, label), shown, null, Usable(slider));
 			node.StateText = Unrefused(shown);
 			node.OnAdjust = (sign, large) => {
-				if (!Set.SliderStep(slider, sign, large)) Refuse();
+				float was = slider.value;
+				if (!Set.SliderStep(slider, sign, large)) RefuseStep(sign, false);
+				else if (Mathf.Approximately(slider.value, was)) RefuseStep(sign, true);
 			};
 			return Finish(node, slider);
 		}
@@ -303,9 +318,17 @@ namespace FarthestSight.UI.Controls {
 		/// ten at a time. Where the panel gives Shift no meaning it is a plain click.</summary>
 		public static NodeVtable Stepper(Func<string> label, Func<string> value, Component minus, Component plus) {
 			var node = GraphNodes.Slider(label, value, null, () => Usable(minus)() || Usable(plus)());
-			node.StateText = Unrefused(value);
+			string was = null;
+			// Some of the game's panels write the new number a moment later: the live value says it then,
+			// not the old one now.
+			node.StateText = Unrefused(() => {
+				string now = value();
+				return now == was ? null : now;
+			});
 			node.OnAdjust = (sign, large) => {
-				if (!Press.Left(sign > 0 ? plus : minus, large ? ClickModifier.Shift : ClickModifier.None)) Refuse();
+				was = value();
+				if (!Press.Left(sign > 0 ? plus : minus, large ? ClickModifier.Shift : ClickModifier.None))
+					RefuseStep(sign, Press.Usable(minus) || Press.Usable(plus));
 			};
 			return node;
 		}
@@ -320,7 +343,7 @@ namespace FarthestSight.UI.Controls {
 				GraphNodes.ValuePart(value, live: false),
 				GraphNodes.DisabledPart(() => Press.Usable(minus) || Press.Usable(plus)),
 			};
-			var stepped = node.StateText;
+			var stepped = Unrefused(value);
 			node.StateText = () => _typingFrame == Time.frameCount ? null : stepped();
 			node.OnActivate = () => {
 				_typingFrame = Time.frameCount;

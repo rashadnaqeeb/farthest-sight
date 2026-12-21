@@ -1,6 +1,7 @@
 {
 	"overview.profession.count": "{assigned} von {available}",
 	"overview.profession.bedridden": "{count} bettlägerig",
+	"overview.profession.no_laborers": "keine freien Arbeiter",
 	"overview.bind.town": "Siedlung",
 	"overview.bind.professions": "Berufe",
 	"overview.bind.items": "Gegenstände",

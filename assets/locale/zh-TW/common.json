@@ -152,6 +152,8 @@
 	"common.settings.announcement.tooltip": "描述",
 	"common.settings.announcement.hint": "提示文字",
 	"common.settings.announcement.position": "位置",
+	"common.value.max": "最大",
+	"common.value.min": "最小",
 	"common.press.unavailable": "無法使用",
 	"common.edit.begin": "正在編輯{label}，{value}",
 	"common.edit.begin_lines": "正在編輯{label}，{value}。按 {escape} 結束",

@@ -3,6 +3,8 @@
 	"overview.profession.count": "{assigned} of {available}",
 	"_overview.profession.bedridden": "How many of a profession's workers are bedridden.",
 	"overview.profession.bedridden": "{count} bedridden",
+	"_overview.profession.no_laborers": "Right on a profession when no laborer can be spared for it.",
+	"overview.profession.no_laborers": "no laborers free",
 	"_overview.bind.town": "Key anywhere in a settlement: open or close the town page of the town overview.",
 	"overview.bind.town": "Town",
 	"_overview.bind.professions": "Key anywhere in a settlement: open or close professions.",

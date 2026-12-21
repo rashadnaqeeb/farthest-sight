@@ -1,6 +1,7 @@
 {
 	"overview.profession.count": "{assigned} з {available}",
 	"overview.profession.bedridden": "Непрацездатні: {count}",
+	"overview.profession.no_laborers": "немає вільних робітників",
 	"overview.bind.town": "Поселення",
 	"overview.bind.professions": "Професії",
 	"overview.bind.items": "Предмети",

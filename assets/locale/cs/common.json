@@ -152,6 +152,8 @@
 	"common.settings.announcement.tooltip": "Popis",
 	"common.settings.announcement.hint": "Text nápovědy",
 	"common.settings.announcement.position": "Pozice",
+	"common.value.max": "maximum",
+	"common.value.min": "minimum",
 	"common.press.unavailable": "Nedostupné",
 	"common.edit.begin": "Úprava: {label}, {value}",
 	"common.edit.begin_lines": "Úprava: {label}, {value}. {escape} ukončí",

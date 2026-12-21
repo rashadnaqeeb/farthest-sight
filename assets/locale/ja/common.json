@@ -152,6 +152,8 @@
 	"common.settings.announcement.tooltip": "説明",
 	"common.settings.announcement.hint": "ヒント",
 	"common.settings.announcement.position": "位置",
+	"common.value.max": "最大",
+	"common.value.min": "最小",
 	"common.press.unavailable": "使用不能",
 	"common.edit.begin": "{label}を編集、{value}",
 	"common.edit.begin_lines": "{label}を編集、{value}。{escape}で終了",

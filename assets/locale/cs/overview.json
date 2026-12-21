@@ -1,6 +1,7 @@
 {
 	"overview.profession.count": "{assigned} z {available}",
 	"overview.profession.bedridden": "v pracovní neschopnosti: {count}",
+	"overview.profession.no_laborers": "žádní volní dělníci",
 	"overview.bind.town": "Město",
 	"overview.bind.professions": "Povolání",
 	"overview.bind.items": "Předměty",

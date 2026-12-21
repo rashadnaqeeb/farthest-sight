@@ -1,6 +1,7 @@
 {
 	"overview.profession.count": "{assigned} sur {available}",
 	"overview.profession.bedridden": "Alités : {count}",
+	"overview.profession.no_laborers": "aucun ouvrier libre",
 	"overview.bind.town": "Ville",
 	"overview.bind.professions": "Professions",
 	"overview.bind.items": "Objets",

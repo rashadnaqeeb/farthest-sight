@@ -26,7 +26,9 @@ namespace FarthestSight.Panels {
 		protected override UISelectedObjectInfoWindow Locate() => null;
 
 		// The open one of the manager's windows, else null. A dozen at most.
-		protected override UISelectedObjectInfoWindow Resolve() {
+		protected override UISelectedObjectInfoWindow Resolve() => Open();
+
+		internal static UISelectedObjectInfoWindow Open() {
 			if (FfState.Scene != FfState.GameScene) return null;
 			var windows = FfState.Manager?.uiManager?.windowManager?.windowInstances;
 			if (windows == null) return null;

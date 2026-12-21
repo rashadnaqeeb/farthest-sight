@@ -1,6 +1,7 @@
 {
 	"overview.profession.count": "{available}명 중 {assigned}명",
 	"overview.profession.bedridden": "병상 {count}명",
+	"overview.profession.no_laborers": "남는 일꾼 없음",
 	"overview.bind.town": "마을",
 	"overview.bind.professions": "직업",
 	"overview.bind.items": "아이템",
