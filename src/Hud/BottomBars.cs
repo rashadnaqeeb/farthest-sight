@@ -10,16 +10,19 @@ using UnityEngine.UI;
 
 namespace FarthestSight.Hud {
 	/// <summary>
-	/// What the game's bars along the bottom of the screen open, as two of the HUD's stops, sorted
+	/// What the game's bars along the bottom of the screen open, as three of the HUD's stops, sorted
 	/// by use (the owner's choice, 2026-12-21).
 	///
 	/// Tools: the building menu and the map's tools, the right bar's switches in its order, each with
 	/// its key. Game screens: the game's windows in the order of the function keys that open them,
 	/// each by the game's own button where it has one, then the combat settings.
 	///
+	/// Military, between them, once there is a barracks or a company: the companies' banners, the
+	/// selection buttons, and the stances while soldiers are selected. It stands in for the mod's
+	/// own combat controls until they are made. No keys: the game's F6 to F9 open windows here.
+	///
 	/// Left out: the speed and pause controls (the map's keys do what they do); the minimap, its
-	/// settings and its overlays, which only draw; centering the camera, which the cursor does; and
-	/// the soldiers' selection, stances and banners, which wait for the mod's own combat controls.
+	/// settings and its overlays, which only draw; and centering the camera, which the cursor does.
 	/// </summary>
 	internal static class BottomBars {
 		private static UIBottomRightBar _right;
@@ -50,6 +53,7 @@ namespace FarthestSight.Hud {
 				}
 				b.PopContext();
 			});
+			SettlementMap.Hud.Add("military", 250, Military);
 			SettlementMap.Hud.Add("game.screens", 300, b => {
 				b.PushList(Loc.T("hud.screens"));
 				var buttons = WindowButtons();
@@ -68,6 +72,42 @@ namespace FarthestSight.Hud {
 				b.PopContext();
 			});
 		}
+
+		private static void Military(GraphBuilder b) {
+			var manager = FfState.Manager;
+			var bar = Right;
+			var controls = manager?.combatManager?.soldierControls;
+			if (bar == null || controls == null) return;
+			var companies = new System.Collections.Generic.List<MilitaryCompany>();
+			foreach (var company in manager.combatManager.activeMilitaryCompaniesRO)
+				if (company.soldierCount > 0) companies.Add(company);
+			if (companies.Count == 0 && manager.resourceManager.barracksRO.Count == 0) return;
+			b.PushList(Loc.T("overview.bind.military"));
+			foreach (var company in companies) {
+				var c = company;
+				// Not the banner's own button: the game shows only as many as fit on its bar, and waits
+				// for a second click before it lets one go. This is what the button does.
+				b.AddItem(ControlId.Structural("company:" + (c.identifier ?? c.name)), GraphNodes.Toggle(
+					() => Spoken.Join(c.name, Count("MilitaryCompanyButton_Infantry", c.infantryCount), Count("MilitaryCompanyButton_Archers", c.rangedCount),
+						Count("MilitaryCompanyButton_Cavalry", c.cavalryCount)),
+					() => controls.GetSelectedMilitaryCompanies().Contains(c),
+					() => {
+						if (controls.GetSelectedMilitaryCompanies().Contains(c)) controls.DeselectMilitaryCompany(c);
+						else controls.SelectMilitaryCompany(c);
+					}));
+			}
+			foreach (var button in new[] { bar.infantrySelectButton, bar.rangedSelectButton, bar.cavalrySelectButton, bar.allSelectButton })
+				if (button != null) b.Button(button, () => ControlLabels.TooltipName(button));
+			foreach (var (button, lit) in new[] {
+				(bar.offensiveStanceButton, bar.offensiveStanceActiveOverlay), (bar.defensiveStanceButton, bar.defensiveStanceActiveOverlay),
+				(bar.holdStanceButton, bar.holdStanceActiveOverlay) })
+				if (button != null) b.Choice(button, () => lit != null && lit.activeSelf, () => ControlLabels.TooltipName(button));
+			if (bar.retreatButton != null) b.Button(bar.retreatButton, () => ControlLabels.TooltipName(bar.retreatButton));
+			b.PopContext();
+		}
+
+		private static string Count(string term, int count) =>
+			count == 0 ? null : Loc.T("hud.resource", new { name = GameText.Get(term), count });
 
 		// The game's button for each window that has one, by the mod's action for the window.
 		private static System.Collections.Generic.Dictionary<string, Component> WindowButtons() {
