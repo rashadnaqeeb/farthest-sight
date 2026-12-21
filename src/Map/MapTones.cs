@@ -60,15 +60,15 @@ namespace FarthestSight.Map {
 			}
 		}
 
-		/// <summary>The ruler's pluck for where the cursor lies to it (<see cref="Map.Ruler.Zone"/>):
+		/// <summary>The ruler's click for where the cursor lies to it (<see cref="Map.Ruler.Zone"/>):
 		/// with the footstep, not after it, so it stays clear of the height tone.</summary>
 		public static void Ruler(int zone) {
 			if (zone <= 0) return;
 			try {
 				switch (zone) {
-					case 1: Play(Cues.Ruler, "ruler/near", () => Pluck(0f, 392f), 0.25f, ref _ruler); break;
-					case 2: Play(Cues.Ruler, "ruler/line", () => Pluck(0f, 784f), 0.35f, ref _ruler); break;
-					default: Play(Cues.Ruler, "ruler/cross", () => Pluck(0f, 784f, 1174.66f), 0.35f, ref _ruler); break;
+					case 1: Play(Cues.Ruler, "ruler/near", () => Click(520f, 1), 1.4f, ref _ruler); break;
+					case 2: Play(Cues.Ruler, "ruler/line", () => Click(2300f, 1), 1f, ref _ruler); break;
+					default: Play(Cues.Ruler, "ruler/cross", () => Click(2300f, 2), 1f, ref _ruler); break;
 				}
 			} catch (Exception e) {
 				LogOnce.Error("[tones] ruler", e);
@@ -148,18 +148,18 @@ namespace FarthestSight.Map {
 			return samples;
 		}
 
-		// 80 ms of a plucked note, or two at once: a quick attack and a fast decay.
-		private static float[] Pluck(float leadSeconds, params float[] frequencies) {
-			const float seconds = 0.08f;
-			int lead = (int)(SampleRate * leadSeconds), count = (int)(SampleRate * seconds);
-			var samples = new float[lead + count];
-			for (int i = 0; i < count; i++) {
-				double t = (double)i / SampleRate;
-				double wave = 0;
-				foreach (float f in frequencies) wave += Math.Sin(2 * Math.PI * f * t) + 0.3 * Math.Sin(4 * Math.PI * f * t);
-				wave /= 1.3 * frequencies.Length;
-				samples[lead + i] = (float)wave * Mathf.Exp(-30f * (float)t) * Edge(i, count, 0.002f, 0.01f);
-			}
+		// Clicks 80 ms apart: a struck note that dies in some 30 ms, with an overtone out of tune
+		// with it, as wood has, that dies sooner. A little louder than the footsteps, which play with it.
+		private static float[] Click(float frequency, int times) {
+			const float seconds = 0.05f, apart = 0.08f;
+			int count = (int)(SampleRate * seconds), step = (int)(SampleRate * apart);
+			var samples = new float[step * (times - 1) + count];
+			for (int click = 0; click < times; click++)
+				for (int i = 0; i < count; i++) {
+					double t = (double)i / SampleRate, w = 2 * Math.PI * frequency * t;
+					double wave = Math.Sin(w) * Math.Exp(-110 * t) + 0.5 * Math.Sin(2.7 * w) * Math.Exp(-260 * t);
+					samples[click * step + i] = (float)wave * 0.75f * Edge(i, count, 0.0005f, 0.01f);
+				}
 			return samples;
 		}
 

@@ -271,7 +271,7 @@
 	"map.segment.sides": "{done} of {total} sides placed",
 	"_map.bind.segment.shape": "Key, while laying a wall: switch between a line and a hollow rectangle.",
 	"map.bind.segment.shape": "Line or rectangle",
-	"_map.ruler.set": "Ctrl+B on the map: an unseen ruler is set along the cursor's row and column; moving near it plays a pluck, and Ctrl+arrow stops on it.",
+	"_map.ruler.set": "Ctrl+B on the map: an unseen ruler is set along the cursor's row and column; moving near it clicks, and Ctrl+arrow stops on it.",
 	"map.ruler.set": "ruler set",
 	"_map.ruler.cleared": "Ctrl+Shift+B on the map: the ruler is taken away.",
 	"map.ruler.cleared": "ruler cleared",

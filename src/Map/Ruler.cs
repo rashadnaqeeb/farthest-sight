@@ -6,8 +6,8 @@ namespace FarthestSight.Map {
 	/// things up by. Ctrl+B sets it at the cursor, Ctrl+Shift+B clears it. One at a time, for the
 	/// settlement it was set in.
 	///
-	/// Moving near it plays a pluck with the footstep: a low one within a cell of a line, a high one
-	/// on a line, two notes where the lines cross (<see cref="MapTones.Ruler"/>). Ctrl+arrow stops
+	/// Moving near it clicks with the footstep: low within a cell of a line, high on a line, high
+	/// twice where the lines cross (<see cref="MapTones.Ruler"/>). Ctrl+arrow stops
 	/// on stepping onto a line, and at the crossing.
 	/// </summary>
 	internal static class Ruler {
