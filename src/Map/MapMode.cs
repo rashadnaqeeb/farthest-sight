@@ -28,6 +28,10 @@ namespace FarthestSight.Map {
 		/// <summary>A map key or mode key was pressed. True = handled here.</summary>
 		public virtual bool OnKey(string actionKey) => false;
 
+		/// <summary>Whether the mode has a use for a mode key, for the key help; one it has none for
+		/// does what the map's key on its chord does.</summary>
+		public virtual bool Takes(string modeKey) => true;
+
 		/// <summary>The cursor moved and is about to speak what <paramref name="speech"/> composes
 		/// (the cell, or a skip's count and cell). Return true to speak it yourself, later
 		/// (placement waits a frame or two for the game to check the new spot, then calls it).</summary>

@@ -81,6 +81,7 @@ namespace FarthestSight.Map {
 		internal static void PutDownTownCentre() => _taken = null;
 
 		internal static void RegisterInput() {
+			Screens.Mod.KeyHelp.Unused = action => action.Category == InputCategory.Placement && SettlementMap.Modes.Current is MapMode mode && !mode.Takes(action.Key);
 			SettlementMap.Keys.RegisterModeKey(Actions.Place, "map.bind.place.place").AddBinding(Key.Space);
 			SettlementMap.Keys.RegisterModeKey(Actions.Finish, "map.bind.place.finish").AddBinding(Key.Enter);
 			SettlementMap.Keys.RegisterModeKey(Actions.Rotate, "map.bind.place.rotate").AddBinding(Key.R);
@@ -199,6 +200,8 @@ namespace FarthestSight.Map {
 
 	/// <summary>A map mode that lasts as long as one of the game's placement states.</summary>
 	internal abstract class FollowingMode: MapMode {
+		public override bool Takes(string modeKey) => modeKey == Placement.Actions.Place || modeKey == Placement.Actions.Finish;
+
 		/// <summary>Whether this is the mode for the game's placing state now in force: a
 		/// placement, or a work area being moved.</summary>
 		internal abstract bool Follows(StackState state);
@@ -280,6 +283,8 @@ namespace FarthestSight.Map {
 			GamePointer.Release();
 			_pending = null;
 		}
+
+		public override bool Takes(string modeKey) => base.Takes(modeKey) || modeKey == Placement.Actions.Rotate || modeKey == Placement.Actions.RotateBack;
 
 		public override bool OnKey(string actionKey) {
 			switch (actionKey) {

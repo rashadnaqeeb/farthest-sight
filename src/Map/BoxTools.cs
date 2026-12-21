@@ -58,6 +58,8 @@ namespace FarthestSight.Map {
 			Tts.Speak(Spoken.Join(Name, SettlementMap.Cursor.Describe()), interrupt: false);
 		}
 
+		public override bool Takes(string modeKey) => base.Takes(modeKey) || modeKey == Remove || modeKey == Filters;
+
 		public override bool OnKey(string actionKey) {
 			switch (actionKey) {
 				case Placement.Actions.Place:

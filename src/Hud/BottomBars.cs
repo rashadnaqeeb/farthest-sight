@@ -111,8 +111,12 @@ namespace FarthestSight.Hud {
 						else controls.SelectMilitaryCompany(c);
 					}));
 			}
-			foreach (var button in new[] { bar.infantrySelectButton, bar.rangedSelectButton, bar.cavalrySelectButton, bar.allSelectButton })
-				if (button != null) b.Button(button, () => ControlLabels.TooltipName(button));
+			// The game turns a button off while there are none of its kind.
+			string none = Spoken.Join(None("MilitaryCompanyButton_Infantry"), None("MilitaryCompanyButton_Archers"), None("MilitaryCompanyButton_Cavalry"));
+			foreach (var (button, why) in new[] {
+				(bar.infantrySelectButton, None("MilitaryCompanyButton_Infantry")), (bar.rangedSelectButton, None("MilitaryCompanyButton_Archers")),
+				(bar.cavalrySelectButton, None("MilitaryCompanyButton_Cavalry")), (bar.allSelectButton, none) })
+				if (button != null) b.Button(button, () => ControlLabels.TooltipName(button)).WithRefusal(() => why);
 			foreach (var (button, lit) in new[] {
 				(bar.offensiveStanceButton, bar.offensiveStanceActiveOverlay), (bar.defensiveStanceButton, bar.defensiveStanceActiveOverlay),
 				(bar.holdStanceButton, bar.holdStanceActiveOverlay) })
@@ -120,6 +124,8 @@ namespace FarthestSight.Hud {
 			if (bar.retreatButton != null) b.Button(bar.retreatButton, () => ControlLabels.TooltipName(bar.retreatButton));
 			b.PopContext();
 		}
+
+		private static string None(string term) => Loc.T("hud.resource", new { name = GameText.Get(term), count = 0 });
 
 		private static string Count(string term, int count) =>
 			count == 0 ? null : Loc.T("hud.resource", new { name = GameText.Get(term), count });

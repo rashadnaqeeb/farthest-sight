@@ -126,6 +126,8 @@ namespace FarthestSight.Map {
 
 		private bool Rectangular => _rectangle && _kind == Kind.Wall;
 
+		public override bool Takes(string modeKey) => base.Takes(modeKey) || modeKey == Shape;
+
 		public override bool OnKey(string actionKey) {
 			if (_run != null) return true; // a rectangle is being laid: a moment
 			switch (actionKey) {

@@ -24,6 +24,15 @@ namespace FarthestSight.Screens.Mod {
 		/// does, and the key. Asked as the list is read.</summary>
 		internal static System.Func<InputCategory, IEnumerable<(string action, string key)>> GameKeys;
 
+		/// <summary>Whether an action does nothing at this moment though its key is live: a map tool's
+		/// key the tool in hand has no use for. The map's key on the same chord works then.</summary>
+		internal static System.Func<InputAction, bool> Unused;
+
+		private static bool IsUnused(InputAction action) => Unused != null && Unused(action);
+
+		private static bool IsLive(InputBinding binding) => ModInput.IsLive(binding)
+			|| ModInput.Actions.Any(a => IsUnused(a) && a.Bindings.Any(b => b.Chord == binding.Chord && ModInput.IsLive(b)));
+
 		/// <summary>Read the keys now, before the help itself takes the keyboard.</summary>
 		public static List<Section> Capture() {
 			var sections = new List<Section>();
@@ -38,7 +47,7 @@ namespace FarthestSight.Screens.Mod {
 				var section = new Section { Title = CategoryName(category) };
 				var said = new HashSet<string>(); // the lines already given
 				foreach (var action in ModInput.Actions) {
-					if (action.Category != category || Unlisted.Contains(action.Key)) continue;
+					if (action.Category != category || Unlisted.Contains(action.Key) || IsUnused(action)) continue;
 					if (category == InputCategory.UI && !MenuKeyWorks(action.Key, screen, node, tab)) continue;
 					// Actions that belong together (the four arrows, the ten numbered bookmarks) are one line.
 					if (!said.Add(action.HelpKey)) continue;
@@ -72,7 +81,7 @@ namespace FarthestSight.Screens.Mod {
 		// The live keys of actions that share a line: the first key of each, then the second of each
 		// (the numpad's).
 		private static List<InputBinding> Together(IEnumerable<InputAction> actions)
-			=> actions.SelectMany(a => Main(a, a.Bindings.Where(ModInput.IsLive).ToList()).Select((key, place) => (key, place)))
+			=> actions.SelectMany(a => Main(a, a.Bindings.Where(IsLive).ToList()).Select((key, place) => (key, place)))
 				.OrderBy(k => k.place).Select(k => k.key).ToList();
 
 		private static string Line(string action, string keys) => Loc.T("mod.help.line", new { action, keys });
