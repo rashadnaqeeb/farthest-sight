@@ -511,6 +511,10 @@ namespace FarthestSight.Panels {
 			var rotation = schedule != null ? schedule.Find("WorkersSegment/PanelTitleCropRotation") : null;
 			var yields = Part("EstimatedYieldArea");
 
+			// A sick field says so first, as every panel begins with what is wrong.
+			var sick = Part("DiseaseSection");
+			if (sick != null) Headed(b, reader, sick, sick.Find("Title"));
+			reader.Skip(sick);
 			b.SetRegion("field");
 			if (rotation != null) reader.Skip(rotation);
 			if (schedule != null)
@@ -524,7 +528,10 @@ namespace FarthestSight.Panels {
 				reader.Skip(clear);
 			}
 			Headed(b, reader, Part("YieldFactorsArea"), Part("PanelTitleCropInformation"));
-			Headed(b, reader, Part("SoilMixtureArea"), Part("SOIL MIXTURE TEXT"));
+			// "Soil Mixture For" ends in the chosen crop's name, and with none chosen in nothing.
+			var soil = Part("SOIL MIXTURE TEXT");
+			bool chosen = UiText.Of(soil?.GetComponent<TMPro.TMP_Text>())?.Trim() != GameText.Get("CropInfoWindow_Header_SoilMixtureFor")?.Trim();
+			Headed(b, reader, Part("SoilMixtureArea"), soil, chosen ? null : GameText.Get("SoilBonus"));
 			b.SetRegion("yield");
 			var yield = yields != null ? yields.Find("Yield Slider") : null;
 			if (yield != null) {
@@ -552,10 +559,10 @@ namespace FarthestSight.Panels {
 			reader.Read(window);
 		}
 
-		private static void Headed(GraphBuilder b, ViewReader reader, Transform part, Transform title) {
+		private static void Headed(GraphBuilder b, ViewReader reader, Transform part, Transform title, string name = null) {
 			if (part == null || !part.gameObject.activeInHierarchy) return;
 			var text = title != null ? title.GetComponent<TMPro.TMP_Text>() : null;
-			b.PushContext(text != null ? TextUtil.WithoutColon(UiText.Of(text)) : null, positions: false);
+			b.PushContext(name ?? (text != null ? TextUtil.WithoutColon(UiText.Of(text)) : null), positions: false);
 			if (title != null) reader.Skip(title);
 			reader.Read(part);
 			b.PopContext();
@@ -619,6 +626,12 @@ namespace FarthestSight.Panels {
 			.On<UIRelicDisplayEntry>(entry => {
 				if (entry.relic != null && entry.tooltip != null) 
 					b.Line(entry, () => TooltipSources.FirstRow(entry.tooltip).name).With(FarthestSight.UI.GraphNodes.TooltipPart(() => RelicEffects(entry)));
+			})
+			.On<UICropDisease>(disease => {
+				var tip = disease.tooltipDataProvider;
+				if (tip == null) return;
+				System.Func<string> name = () => tip.diseaseData?.diseaseName;
+				b.Line(disease, name).With(FarthestSight.UI.GraphNodes.TooltipPart(() => TooltipReader.DescriptionOf(tip, name()))).WithDetails(Details.OfControl(tip));
 			})
 			.On<UIRelicSlot>(slot => RelicSlot(b, slot))
 			.On<UISubWidgetTempleControls>(widget => Temple(b, widget))

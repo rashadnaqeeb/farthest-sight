@@ -1,16 +1,18 @@
 using System;
 using System.Collections.Generic;
 using FarthestSight.UI.Controls;
+using UnityEngine;
 
 namespace FarthestSight.Map.Scanner {
 	/// <summary>
-	/// Buildings with a problem: the states the game shows as warning icons over a building, read
+	/// Buildings and crop fields with a problem: the states the game shows as warning icons over a building, read
 	/// from the building's widget blackboard, which the icons themselves follow. The blackboard says
 	/// "no water" of a statue too: a table of the game's says which icons each kind of building
 	/// shows, and only those are problems.
 	///
 	/// In "all" a building is one entry naming every problem it has ("Well, unreachable, no
-	/// workers"); under each problem it has an entry of its own.
+	/// workers"); under each problem, whose name was just said, it is its name
+	/// alone.
 	/// </summary>
 	internal sealed class AttentionBackend: IScanBackend {
 		public sealed class Problem {
@@ -42,6 +44,27 @@ namespace FarthestSight.Map.Scanner {
 			new Problem { Key = "limit", LabelKey = "scanner.attention.limit", Has = b => b.productionHalted },
 			new Problem { Key = "off", LabelKey = "scanner.attention.off", Has = b => b.productionHasStopped },
 		};
+
+		/// <summary>A crop field's: the game's icons over it, named by its notifications.</summary>
+		public sealed class FieldProblem {
+			public string Key;
+			public Func<string> Label;
+			public Func<CropFieldWidgetBlackboard, bool> Has;
+		}
+
+		public static readonly FieldProblem[] FieldProblems = {
+			new FieldProblem { Key = "disease", Label = Title("Blurb_CropsDeath_Disease_Title"), Has = b => b.hasLostCropsToDisease },
+			new FieldProblem { Key = "wildlife", Label = Title("Blurb_CropsDeath_Wildlife_Title"), Has = b => b.hasLostCropsToWildlife },
+			new FieldProblem { Key = "rot", Label = Title("Blurb_CropsDeath_Rot_Title"), Has = b => b.hasLostCropsToRot },
+			new FieldProblem { Key = "frost", Label = Title("Blurb_CropsDeath_Frost_Title"), Has = b => b.hasLostCropsToFrost },
+			new FieldProblem { Key = "heat", Label = Title("Blurb_CropsDeath_HeatStress_Title"), Has = b => b.hasLostCropsToHeatStress },
+			new FieldProblem { Key = "drought", Label = Title("Blurb_CropsDeath_Drought_Title"), Has = b => b.hasLostCropsToDrought },
+			new FieldProblem { Key = "fertility", Label = () => Loc.T("scanner.attention.fertility"), Has = b => b.hasLowFertility },
+			new FieldProblem { Key = "rotation", Label = Title("BlurbType_CropField_MissingRotation"), Has = b => b.hasEmptyCropSeason },
+		};
+
+		// "Crops Lost to Rot!", without the call.
+		private static Func<string> Title(string key) => () => Game.GameText.Get(key)?.Trim('!', '！', '¡', ' ', '\u00a0', '\u202f');
 
 		public string Name => "attention";
 
@@ -75,12 +98,30 @@ namespace FarthestSight.Map.Scanner {
 					lines[every] = all = Spoken.Join(parts);
 				}
 				yield return Entry(building, at, ScanTaxonomy.All, all, key, subcategoryOnly: false);
-				foreach (int i in has) {
-					string one = name + "\n" + i;
-					if (!lines.TryGetValue(one, out string line))
-						lines[one] = line = Loc.T("scanner.attention.entry", new { name, problem = labels[i] });
-					yield return Entry(building, at, Problems[i].Key, line, key, subcategoryOnly: true);
+				foreach (int i in has) yield return Entry(building, at, Problems[i].Key, name, key, subcategoryOnly: true);
+			}
+			foreach (var entry in Fields()) yield return entry;
+		}
+
+		private IEnumerable<ScanEntry> Fields() {
+			var resources = Game.FfState.Manager?.resourceManager;
+			if (resources == null || resources.cropFieldsRO == null) yield break;
+			string name = Game.GameText.Get("BuildersData_DisplayName_CropField");
+			var labels = new string[FieldProblems.Length];
+			for (int i = 0; i < labels.Length; i++) labels[i] = FieldProblems[i].Label();
+			foreach (var field in resources.cropFieldsRO) {
+				var board = field != null ? field.widgetBlackboard : null;
+				var cell = board != null ? MapGrid.CellOf(field.transform.position) : null;
+				if (cell == null) continue;
+				var at = new ScanPos(cell.Value.x, cell.Value.y);
+				string key = "attention:" + field.GetInstanceID();
+				var parts = new List<string> { name };
+				for (int i = 0; i < labels.Length; i++) {
+					if (!FieldProblems[i].Has(board)) continue;
+					parts.Add(labels[i]);
+					yield return Entry(field, at, FieldProblems[i].Key, name, key, subcategoryOnly: true);
 				}
+				if (parts.Count > 1) yield return Entry(field, at, ScanTaxonomy.All, Spoken.Join(parts), key, subcategoryOnly: false);
 			}
 		}
 
@@ -101,10 +142,10 @@ namespace FarthestSight.Map.Scanner {
 			return own != null && !string.IsNullOrEmpty(own.widgetTag) ? own.widgetTag : building.tag;
 		}
 
-		private ScanEntry Entry(Building building, ScanPos at, string subcategory, string item, string key, bool subcategoryOnly) => new ScanEntry {
+		private ScanEntry Entry(Component thing, ScanPos at, string subcategory, string item, string key, bool subcategoryOnly) => new ScanEntry {
 			Position = at,
 			Backend = this,
-			Data = building,
+			Data = thing,
 			Category = SettlementScan.Attention,
 			Subcategory = subcategory,
 			SubcategoryOnly = subcategoryOnly,
@@ -113,8 +154,8 @@ namespace FarthestSight.Map.Scanner {
 		};
 
 		public bool Validate(ScanEntry entry, ScanPos? cursor) {
-			var building = entry.Data as Building;
-			return building != null && building.gameObject.activeInHierarchy;
+			var thing = entry.Data as Component;
+			return thing != null && thing.gameObject.activeInHierarchy;
 		}
 
 		public string FormatName(ScanEntry entry) => entry.ItemName;

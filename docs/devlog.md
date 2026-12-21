@@ -730,3 +730,6 @@ Still open:
   - No panel has a stop "Misc." now: it is named by what is in it, in the game's words (Fishing Resources, Livestock, Trees, Guilds, Production).
   - A building on shallow water or across a field's border was refused with "Invalid Placement": the game has no words for those two. They say "Obstructed By Water" and "Obstructed By Crop Field".
   - The cells of a graveyard said "marked for harvest": its plots are resources to the game.
+  - A sick crop field's panel begins with "Field Status: INFECTED" and each disease, named once, with its figures. They came last, after the buttons. "Soil Mixture For" with no crop chosen is "Soil Mixture (Clay/Sand)".
+  - The warnings a panel begins with were missing for most buildings: the game draws its icons itself and keeps their objects switched off, all but under the mouse. Each icon's own switch is read now (`Alerts.On`). A theater or a healer stopped for unpaid costs says so.
+  - Crop fields are in "Needs Attention": crops lost and to what, low fertility, missing crop rotation. Under one problem a line is the building's name alone; the problem was just said.

@@ -119,6 +119,8 @@ namespace FarthestSight.Map.Scanner {
 			var attention = taxonomy.Add(new ScanCategoryDef(Attention, ScanLabel.Key("scanner.attention")));
 			foreach (var problem in AttentionBackend.Problems)
 				attention.Sub(problem.Key, ScanLabel.Key(problem.LabelKey));
+			foreach (var problem in AttentionBackend.FieldProblems)
+				attention.Sub(problem.Key, ScanLabel.Live(problem.Label));
 		}
 
 		public static IEnumerable<IScanBackend> CreateBackends() {

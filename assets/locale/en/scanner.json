@@ -85,8 +85,6 @@
 	"scanner.villagers": "@ResourcesWindow_Description_villagers Villagers",
 	"_scanner.attention": "Scanner category: buildings showing one of the game's warning icons.",
 	"scanner.attention": "Needs Attention",
-	"_scanner.attention.entry": "A building and one of its problems: Well, unreachable.",
-	"scanner.attention.entry": "{name}, {problem}",
 	"_scanner.attention.fire": "A building problem: it is burning.",
 	"scanner.attention.fire": "on fire",
 	"_scanner.attention.condemned": "A building problem: condemned, to be repaired or destroyed.",
@@ -121,6 +119,8 @@
 	"scanner.attention.limit": "production limit reached",
 	"_scanner.attention.off": "A building problem: its production is switched off.",
 	"scanner.attention.off": "production off",
+	"_scanner.attention.fertility": "A problem of a crop field in the scanner, lower case like the others: its soil is losing its fertility.",
+	"scanner.attention.fertility": "low fertility",
 
 	"_scanner.resources": "Scanner category: things to gather.",
 	"scanner.resources": "@ButtonText_Resources Resources",

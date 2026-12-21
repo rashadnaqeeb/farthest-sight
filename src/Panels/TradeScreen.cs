@@ -220,6 +220,7 @@ namespace FarthestSight.Panels {
 			var title = view.transform.Find("SizePivot/TitlePanel");
 			if (title == null) return;
 			b.BeginStop("building").PushList(TextUtil.WithoutColon(GameText.Get("BuildingInfo_BuildingInfoLabel")));
+			Alerts.Declare(b, view.tradingPost != null ? view.tradingPost.gameObject : null);
 			var reader = PanelSections.Reader(b);
 			// The window's own title, which the screen says.
 			var name = title.Find("HeaderImageArea/TitlePanelText");
