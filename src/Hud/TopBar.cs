@@ -52,10 +52,40 @@ namespace FarthestSight.Hud {
 				GameClock.Stopped() ?? Loc.T("map.time.speed", new { speed = time.GetTimeScale().ToString("0.#") }));
 		}
 
-		/// <summary>"Freezing Temp, Moderate Breeze", in the game's words.</summary>
+		/// <summary>"Blizzard in Progress!, Snow, Freezing Temp, Moderate Breeze". The game's own text
+		/// is only the temperature and the wind; the rest it shows on the screen.</summary>
 		private static string Weather() {
 			var weather = Game?.weather;
-			return weather != null ? weather.GetWeatherString() : null;
+			return weather != null ? Spoken.Join(Extreme(weather), Falling(), weather.GetWeatherString()) : null;
+		}
+
+		// The game keeps it on its camera, and finds it this way itself.
+		private static WeatherManager Sky {
+			get {
+				var camera = Game?.cameraManager;
+				return camera != null ? camera.GetComponentInChildren<WeatherManager>() : null;
+			}
+		}
+
+		// A blizzard, heat wave or drought under way, in the game's words for each.
+		private static string Extreme(Weather weather) {
+			string name = weather.isExtremeWeatherActive ? weather.currentExtremeWeather.settings.eventName : null;
+			var sky = Sky;
+			return Spoken.Join(
+				name != null ? FarthestSight.Game.GameText.Get("TopBar_" + name + "_Icon_Tooltip") : null,
+				sky != null && sky.drought ? FarthestSight.Game.GameText.Get("Blurb_Weather_Warning_Drought_Title") : null);
+		}
+
+		// What falls from the sky. The game has no words for it, and its rain flag misses the rain
+		// that comes with falling leaves, so the kind is told by the name of the weather shown.
+		private static string Falling() {
+			var sky = Sky;
+			var shown = sky != null ? sky.GetCurrentWeatherSystem() : null;
+			if (shown == null) return null;
+			if (shown.name.Contains("Lightning")) return Loc.T("hud.weather.thunderstorm"); // its strikes can set buildings on fire
+			if (shown.name.Contains("Snow-Light")) return Loc.T("hud.weather.snow.light");
+			if (sky.IsSnowing()) return Loc.T("hud.weather.snow");
+			return sky.IsRaining() || shown.name.Contains("Rain") ? Loc.T("hud.weather.rain") : null;
 		}
 
 		// Villagers and housing, happiness, the sick, and the game's warning while raiders come.
