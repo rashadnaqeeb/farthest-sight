@@ -23,6 +23,8 @@ namespace FarthestSight.Events {
 				Tts.Speak(history.Current ?? Loc.T("events.history.empty"), interrupt: true);
 			}).Fixed().AddBinding(arrow, alt: true).Repeating();
 
+		public static void RegisterSettings() => Calendar.RegisterSettings();
+
 		public static void RegisterScreens() {
 			GameEvents.Start();
 			Blurbs.Install();
@@ -35,6 +37,7 @@ namespace FarthestSight.Events {
 			Blurbs.Dispose();
 			Objectives.Dispose();
 			GameEvents.Dispose();
+			Calendar.Dispose();
 		}
 
 		// The map cursor to where the history's line happened, through the scanner's jump so its

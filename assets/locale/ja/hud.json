@@ -26,6 +26,8 @@
 	"events.history.no_place": "場所なし",
 	"events.bind.line": "前または次のイベント",
 	"events.bind.jump": "イベントの場所へ移動",
+	"events.settings.months": "新しい月",
+	"events.settings.seasons": "新しい季節",
 	"hud.objectives": "目標",
 	"hud.tools": "ツール",
 	"hud.screens": "ゲーム画面",

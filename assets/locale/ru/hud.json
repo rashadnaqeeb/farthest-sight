@@ -26,6 +26,8 @@
 	"events.history.no_place": "Нет места на карте",
 	"events.bind.line": "Предыдущее или следующее событие",
 	"events.bind.jump": "Перейти к событию",
+	"events.settings.months": "Новые месяцы",
+	"events.settings.seasons": "Новые времена года",
 	"hud.objectives": "Задачи",
 	"hud.tools": "Инструменты",
 	"hud.screens": "Экраны игры",

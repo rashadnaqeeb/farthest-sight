@@ -26,6 +26,8 @@
 	"events.history.no_place": "Немає місця на мапі",
 	"events.bind.line": "Попередня або наступна подія",
 	"events.bind.jump": "Перейти до події",
+	"events.settings.months": "Нові місяці",
+	"events.settings.seasons": "Нові пори року",
 	"hud.objectives": "Завдання",
 	"hud.tools": "Інструменти",
 	"hud.screens": "Екрани гри",

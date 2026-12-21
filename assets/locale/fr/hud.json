@@ -26,6 +26,8 @@
 	"events.history.no_place": "Aucun emplacement",
 	"events.bind.line": "Événement précédent ou suivant",
 	"events.bind.jump": "Aller à l'événement",
+	"events.settings.months": "Nouveaux mois",
+	"events.settings.seasons": "Nouvelles saisons",
 	"hud.objectives": "Objectifs",
 	"hud.tools": "Outils",
 	"hud.screens": "Écrans du jeu",

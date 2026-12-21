@@ -59,6 +59,10 @@
 	"events.bind.line": "Previous or next event",
 	"_events.bind.jump": "Key on the map: move the cursor to where the event stepped to happened, else the newest event with a place.",
 	"events.bind.jump": "Go to event",
+	"_events.settings.months": "Setting: announce each new month by name ('May') as the game reaches it.",
+	"events.settings.months": "New months",
+	"_events.settings.seasons": "Setting: announce each new season by name ('Summer') as the game reaches it.",
+	"events.settings.seasons": "New seasons",
 
 	"_hud.objectives": "The name of the HUD's objectives stop: the guided start's objective and its tasks.",
 	"hud.objectives": "Objectives",

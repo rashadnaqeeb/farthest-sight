@@ -14,7 +14,8 @@ namespace FarthestSight.Events {
 	///   standing alerts then, and they are said afterwards as one line, "Alerts: ...".
 	///
 	/// The game's notifications are spoken whenever the game shows them: its own switches decide
-	/// that (<see cref="Blurbs"/>). Only the mod's own announcements would get switches.
+	/// that (<see cref="Blurbs"/>). The mod's own announcements
+	/// have switches in its settings (<see cref="Calendar"/>).
 	/// </summary>
 	internal static class GameEvents {
 		// Quiet after a settlement loads, then the alerts gathered meanwhile, as one line.
@@ -47,6 +48,7 @@ namespace FarthestSight.Events {
 		private static double Now => Time.realtimeSinceStartup;
 
 		internal static void Start() {
+			_pipeline.Enabled = Calendar.Enabled;
 			_pipeline.Speak = text => Tts.Speak(text, interrupt: false);
 			_pipeline.Record = (text, place) => History.Append(TextUtil.StripRichText(text), place);
 			_pipeline.Repeated = (text, count) => Loc.T("events.repeated", new { text, count });
@@ -78,9 +80,11 @@ namespace FarthestSight.Events {
 				_pipeline.Clear();
 				History.Reset();
 				_standing.Clear();
+				Calendar.Reset();
 				_loadedAt = id != 0 ? Now : -1;
 			}
 			if (_settlement == 0) return;
+			Calendar.Tick(Quiet);
 			if (_standing.Count > 0 && !Quiet) {
 				var line = new EventLine(Notification, Loc.T("events.standing", new { alerts = string.Join(", ", _standing) })) { Unrecorded = true };
 				_standing.Clear();

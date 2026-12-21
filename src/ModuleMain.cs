@@ -57,6 +57,7 @@ namespace FarthestSight {
 			Settings.ModSettings.Root.Add(speech);
 			Screens.Mod.ModRegistration.RegisterSettings();
 			Map.MapRegistration.RegisterSettings();
+			Events.EventsRegistration.RegisterSettings();
 			CoreSettings.RegisterBindings(); // after every area's input, so every action gets a row
 			Settings.ModSettings.Initialize(SettingsDir);
 			Screens.Mod.KeyRebinding.GiveWay();

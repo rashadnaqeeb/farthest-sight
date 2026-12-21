@@ -26,6 +26,8 @@
 	"events.history.no_place": "無位置",
 	"events.bind.line": "上一個或下一個事件",
 	"events.bind.jump": "前往事件",
+	"events.settings.months": "新的月份",
+	"events.settings.seasons": "新的季節",
 	"hud.objectives": "目標",
 	"hud.tools": "工具",
 	"hud.screens": "遊戲畫面",

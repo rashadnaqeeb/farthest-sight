@@ -26,6 +26,8 @@
 	"events.history.no_place": "Ingen plats",
 	"events.bind.line": "Föregående eller nästa händelse",
 	"events.bind.jump": "Gå till händelsen",
+	"events.settings.months": "Nya månader",
+	"events.settings.seasons": "Nya årstider",
 	"hud.objectives": "Mål",
 	"hud.tools": "Verktyg",
 	"hud.screens": "Spelskärmar",

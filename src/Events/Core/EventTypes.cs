@@ -21,7 +21,7 @@ namespace FarthestSight.Events.Core {
 	/// </summary>
 	public sealed class EventDef {
 		/// <summary>The event's name. It is the last part of the saved settings path
-		/// (<c>events.&lt;group&gt;.&lt;key&gt;.enabled</c>), so it does not change once released.</summary>
+		/// (<c>events.&lt;key&gt;</c>), so it does not change once released.</summary>
 		public string Key { get; }
 
 		/// <summary>The settings group the switch is listed under.</summary>
