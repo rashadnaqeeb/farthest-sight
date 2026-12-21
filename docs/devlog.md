@@ -641,3 +641,4 @@ Still open:
     - Left as they are: the combat tutorials (drag selecting, rally flags), since the mod has no combat controls before phase 6. The build menu's tooltip also shows how many of the building are built, which is still not read.
     - `docs/dev.md` says what to update when a key changes.
     - Checked by build and tests, and the texts in the owner's running game. To do on the rig: the build menu, the professions window, placing near homes (and its time, since every home in reach is asked for twice), the guided start.
+  - The intro film's subtitles are no longer spoken when its voice says them. The game ships one film with one sound track, marked English, so that is English only; every other language still hears the subtitles, and so does English with the game's volume at zero. The mod compares the track's language with the game's, so a film in another language would work by itself.
