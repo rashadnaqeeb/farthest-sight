@@ -16,8 +16,10 @@ namespace FarthestSight.Hud {
 				// The game's manager holds the panel.
 				var panel = Game.FfState.Manager?.uiBlurbObjectives;
 				if (panel == null || !panel.gameObject.activeInHierarchy || !SettingsManager.guidedStart) return;
+				b.PushList(Loc.T("hud.objectives"));
 				Objective(b, panel, panel.currentObjective, panel.objectiveText, panel.objectiveSubheader);
 				Objective(b, panel, panel.currentSideObjective, panel.sideObjectiveText, panel.sideObjectiveSubheader);
+				b.PopContext();
 			});
 		}
 
@@ -26,7 +28,7 @@ namespace FarthestSight.Hud {
 			if (objective == null || title == null || !title.gameObject.activeInHierarchy) return;
 			string tag = objective.objectiveTag;
 			var lm = panel.localizationManager;
-			b.Line("objective:" + tag, () => Loc.T("hud.objective", new { name = lm.Localize(tag) }));
+			b.Line("objective:" + tag, () => lm.Localize(tag));
 			if (subheader != null && subheader.transform.parent.gameObject.activeInHierarchy)
 				b.Line("objective.sub:" + tag, () => UiText.Of(subheader));
 			if (objective.subObjectives == null) return;

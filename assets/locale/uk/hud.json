@@ -24,7 +24,9 @@
 	"events.history.no_place": "Немає місця на мапі",
 	"events.bind.line": "Попередня або наступна подія",
 	"events.bind.jump": "Перейти до події",
-	"hud.objective": "Завдання: {name}",
+	"hud.objectives": "Завдання",
+	"hud.tools": "Інструменти",
+	"hud.screens": "Екрани гри",
 	"hud.objective.done": "{task}, виконано",
 	"events.objective.new": "Завдання: {objective}",
 	"events.objective.done": "Виконано: {task}"

@@ -24,7 +24,9 @@
 	"events.history.no_place": "Нет места на карте",
 	"events.bind.line": "Предыдущее или следующее событие",
 	"events.bind.jump": "Перейти к событию",
-	"hud.objective": "Задача: {name}",
+	"hud.objectives": "Задачи",
+	"hud.tools": "Инструменты",
+	"hud.screens": "Экраны игры",
 	"hud.objective.done": "{task}, выполнено",
 	"events.objective.new": "Задача: {objective}",
 	"events.objective.done": "Выполнено: {task}"

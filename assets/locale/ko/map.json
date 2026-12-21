@@ -23,6 +23,9 @@
 	"map.box.selected": {
 		"other": "{width}×{depth}, {count}개 선택됨"
 	},
+	"map.box.cleared": {
+		"other": "{width}×{depth}, {count}개 제거 대상"
+	},
 	"map.box.removed": {
 		"other": "{width}×{depth} 제외, {count}개 선택됨"
 	},
@@ -147,6 +150,7 @@
 	"map.bind.cursor.shrink": "커서 줄이기",
 	"map.bind.cursor.reset": "한 칸 커서",
 	"map.bind.box.remove": "선택에서 제외",
+	"map.bind.box.filters": "필터",
 	"map.coverage.no": "{service} 없음",
 	"map.coverage.water": "물",
 	"map.coverage.reach": "범위 내 거주지 {count}곳",

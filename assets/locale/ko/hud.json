@@ -24,7 +24,9 @@
 	"events.history.no_place": "위치 없음",
 	"events.bind.line": "이전 또는 다음 이벤트",
 	"events.bind.jump": "이벤트 위치로 이동",
-	"hud.objective": "목표: {name}",
+	"hud.objectives": "목표",
+	"hud.tools": "도구",
+	"hud.screens": "게임 화면",
 	"hud.objective.done": "{task}, 완료",
 	"events.objective.new": "목표: {objective}",
 	"events.objective.done": "완료: {task}"

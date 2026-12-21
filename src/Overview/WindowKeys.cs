@@ -30,8 +30,16 @@ namespace FarthestSight.Overview {
 			Bind("tutorials", Key.F11, Tutorials);
 		}
 
+		/// <summary>The windows, in the order of their keys.</summary>
+		internal static readonly string[] Names = {
+			"town", "happiness", "policies", "professions", "items", "crops", "knowledge", "military", "report", "achievements", "tutorials",
+		};
+
+		/// <summary>The key of a window's action.</summary>
+		internal static string ActionOf(string name) => "window." + name;
+
 		private static void Bind(string name, Key key, Action press) =>
-			ModInput.Register("window." + name, "overview.bind." + name, InputCategory.SettlementAnywhere, () => {
+			ModInput.Register(ActionOf(name), "overview.bind." + name, InputCategory.SettlementAnywhere, () => {
 				if (SettlementMap.Loaded) press();
 			}).AddBinding(key);
 

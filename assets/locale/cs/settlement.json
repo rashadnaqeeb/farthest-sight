@@ -5,7 +5,7 @@
 	"settlement.build.desirability.negative": "negativní",
 	"settlement.build.desirability.positive": "pozitivní",
 	"settlement.build.desirability.very_positive": "velmi pozitivní",
-	"settlement.tutorial.harvest": "Po otevření menu stiskni {place} ve dvou protilehlých rozích a vybereš suroviny mezi nimi. Stisknutím {remove} ve druhém rohu jejich výběr naopak zrušíš. S velkým kurzorem stačí jeden stisk na celý jeho čtverec.",
+	"settlement.tutorial.harvest": "Po otevření menu stiskni {place} ve dvou protilehlých rozích a vybereš suroviny mezi nimi. Stisknutím {remove} ve druhém rohu jejich výběr naopak zrušíš. S velkým kurzorem stačí jeden stisk na celý jeho čtverec. {finish} v druhém rohu výběr také dokončí a nástroj zavře; bez prvního rohu označí jen dané políčko. Stisknutím {filters} zvolíš, které suroviny se vybírají.",
 	"settlement.tutorial.work_area": "Ve výchozím nastavení je pracovní oblast vycentrována na budovu, ale s největší pravděpodobností nepůjde o nejlepší nastavení. Oblast můžeš přesunout aktivací tlačítka Pracovní oblast a přesunutím kurzoru na požadované místo. Při každém pohybu se přečtou suroviny v pracovní oblasti. {place} umístění potvrdí, {back} je zruší.",
 	"settlement.tutorial.builders": "Pokud za počtem stavitelů následuje varování, znamená to, že jich pro nadcházející údržbu a stavbu budov nemáš dostatek. Pokud stavitelé nestíhají budovy udržovat, mohou budovy chátrat a přestat fungovat.",
 	"settlement.tutorial.laborers": "Nezapomeň, že když za počtem dělníků následuje varování, znamená to, že tvé město jich nemá dost na vykonání všech nezbytných činností.",

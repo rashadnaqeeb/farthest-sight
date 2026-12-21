@@ -24,7 +24,9 @@
 	"events.history.no_place": "Kein Ort",
 	"events.bind.line": "Vorheriges oder nächstes Ereignis",
 	"events.bind.jump": "Zum Ereignis gehen",
-	"hud.objective": "Ziel: {name}",
+	"hud.objectives": "Ziele",
+	"hud.tools": "Werkzeuge",
+	"hud.screens": "Spielbildschirme",
 	"hud.objective.done": "{task}, erledigt",
 	"events.objective.new": "Ziel: {objective}",
 	"events.objective.done": "Erledigt: {task}"

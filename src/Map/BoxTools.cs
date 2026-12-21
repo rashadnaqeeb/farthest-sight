@@ -2,7 +2,6 @@ using System;
 using System.Globalization;
 using FarthestSight.UI.Controls;
 using FarthestSight.UI.Graph;
-using HarmonyLib;
 using UnityEngine;
 
 namespace FarthestSight.Map {
@@ -18,9 +17,17 @@ namespace FarthestSight.Map {
 	/// game's click, then what the box caught). Shift+Space does the same,
 	/// but takes things out, as the game's Shift does. Escape with a corner set clears it;
 	/// otherwise it is the game's, which turns the tool off.
+	///
+	/// Enter finishes: it takes the box to the cursor, or the cursor's own cell with no corner set,
+	/// does the tool's work on it and turns the tool off. For harvest the marking is the work; for
+	/// clear Enter presses the game's Clear button too. Managing has several things to do, so there
+	/// Enter goes to the game's panel to choose one, and the tool goes off once that is done.
+	///
+	/// F opens the tool's filters: which kinds of thing it selects.
 	/// </summary>
 	internal sealed class BoxMode: FollowingMode {
 		public const string Remove = "map.box.remove";
+		public const string Filters = "map.box.filters";
 
 		private readonly StackState _state;
 		private Vector2Int? _corner;
@@ -52,11 +59,16 @@ namespace FarthestSight.Map {
 		public override bool OnKey(string actionKey) {
 			switch (actionKey) {
 				case Placement.Actions.Place:
-				case Placement.Actions.Finish:
 					Press(remove: false);
+					return true;
+				case Placement.Actions.Finish:
+					Press(remove: false, finish: true);
 					return true;
 				case Remove:
 					Press(remove: true);
+					return true;
+				case Filters:
+					OpenFilters();
 					return true;
 			}
 			return false;
@@ -83,46 +95,79 @@ namespace FarthestSight.Map {
 		private int _reportSince;
 		private const int ReportMinFrames = 2, ReportMaxFrames = 10;
 
+		// Enter's box: the tool goes off once its report is said. For managing, once the player has
+		// done something with the selection, which empties it.
+		private bool _finishing;
+		private bool _acting;
+
+		private int Selected => Game?.uiManager?.objectSelection?.selectedObjs?.Count ?? 0;
+
+		private void TurnOff() {
+			_finishing = _acting = false;
+			Game.inputManager.inputStateMachine.PushGlobalSignal(new EscapeSignal());
+		}
+
 		internal override void Tick() {
+			// Not while the game asks about the salvage: its question is on top of the tool then.
+			if (_acting && Selected == 0 && ReferenceEquals(FarthestSight.Game.FfState.InputState, _state)) {
+				TurnOff();
+				return;
+			}
 			if (_report == null) return;
 			int frames = Time.frameCount - _reportSince;
 			if (frames < ReportMinFrames || (!_reportReady && frames < ReportMaxFrames)) return;
 			var report = _report;
 			_report = null;
 			Tts.Speak(report(), interrupt: true);
+			if (!_finishing) return;
+			_finishing = false;
+			if (_state is Input_ManageMode && Selected > 0) {
+				_acting = true;
+				UI.Navigation.FocusStop(SelectionStop);
+			} else TurnOff();
 		}
 
 		public override void OnLeave(MapModeEnd end) {
 			_report = null;
 		}
 
-		/// <summary>The tool's own windows as the map's first HUD stop, while a box tool is on:
-		/// what kinds of thing it selects (the game's checkboxes), then, once something is
-		/// selected for clearing or managing, the game's panel for it (Clear and Cancel; or
-		/// prioritise, salvage, upgrade and rebuild with their costs). Tab reaches it from the
-		/// map.</summary>
-		internal static void RegisterHud() {
-			SettlementMap.Hud.Add("box.tool", 0, b => {
-				if (!(SettlementMap.Modes.Current is BoxMode mode)) return;
+		// The tool's window: the game's checkbox for each kind of thing it selects.
+		private UISelectModeToggleWindow Window {
+			get {
 				var windows = Game?.uiManager?.windowManager;
-				if (windows == null) return;
-				UISelectModeToggleWindow window = mode._state is Input_HarvestArea ? windows.harvestToggleWindow
-					: mode._state is Input_ClearArea ? windows.clearToggleWindow : windows.manageModeToggleWindow;
-				if (window != null && window.gameObject.activeInHierarchy) {
-					// Its body and control strip tell how to drag with the mouse: not the mod's keys.
-					var body = Traverse.Create(window).Field("bodyText").GetValue<TMPro.TextMeshProUGUI>();
-					var controls = Traverse.Create(window).Field("ControlDisplay").GetValue<GameObject>();
-					var reader = new ViewReader(b);
-					if (body != null) reader.Skip(body);
-					if (controls != null) reader.Skip(controls);
+				if (windows == null) return null;
+				return _state is Input_HarvestArea ? windows.harvestToggleWindow
+					: _state is Input_ClearArea ? windows.clearToggleWindow : windows.manageModeToggleWindow;
+			}
+		}
+
+		private void OpenFilters() {
+			var window = Window;
+			Screens.PartScreen.Open(Loc.T("map.bind.box.filters"),
+				() => window != null && window.gameObject.activeInHierarchy && ReferenceEquals(SettlementMap.Modes.Current, this),
+				b => {
+					// Its title is the tool's name, already said. Its body and control strip tell how to
+					// drag with the mouse: not the mod's keys.
+					var reader = new ViewReader(b).Skip(window.titleText, window.bodyText);
+					if (window.ControlDisplay != null) reader.Skip(window.ControlDisplay);
 					reader.Read(window.transform);
-				}
-				var selection = Game.uiManager.objectSelection;
+				});
+		}
+
+		private const string SelectionStop = "box.tool";
+
+		/// <summary>The map's first HUD stop while something is selected for clearing or managing:
+		/// the game's panel for it (Clear and Cancel; or prioritise, salvage, upgrade and rebuild with
+		/// their costs), named for the tool.</summary>
+		internal static void RegisterHud() {
+			SettlementMap.Hud.Add(SelectionStop, 0, b => {
+				if (!(SettlementMap.Modes.Current is BoxMode mode)) return;
+				var selection = Game?.uiManager?.objectSelection;
 				if (selection == null) return;
-				foreach (var field in new[] { "clearSelectionParent", "manageWallsParent" }) {
-					var panel = Traverse.Create(selection).Field(field).GetValue<RectTransform>();
+				b.PushList(mode.Name);
+				foreach (var panel in new[] { selection.clearSelectionParent, selection.manageWallsParent })
 					if (panel != null && panel.gameObject.activeInHierarchy) new ViewReader(b).Read(panel);
-				}
+				b.PopContext();
 			});
 		}
 
@@ -136,7 +181,9 @@ namespace FarthestSight.Map {
 		private static Vector2Int Size(Vector2Int a, Vector2Int b) =>
 			new Vector2Int(Mathf.Abs(a.x - b.x) + 1, Mathf.Abs(a.y - b.y) + 1);
 
-		private void Press(bool remove) {
+		private void Press(bool remove, bool finish = false) {
+			if (_finishing) return; // Enter's box is still being taken
+			_acting = false;
 			var here = SettlementMap.Cursor.Position;
 			int radius = SettlementMap.Cursor.Radius;
 			if (radius > 0) {
@@ -144,6 +191,7 @@ namespace FarthestSight.Map {
 				_corner = here - new Vector2Int(radius, radius);
 				here += new Vector2Int(radius, radius);
 			}
+			if (_corner == null && finish) _corner = here;
 			if (_corner == null) {
 				_corner = here;
 				FarthestSight.Game.GameSounds.Grid();
@@ -165,6 +213,7 @@ namespace FarthestSight.Map {
 			FarthestSight.Game.GameSounds.Click();
 			_reportSince = Time.frameCount;
 			_reportReady = !harvest || remove;
+			_finishing = finish;
 			if (!_reportReady) {
 				// Harvest marks in a coroutine that ends with the tool's callback.
 				var terrain = Game.terrainManager;
@@ -182,9 +231,31 @@ namespace FarthestSight.Map {
 						? Localization.Plurals.Text("map.box.unmarked", Mathf.Max(0, before - after), new { args.width, args.depth, count = Mathf.Max(0, before - after) })
 						: Localization.Plurals.Text("map.box.marked", after, new { args.width, args.depth, count = after });
 				}
-				int selected = Game?.uiManager?.objectSelection?.selectedObjs?.Count ?? 0;
+				if (finish && _state is Input_ClearArea) {
+					int cleared = Clear();
+					return Localization.Plurals.Text("map.box.cleared", cleared, new { args.width, args.depth, count = cleared });
+				}
+				int selected = Selected;
 				return Localization.Plurals.Text(remove ? "map.box.removed" : "map.box.selected", selected, new { args.width, args.depth, count = selected });
 			};
+		}
+
+		// Press the game's Clear button for the whole selection. Returns how many things it takes: the
+		// town centre and a road's decorations it leaves alone.
+		private static int Clear() {
+			var selection = Game?.uiManager?.objectSelection;
+			if (selection == null || selection.clearSelectionParent == null) return 0;
+			int taken = 0;
+			foreach (var thing in selection.selectedObjs)
+				if (thing != null && !thing.CompareTag("RoadDecoration") && thing.GetComponent<TownCenter>() == null) taken++;
+			if (taken == 0) return 0;
+			foreach (var button in selection.clearSelectionParent.GetComponentsInChildren<UnityEngine.UI.Button>(false))
+				if (button.name == "Clear Selection Button") {
+					ControlNodes.Click(button);
+					return taken;
+				}
+			Main.Log?.Error("[map] the clear tool's button was not found");
+			return 0;
 		}
 
 		// The things in the rectangle marked for harvest, each once: trees (an object of their own

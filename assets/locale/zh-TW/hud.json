@@ -24,7 +24,9 @@
 	"events.history.no_place": "無位置",
 	"events.bind.line": "上一個或下一個事件",
 	"events.bind.jump": "前往事件",
-	"hud.objective": "目標：{name}",
+	"hud.objectives": "目標",
+	"hud.tools": "工具",
+	"hud.screens": "遊戲畫面",
 	"hud.objective.done": "{task}，已完成",
 	"events.objective.new": "目標：{objective}",
 	"events.objective.done": "已完成：{task}"

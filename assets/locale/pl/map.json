@@ -31,6 +31,11 @@
 		"few": "{width} na {depth}, zaznaczono: {count}",
 		"many": "{width} na {depth}, zaznaczono: {count}"
 	},
+	"map.box.cleared": {
+		"one": "{width} na {depth}, oznaczono do wyczyszczenia: {count}",
+		"few": "{width} na {depth}, oznaczono do wyczyszczenia: {count}",
+		"many": "{width} na {depth}, oznaczono do wyczyszczenia: {count}"
+	},
 	"map.box.removed": {
 		"one": "usunięto {width} na {depth}, zaznaczono: {count}",
 		"few": "usunięto {width} na {depth}, zaznaczono: {count}",
@@ -169,6 +174,7 @@
 	"map.bind.cursor.shrink": "Mniejszy kursor",
 	"map.bind.cursor.reset": "Kursor jednego pola",
 	"map.bind.box.remove": "Usuń z zaznaczenia",
+	"map.bind.box.filters": "Filtry",
 	"map.coverage.no": "brak: {service}",
 	"map.coverage.water": "Woda",
 	"map.coverage.reach": "mieszkania w zasięgu: {count}",

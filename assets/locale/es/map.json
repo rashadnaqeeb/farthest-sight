@@ -27,6 +27,10 @@
 		"one": "{width} por {depth}, {count} seleccionado",
 		"other": "{width} por {depth}, {count} seleccionados"
 	},
+	"map.box.cleared": {
+		"one": "{width} por {depth}, {count} marcado para despejar",
+		"other": "{width} por {depth}, {count} marcados para despejar"
+	},
 	"map.box.removed": {
 		"one": "{width} por {depth} quitado, {count} seleccionado",
 		"other": "{width} por {depth} quitado, {count} seleccionados"
@@ -158,6 +162,7 @@
 	"map.bind.cursor.shrink": "Cursor más pequeño",
 	"map.bind.cursor.reset": "Cursor de una casilla",
 	"map.bind.box.remove": "Quitar de la selección",
+	"map.bind.box.filters": "Filtros",
 	"map.coverage.no": "sin {service}",
 	"map.coverage.water": "Agua",
 	"map.coverage.reach": "{count} residencias al alcance",

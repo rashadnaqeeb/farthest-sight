@@ -24,7 +24,9 @@
 	"events.history.no_place": "Ingen plats",
 	"events.bind.line": "Föregående eller nästa händelse",
 	"events.bind.jump": "Gå till händelsen",
-	"hud.objective": "Mål: {name}",
+	"hud.objectives": "Mål",
+	"hud.tools": "Verktyg",
+	"hud.screens": "Spelskärmar",
 	"hud.objective.done": "{task}, klart",
 	"events.objective.new": "Mål: {objective}",
 	"events.objective.done": "Klart: {task}"

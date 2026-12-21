@@ -86,6 +86,7 @@ namespace FarthestSight.Map {
 			SettlementMap.Keys.RegisterModeKey(Actions.RotateBack, "map.bind.place.rotateBack").AddBinding(Key.R, shift: true);
 			SettlementMap.Keys.RegisterModeKey(SegmentMode.Shape, "map.bind.segment.shape").AddBinding(Key.G, ctrl: true);
 			SettlementMap.Keys.RegisterModeKey(BoxMode.Remove, "map.bind.box.remove").AddBinding(Key.Space, shift: true);
+			SettlementMap.Keys.RegisterModeKey(BoxMode.Filters, "map.bind.box.filters").AddBinding(Key.F);
 		}
 
 		/// <summary>Start or end the mode with the game's placement state, and keep it aimed.</summary>
@@ -120,8 +121,11 @@ namespace FarthestSight.Map {
 			FollowingMode mode = null;
 			try {
 				mode = For(state);
-				if (mode != null) modes.Enter(mode);
-				else _failed = state; // a kind of placing the map does not follow yet
+				if (mode != null) {
+					// Started from the HUD (a tool pressed there): the work is on the map.
+					if (SettlementMap.Screen.HudFocused) UI.Navigation.Blur();
+					modes.Enter(mode);
+				} else _failed = state; // a kind of placing the map does not follow yet
 			} catch (Exception e) {
 				_failed = state;
 				Main.Log?.Error("[map] placement mode failed to start: " + e);

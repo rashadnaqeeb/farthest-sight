@@ -24,7 +24,9 @@
 	"events.history.no_place": "Sem local",
 	"events.bind.line": "Evento anterior ou seguinte",
 	"events.bind.jump": "Ir para o evento",
-	"hud.objective": "Objetivo: {name}",
+	"hud.objectives": "Objetivos",
+	"hud.tools": "Ferramentas",
+	"hud.screens": "Telas do jogo",
 	"hud.objective.done": "{task}, feito",
 	"events.objective.new": "Objetivo: {objective}",
 	"events.objective.done": "Feito: {task}"

@@ -52,6 +52,11 @@
 		"one": "{width} by {depth}, {count} selected",
 		"other": "{width} by {depth}, {count} selected"
 	},
+	"_map.box.cleared": "Enter with the clear tool: everything selected, this rectangle included, was marked to be cleared away and the tool is closed. count is how many things.",
+	"map.box.cleared": {
+		"one": "{width} by {depth}, {count} marked for clearing",
+		"other": "{width} by {depth}, {count} marked for clearing"
+	},
 	"_map.box.removed": "Shift+Space with the clear or manage tool: the rectangle was taken out of the selection. count is how many things the selection still holds.",
 	"map.box.removed": {
 		"one": "{width} by {depth} removed, {count} selected",
@@ -316,6 +321,8 @@
 	"map.bind.cursor.reset": "One-cell cursor",
 	"_map.bind.box.remove": "Key, with a box tool on (harvest, clear, manage): select from the corner to the cursor, taking things out instead of adding them.",
 	"map.bind.box.remove": "Remove from selection",
+	"_map.bind.box.filters": "Key, with a box tool on (harvest, clear, manage): open the list of what kinds of thing the tool selects. Also that list's name.",
+	"map.bind.box.filters": "Filters",
 	"_map.bind.place.rotate": "Key, while placing a building: turn it a quarter.",
 	"map.bind.place.rotate": "@CriticalControlDisplay_RotatePlaceable Rotate",
 	"_map.bind.place.rotateBack": "Key, while placing a building: turn it a quarter the other way.",

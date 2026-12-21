@@ -23,6 +23,9 @@
 	"map.box.selected": {
 		"other": "{width}×{depth}、{count}件選択中"
 	},
+	"map.box.cleared": {
+		"other": "{width}×{depth}、{count}件クリア対象"
+	},
 	"map.box.removed": {
 		"other": "{width}×{depth}を除外、{count}件選択中"
 	},
@@ -147,6 +150,7 @@
 	"map.bind.cursor.shrink": "カーソルを縮小",
 	"map.bind.cursor.reset": "1マスのカーソル",
 	"map.bind.box.remove": "選択から除外",
+	"map.bind.box.filters": "フィルター",
 	"map.coverage.no": "{service}なし",
 	"map.coverage.water": "水",
 	"map.coverage.reach": "範囲内の住居{count}軒",

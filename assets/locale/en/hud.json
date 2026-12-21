@@ -52,8 +52,12 @@
 	"_events.bind.jump": "Key on the map: move the cursor to where the event stepped to happened, else the newest event with a place.",
 	"events.bind.jump": "Go to event",
 
-	"_hud.objective": "The HUD's objectives stop: the guided start's current objective, by the game's name for it.",
-	"hud.objective": "Objective: {name}",
+	"_hud.objectives": "The name of the HUD's objectives stop: the guided start's objective and its tasks.",
+	"hud.objectives": "Objectives",
+	"_hud.tools": "The name of a HUD stop: the build menu and the map's tools (harvest, clear, flatten, road...).",
+	"hud.tools": "Tools",
+	"_hud.screens": "The name of a HUD stop: the game's windows (town, professions, items...), each with its function key.",
+	"hud.screens": "Game screens",
 	"_hud.objective.done": "The HUD's objectives stop: one of the objective's tasks, already done. task is the game's text for it.",
 	"hud.objective.done": "{task}, done",
 

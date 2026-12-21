@@ -12,8 +12,9 @@ namespace FarthestSight.Map {
 	/// second the opposite corner, and the game places the rectangle between them, both corners
 	/// included. While a corner is set, the readout leads with the size and the game's refusal,
 	/// then the values its placement panel shows (fertility for a field). The game then waits for
-	/// the next rectangle. Enter places and stops. Escape with a corner set clears it; otherwise it
-	/// stops.
+	/// the next rectangle. Enter places and stops; with no corner set, it places the cursor's one
+	/// cell where the game allows that (flattening), and is otherwise the first corner. Escape with
+	/// a corner set clears it; otherwise it stops.
 	/// </summary>
 	internal sealed class AreaMode: FollowingMode {
 		private const int SettleFrames = 2;
@@ -86,6 +87,10 @@ namespace FarthestSight.Map {
 
 		internal override void Tick() {
 			Aim();
+			if (_single && Time.frameCount - _singleSince >= SettleFrames) {
+				PlaceSingle();
+				return;
+			}
 			if (_pending == null || Time.frameCount - _pendingSince < SettleFrames) return;
 			var pending = _pending;
 			_pending = null;
@@ -107,9 +112,24 @@ namespace FarthestSight.Map {
 			GamePointer.Aim(MapGrid.Center(cell));
 		}
 
+		// Enter with no corner set, on a tool that takes one cell: the corner is down, and the cell is
+		// placed once the game has checked it.
+		private bool _single;
+		private int _singleSince;
+
+		private void PlaceSingle() {
+			_single = false;
+			var ghost = Ghost;
+			if (ghost == null || !_state.isPlacing) return;
+			bool valid = ghost.IsPlacementValid();
+			Place(finish: true);
+			// Refused: no corner of the player's own is left behind.
+			if (!valid && _state.isPlacing) Game.inputManager.inputStateMachine.PushGlobalSignal(new EscapeSignal());
+		}
+
 		private void Place(bool finish) {
 			var ghost = Ghost;
-			if (ghost == null) return;
+			if (ghost == null || _single) return;
 			Aim();
 			bool started = _state.isPlacing;
 			bool valid = ghost.IsPlacementValid();
@@ -123,6 +143,11 @@ namespace FarthestSight.Map {
 			// The first corner goes down wherever the game takes it: a one-cell rectangle is always
 			// under the minimum, and that is no refusal.
 			if (!started) {
+				if (finish && _state.isPlacing && ghost.minDimensions.x <= 1f && ghost.minDimensions.y <= 1f) {
+					_single = true;
+					_singleSince = Time.frameCount;
+					return;
+				}
 				Tts.Speak(_state.isPlacing ? Loc.T("map.area.corner") : refusal, interrupt: true);
 				return;
 			}

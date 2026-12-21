@@ -109,12 +109,16 @@ namespace FarthestSight.Hud {
 		// quarter of a second.
 		internal static UITopBar Bar => Game?.buildManager?.uiTopBar;
 
+		/// <summary>The bar's Annual Report button, listed with the game's other windows.</summary>
+		internal static Button ReportButton => Bar != null ? Field<Button>(Bar, "reportWindowButton") : null;
+
 		private static T Field<T>(UITopBar bar, string name) where T : class => Traverse.Create(bar).Field(name).GetValue() as T;
 
 		internal static void RegisterHud() {
 			SettlementMap.Hud.Add("top.bar", 100, b => {
 				var bar = Bar;
 				if (bar == null || !bar.gameObject.activeInHierarchy) return;
+				b.PushList(Loc.T("hud.bind.status"));
 				b.Line("time", Time);
 				// The difficulty icon: its window on Space, as the mouse resting there shows it.
 				foreach (var t in bar.GetComponentsInChildren<Transform>(false))
@@ -134,9 +138,8 @@ namespace FarthestSight.Hud {
 					b.Line(entry, () => Loc.T("hud.resource", new { name = FarthestSight.Game.GameText.Get(term), count = UiText.Of(text) }));
 				}
 				Entry(b, bar, "goldValueText", Gold, up: 2);
-				var report = Field<Button>(bar, "reportWindowButton");
-				if (report != null) b.Button(report, () => FarthestSight.Game.GameText.Get("UIAlertButtonAnnualReport_ButtonText"));
 				b.Line("attack", Attack);
+				b.PopContext();
 			});
 		}
 

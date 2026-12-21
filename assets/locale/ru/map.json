@@ -31,6 +31,11 @@
 		"few": "{width} на {depth}, выбрано: {count}",
 		"many": "{width} на {depth}, выбрано: {count}"
 	},
+	"map.box.cleared": {
+		"one": "{width} на {depth}, отмечено для очистки: {count}",
+		"few": "{width} на {depth}, отмечено для очистки: {count}",
+		"many": "{width} на {depth}, отмечено для очистки: {count}"
+	},
 	"map.box.removed": {
 		"one": "{width} на {depth} убрано, выбрано: {count}",
 		"few": "{width} на {depth} убрано, выбрано: {count}",
@@ -169,6 +174,7 @@
 	"map.bind.cursor.shrink": "Уменьшить курсор",
 	"map.bind.cursor.reset": "Курсор в одну клетку",
 	"map.bind.box.remove": "Убрать из выбора",
+	"map.bind.box.filters": "Фильтры",
 	"map.coverage.no": "{service}: нет",
 	"map.coverage.water": "Вода",
 	"map.coverage.reach": "Домов в зоне охвата: {count}",

@@ -27,6 +27,10 @@
 		"one": "{width} gånger {depth}, {count} vald",
 		"other": "{width} gånger {depth}, {count} valda"
 	},
+	"map.box.cleared": {
+		"one": "{width} gånger {depth}, {count} markerad för rensning",
+		"other": "{width} gånger {depth}, {count} markerade för rensning"
+	},
 	"map.box.removed": {
 		"one": "{width} gånger {depth} togs bort, {count} vald",
 		"other": "{width} gånger {depth} togs bort, {count} valda"
@@ -158,6 +162,7 @@
 	"map.bind.cursor.shrink": "Mindre markör",
 	"map.bind.cursor.reset": "Markör på en ruta",
 	"map.bind.box.remove": "Ta bort från urvalet",
+	"map.bind.box.filters": "Filter",
 	"map.coverage.no": "utan {service}",
 	"map.coverage.water": "Vatten",
 	"map.coverage.reach": "{count} bostäder inom räckvidd",

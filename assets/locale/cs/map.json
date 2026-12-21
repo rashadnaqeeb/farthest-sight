@@ -31,6 +31,11 @@
 		"few": "{width} na {depth}, vybráno: {count}",
 		"other": "{width} na {depth}, vybráno: {count}"
 	},
+	"map.box.cleared": {
+		"one": "{width} na {depth}, označeno k odstranění: {count}",
+		"few": "{width} na {depth}, označeno k odstranění: {count}",
+		"other": "{width} na {depth}, označeno k odstranění: {count}"
+	},
 	"map.box.removed": {
 		"one": "odebráno {width} na {depth}, vybráno: {count}",
 		"few": "odebráno {width} na {depth}, vybráno: {count}",
@@ -169,6 +174,7 @@
 	"map.bind.cursor.shrink": "Menší kurzor",
 	"map.bind.cursor.reset": "Kurzor na jedno políčko",
 	"map.bind.box.remove": "Odebrat z výběru",
+	"map.bind.box.filters": "Filtry",
 	"map.coverage.no": "chybí: {service}",
 	"map.coverage.water": "Voda",
 	"map.coverage.reach": "obydlí v dosahu: {count}",

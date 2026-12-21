@@ -23,6 +23,9 @@
 	"map.box.selected": {
 		"other": "{width}乘{depth}，已选中{count}个"
 	},
+	"map.box.cleared": {
+		"other": "{width}乘{depth}，已标记清除{count}个"
+	},
 	"map.box.removed": {
 		"other": "已移除{width}乘{depth}，已选中{count}个"
 	},
@@ -147,6 +150,7 @@
 	"map.bind.cursor.shrink": "缩小光标",
 	"map.bind.cursor.reset": "单格光标",
 	"map.bind.box.remove": "从选择中移除",
+	"map.bind.box.filters": "筛选",
 	"map.coverage.no": "无{service}",
 	"map.coverage.water": "水",
 	"map.coverage.reach": "覆盖{count}个住宅",

@@ -27,6 +27,10 @@
 		"one": "{width} mal {depth}, {count} ausgewählt",
 		"other": "{width} mal {depth}, {count} ausgewählt"
 	},
+	"map.box.cleared": {
+		"one": "{width} mal {depth}, {count} zum Entfernen markiert",
+		"other": "{width} mal {depth}, {count} zum Entfernen markiert"
+	},
 	"map.box.removed": {
 		"one": "{width} mal {depth} entfernt, {count} ausgewählt",
 		"other": "{width} mal {depth} entfernt, {count} ausgewählt"
@@ -158,6 +162,7 @@
 	"map.bind.cursor.shrink": "Kleinerer Cursor",
 	"map.bind.cursor.reset": "Cursor auf eine Kachel",
 	"map.bind.box.remove": "Aus der Auswahl entfernen",
+	"map.bind.box.filters": "Filter",
 	"map.coverage.no": "ohne {service}",
 	"map.coverage.water": "Wasser",
 	"map.coverage.reach": "{count} Wohnhäuser in Reichweite",

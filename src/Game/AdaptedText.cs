@@ -91,7 +91,10 @@ namespace FarthestSight.Game {
 		private static string Sentence(string key) {
 			switch (key) {
 				case "settlement.tutorial.harvest":
-					return Loc.T("settlement.tutorial.harvest", new { place = ModInput.KeyOf(Map.Placement.Actions.Place), remove = ModInput.KeyOf(Map.BoxMode.Remove) });
+					return Loc.T("settlement.tutorial.harvest", new {
+						place = ModInput.KeyOf(Map.Placement.Actions.Place), remove = ModInput.KeyOf(Map.BoxMode.Remove),
+						finish = ModInput.KeyOf(Map.Placement.Actions.Finish), filters = ModInput.KeyOf(Map.BoxMode.Filters),
+					});
 				case "settlement.tutorial.work_area":
 					return Loc.T("settlement.tutorial.work_area", new { place = ModInput.KeyOf(Map.Placement.Actions.Place), back = ModInput.KeyOf("ui.back") });
 				case "settlement.tutorial.builders": return Loc.T("settlement.tutorial.builders");

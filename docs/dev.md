@@ -43,7 +43,7 @@ The rig runs windowed at 1280 by 800 with run-in-background on. Speech goes only
 The game's tutorials, window hints and guided start tell the player to click, drag and press the game's keys. `src/Game/AdaptedText.cs` changes only the lines that clash with the mod; its strings are `settlement.tutorial.*`.
 
 - Key names in them are filled in as they are read, so moving an action to another key needs nothing.
-- When an action is renamed or removed, or a key comes to do something else, update the sentence that describes it, in every language. They describe: the harvest tool's corners and removing (Space, Shift+Space, the big cursor's one press), moving a work area (cursor, Space, Escape), the function keys for professions, policies, the technology tree and items, stepping a number (Left, Right, Shift, Ctrl), Space for details, and Enter on a technology.
+- When an action is renamed or removed, or a key comes to do something else, update the sentence that describes it, in every language. They describe: the harvest tool's corners, removing, finishing and filters (Space, Shift+Space, Enter, F, the big cursor's one press), moving a work area (cursor, Space, Escape), the function keys for professions, policies, the technology tree and items, stepping a number (Left, Right, Shift, Ctrl), Space for details, and Enter on a technology.
 - A new way of doing what a tutorial describes needs the same: check the tutorial texts (`grep ^TutorialScreen_ ~/ff-rig/game-texts/en.tsv`). The combat ones wait for phase 6.
 - After a game update, check that the terms in `AdaptedText` still say what they did, and have the same lines in every language.
 
