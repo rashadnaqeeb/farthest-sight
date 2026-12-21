@@ -48,7 +48,9 @@ namespace FarthestSight.Map {
 			double squares = 0;
 			foreach (var cell in cells) squares += (cell.Height - average) * (cell.Height - average);
 			double varies = System.Math.Sqrt(squares / (cells.Count - 1));
-			return Loc.T("map.value.varies", new { height, amount = varies.ToString("0.#") });
+			string amount = varies.ToString("0.#");
+			// Level ground says no variation, as the owner chose.
+			return amount == 0.ToString("0.#") ? height : Loc.T("map.value.varies", new { height, amount });
 		}
 
 		private static Vector2 Middle(Cell cell) => new Vector2(cell.Center.x, cell.Center.z);
