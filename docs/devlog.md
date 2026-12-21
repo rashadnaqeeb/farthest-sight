@@ -474,7 +474,7 @@ What the research settles:
 - "Under attack" (`isVillageAttackAware`) only covers attackers within 300 m of the town centre. A raid fought farther out never set it. The mod follows `raidIncursionTrackersRO` and the groups' positions instead.
 - Combat notices repeat. The raid blurb updates in place under one title, so the mod spoke "The village is being raided!" a dozen times in one small raid, and "Predators are attacking!" fifteen times in 40 seconds. They need their own rule: speak what changed, hold repeats back.
 - Raiders are missing from the map: a raider's cell reads only the ground and Enter finds nothing. The game's raider window reads well once opened (`inputManager.SelectRaider`). Soldiers read as a bare name, the wounded with no word that they are wounded.
-- The Recruit popup cannot be used through the mod: its plus and minus buttons are out of reach. It needs its own handler. The barracks panel, the military overview and the bottom bars read, with gaps: veterancy is stars only, the company count has no label, the company buttons have no name, the dismiss button has no name, no control shows the current stance.
+- The barracks' windows are done (2026-12-21): recruiting, dismissing, transferring, banners, the military companies' page. Left of the panels: no control shows the current stance.
 - The combat flag: "Flag Combat Area" enters the game's flag mode, which the mod's explore mode does not speak for. The flag's cell reads "marked for harvest" by mistake, and its window is not read.
 - Already working: the ransom window, a camp's panel, a tower's panel, the bell's three toggles on the overview's Town tab.
 - The bell never ends by itself, has no key and no notice. Soldiers ignore it. Its sound is placed in the world and fades with the camera's distance.
@@ -632,7 +632,6 @@ Still open:
     - Five tooltips are small panels, not rows of text, and nothing read them: a crop disease, what a planting lost and gained, what the yield estimate is made of, a villager, a villager's illnesses. `SpecialTooltips` writes each out with the panel's own labels. The game shows at most six illnesses; the mod reads all.
     - Also: each level of the advanced difficulty says its marks, a planted crop says "Failed To Begin Planting" or "Late Harvest", and the villager picker says health, happiness, warmth and diet, with what happiness is made of on Space.
     - A tooltip's line is left out when it repeats any one part of a name put together from several, not only the whole name.
-    - The Recruit popup's reason for a disabled plus waits for that popup's own handler, in phase 6.
     - Checked by build and tests only. To do on the rig: the villager slots, a crop field with a disease and a past harvest, the villager picker, the advanced difficulty, the overlay switches.
   - Advanced Settings on the new settlement screen changed the difficulty stop and swapped itself for Basic Settings without a word. It is now a switch, "Advanced Settings, on", and focus stays on it, the owner's choice. The same anywhere else: a button whose name changes when it is pressed now says the new name, unless the press was already answered (`LiveWatch`).
   - The game's tutorials now fit the mod (`AdaptedText`). The owner's rules: the game's text stays, and is only added to or changed where it clashes with what the mod does; ours is terse, in full sentences, for a player who knows this kind of mod.
@@ -743,3 +742,10 @@ Still open:
   - Several identical notifications said as one keep each one's detail in the history (who died).
   - Checked on the rig with two spawned raids, start to end. A party held for a ransom is silent, and announced once released (set by hand; a real refusal was not played).
 - The owner reports achievements on Steam, typing in text fields, and the intro film's audio description all good (2026-12-21).
+- The owner builds combat on the map: orders, flags, selecting, following a fight. Leave it to them; the military windows are the mod's to fix (2026-12-21).
+- The barracks' windows:
+  - Recruit opens a screen of its own (`src/Panels/RecruitScreen.cs`): "Units: 4 / 12 (+3)", then a stepper for each kind with its cost, its upkeep and how many there are, then Recruit. At the end the game's reason is said. The game's plus can name the wrong building ("A Barracks is required" for a kind that needs a Fort), so that reason is made anew. Escape closes it.
+  - The button beside a soldier is "Dismiss" and the name. The rows move up under it, so it says how many are left and whom it dismisses now. The game does not ask first.
+  - Transfer Soldiers: the company to send to is one stepper, then Confirm, a slider for each kind, Transfer. Focus follows each step and returns to the button. The banner's choice does the same, on the monument too.
+  - The military companies' page: each company's "Units: 2 / 12" was missing, and a kind of soldier with what it lacks is one line.
+  - Checked on the rig with three barracks, a cavalry stable and a monument. Not tried: a Fort's kinds, cavalry with horses, a transfer of several kinds at once.

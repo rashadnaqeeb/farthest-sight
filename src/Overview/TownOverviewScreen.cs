@@ -115,6 +115,7 @@ namespace FarthestSight.Overview {
 				}
 			}
 			b.PopContext();
+			b.PopContext();
 			var content = open != null ? open.content : null;
 			if (content == null || !content.activeInHierarchy) return;
 			b.BeginStop((int)w.currentTab).PushList(UiText.Of(w.title));
