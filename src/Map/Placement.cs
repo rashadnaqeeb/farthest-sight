@@ -570,7 +570,15 @@ namespace FarthestSight.Map {
 		internal static string Refusal(Placeable ghost) {
 			var hud = ghost.placeableHUDUI;
 			string text = hud != null && hud.errorText != null && hud.errorText.gameObject.activeSelf ? UiText.Of(hud.errorText) : null;
-			if (string.IsNullOrWhiteSpace(text)) text = FarthestSight.Game.GameText.Get("InvalidPlacement_Generic");
+			string generic = FarthestSight.Game.GameText.Get("InvalidPlacement_Generic");
+			if (string.IsNullOrWhiteSpace(text)) text = generic;
+			// Two reasons the game checks and has no words for: it says "Invalid Placement" alone.
+			if (text.Trim() == generic) {
+				if ((ghost.failedInvalidationFlags & PlacementGridValidityCheckFlags.Overlap_ShallowWater) != 0)
+					text = FarthestSight.Game.GameText.Get("InvalidPlacement_Water");
+				else if ((ghost.failedInvalidationFlags & PlacementGridValidityCheckFlags.Overlap_CropFieldBorder) != 0)
+					text = FarthestSight.Game.GameText.Get("InvalidPlacement_Overlap_CropField");
+			}
 			var reasons = new List<string>();
 			foreach (var line in text.Split('\n')) {
 				string reason = line.Trim();

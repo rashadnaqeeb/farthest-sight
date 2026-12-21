@@ -727,3 +727,5 @@ Still open:
   - A sentence the game broke by hand to fit its box is read as one, with no comma at the break.
   - Monuments: what they give the town is the stop "Bonus", each bonus with its effect, not "Misc.". Choosing a banner, on the military monument and in a barracks, is left out: banners are patterns of two colors. Buildings that never work (monuments, statues, plazas) no longer show "Production, on, disabled".
   - After a refused press, Space and back still says "disabled".
+  - No panel has a stop "Misc." now: it is named by what is in it, in the game's words (Fishing Resources, Livestock, Trees, Guilds, Production).
+  - A building on shallow water or across a field's border was refused with "Invalid Placement": the game has no words for those two. They say "Obstructed By Water" and "Obstructed By Crop Field".

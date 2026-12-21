@@ -197,16 +197,14 @@ namespace FarthestSight.Panels {
 			var heading = _texts.Count > 0 ? _texts[0] : null;
 			var inside = Reader(b);
 			if (heading != null) inside.Skip(heading);
-			// The game's "Misc." says nothing: where it holds one part with a title, that is the name.
-			if (key == "misc" && _texts.Count > 1 && _texts[1].name.Contains("Title") && _texts.FindAll(t => t.name.Contains("Title")).Count == 1) {
-				heading = _texts[1];
-				inside.Skip(heading);
+			string title = null;
+			if (key == "misc") {
+				title = MiscTitle(root, out var inner);
+				if (inner != null) {
+					heading = inner;
+					inside.Skip(inner);
+				}
 			}
-			// A workshop's recipes are there too, and what a monument gives the town.
-			string title = key == "misc" && root.GetComponentInChildren<UIBuildingInfoWindowSubWidgetManufacturingSliders>(false) != null
-				? GameText.Get("BuildingWindow_Tab_Production")
-				: key == "misc" && root.GetComponentInChildren<UISubWidgetMonumentControls>(false) != null
-				? TextUtil.WithoutColon(GameText.Get("UITradingPostWindow_Bonus")) : null;
 			b.BeginStop(key).PushList(title ?? (heading != null ? TextUtil.WithoutColon(UiText.Of(heading)) : null));
 			if (key == "occupancy") Occupancy(b, inside, w);
 			if (w.shelterNeedsDisplay != null) Titled(b, inside, w.shelterNeedsDisplay.transform);
@@ -219,6 +217,28 @@ namespace FarthestSight.Panels {
 			}
 			inside.Read(root);
 			b.PopContext();
+		}
+
+		// The game's "Misc." says nothing. Where the section holds one part with a title of its own,
+		// that is the name ("inner"); else it is named by what the part is, in the game's words.
+		private static string MiscTitle(Transform root, out Graphic inner) {
+			inner = null;
+			if (_texts.Count > 1) {
+				bool title = _texts[1].name.Contains("Title") && _texts.FindAll(t => t.name.Contains("Title")).Count == 1;
+				if (title || root.GetComponentInChildren<UIFishingProductivitySubWidget>(false) != null) {
+					inner = _texts[1];
+					return null;
+				}
+			}
+			bool Has<T>() where T : Component => root.GetComponentInChildren<T>(false) != null;
+			if (Has<UIBuildingInfoWindowSubWidgetManufacturingSliders>() || Has<UIBuildingInfoWindowWorkCampPanel>()
+				|| Has<UIBuildingInfoWindowWorkCampPanelT2>())
+				return GameText.Get("BuildingWindow_Tab_Production");
+			if (Has<UISubWidgetMonumentControls>()) return TextUtil.WithoutColon(GameText.Get("UITradingPostWindow_Bonus"));
+			if (Has<UISubwidgetGuildHall>()) return GameText.Get("TechTree_Tech077");
+			if (Has<UIArboristInfo>()) return GameText.Get("SelectionMode_Trees");
+			if (Has<UISubWidgetLivestockStatus>()) return GameText.Get("BuildingWindow_Tab_Livestock");
+			return null;
 		}
 
 		// "Current Tier: 1, Next Tier: 2". With no higher tier the game draws the current one again.
@@ -638,7 +658,7 @@ namespace FarthestSight.Panels {
 			var tip = button.GetComponentInChildren<GenericTooltipDataProvider>(false);
 			reader.Use(button, ControlNodes.Button(button, () => Spoken.Join(
 				(tip != null ? TooltipSources.FirstRow(tip).name : null) ?? ControlLabels.Of(button),
-				ShownText(count), ShownText(season))));
+				ShownText(count), ShownText(season)?.Trim('[', ']'))));
 		}
 
 		// A monument: each bonus it gives the town is a name with a sentence of what it does. The
@@ -1027,7 +1047,7 @@ namespace FarthestSight.Panels {
 		private static void Barrels(GraphBuilder b, UIBuildingSubWidgetStorageBarrels widget) {
 			var store = widget.storageBuilding;
 			var button = widget.stockBarrelsButton;
-			System.Func<string> title = () => Spoken.Join(ShownText(widget.titleText), ShownText(widget.descText));
+			System.Func<string> title = () => Spoken.Join(ShownText(widget.titleText), ShownText(widget.descText)?.Replace('\n', ' '));
 			if (button != null && button.gameObject.activeInHierarchy && store != null) {
 				var node = b.Toggle(button, () => widget.storageBuilding != null && !widget.storageBuilding.userDefinedStopStockingBarrels, title);
 				if (widget.stockBarrelsTooltipProvider != null) node.WithDetails(Details.OfControl(widget.stockBarrelsTooltipProvider));
