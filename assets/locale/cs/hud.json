@@ -6,7 +6,11 @@
 	"hud.villagers": "Vesničané: {count}, bydlení: {housing}",
 	"hud.happiness": "Spokojenost {percent} %",
 	"hud.sick": "Nemocní: {count}",
-	"hud.food": "Potraviny, měsíců: {months}, zkazí se: {spoilage}",
+	"hud.food": {
+		"one": "Potraviny, měsíců: {months}, zkazí se: {spoilage}",
+		"few": "Potraviny, měsíců: {months}, zkazí se: {spoilage}",
+		"other": "Potraviny, měsíců: {months}, zkazí se: {spoilage}"
+	},
 	"hud.gold": "Zlato {gold}",
 	"hud.difficulty": "Obtížnost: {level}",
 	"hud.difficulty.row": "{name}: {marks}, {tone}",
@@ -17,7 +21,11 @@
 	"hud.difficulty.bad": "špatné",
 	"hud.gold.change": "Zlato {gold}, {change} za minulý měsíc",
 	"hud.knowledge": "Vědomosti {count}",
-	"hud.knowledge.next": "Vědomosti {count}, měsíců do dalšího bodu: {months}",
+	"hud.knowledge.next": {
+		"one": "Vědomosti {count}, měsíců do dalšího bodu: {months}",
+		"few": "Vědomosti {count}, měsíců do dalšího bodu: {months}",
+		"other": "Vědomosti {count}, měsíců do dalšího bodu: {months}"
+	},
 	"hud.resource": "{name} {count}",
 	"hud.weather.rain": "Déšť",
 	"hud.weather.thunderstorm": "Bouřka",

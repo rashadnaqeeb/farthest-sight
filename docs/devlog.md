@@ -705,3 +705,4 @@ Still open:
   - A slider or stepper at its end says "max" or "min", in the game's screens and in the mod's settings.
   - Crops: a choice for a field reads the game's whole tooltip (yield, grow time, tolerances, what it does to fertility), of which only the description was read. The crop summary reads all three years of a field when it is opened; its Expand button, which only folded them, is left out.
   - The cursor missed most animals and every raider. The game's table of what lies where (`TerrainManager.GetObjectsInRect`) follows animals late: 57 of 86 deer were not in it where they stood. Animals, raiders and wagons are now read from the game's lists, as the scanner reads them. Several of a kind on a cell are one count ("2 Raider Brawler").
+  - A map tool turned off with its own key, or from the HUD, says so ("Harvest finished", "Dirt Road cancelled"). Only Escape and flattening did. "1 month", not "1 months".

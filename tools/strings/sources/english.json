@@ -48,6 +48,10 @@
   "14736a2eb9f4159f": "Role",
   "14af71db39e276f5": "{key} opens the professions window.",
   "14f34284b05437cd": "Slider",
+  "15d4b1da036bb7f3": {
+    "one": "Food {months} month, spoilage {spoilage}",
+    "other": "Food {months} months, spoilage {spoilage}"
+  },
   "162f2c5b1952c178": "{name} finished",
   "166fe2e5ea42a020": "{value}, overridden",
   "1698bcb0c0077277": "Groups become submenus. Right goes in, Left goes back, and Up and Down continue from one submenu into the next.",
@@ -250,7 +254,6 @@
   "707eab0c23ecbf6e": "Button",
   "710083bce246f90d": "Previous building",
   "711b5c6af51719b7": "Settlement",
-  "7154c00a9d5b05e7": "Knowledge {count}, next in {months} months",
   "715dd08d641ac60a": "text field",
   "71988c4d8e0803ba": "Text",
   "71c8e9dcbe4236a1": "Caps Lock",
@@ -262,6 +265,10 @@
   "74a883a037bc227f": "Settings",
   "74cf2bc63fe12220": "Achievements",
   "7508386a20565f5c": "tab",
+  "759c09101f2799dd": {
+    "one": "Knowledge {count}, next in {months} month",
+    "other": "Knowledge {count}, next in {months} months"
+  },
   "75f41754c15bf72a": "Building panel",
   "76900f1bfd16c8d4": "Back",
   "76a796208b71779c": "west",
@@ -546,7 +553,6 @@
   "ee1ae22b445cf1cc": "Underscore",
   "efb86d9e6f71a243": "Excavation Sites",
   "f019cdba54647fb9": "Previous or next event",
-  "f0a22edb30fef6c0": "Food {months} months, spoilage {spoilage}",
   "f0a433a92c0f3c94": "Way to bookmark",
   "f0b1b07aa8f1945f": "Agriculture",
   "f0d66a79c138e951": "Keys",

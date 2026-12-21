@@ -6,7 +6,11 @@
 	"hud.villagers": "Поселенці: {count}, житло: {housing}",
 	"hud.happiness": "Задоволеність {percent}%",
 	"hud.sick": "Хворих: {count}",
-	"hud.food": "Їжа, місяців: {months}; псування: {spoilage}",
+	"hud.food": {
+		"one": "Їжа, місяців: {months}; псування: {spoilage}",
+		"few": "Їжа, місяців: {months}; псування: {spoilage}",
+		"many": "Їжа, місяців: {months}; псування: {spoilage}"
+	},
 	"hud.gold": "Золото {gold}",
 	"hud.difficulty": "Складність: {level}",
 	"hud.difficulty.row": "{name}: {marks}, {tone}",
@@ -17,7 +21,11 @@
 	"hud.difficulty.bad": "погано",
 	"hud.gold.change": "Золото {gold}, {change} за минулий місяць",
 	"hud.knowledge": "Знання: {count}",
-	"hud.knowledge.next": "Знання: {count}, до наступного місяців: {months}",
+	"hud.knowledge.next": {
+		"one": "Знання: {count}, до наступного місяців: {months}",
+		"few": "Знання: {count}, до наступного місяців: {months}",
+		"many": "Знання: {count}, до наступного місяців: {months}"
+	},
 	"hud.resource": "{name} {count}",
 	"hud.weather.rain": "Дощ",
 	"hud.weather.thunderstorm": "Гроза",

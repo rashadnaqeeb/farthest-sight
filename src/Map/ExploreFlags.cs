@@ -24,6 +24,8 @@ namespace FarthestSight.Map {
 		/// <summary>Whether the state sets exploration points; its other commands are combat's.</summary>
 		internal static bool Explores(Input_ExploreMode state) => state != null && state.command is ExploreCommand;
 
+		internal override string Closed => Ended(Name, _set);
+
 		internal override bool Follows(StackState state) => ReferenceEquals(state, _state) && Explores(_state);
 
 		private static GameManager Game => FarthestSight.Game.FfState.Manager;

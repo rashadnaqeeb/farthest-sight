@@ -19,7 +19,10 @@
 	"_hud.sick": "How many villagers are sick now.",
 	"hud.sick": "{count} sick",
 	"_hud.food": "Months of food in public storage, then months of food that will spoil over the next 12 months (the top bar's figures).",
-	"hud.food": "Food {months} months, spoilage {spoilage}",
+	"hud.food": {
+		"one": "Food {months} month, spoilage {spoilage}",
+		"other": "Food {months} months, spoilage {spoilage}"
+	},
 	"_hud.gold": "The settlement's gold.",
 	"hud.gold": "Gold {gold}",
 	"_hud.difficulty": "A top bar line: the settlement's difficulty. level is the game's name for it (Pioneer, Trailblazer, Vanquisher, Advanced or Custom).",
@@ -41,7 +44,10 @@
 	"_hud.knowledge": "Knowledge points to spend in the tech tree.",
 	"hud.knowledge": "Knowledge {count}",
 	"_hud.knowledge.next": "Knowledge points to spend, and months until the next one.",
-	"hud.knowledge.next": "Knowledge {count}, next in {months} months",
+	"hud.knowledge.next": {
+		"one": "Knowledge {count}, next in {months} month",
+		"other": "Knowledge {count}, next in {months} months"
+	},
 	"_hud.resource": "One of the top bar's resources: its name, then the stock.",
 	"hud.resource": "{name} {count}",
 	"_hud.weather.rain": "The weather now, before the game's temperature and wind: it is raining.",

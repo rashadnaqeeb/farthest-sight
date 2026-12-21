@@ -30,6 +30,8 @@ namespace FarthestSight.Map {
 			_state = state ?? throw new ArgumentNullException(nameof(state));
 		}
 
+		internal override string Closed => Ended(Name, _placed);
+
 		internal override bool Follows(StackState state) => ReferenceEquals(state, _state);
 
 		private static GameManager Game => FarthestSight.Game.FfState.Manager;

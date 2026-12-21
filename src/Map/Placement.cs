@@ -111,8 +111,11 @@ namespace FarthestSight.Map {
 					current.Tick();
 					return;
 				}
+				_closed = current.Closed;
+				_closedFrame = Time.frameCount;
 				modes.Leave(current);
 			}
+			SayClosed();
 			if (state == null || ReferenceEquals(state, _failed)) return;
 			if (state is Input_PlaceInitialTownCenter && !ReferenceEquals(state, _taken)) {
 				// Said once, and not over a menu or the scouting popup.
@@ -136,6 +139,19 @@ namespace FarthestSight.Map {
 			}
 		}
 
+		// The words for a tool gone off, held a few frames: Escape and Enter say how it ended
+		// themselves, just before or after, and another tool may take its place.
+		private static string _closed;
+		private static int _closedFrame;
+		private const int ClosedBefore = 3, ClosedAfter = 3;
+
+		private static void SayClosed() {
+			if (_closed == null || Time.frameCount < _closedFrame + ClosedAfter) return;
+			string words = _closed;
+			_closed = null;
+			if (!SettlementMap.Modes.Active && Tts.LastAnswerFrame < _closedFrame - ClosedBefore) Tts.Speak(words, interrupt: true);
+		}
+
 		// The mode for each kind of placing the game does.
 		private static FollowingMode For(StackState state) {
 			switch (state) {
@@ -157,7 +173,10 @@ namespace FarthestSight.Map {
 
 		private static readonly Func<StackState, bool> IsBoxTool = BoxMode.IsTool;
 
-		internal static void Reset() => _failed = _taken = _prompted = null;
+		internal static void Reset() {
+			_failed = _taken = _prompted = null;
+			_closed = null;
+		}
 
 		internal static void RegisterScreens() {
 			BoxMode.RegisterHud();
@@ -186,6 +205,14 @@ namespace FarthestSight.Map {
 
 		/// <summary>Every frame while the mode follows the state.</summary>
 		internal abstract void Tick();
+
+		/// <summary>What is said when the game has turned the tool off and nothing else said so: its
+		/// own key pressed again, its button on the HUD.</summary>
+		internal virtual string Closed => null;
+
+		/// <summary>"Dirt Road finished", or cancelled when nothing came of it.</summary>
+		protected static string Ended(string name, bool done) =>
+			string.IsNullOrEmpty(name) ? null : Loc.T(done ? "map.place.finished" : "map.place.cancelled", new { name });
 	}
 
 	/// <summary>
@@ -216,6 +243,8 @@ namespace FarthestSight.Map {
 		internal PlacementMode(Input_ConstructionPlacement state) {
 			_state = state ?? throw new ArgumentNullException(nameof(state));
 		}
+
+		internal override string Closed => Ended(Name, _placed);
 
 		internal override bool Follows(StackState state) => ReferenceEquals(state, _state);
 

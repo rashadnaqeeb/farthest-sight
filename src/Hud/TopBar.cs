@@ -119,7 +119,7 @@ namespace FarthestSight.Hud {
 
 		private static string Food() {
 			var resources = Game.resourceManager;
-			return Loc.T("hud.food", new { months = (int)resources.estimatedMonthsOfFoodLeft, spoilage = resources.estimatedMonthsOfFoodSpoilage });
+			return Localization.Plurals.Text("hud.food", (int)resources.estimatedMonthsOfFoodLeft, new { months = (int)resources.estimatedMonthsOfFoodLeft, spoilage = resources.estimatedMonthsOfFoodSpoilage });
 		}
 
 		private static string Gold() {
@@ -137,7 +137,7 @@ namespace FarthestSight.Hud {
 			if (tech == null) return null;
 			int months = tech.GetMonthsBeforeNextKnowledgePoint();
 			return months >= 0
-				? Loc.T("hud.knowledge.next", new { count = tech.knowledgePoints, months })
+				? Localization.Plurals.Text("hud.knowledge.next", months, new { count = tech.knowledgePoints, months })
 				: Loc.T("hud.knowledge", new { count = tech.knowledgePoints });
 		}
 

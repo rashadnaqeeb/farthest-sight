@@ -6,7 +6,10 @@
 	"hud.villagers": "{count} abitanti, alloggi {housing}",
 	"hud.happiness": "Felicità {percent}%",
 	"hud.sick": "Malati: {count}",
-	"hud.food": "Cibo {months} mesi, deperimento {spoilage}",
+	"hud.food": {
+		"one": "Cibo {months} mese, deperimento {spoilage}",
+		"other": "Cibo {months} mesi, deperimento {spoilage}"
+	},
 	"hud.gold": "Oro {gold}",
 	"hud.difficulty": "Difficoltà: {level}",
 	"hud.difficulty.row": "{name}: {marks}, {tone}",
@@ -17,7 +20,10 @@
 	"hud.difficulty.bad": "cattivo",
 	"hud.gold.change": "Oro {gold}, {change} il mese scorso",
 	"hud.knowledge": "Conoscenza {count}",
-	"hud.knowledge.next": "Conoscenza {count}, prossimo punto tra {months} mesi",
+	"hud.knowledge.next": {
+		"one": "Conoscenza {count}, prossimo punto tra {months} mese",
+		"other": "Conoscenza {count}, prossimo punto tra {months} mesi"
+	},
 	"hud.resource": "{name} {count}",
 	"hud.weather.rain": "Pioggia",
 	"hud.weather.thunderstorm": "Temporale",

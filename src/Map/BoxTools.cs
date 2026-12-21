@@ -39,6 +39,8 @@ namespace FarthestSight.Map {
 		/// <summary>Whether <paramref name="state"/> is one of the game's box tools.</summary>
 		internal static bool IsTool(StackState state) => state is Input_HarvestArea || state is Input_ClearArea || state is Input_ManageMode;
 
+		internal override string Closed => Ended(Name, true);
+
 		internal override bool Follows(StackState state) => ReferenceEquals(state, _state);
 
 		private static GameManager Game => FarthestSight.Game.FfState.Manager;

@@ -6,7 +6,9 @@
 	"hud.villagers": "{count}名村民，住房{housing}",
 	"hud.happiness": "幸福指数{percent}%",
 	"hud.sick": "{count}人生病",
-	"hud.food": "食物{months}个月，变质{spoilage}",
+	"hud.food": {
+		"other": "食物{months}个月，变质{spoilage}"
+	},
 	"hud.gold": "黄金{gold}",
 	"hud.difficulty": "难度：{level}",
 	"hud.difficulty.row": "{name}：{marks}，{tone}",
@@ -17,7 +19,9 @@
 	"hud.difficulty.bad": "不利",
 	"hud.gold.change": "黄金{gold}，上月{change}",
 	"hud.knowledge": "知识点{count}",
-	"hud.knowledge.next": "知识点{count}，{months}个月后获得下一个",
+	"hud.knowledge.next": {
+		"other": "知识点{count}，{months}个月后获得下一个"
+	},
 	"hud.resource": "{name} {count}",
 	"hud.weather.rain": "雨",
 	"hud.weather.thunderstorm": "雷雨",
