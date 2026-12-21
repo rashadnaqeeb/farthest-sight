@@ -258,14 +258,10 @@ namespace FarthestSight.Overview {
 			b.Add(c.companyNameInputField, () => ControlNodes.NameField(c.companyNameInputField, () => GameText.Get("UIMilitaryCompany_RenameCompany")));
 			var inside = new ViewReader(b).Skip(c.companyNameInputField, c.renameButton);
 			var count = c.soldierCountText.transform.parent;
-			inside.At(count, () => b.Line(count, () => Spoken.Join(GameText.Get("MilitaryCompanyButton_Units") + ": " + UiText.Of(c.soldierCountText) + " / " + UiText.Of(c.soldierCountMaxText))));
+			inside.At(count, () => b.Line(count, () => Panels.PanelSections.Soldiers(c.soldierCountText, c.soldierCountMaxText)));
 			var stars = c.veterancyStars.Count > 0 ? c.veterancyStars[0].GetComponentInParent<GenericTooltipDataProvider>() : null;
 			if (stars != null)
-				inside.At(stars, () => b.Line(stars, () => {
-					float full = 0f;
-					foreach (var star in c.veterancyStars) full += star.fillAmount;
-					return GameText.Get("UIMilitaryCompany_Veterancy") + " " + full.ToString("0.#") + " / " + c.veterancyStars.Count;
-				}).WithDetails(Details.OfControl(stars)));
+				inside.At(stars, () => b.Line(stars, () => Panels.PanelSections.Veterancy(c.veterancyStars)).WithDetails(Details.OfControl(stars)));
 			var home = c.findBuildingButton;
 			if (home != null) inside.Use(home, ControlNodes.Button(home, () => c.militaryCompany?.garrisonBuilding != null ? c.militaryCompany.garrisonBuilding.displayName : null));
 			inside.Read(c.transform);

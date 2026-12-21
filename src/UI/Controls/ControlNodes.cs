@@ -196,7 +196,7 @@ namespace FarthestSight.UI.Controls {
 		// not be read as "disabled". (A press on it is still refused, by Press.)
 		private static Func<bool> Usable(Component control) => () => Press.Usable(control);
 
-		private static Func<string> NameOf(Component control, Func<string> label) => label ?? (() => ControlLabels.Of(control));
+		private static Func<string> NameOf(Component control, Func<string> label) => label ?? (() => TextUtil.WithoutColon(ControlLabels.Of(control)));
 
 		private static NodeVtable Finish(NodeVtable node, Component control) => node.WithControlDetails(control);
 

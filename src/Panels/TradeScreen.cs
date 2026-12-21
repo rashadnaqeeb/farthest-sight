@@ -74,7 +74,7 @@ namespace FarthestSight.Panels {
 		// ---- the trader ----
 
 		private static void Trader(GraphBuilder b, UIBuildingInfoWindowTradingPost view) {
-			b.BeginStop("trader");
+			b.BeginStop("trader").PushList(GameText.Get("VillagerOccupation_Trader"));
 			var post = view.tradingPost;
 			if (post == null) return;
 			var tabs = Tabs(view);
@@ -93,7 +93,9 @@ namespace FarthestSight.Panels {
 				b.AddItem(ControlId.Structural("trade.trader"), GraphNodes.Text(() =>
 					Spoken.Join(UiText.Of(view.traderNameText), UiText.Of(view.traderDepartingText))));
 			var price = view.transform.Find("SizePivot/TraderPanel/PriceArea");
-			if (price != null) new ViewReader(b).Read(price);
+			// The upgrade is the building's: its button goes with what it costs and gives.
+			if (price != null) new ViewReader(b).Skip(view.buildingProgression?.upgradeButton).Read(price);
+			b.PopContext();
 		}
 
 		// The tab buttons the game shows, each with the visiting trader it stands for: the game
@@ -217,8 +219,20 @@ namespace FarthestSight.Panels {
 		private void Building(GraphBuilder b, UIBuildingInfoWindowTradingPost view) {
 			var title = view.transform.Find("SizePivot/TitlePanel");
 			if (title == null) return;
-			b.BeginStop("building");
-			var reader = new ViewReader(b);
+			b.BeginStop("building").PushList(TextUtil.WithoutColon(GameText.Get("BuildingInfo_BuildingInfoLabel")));
+			var reader = PanelSections.Reader(b);
+			// The window's own title, which the screen says.
+			var name = title.Find("HeaderImageArea/TitlePanelText");
+			if (name != null) reader.Skip(name);
+			// The places for workers: the game's minus and plus have no names.
+			var slots = title.Find("HeaderImageArea/Residents and Upgrade Layout/ResidentGrid/SlotControls");
+			var minus = slots?.Find("Buttons/DecreaseSlots")?.GetComponent<Button>();
+			var plus = slots?.Find("Buttons/IncreaseSlots")?.GetComponent<Button>();
+			var post = view.tradingPost;
+			if (minus != null && plus != null && post != null)
+				reader.At(slots, () => b.Stepper(() => GameText.Get("UITradingPostWindow_WorkerPositions"),
+					() => PanelSections.Places(post), minus, plus));
+			PanelSections.Upgrades(b, reader, title);
 			var trader = title.Find("Trader Name BG");
 			if (trader != null) reader.Skip(trader.gameObject);
 			reader.Skip(CloseControl(view));
@@ -227,7 +241,17 @@ namespace FarthestSight.Panels {
 				reader.Use(view.relocateButton, ControlNodes.Button(view.relocateButton, () => GameText.Get("BuildingInfo_ButtonRelocate")));
 			if (view.salvageButton != null)
 				reader.Use(view.salvageButton, ControlNodes.Button(view.salvageButton, () => GameText.Get("ResourceInfo_Button_Salvage")));
+			// Its workers, its upgrade, then the title bar's buttons.
+			var layout = title.Find("HeaderImageArea/Residents and Upgrade Layout");
+			if (layout != null) {
+				reader.Read(layout.Find("ResidentGrid"));
+				var upgrade = view.buildingProgression?.upgradeButton;
+				if (upgrade != null) reader.Read(upgrade.transform);
+				reader.Read(layout.Find("UpgradeInfo"));
+				reader.Skip(layout);
+			}
 			reader.Read(title);
+			b.PopContext();
 		}
 	}
 }

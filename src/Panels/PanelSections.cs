@@ -20,28 +20,12 @@ namespace FarthestSight.Panels {
 	/// </summary>
 	internal static class PanelSections {
 		internal static void Build(GraphBuilder b, UISelectedObjectInfoWindow view) {
+			if (view is UIBuildingInfoWindow_New building) {
+				BuildingPanel(b, building);
+				return;
+			}
 			b.BeginStop("panel");
 			var reader = Reader(b);
-			// A building's panel: each of the game's folding sections is a Tab stop of its own,
-			// its header first.
-			if (view is UIBuildingInfoWindow_New top) Top(b, reader, top);
-			if (view is UIBuildingInfoWindow_New building)
-				foreach (var (key, part) in Sections(building)) {
-					if (part == null) continue;
-					var root = part.transform;
-					reader.At(root, () => {
-						if (Empty(root)) return;
-						b.BeginStop(key);
-						var inside = Reader(b);
-						if (key == "occupancy") Occupancy(b, inside, building);
-						if (building.shelterNeedsDisplay != null) Titled(b, inside, building.shelterNeedsDisplay.transform);
-						if (building.stateBreakdownGraph != null) Titled(b, inside, building.stateBreakdownGraph.transform);
-						Upgrades(b, inside, root);
-						inside.Read(root);
-						// What the panel holds after the section is the panel's again.
-						b.BeginStop("panel");
-					});
-				}
 			// A resource's name, a field only a pet's window lets the player change: greyed, it only
 			// repeats the panel's title.
 			if (view is UIHarvestableResourceWindow harvest && harvest.nameInputField != null && !harvest.nameInputField.interactable)
@@ -60,12 +44,129 @@ namespace FarthestSight.Panels {
 			reader.Read(view.transform);
 			if (view is UIBuildsiteWindow_New { salvageButton: not null } built)
 				b.Button(built.salvageButton, () => GameText.Get("BuildingInfo_ButtonSalvage"));
+		}
+
+		// ---- a building ----
+
+		// A building's panel. The first stop is the building: how it stands, what it is and its
+		// switches, then its upgrade, then what can be done with it (the game's title bar: name,
+		// relocate, salvage, the previous and next of its kind). Then a barracks' company, and each of
+		// the game's folding sections as a stop named by its heading, in the game's order.
+		private static void BuildingPanel(GraphBuilder b, UIBuildingInfoWindow_New w) {
+			var reader = Reader(b);
+			var sections = Sections(w);
+			foreach (var (_, part) in sections) reader.Skip(part);
+			var company = w.GetComponentInChildren<UIRecruitmentInfo>(false);
+			var garrison = w.GetComponentsInChildren<UIGarrisonInfo>(false);
+			if (company != null) reader.Skip(company);
+			reader.Skip(garrison);
+			var bar = w.nameInputField != null ? w.nameInputField.transform.parent : null;
+			if (bar != null) reader.Skip(bar);
+			var progress = w.buildingProgression;
+			var tiers = progress != null && progress.currentTierText != null ? progress.currentTierText.transform.parent : null;
+			var upgrading = w.buildsitePanel != null ? w.buildsitePanel.transform.parent : null;
+			if (progress != null) reader.Skip(progress);
+			if (tiers != null) reader.Skip(tiers, tiers.parent);
+			if (upgrading != null) reader.Skip(upgrading);
+			reader.Skip(w.upgradePanel);
+
+			b.BeginStop("panel").PushList(TextUtil.WithoutColon(GameText.Get("BuildingInfo_BuildingInfoLabel")));
+			b.SetRegion("building");
+			Top(b, reader, w);
+			reader.Read(w.transform);
 			// A service building: the homes it reaches.
-			if (view is UIBuildingInfoWindow_New && view.targetObject != null) {
-				var target = view.targetObject.GetComponent<Building>();
-				// Back in the panel's own stop, after the folding sections' stops.
-				if (target != null) b.BeginStop("panel").Line("panel.coverage", () => Map.Coverage.Panel(target));
+			var target = w.targetObject != null ? w.targetObject.GetComponent<Building>() : null;
+			if (target != null) b.Line("panel.coverage", () => Map.Coverage.Panel(target));
+
+			b.SetRegion("upgrade");
+			if (tiers != null && GraphBuilderControls.Shown(progress.currentTierText)) b.Line(tiers, () => Tier(progress));
+			var upgrade = Reader(b);
+			if (upgrading != null) upgrade.Read(upgrading);
+			if (w.upgradePanel != null) upgrade.Read(w.upgradePanel.transform);
+			if (progress != null) {
+				b.SetRegion(null);
+				Upgrades(b, upgrade, progress.transform);
+				upgrade.Read(progress.transform);
 			}
+			b.SetRegion("actions");
+			if (bar != null) Actions(b, bar, w);
+			b.PopContext();
+
+			if (company != null) Company(b, company, garrison);
+			foreach (var (key, part) in sections) Section(b, w, key, part.transform);
+		}
+
+		private static void Section(GraphBuilder b, UIBuildingInfoWindow_New w, string key, Transform root) {
+			if (!root.gameObject.activeInHierarchy || Empty(root)) return;
+			UiText.Under(root, _texts);
+			var heading = _texts.Count > 0 ? _texts[0] : null;
+			var inside = Reader(b);
+			if (heading != null) inside.Skip(heading);
+			b.BeginStop(key).PushList(heading != null ? UiText.Of(heading) : null);
+			if (key == "occupancy") Occupancy(b, inside, w);
+			if (w.shelterNeedsDisplay != null) Titled(b, inside, w.shelterNeedsDisplay.transform);
+			var states = w.stateBreakdownGraph;
+			var travel = w.travellingSlider;
+			if (states != null) {
+				// The share of time spent travelling is drawn after the others, outside their title.
+				if (travel != null) inside.Skip(travel);
+				Titled(b, inside, states.transform, travel);
+			}
+			inside.Read(root);
+			b.PopContext();
+		}
+
+		// "Current Tier: 1, Next Tier: 2". With no higher tier the game draws the current one again.
+		private static string Tier(UIBuildingProgressionSimple progress) {
+			var info = progress.building != null ? progress.building.GetComponent<BuildingUpgradeInfo>() : null;
+			bool more = info != null && info.upgradeRequirement != null && info.upgradeRequirement.upgradedPrefab != null;
+			return Spoken.Join(UiText.Of(progress.currentTierText), more ? ShownText(progress.maxTierText) : null);
+		}
+
+		// The title bar's buttons. The name is a field the game shows greyed where the building
+		// cannot be renamed: then it only repeats the panel's title. The arrows beside it select the
+		// previous or next building of this kind.
+		private static void Actions(GraphBuilder b, Transform bar, UIBuildingInfoWindow_New w) {
+			var reader = Reader(b);
+			if (w.nameInputField.interactable) Name(reader, w.nameInputField, w.editNameButton);
+			else reader.Skip(w.nameInputField, w.editNameButton);
+			var previous = w.cycleBuildingsLeft;
+			var next = w.cycleBuildingsRight;
+			reader.Skip(previous, next);
+			// A storehouse's help switch, which shows the game's hint on storage limits.
+			if (w.helpToggle != null) reader.Use(w.helpToggle, ControlNodes.Toggle(w.helpToggle, () => GameText.Get("Label_Hints")));
+			reader.Read(bar);
+			if (previous != null && previous.gameObject.activeInHierarchy) b.Button(previous, () => Loc.T("panels.cycle.previous"));
+			if (next != null && next.gameObject.activeInHierarchy) b.Button(next, () => Loc.T("panels.cycle.next"));
+		}
+
+		// A barracks' company: its name, which can be changed, its soldiers out of the most it may
+		// have, its cost, efficiency and experience, its buttons, then its soldiers by kind.
+		private static void Company(GraphBuilder b, UIRecruitmentInfo c, UIGarrisonInfo[] garrison) {
+			b.BeginStop("company").PushList(c.militaryCompanyNameInput != null ? c.militaryCompanyNameInput.text : null);
+			var inside = Reader(b);
+			Name(inside, c.militaryCompanyNameInput, c.nameChangeButton);
+			var count = c.soldierCountText != null ? c.soldierCountText.transform.parent : null;
+			if (count != null) inside.At(count, () => b.Line(count, () => Soldiers(c.soldierCountText, c.soldierCountMaxText)));
+			if (c.veterancyTT != null) inside.At(c.veterancyTT, () => b.Line(c.veterancyTT, () => Veterancy(c.veterancyStars)).WithDetails(Details.OfControl(c.veterancyTT)));
+			inside.Read(c.transform);
+			foreach (var kind in garrison) {
+				var shown = kind;
+				b.PushContext(Spoken.Join(ShownText(shown.soldierTypeText), ShownText(shown.soldierCountText)));
+				Reader(b).Skip(shown.soldierTypeText, shown.soldierCountText).Read(shown.transform);
+				b.PopContext();
+			}
+			b.PopContext();
+		}
+
+		internal static string Soldiers(TMPro.TMP_Text count, TMPro.TMP_Text most) =>
+			GameText.Get("MilitaryCompanyButton_Units") + ": " + UiText.Of(count) + " / " + UiText.Of(most);
+
+		// The stars filled, out of those drawn ("Veterancy: 0 / 4").
+		internal static string Veterancy(List<Image> stars) {
+			float full = 0f;
+			foreach (var star in stars) full += star.fillAmount;
+			return GameText.Get("UIMilitaryCompany_Veterancy") + " " + full.ToString("0.#") + " / " + stars.Count;
 		}
 
 		// A folding section that shows nothing but its heading ("Details" with no one working yet).
@@ -75,22 +176,51 @@ namespace FarthestSight.Panels {
 			return section.GetComponentInChildren<GenericTooltipDataProvider>(false) == null;
 		}
 
-		// The top of a building's panel. The build menu's category icon is left out: it says which
-		// tab of the build menu the building is in. So is the heading over the description. The
+		// A game button that only moves the camera to a place: the cursor goes there too, and says
+		// where that is.
+		private static NodeVtable Jump(Button button, System.Func<Vector3?> place, System.Func<string> label = null) {
+			var node = ControlNodes.Button(button, label);
+			node.OnActivate = () => {
+				if (!Press.Left(button)) { ControlNodes.Refuse(); return; }
+				var at = place();
+				var cell = at.HasValue ? Map.MapGrid.CellOf(at.Value) : null;
+				if (cell.HasValue) Map.SettlementMap.Cursor.JumpTo(cell.Value);
+			};
+			return node;
+		}
+
+		// Where the building works, or its company's flag: what the game's Jump to Target looks at.
+		private static Vector3? Target(UIBuildingInfoWindow_New w) {
+			var building = w.building;
+			if (building == null) return null;
+			var area = building.GetComponent<WorkArea>();
+			if (area != null) return area.GetCenter();
+			var flag = building is IGarrisonsSoldiers { militaryCompany: not null } soldiers ? soldiers.militaryCompany.currentCombatFlagResource : null;
+			return flag != null ? flag.transform.position : (Vector3?)null;
+		}
+
+		// The building itself. The build menu's category icon is left out: it says which tab of the
+		// build menu the building is in. So is the heading over the description, the stop's name. The
 		// production switch is on while the building works: the game's own switch is the reverse,
 		// on when work is stopped, and is named by its long tooltip in some buildings.
 		private static void Top(GraphBuilder b, ViewReader reader, UIBuildingInfoWindow_New w) {
 			reader.Skip(w.buildingCategoryImage);
-			// The building's name, a field the game shows greyed where the building cannot be
-			// renamed: then it only repeats the panel's title.
-			if (w.nameInputField != null && !w.nameInputField.interactable) reader.Skip(w.nameInputField);
-			// A storehouse's help switch, which shows the game's hint on storage limits.
-			if (w.helpToggle != null) reader.Use(w.helpToggle, ControlNodes.Toggle(w.helpToggle, () => GameText.Get("Label_Hints")));
 			if (w.descriptionText != null) reader.Skip(w.descriptionText.transform.parent.Find("Building Info Title Text"));
 			Desirability(b, reader, w);
-			// The arrows beside the title, which select the previous or next building of this kind.
-			if (w.cycleBuildingsLeft != null) reader.Use(w.cycleBuildingsLeft, ControlNodes.Button(w.cycleBuildingsLeft, () => Loc.T("panels.cycle.previous")));
-			if (w.cycleBuildingsRight != null) reader.Use(w.cycleBuildingsRight, ControlNodes.Button(w.cycleBuildingsRight, () => Loc.T("panels.cycle.next")));
+			// What a well, a healer or a beehive adds under the description: a line each.
+			var more = w.miscText;
+			if (more != null)
+				reader.At(more, () => {
+					int lines = (more.text ?? "").Split('\n').Length;
+					for (int i = 0; i < lines; i++) {
+						int at = i;
+						b.Line("panel.more:" + at, () => {
+							var all = (more.text ?? "").Split('\n');
+							return at < all.Length ? TextUtil.StripRichText(all[at]) : null;
+						});
+					}
+				});
+			if (w.jumpToTargetButton != null) reader.Use(w.jumpToTargetButton, Jump(w.jumpToTargetButton, () => Target(w)));
 			var production = w.productionToggle;
 			if (production != null)
 				reader.Use(production, ControlNodes.Toggle(production, () => !production.isOn, () => GameText.Get("BuildingWindow_Tab_Production")));
@@ -107,7 +237,10 @@ namespace FarthestSight.Panels {
 				var child = group.GetChild(i);
 				any = child != title.transform && child.gameObject.activeSelf && child.GetComponent<GenericTooltipDataProvider>() != null;
 			}
-			if (!any) return;
+			if (!any) {
+				reader.Skip(title);
+				return;
+			}
 			reader.At(group, () => {
 				b.PushContext(TextUtil.WithoutColon(UiText.Of(title)), positions: false);
 				Reader(b).Skip(title).Read(group);
@@ -136,24 +269,37 @@ namespace FarthestSight.Panels {
 			}).WithDetails(Details.OfControl(tip)));
 		}
 
-		// A workplace's workers: the section's heading, the count and the game's minus and plus as one
-		// stepper ("Occupancy, 2/4, 3 open"). The game names neither button.
+		// A workplace's workers: the count and the game's minus and plus as one stepper ("Worker
+		// Positions, 2/4, 3 open"). The game names neither button.
 		private static void Occupancy(GraphBuilder b, ViewReader reader, UIBuildingInfoWindow_New building) {
 			var info = building.occupancyInfo;
+			Visitors(b, reader, info);
 			if (info == null || info.professionInfoObject == null || !info.professionInfoObject.activeInHierarchy) return;
 			var count = info.professionCountText;
 			var minus = info.decrementCountButton;
 			var plus = info.incrementCountButton;
 			if (count == null || minus == null || plus == null) return;
-			var heading = info.professionInfoObject.transform.parent.Find("SlotControls/Label");
-			var name = heading != null ? heading.GetComponent<TMPro.TMP_Text>() : null;
-			if (name != null) reader.Skip(name);
-			// The game's count is who works there out of the most it can take; the buttons open and
-			// close places, which the count does not show.
 			reader.At(info.professionInfoObject.transform, () => b.Stepper(
-				() => name != null ? UiText.Of(name) : null,
-				() => Spoken.Join(UiText.Of(count), info.assignments != null ? Loc.T("panels.occupancy.slots", new { count = info.assignments.GetCurrentSlotCount() }) : null),
-				minus, plus));
+				() => GameText.Get("UITradingPostWindow_WorkerPositions"),
+				() => info.assignments != null ? Places(info.assignments) : UiText.Of(count), minus, plus));
+		}
+
+		// The game's count is who works there out of the most it can take; the buttons open and
+		// close places, which the count does not show ("2/4, 3 open").
+		internal static string Places(IHasAssignedSlots places) => Spoken.Join(
+			places.GetAssignedCount() + "/" + places.GetMaxSlotCount(),
+			Loc.T("panels.occupancy.slots", new { count = places.GetCurrentSlotCount() }));
+
+		// A healer's patients, under the game's "Patients:".
+		private static void Visitors(GraphBuilder b, ViewReader reader, UIOccupancyInfo info) {
+			var title = info != null ? info.visitorTitleText : null;
+			if (title == null || !GraphBuilderControls.Shown(title)) return;
+			var place = title.transform.parent;
+			reader.At(place, () => {
+				b.PushContext(TextUtil.WithoutColon(UiText.Of(title)));
+				Reader(b).Skip(title).Read(place);
+				b.PopContext();
+			});
 		}
 
 		// An upgrade's requirements, cost and bonuses: each column's heading said with its rows
@@ -218,12 +364,17 @@ namespace FarthestSight.Panels {
 
 		private static readonly List<Graphic> _texts = new List<Graphic>();
 
-		private static IEnumerable<(string key, GameObject part)> Sections(UIBuildingInfoWindow_New w) {
-			yield return ("occupancy", w.collapsibleParent_occupancy);
-			yield return ("efficiency", w.collapsibleParent_efficiency);
-			yield return ("misc", w.collapsibleParent_misc);
-			yield return ("storage", w.collapsibleParent_storage);
-			yield return ("yearly", w.collapsibleParent_yearlyProduction);
+		// The folding sections there are, in the order the game draws them.
+		private static List<(string key, GameObject part)> Sections(UIBuildingInfoWindow_New w) {
+			var list = new List<(string key, GameObject part)>();
+			void Add(string key, GameObject part) { if (part != null) list.Add((key, part)); }
+			Add("occupancy", w.collapsibleParent_occupancy);
+			Add("misc", w.collapsibleParent_misc);
+			Add("storage", w.collapsibleParent_storage);
+			Add("yearly", w.collapsibleParent_yearlyProduction);
+			Add("efficiency", w.collapsibleParent_efficiency);
+			list.Sort((a, z) => a.part.transform.GetSiblingIndex().CompareTo(z.part.transform.GetSiblingIndex()));
+			return list;
 		}
 
 		internal static ViewReader Reader(GraphBuilder b) => new ViewReader(b)
@@ -236,6 +387,7 @@ namespace FarthestSight.Panels {
 			.On<UIBuildingInfoWidgetCompostYard>(widget => Compost(b, widget))
 			.On<UIBuildingSubWidgetHeavyTools>(widget => HeavyTools(b, widget))
 			.On<UIBuildingInfoWindowStorageModuleSlim>(grid => StorageGrid(b, grid))
+			.On<UIBuildingInfoWindowStorageModuleItem>(item => StorageItem(b, item))
 			.On<UIBuildingSubWidgetStorageBarrels>(widget => Barrels(b, widget))
 			.On<UIForagingIcon>(icon => Forage(b, icon))
 			.On<UIArboristInfo>(widget => Arborist(b, widget))
@@ -595,6 +747,12 @@ namespace FarthestSight.Panels {
 			Count(inside, widget.herdSizeSlider, widget.herdSizeText, widget.herdSizeButton);
 			Count(inside, widget.slaughterCountSlider, widget.slaughterCountText, widget.slaughterButton);
 			Count(inside, widget.divideHerdSlider, null, widget.divideHerdButton);
+			var focus = widget.focusGrazingButton;
+			if (focus != null)
+				inside.Use(focus, Jump(focus, () => {
+					var herd = widget.livestockBuilding != null ? widget.livestockBuilding.herd : null;
+					return herd != null && herd.grazingLocationSet ? herd.grazingBounds.center : (Vector3?)null;
+				}));
 			for (int i = 0; i < widget.transform.childCount; i++) inside.Read(widget.transform.GetChild(i));
 		}
 
@@ -746,15 +904,13 @@ namespace FarthestSight.Panels {
 		private static void HeavyTools(GraphBuilder b, UIBuildingSubWidgetHeavyTools widget) {
 			var button = widget.toggleHeavyToolsButton;
 			if (button != null) {
-				var node = b.Toggle(button, () => widget.building != null && widget.building.userEnabledHeavyTools, () => Spoken.Join(
+				b.Toggle(button, () => widget.building != null && widget.building.userEnabledHeavyTools, () => Spoken.Join(
 					Spoken.Join(ShownText(widget.itemNameText)) is string tools
 						? tools + (ShownText(widget.itemQuantityText) is string count ? " " + count : "")
 						: null,
 					widget.slider != null && widget.slider.gameObject.activeInHierarchy ? ShownText(widget.sliderValueText) : null));
-				// What the tools' bar counts down is on the bar's own tooltip.
-				var wear = widget.slider != null && widget.slider.transform.parent != null
-					? widget.slider.transform.parent.GetComponentInChildren<GenericTooltipDataProvider>(false) : null;
-				if (wear != null) node.WithControlDetails(wear);
+				// The bar's tooltip is left out: the game's text there is the barrels' ("Barrel
+				// Durability Remaining").
 			}
 			if (widget.descText != null) b.Text(widget.descText);
 		}
@@ -813,7 +969,7 @@ namespace FarthestSight.Panels {
 				};
 				var slider = entry.sliderWidget != null ? entry.sliderWidget.slider : null;
 				if (slider != null && slider.gameObject.activeInHierarchy)
-					b.Slider(slider, label, () => (ratio != null ? UiText.Of(ratio) + " " : "") + UiText.Of(entry.sliderWidget.numBatchesText));
+					b.Slider(slider, label, () => (ratio != null ? TextUtil.StripRichText(UiText.Of(ratio)) + " " : "") + UiText.Of(entry.sliderWidget.numBatchesText));
 				else
 					b.Line(entry.producedItemsRow.transform, label);
 			}
@@ -881,13 +1037,40 @@ namespace FarthestSight.Panels {
 
 		// ---- workers and residents ----
 
+		private static bool Vacant(UIVillagerWindowResident row) =>
+			row.contextObject == null && (row.button == null || !row.button.interactable)
+			&& (row.fillVacancyParent == null || !row.fillVacancyParent.activeInHierarchy);
+
+		// The empty places of the same list that say what this one does. The game lays them out in
+		// rows of two, or straight in the list.
+		private static List<UIVillagerWindowResident> Alike(UIVillagerWindowResident row) {
+			var list = row.transform.parent;
+			if (list.name.StartsWith("ResidentGridRow") && list.parent != null) list = list.parent;
+			var alike = new List<UIVillagerWindowResident>();
+			string said = UiText.Of(row.residentValueText);
+			foreach (var other in list.GetComponentsInChildren<UIVillagerWindowResident>(false))
+				if (Vacant(other) && UiText.Of(other.residentValueText) == said) alike.Add(other);
+			return alike;
+		}
+
 		private static void Resident(GraphBuilder b, UIVillagerWindowResident row) {
 			System.Func<string> label = () => Spoken.Join(
 				UiText.Of(row.residentValueText),
 				row.residentStatusText != null && row.residentStatusText.gameObject.activeInHierarchy ? UiText.Of(row.residentStatusText) : null,
 				row.productionHaltedImage != null && row.productionHaltedImage.gameObject.activeInHierarchy ? GameText.Get("ResourcesWindow_ProductionDetails_Status_Halted") : null);
-			// What is wrong with the villager, why the slot is empty, then the game's summary of them:
-			// the game shows each as a picture in the slot, with its own tooltip.
+			// A place with no one in it, which the game draws greyed: one line for all that say the
+			// same ("Slot Disabled x4"), with the game's reason on Space.
+			if (Vacant(row)) {
+				var alike = Alike(row);
+				if (alike[0] != row) return;
+				string said = UiText.Of(row.residentValueText);
+				b.Line("panel.slots:" + row.transform.parent.GetInstanceID() + ":" + said, () =>
+					alike.Count > 1 ? Localization.Plurals.Text("plurals.times", alike.Count, new { name = said, count = alike.Count }) : said)
+					.WithDetails(Details.OfControl(row));
+				return;
+			}
+			// What is wrong with the villager, then the game's summary of them: the game shows each as
+			// a picture in the slot, with its own tooltip.
 			NodeVtable node;
 			if (row.fillVacancyParent != null && row.fillVacancyParent.activeInHierarchy && row.fillVacancyButton != null)
 				node = b.Button(row.fillVacancyButton, label);
