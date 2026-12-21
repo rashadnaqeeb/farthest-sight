@@ -30,5 +30,11 @@
 	"_overview.tabs": "Heading of the town overview's row of tabs.",
 	"overview.tabs": "Tabs",
 	"_report.year": "A line of the annual report's history: a year and its figures, 'Year 2: Produced 40, Consumed 90'.",
-	"report.year": "Year {year}: {what}"
+	"report.year": "Year {year}: {what}",
+	"_achievements.announce": "Announced when Steam unlocks an achievement, which it shows as a picture in a corner. name is the achievement.",
+	"achievements.announce": "Achievement unlocked: {name}",
+	"_achievements.earned": "The state of an achievement the player has, after its name.",
+	"achievements.earned": "unlocked",
+	"_achievements.hidden": "An achievement the game keeps secret until it is unlocked; it shows only question marks.",
+	"achievements.hidden": "Hidden achievement"
 }

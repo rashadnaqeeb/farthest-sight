@@ -14,5 +14,8 @@
 	"overview.bind.achievements": "Досягнення",
 	"overview.bind.tutorials": "Підказки",
 	"overview.tabs": "Вкладки",
-	"report.year": "Рік {year}: {what}"
+	"report.year": "Рік {year}: {what}",
+	"achievements.announce": "Досягнення отримано: {name}",
+	"achievements.earned": "отримано",
+	"achievements.hidden": "Приховане досягнення"
 }

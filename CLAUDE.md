@@ -11,7 +11,7 @@ The owner is blind and uses a screen reader. Everything written here, in the doc
 ## Game facts
 
 - Farthest Frontier by Crate Entertainment, Steam app 1044720. Unity 2022.3, closed source.
-- Two builds ship side by side. The default one is IL2CPP and cannot be modded. The mod targets the other, in the `Farthest Frontier (Mono)` folder, which comes with MelonLoader preinstalled. The Mono build turns Steam achievements off.
+- Two builds ship side by side. The default one is IL2CPP and cannot be modded. The mod targets the other, in the `Farthest Frontier (Mono)` folder, which comes with MelonLoader preinstalled. The Mono build turns Steam achievements off; the mod turns them back on (`src/Overview/Achievements.cs`), and never writes to the account from a copy outside a Steam library, the rig's included.
 - Game code is in the global namespace of `Assembly-CSharp.dll`, plus `Assembly-CSharp-firstpass.dll`.
 - The decompiled game is in `decompiled/`, which is gitignored and never redistributed. `tools/decompile.sh` makes it again after a game update.
 - The owner plays the Windows build on a Mac, through Steam with NotProton and Sommelier for speech. MelonLoader loads through a proxy `version.dll`, so Wine needs the override `version=n,b`.

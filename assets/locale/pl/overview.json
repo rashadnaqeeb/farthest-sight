@@ -14,5 +14,8 @@
 	"overview.bind.achievements": "Osiągnięcia",
 	"overview.bind.tutorials": "Samouczki",
 	"overview.tabs": "Karty",
-	"report.year": "Rok {year}: {what}"
+	"report.year": "Rok {year}: {what}",
+	"achievements.announce": "Odblokowano osiągnięcie: {name}",
+	"achievements.earned": "odblokowane",
+	"achievements.hidden": "Ukryte osiągnięcie"
 }

@@ -14,5 +14,8 @@
 	"overview.bind.achievements": "Prestationer",
 	"overview.bind.tutorials": "Handledning",
 	"overview.tabs": "Flikar",
-	"report.year": "År {year}: {what}"
+	"report.year": "År {year}: {what}",
+	"achievements.announce": "Prestation upplåst: {name}",
+	"achievements.earned": "upplåst",
+	"achievements.hidden": "Dold prestation"
 }

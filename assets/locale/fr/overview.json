@@ -14,5 +14,8 @@
 	"overview.bind.achievements": "Succès",
 	"overview.bind.tutorials": "Tutoriel",
 	"overview.tabs": "Onglets",
-	"report.year": "Année {year} : {what}"
+	"report.year": "Année {year} : {what}",
+	"achievements.announce": "Succès déverrouillé : {name}",
+	"achievements.earned": "déverrouillé",
+	"achievements.hidden": "Succès caché"
 }

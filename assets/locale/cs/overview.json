@@ -14,5 +14,8 @@
 	"overview.bind.achievements": "Úspěchy",
 	"overview.bind.tutorials": "Návody",
 	"overview.tabs": "Karty",
-	"report.year": "Rok {year}: {what}"
+	"report.year": "Rok {year}: {what}",
+	"achievements.announce": "Úspěch odemčen: {name}",
+	"achievements.earned": "odemčeno",
+	"achievements.hidden": "Skrytý úspěch"
 }

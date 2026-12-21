@@ -14,5 +14,8 @@
 	"overview.bind.achievements": "도전 과제",
 	"overview.bind.tutorials": "튜토리얼",
 	"overview.tabs": "탭",
-	"report.year": "{year}년차: {what}"
+	"report.year": "{year}년차: {what}",
+	"achievements.announce": "도전 과제 달성: {name}",
+	"achievements.earned": "달성",
+	"achievements.hidden": "숨겨진 도전 과제"
 }

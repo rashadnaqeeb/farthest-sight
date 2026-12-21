@@ -14,5 +14,8 @@
 	"overview.bind.achievements": "Errungenschaften",
 	"overview.bind.tutorials": "Tutorials",
 	"overview.tabs": "Registerkarten",
-	"report.year": "Jahr {year}: {what}"
+	"report.year": "Jahr {year}: {what}",
+	"achievements.announce": "Errungenschaft freigeschaltet: {name}",
+	"achievements.earned": "freigeschaltet",
+	"achievements.hidden": "Versteckte Errungenschaft"
 }

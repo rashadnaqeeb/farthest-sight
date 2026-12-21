@@ -14,5 +14,8 @@
 	"overview.bind.achievements": "成就",
 	"overview.bind.tutorials": "教學",
 	"overview.tabs": "索引標籤",
-	"report.year": "第{year}年：{what}"
+	"report.year": "第{year}年：{what}",
+	"achievements.announce": "已解鎖成就：{name}",
+	"achievements.earned": "已解鎖",
+	"achievements.hidden": "隱藏成就"
 }

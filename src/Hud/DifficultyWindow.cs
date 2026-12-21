@@ -28,26 +28,13 @@ namespace FarthestSight.Hud {
 		/// <summary>The difficulty as the game's window titles it. Worked out as the game does, from
 		/// the settings: the window fills its own title only the first time it is shown.</summary>
 		internal static string Level() {
-			if (Custom()) return GameText.Get("StartScreen_MapType_Custom");
+			if (SettingsManager.AreCustomGameOptionsSet()) return GameText.Get("StartScreen_MapType_Custom");
 			switch (SettingsManager.difficultyLevel) {
 				case SettingsManager.DifficultyLevel.DL_Easy: return GameText.Get("StartScreen_Difficulty_Easy");
 				case SettingsManager.DifficultyLevel.DL_Normal: return GameText.Get("StartScreen_Difficulty_Normal");
 				case SettingsManager.DifficultyLevel.DL_Hard: return GameText.Get("StartScreen_Difficulty_Hard");
 				default: return GameText.Get("StartScreen_MapType_Advanced");
 			}
-		}
-
-		// Whether a custom option is set. The game's own check says yes to every settlement of the
-		// Mono build, which keeps its achievements off (SettingsManager.AreCustomGameOptionsSetInternal).
-		private static bool Custom() {
-			const SettingsManager.CstmOptionLevel normal = SettingsManager.CstmOptionLevel.COL_Normal;
-			return SettingsManager.cstmDisableDisease || SettingsManager.cstmDisableHunger || SettingsManager.cstmDisableCropDisease
-				|| SettingsManager.cstmDisableAnimalAttacks || SettingsManager.cstmDisableRaiderAttacks || SettingsManager.cstmDisableDesirability
-				|| SettingsManager.cstmDisableSpirituality || SettingsManager.cstmEnableFreeBuildings
-				|| SettingsManager.cstmCoal != normal || SettingsManager.cstmIron != normal || SettingsManager.cstmGold != normal
-				|| SettingsManager.cstmClay != normal || SettingsManager.cstmSand != normal || SettingsManager.cstmForageables != normal
-				|| SettingsManager.cstmDeer != normal || SettingsManager.cstmWolves != normal || SettingsManager.cstmBoars != normal
-				|| SettingsManager.cstmFish != normal || SettingsManager.cstmKpu != normal;
 		}
 
 		internal static string Line() => Loc.T("hud.difficulty", new { level = Level() });

@@ -165,6 +165,7 @@ namespace FarthestSight {
 			Step("map", Map.MapRegistration.Dispose);
 			Step("panels", Panels.NameEdits.Dispose);
 			Step("report", Overview.ReportGraph.Dispose);
+			Step("achievements", Overview.Achievements.Dispose);
 			Step("events", Events.EventsRegistration.Dispose);
 			Step("interface sounds", Audio.InterfaceSounds.Reset);
 			Step("cues", Audio.Cues.Dispose);

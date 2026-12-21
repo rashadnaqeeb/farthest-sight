@@ -14,5 +14,8 @@
 	"overview.bind.achievements": "実績",
 	"overview.bind.tutorials": "チュートリアル",
 	"overview.tabs": "タブ",
-	"report.year": "{year}年目: {what}"
+	"report.year": "{year}年目: {what}",
+	"achievements.announce": "実績解除：{name}",
+	"achievements.earned": "解除済み",
+	"achievements.hidden": "隠し実績"
 }

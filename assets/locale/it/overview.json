@@ -14,5 +14,8 @@
 	"overview.bind.achievements": "Achievement",
 	"overview.bind.tutorials": "Tutorial",
 	"overview.tabs": "Schede",
-	"report.year": "Anno {year}: {what}"
+	"report.year": "Anno {year}: {what}",
+	"achievements.announce": "Achievement sbloccato: {name}",
+	"achievements.earned": "sbloccato",
+	"achievements.hidden": "Achievement nascosto"
 }

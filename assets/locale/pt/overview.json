@@ -14,5 +14,8 @@
 	"overview.bind.achievements": "Conquistas",
 	"overview.bind.tutorials": "Tutoriais",
 	"overview.tabs": "Guias",
-	"report.year": "Ano {year}: {what}"
+	"report.year": "Ano {year}: {what}",
+	"achievements.announce": "Conquista desbloqueada: {name}",
+	"achievements.earned": "desbloqueada",
+	"achievements.hidden": "Conquista oculta"
 }

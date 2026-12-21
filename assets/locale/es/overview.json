@@ -14,5 +14,8 @@
 	"overview.bind.achievements": "Logros",
 	"overview.bind.tutorials": "Tutoriales",
 	"overview.tabs": "Pestañas",
-	"report.year": "Año {year}: {what}"
+	"report.year": "Año {year}: {what}",
+	"achievements.announce": "Logro desbloqueado: {name}",
+	"achievements.earned": "desbloqueado",
+	"achievements.hidden": "Logro oculto"
 }
