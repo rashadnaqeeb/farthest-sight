@@ -683,3 +683,4 @@ Still open:
     - Each profession's row has the game's unnamed button that selects the next of its villagers. Enter on a row now lists them all with what they are doing, and Enter there selects one.
     - The minimum of laborers to keep back, a number with a plus and a minus drawn inside the laborers' row, was never read. It is now a line of its own.
     - The trading post's goods stay a table, sorted as the game does: what the trader deals in first.
+  - Enter on one of the settlement's items opens the game's window with the item's production limits. The mod only knew the storehouse's copy of that window, so nothing was said and the keys went on working in the list behind. It is now read: the year's gains and losses, "Production Limits" with its switch and both quotas, then what the item builds, what is made from it, and which buildings make and use it, each a closed group. Throwing items away is last; its number steps, takes typing, and has the game's Max.
