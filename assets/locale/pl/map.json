@@ -3,6 +3,7 @@
 	"map.cell.coordinates": "{x}, {y}",
 	"map.number.minus": "minus {n}",
 	"map.cell.unexplored": "niezbadane",
+	"map.cell.unseen": "poza zasięgiem wzroku",
 	"map.workarea.entered": "obszar roboczy: {name}",
 	"map.workarea.left": "poza obszarem roboczym",
 	"map.workarea.radius": {
@@ -39,6 +40,7 @@
 	"map.cell.marked.harvest": "oznaczone do zbioru",
 	"map.cell.marked.clear": "oznaczone do wyczyszczenia",
 	"map.big.unexplored": "niezbadane: {percent}%",
+	"map.big.unseen": "poza zasięgiem wzroku: {percent}%",
 	"map.big.count": "{name}: {count}",
 	"map.big.trees": {
 		"one": "{count} drzewo",

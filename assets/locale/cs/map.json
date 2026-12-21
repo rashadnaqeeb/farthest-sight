@@ -3,6 +3,7 @@
 	"map.cell.coordinates": "{x}, {y}",
 	"map.number.minus": "minus {n}",
 	"map.cell.unexplored": "neprozkoumáno",
+	"map.cell.unseen": "mimo dohled",
 	"map.workarea.entered": "pracovní oblast: {name}",
 	"map.workarea.left": "mimo pracovní oblast",
 	"map.workarea.radius": {
@@ -39,6 +40,7 @@
 	"map.cell.marked.harvest": "označeno ke sklizni",
 	"map.cell.marked.clear": "označeno k odstranění",
 	"map.big.unexplored": "neprozkoumáno: {percent} %",
+	"map.big.unseen": "mimo dohled: {percent} %",
 	"map.big.count": "{name}: {count}",
 	"map.big.trees": {
 		"one": "{count} strom",

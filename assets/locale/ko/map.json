@@ -3,6 +3,7 @@
 	"map.cell.coordinates": "{x}, {y}",
 	"map.number.minus": "마이너스 {n}",
 	"map.cell.unexplored": "미탐험",
+	"map.cell.unseen": "시야 밖",
 	"map.workarea.entered": "{name} 작업 지역",
 	"map.workarea.left": "작업 지역 밖",
 	"map.workarea.radius": {
@@ -29,6 +30,7 @@
 	"map.cell.marked.harvest": "수확 대상",
 	"map.cell.marked.clear": "제거 대상",
 	"map.big.unexplored": "미탐험 {percent}%",
+	"map.big.unseen": "시야 밖 {percent}%",
 	"map.big.count": "{name} {count}",
 	"map.big.trees": {
 		"other": "나무 {count}그루"

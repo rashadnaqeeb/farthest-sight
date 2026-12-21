@@ -5,7 +5,7 @@ using UnityEngine;
 namespace FarthestSight.Map {
 	/// <summary>
 	/// A short sound for the cell the cursor lands on: what stands on it if anything, else the
-	/// ground or the water. Fog has its own sound. On by default; the map settings switch it off
+	/// ground or the water. Explored ground out of view has its own sound; unexplored ground has none. On by default; the map settings switch it off
 	/// and set its volume.
 	///
 	/// The sounds are WAV files in assets/sounds/footsteps (<see cref="WavSounds"/>). Each step
@@ -22,7 +22,9 @@ namespace FarthestSight.Map {
 		/// <summary>The sound of a cell. Null with no cell.</summary>
 		public static string Of(Cell cell) {
 			if (cell == null) return null;
-			if (!cell.Explored) return "fog";
+			// Unexplored ground is silent; ground out of view has the fog's sound (the owner's choice).
+			if (!cell.Explored) return null;
+			if (!cell.Seen) return "fog";
 			// Land no one can walk on: the warning thud in place of a footstep.
 			if (MapSettings.Warnings && !cell.Walkable && !cell.IsWater) return "impassable";
 			foreach (var building in cell.Buildings) {

@@ -27,10 +27,6 @@ namespace FarthestSight.Panels {
 		internal static void Open() {
 			var cell = SettlementMap.Cursor.Cell;
 			if (cell == null) return;
-			if (!cell.Explored) {
-				Tts.Speak(Loc.T("panels.open.nothing"), interrupt: true);
-				return;
-			}
 			var found = Candidates(cell);
 			if (found.Count == 0) {
 				Tts.Speak(Loc.T("panels.open.nothing"), interrupt: true);
@@ -62,6 +58,11 @@ namespace FarthestSight.Panels {
 			var list = new List<Candidate>();
 			var input = Game?.inputManager;
 			if (input == null) return list;
+			if (!cell.Explored) {
+				// Under fog the game lets only the player's own flags be clicked.
+				foreach (var flag in cell.Flags) AddObject(list, flag, GameNames.OfThing(flag));
+				return list;
+			}
 			foreach (var building in cell.Buildings) AddObject(list, building, GameNames.Of(building) ?? building.displayName);
 			foreach (var site in cell.Sites) AddObject(list, site, GameNames.Of(site.widgetBlackboard));
 			if (cell.Field != null) AddObject(list, cell.Field, GameText.Get("BuildersData_DisplayName_CropField"));

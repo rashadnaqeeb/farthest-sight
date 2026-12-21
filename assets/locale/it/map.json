@@ -3,6 +3,7 @@
 	"map.cell.coordinates": "{x}, {y}",
 	"map.number.minus": "meno {n}",
 	"map.cell.unexplored": "inesplorato",
+	"map.cell.unseen": "fuori vista",
 	"map.workarea.entered": "Area di lavoro: {name}",
 	"map.workarea.left": "fuori dalle aree di lavoro",
 	"map.workarea.radius": {
@@ -34,6 +35,7 @@
 	"map.cell.marked.harvest": "da raccogliere",
 	"map.cell.marked.clear": "da sgomberare",
 	"map.big.unexplored": "{percent}% inesplorato",
+	"map.big.unseen": "{percent}% fuori vista",
 	"map.big.count": "{count} {name}",
 	"map.big.trees": {
 		"one": "{count} albero",

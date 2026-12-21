@@ -14,7 +14,7 @@ namespace FarthestSight.Map.Scanner {
 	/// - Places: raider camps, animal dens, ruins, salvage and excavation sites.
 	/// - Villagers.
 	/// - Needs attention: buildings showing one of the game's problem icons, by problem.
-	/// Nothing under fog is listed.
+	/// Nothing under fog is listed but what is the player's own, and no animal or raider out of view.
 	/// </summary>
 	internal static class SettlementScan {
 		public const string Buildings = "buildings";
@@ -49,12 +49,35 @@ namespace FarthestSight.Map.Scanner {
 
 		/// <summary>Whether the player has explored a cell.</summary>
 		public static bool Explored(Vector2Int cell) {
-			var fog = Manager?.fowSystem;
-			if (fog == null || fog.revealCompletely) return true;
 			// The fog is flat: the cell's middle without its height, which costs a terrain lookup.
 			var rect = MapGrid.Rect(cell);
-			return fog.IsExplored(new Vector3(rect.center.x, 0f, rect.center.y));
+			return Fog.Explored(new Vector3(rect.center.x, 0f, rect.center.y));
 		}
+
+		/// <summary>Where to find a thing that covers ground: its middle if that is explored, else the
+		/// explored cell of its ground nearest the middle, else its middle, still under fog.</summary>
+		public static Vector3 ExploredPart(Vector3 middle, Rect ground, Func<Vector2Int, bool> covers) {
+			var centre = MapGrid.CellOf(middle);
+			if (centre != null && Explored(centre.Value)) return middle;
+			float node = MapGrid.Rect(Vector2Int.zero).width;
+			var best = middle;
+			float nearest = float.MaxValue;
+			for (float x = ground.xMin; x < ground.xMax + node; x += node)
+				for (float z = ground.yMin; z < ground.yMax + node; z += node) {
+					var cell = MapGrid.CellOf(new Vector3(x, 0f, z));
+					if (cell == null || !covers(cell.Value) || !Explored(cell.Value)) continue;
+					var at = MapGrid.Rect(cell.Value).center;
+					float distance = (at - new Vector2(middle.x, middle.z)).sqrMagnitude;
+					if (distance >= nearest) continue;
+					nearest = distance;
+					best = new Vector3(at.x, middle.y, at.y);
+				}
+			return best;
+		}
+
+		// A thing that stands on a rectangle of ground: a pit, a den.
+		private static Found OnGround(Found found, Rect? ground) =>
+			ground == null ? found : found.On(ground.Value, cell => ground.Value.Overlaps(MapGrid.Rect(cell)));
 
 		public static void BuildTaxonomy(ScanTaxonomy taxonomy) {
 			// Buildings, by the build menu's own categories in its order.
@@ -185,22 +208,29 @@ namespace FarthestSight.Map.Scanner {
 			if (minerals == null) yield break;
 			if (minerals.claySites != null)
 				foreach (var site in minerals.claySites)
-					if (site?.claySite != null) yield return Found.Counted(site.claySite.transform, Deposits, GameNames.Of(site.claySite.transform));
+					if (site?.claySite != null) yield return Pit(site.claySite);
 			if (minerals.sandSites != null)
 				foreach (var site in minerals.sandSites)
-					if (site?.sandSite != null) yield return Found.Counted(site.sandSite.transform, Deposits, GameNames.Of(site.sandSite.transform));
+					if (site?.sandSite != null) yield return Pit(site.sandSite);
 			if (minerals.stoneSites != null)
 				foreach (var site in minerals.stoneSites)
-					if (site?.stoneSite != null) yield return Found.Counted(site.stoneSite.transform, Deposits, GameNames.Of(site.stoneSite.transform));
+					if (site?.stoneSite != null) yield return Pit(site.stoneSite);
 			// Iron, gold and coal: the game keeps each as data, and puts a deposit object exactly where
 			// the data says, which holds its name and what it has left.
+			var circles = new Dictionary<int, List<MineralSite>>();
+			if (minerals.mineralSites != null)
+				foreach (var circle in minerals.mineralSites) {
+					if (circle == null) continue;
+					if (!circles.TryGetValue(circle.id, out var of)) circles[circle.id] = of = new List<MineralSite>();
+					of.Add(circle);
+				}
 			if (minerals.mineralSitePrefabData != null)
 				foreach (var site in minerals.mineralSitePrefabData) {
 					var at = site.position;
 					var spot = Spot(at);
 					var placed = CellScope.DepositAt(at, d => Spot(d.transform.position) == spot);
 					string item = (placed != null ? GameNames.Of(placed) : null) ?? GameNames.OfOre(site.type);
-					yield return new Found {
+					var ore = new Found {
 						Thing = minerals,
 						Where = () => at,
 						Subcategory = Deposits,
@@ -208,8 +238,28 @@ namespace FarthestSight.Map.Scanner {
 						Id = site.type + "@" + Mathf.RoundToInt(at.x) + "," + Mathf.RoundToInt(at.z),
 						Spoken = placed != null ? () => GameNames.WithAmount(item, placed) : (Func<string>)null,
 					};
+					if (placed == null || !circles.TryGetValue(placed.id, out var ground)) {
+						yield return ore;
+						continue;
+					}
+					// All the deposit's circles, which are what the cursor reads it by.
+					var bounds = Rect.MinMaxRect(float.MaxValue, float.MaxValue, float.MinValue, float.MinValue);
+					foreach (var circle in ground)
+						bounds = Rect.MinMaxRect(Mathf.Min(bounds.xMin, circle.position.x - circle.radius), Mathf.Min(bounds.yMin, circle.position.z - circle.radius),
+							Mathf.Max(bounds.xMax, circle.position.x + circle.radius), Mathf.Max(bounds.yMax, circle.position.z + circle.radius));
+					yield return ore.On(bounds, cell => {
+						var point = MapGrid.Rect(cell).center;
+						foreach (var circle in ground) {
+							float dx = point.x - circle.position.x, dz = point.y - circle.position.z;
+							if (dx * dx + dz * dz <= circle.radius * circle.radius) return true;
+						}
+						return false;
+					});
 				}
 		}
+
+		private static Found Pit(GameObject site) => OnGround(Found.Counted(site.transform, Deposits, GameNames.Of(site.transform)),
+			Cell.Footprint(site.GetComponentInChildren<Resource>()));
 
 		private static Vector2Int Spot(Vector3 at) => new Vector2Int(Mathf.RoundToInt(at.x), Mathf.RoundToInt(at.z));
 
@@ -237,7 +287,7 @@ namespace FarthestSight.Map.Scanner {
 					var thing = animal?.gameObject;
 					if (thing == null) continue;
 					bool dangerous = thing.GetComponent<AggressiveAnimal>() != null;
-					yield return Found.Of(thing.transform, dangerous ? Dangerous : Game, GameNames.Of(thing.transform));
+					yield return Found.Of(thing.transform, dangerous ? Dangerous : Game, GameNames.Of(thing.transform)).Moving();
 				}
 			var resources = Manager?.resourceManager;
 			if (resources == null) yield break;
@@ -252,11 +302,11 @@ namespace FarthestSight.Map.Scanner {
 			var combat = Manager?.combatManager;
 			if (combat == null) yield break;
 			foreach (var raider in combat.raidersRO)
-				if (raider != null) yield return Found.Of(raider, null, RaiderName(raider));
+				if (raider != null) yield return Found.Of(raider, null, RaiderName(raider)).Moving();
 			foreach (var ram in combat.batteringRamsRO)
-				if (ram != null) yield return Found.Of(ram, null, GameNames.Of(ram));
+				if (ram != null) yield return Found.Of(ram, null, GameNames.Of(ram)).Moving();
 			foreach (var catapult in combat.catapultsRO)
-				if (catapult != null) yield return Found.Of(catapult, null, GameNames.Of(catapult));
+				if (catapult != null) yield return Found.Of(catapult, null, GameNames.Of(catapult)).Moving();
 		}
 
 		// A raider's name is a term the game translates for its window (UIRaiderInfo).
@@ -298,7 +348,13 @@ namespace FarthestSight.Map.Scanner {
 			var animals = Manager?.animalManager;
 			if (animals != null)
 				foreach (var den in animals.animalDensRO)
-					if (den != null) yield return Found.Counted(den, Dens, CellReadout.DenName(den));
+					if (den != null) yield return OnGround(Found.Counted(den, Dens, CellReadout.DenName(den)), Ground(den.gridCollider));
+		}
+
+		private static Rect? Ground(BoxCollider box) {
+			if (box == null) return null;
+			var bounds = box.bounds;
+			return new Rect(bounds.min.x, bounds.min.z, bounds.size.x, bounds.size.z);
 		}
 
 		// The player's exploration points; the game's other flags are combat's.

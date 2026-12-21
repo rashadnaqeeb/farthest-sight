@@ -3,6 +3,7 @@
 	"map.cell.coordinates": "{x}, {y}",
 	"map.number.minus": "minus {n}",
 	"map.cell.unexplored": "outforskat",
+	"map.cell.unseen": "utom synhåll",
 	"map.workarea.entered": "Arbetsområde {name}",
 	"map.workarea.left": "obearbetat",
 	"map.workarea.radius": {
@@ -34,6 +35,7 @@
 	"map.cell.marked.harvest": "markerad för skörd",
 	"map.cell.marked.clear": "markerad för rensning",
 	"map.big.unexplored": "{percent} % outforskat",
+	"map.big.unseen": "{percent} % utom synhåll",
 	"map.big.count": "{count} {name}",
 	"map.big.trees": {
 		"one": "{count} träd",

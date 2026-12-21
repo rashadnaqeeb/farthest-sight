@@ -32,6 +32,7 @@ namespace FarthestSight.Map {
 			public const int Marks = 350;
 			public const int Ground = 400;
 			public const int Units = 800;
+			public const int Unseen = 850;
 			public const int Coordinates = 900;
 		}
 
@@ -56,6 +57,7 @@ namespace FarthestSight.Map {
 
 		internal static void RegisterCorePieces() {
 			Add("fog", Order.Fog, c => Loc.T("map.cell.unexplored"), PieceVisibility.Unexplored);
+			Add("flags", Order.Fog + 1, FlagsText, PieceVisibility.Unexplored);
 			Add("building", Order.Building, BuildingText, kind: BuildingKind);
 			Add("road", Order.Road, c => RoadName(c.Road), kind: c => c.Road != null ? "road:" + c.Road.typeTag : null);
 			Add("site", Order.Site, SiteText);
@@ -74,8 +76,21 @@ namespace FarthestSight.Map {
 			// Ground under a building, road or field is not said, and is no change for a skip.
 			Add("ground", Order.Ground, GroundText, kind: c => GroundText(c) != null ? c.Ground.ToString() : null);
 			Add("units", Order.Units, UnitsText, transient: true);
+			// Explored, but out of view now: no animal or raider there would show. It comes and goes as
+			// people walk about, so a skip does not stop for it.
+			Add("unseen", Order.Unseen, c => c.Seen ? null : Loc.T("map.cell.unseen"), transient: true);
 			Add("coordinates", Order.Coordinates, c => MapSettings.Coordinates ? MapGrid.Coordinates(c.Position) : null,
 				PieceVisibility.Both, transient: true);
+		}
+
+		// The player's own flags, which show through the fog.
+		private static string FlagsText(Cell cell) {
+			var names = new List<string>();
+			foreach (var flag in cell.Flags) {
+				string name = GameNames.OfThing(flag);
+				if (!string.IsNullOrEmpty(name) && !names.Contains(name)) names.Add(name);
+			}
+			return names.Count == 0 ? null : string.Join(", ", names);
 		}
 
 		private static string BuildingText(Cell cell) {

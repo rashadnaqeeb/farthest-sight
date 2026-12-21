@@ -8,7 +8,7 @@ namespace FarthestSight.Map {
 	/// The big cursor, as VisionNotIncluded has it: a square of 3, 5, 9 or 21 cells round the
 	/// cursor's cell, moved a whole square at a time, and read as a summary of what it holds.
 	///
-	/// The summary, in order: how much is unexplored, then of the explored cells the buildings,
+	/// The summary, in order: how much is unexplored, how much explored but out of view, then of the explored cells the buildings,
 	/// build sites, fields, graveyards, pastures and ore deposits (each counted once, most first), the trees,
 	/// the things lying there by name, the ground and water by share, the villagers and the
 	/// animals. Counts are of cells, except buildings and the like, which count once however many
@@ -20,7 +20,7 @@ namespace FarthestSight.Map {
 
 		/// <summary>The summary of the square of <paramref name="radius"/> round <paramref name="middle"/>.</summary>
 		public static string Summary(Vector2Int middle, int radius) {
-			int total = 0, unexplored = 0, trees = 0;
+			int total = 0, unexplored = 0, unseen = 0, trees = 0;
 			var buildings = new Tally();
 			var places = new Tally();
 			var things = new Tally();
@@ -38,8 +38,10 @@ namespace FarthestSight.Map {
 					total++;
 					if (!cell.Explored) {
 						unexplored++;
+						foreach (var flag in cell.Flags) things.Add(GameNames.OfThing(flag));
 						continue;
 					}
+					if (!cell.Seen) unseen++;
 					foreach (var building in cell.Buildings)
 						if (seen.Add(building.GetInstanceID())) buildings.Add(GameNames.Of(building) ?? building.displayName);
 					foreach (var site in cell.Sites)
@@ -65,6 +67,7 @@ namespace FarthestSight.Map {
 			if (total == 0) return null;
 			var parts = new List<string>();
 			if (unexplored > 0) parts.Add(Loc.T("map.big.unexplored", new { percent = Percent(unexplored, total) }));
+			if (unseen > 0) parts.Add(Loc.T("map.big.unseen", new { percent = Percent(unseen, total) }));
 			buildings.Counted(parts);
 			places.Counted(parts);
 			if (trees > 0) parts.Add(Localization.Plurals.Text("map.big.trees", trees, new { count = trees }));

@@ -56,11 +56,28 @@ namespace FarthestSight.Map {
 		/// <summary>Whether the player has explored the cell. Nothing under fog is named.</summary>
 		public bool Explored {
 			get {
-				if (_explored == null) {
-					var fog = Game?.fowSystem;
-					_explored = fog == null || fog.revealCompletely || fog.IsExplored(Center);
-				}
+				if (_explored == null) _explored = Fog.Explored(Center);
 				return _explored.Value;
+			}
+		}
+
+		/// <summary>Whether the cell is in view of the town now. Out of view the land still shows, but
+		/// not the wild animals and raiders on it.</summary>
+		public bool Seen => Fog.Seen(Center);
+
+		/// <summary>The flags the player has set on the cell (exploration points): the game shows them
+		/// through the fog.</summary>
+		public List<FlagResource> Flags {
+			get {
+				var here = new List<FlagResource>();
+				var all = Game?.resourceManager?.flagsRO;
+				if (all != null)
+					foreach (var flag in all) {
+						if (flag == null) continue;
+						var at = flag.transform.position;
+						if (Rect.Contains(new Vector2(at.x, at.z))) here.Add(flag);
+					}
+				return here;
 			}
 		}
 
@@ -221,7 +238,7 @@ namespace FarthestSight.Map {
 		/// Not trees (<see cref="Tree"/>), buildings, build sites or animals.</summary>
 		public List<Resource> Things { get { Objects(); return _things; } }
 
-		/// <summary>Wild animals on the cell.</summary>
+		/// <summary>Animals on the cell that the player can see.</summary>
 		public List<Resource> Animals { get { Objects(); return _animals; } }
 
 		/// <summary>Build sites whose ground covers the cell.</summary>
@@ -252,7 +269,8 @@ namespace FarthestSight.Map {
 					continue;
 				}
 				if (resource is LandAnimalResource) {
-					_animals.Add(resource);
+					// Out of view, the game does not show a wild animal.
+					if (!Fog.Hides(resource)) _animals.Add(resource);
 					continue;
 				}
 				_things.Add(resource);

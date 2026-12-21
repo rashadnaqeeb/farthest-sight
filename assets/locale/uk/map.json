@@ -3,6 +3,7 @@
 	"map.cell.coordinates": "{x}, {y}",
 	"map.number.minus": "мінус {n}",
 	"map.cell.unexplored": "не розвідано",
+	"map.cell.unseen": "поза видимістю",
 	"map.workarea.entered": "робоча область: {name}",
 	"map.workarea.left": "поза робочими областями",
 	"map.workarea.radius": {
@@ -39,6 +40,7 @@
 	"map.cell.marked.harvest": "позначено для збирання",
 	"map.cell.marked.clear": "позначено для очищення",
 	"map.big.unexplored": "не розвідано {percent}%",
+	"map.big.unseen": "поза видимістю {percent}%",
 	"map.big.count": "{name}: {count}",
 	"map.big.trees": {
 		"one": "{count} дерево",

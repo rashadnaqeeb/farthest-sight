@@ -3,6 +3,7 @@
 	"map.cell.coordinates": "{x}、{y}",
 	"map.number.minus": "マイナス{n}",
 	"map.cell.unexplored": "未探索",
+	"map.cell.unseen": "視界外",
 	"map.workarea.entered": "{name}の作業範囲",
 	"map.workarea.left": "作業範囲外",
 	"map.workarea.radius": {
@@ -29,6 +30,7 @@
 	"map.cell.marked.harvest": "収穫対象",
 	"map.cell.marked.clear": "クリア対象",
 	"map.big.unexplored": "未探索{percent}%",
+	"map.big.unseen": "視界外{percent}%",
 	"map.big.count": "{name} {count}",
 	"map.big.trees": {
 		"other": "木{count}本"

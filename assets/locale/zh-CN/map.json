@@ -3,6 +3,7 @@
 	"map.cell.coordinates": "{x}，{y}",
 	"map.number.minus": "负{n}",
 	"map.cell.unexplored": "未探索",
+	"map.cell.unseen": "视野外",
 	"map.workarea.entered": "{name}工作区域",
 	"map.workarea.left": "无人作业",
 	"map.workarea.radius": {
@@ -29,6 +30,7 @@
 	"map.cell.marked.harvest": "已标记收获",
 	"map.cell.marked.clear": "已标记清除",
 	"map.big.unexplored": "{percent}%未探索",
+	"map.big.unseen": "{percent}%在视野外",
 	"map.big.count": "{name} {count}",
 	"map.big.trees": {
 		"other": "{count}棵树"

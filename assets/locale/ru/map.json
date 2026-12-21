@@ -3,6 +3,7 @@
 	"map.cell.coordinates": "{x}, {y}",
 	"map.number.minus": "минус {n}",
 	"map.cell.unexplored": "не разведано",
+	"map.cell.unseen": "вне видимости",
 	"map.workarea.entered": "рабочая область: {name}",
 	"map.workarea.left": "вне рабочих областей",
 	"map.workarea.radius": {
@@ -39,6 +40,7 @@
 	"map.cell.marked.harvest": "отмечено для сбора",
 	"map.cell.marked.clear": "отмечено для очистки",
 	"map.big.unexplored": "не разведано {percent}%",
+	"map.big.unseen": "вне видимости {percent}%",
 	"map.big.count": "{name}: {count}",
 	"map.big.trees": {
 		"one": "{count} дерево",
