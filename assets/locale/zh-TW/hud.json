@@ -40,6 +40,7 @@
 	"hud.tools": "工具",
 	"hud.screens": "遊戲畫面",
 	"hud.objective.done": "{task}，已完成",
+	"events.raid": "{what}，距城鎮{ways}",
 	"events.objective.new": "目標：{objective}",
 	"events.objective.done": "已完成：{task}"
 }

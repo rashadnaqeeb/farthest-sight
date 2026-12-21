@@ -42,6 +42,7 @@
 	"hud.tools": "Werkzeuge",
 	"hud.screens": "Spielbildschirme",
 	"hud.objective.done": "{task}, erledigt",
+	"events.raid": "{what}, {ways} von der Stadt",
 	"events.objective.new": "Ziel: {objective}",
 	"events.objective.done": "Erledigt: {task}"
 }

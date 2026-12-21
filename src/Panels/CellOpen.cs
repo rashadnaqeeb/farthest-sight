@@ -10,7 +10,7 @@ namespace FarthestSight.Panels {
 	/// Enter on the map: open the panel of what is on the cursor's cell, as a click on it would.
 	/// One thing opens straight away; more than one gives a list to pick from, in the order the
 	/// cell readout says them (buildings, build sites, a field or graveyard, a den, a tree, things,
-	/// ore deposits and fish, animals, villagers, wagons). Selecting goes through the game's own
+	/// ore deposits and fish, animals, raiders, villagers, wagons). Selecting goes through the game's own
 	/// signals, so the game's sounds, camera and panel come along.
 	///
 	/// The list holds each thing's instance id, not the thing: picking reads the cell again.
@@ -103,7 +103,16 @@ namespace FarthestSight.Panels {
 				if (deposit != null) AddObject(list, deposit, GameNames.Of(deposit) ?? GameNames.OfOre(site.type));
 			}
 			foreach (var school in cell.FishSchools) AddObject(list, school, GameText.Get("ResourceInfo_Title_FishSchool"));
-			foreach (var mover in cell.Movers) AddObject(list, mover.Thing as Component, mover.Item);
+			foreach (var mover in cell.Movers) {
+				// The game keeps raiders apart from what it selects by its object: they have a call of their own.
+				if (mover.Thing is Raider raider)
+					list.Add(new Candidate {
+						Id = "raider:" + raider.GetInstanceID(),
+						Name = mover.Item,
+						Open = () => { if (raider != null) Game?.inputManager?.SelectRaider(raider, shouldFocus: false, shouldFollow: false); },
+					});
+				else AddObject(list, mover.Thing as Component, mover.Item);
+			}
 			foreach (var villager in cell.Villagers) {
 				var v = villager;
 				list.Add(new Candidate {

@@ -42,6 +42,7 @@
 	"hud.tools": "Strumenti",
 	"hud.screens": "Schermate di gioco",
 	"hud.objective.done": "{task}, fatto",
+	"events.raid": "{what}, {ways} della città",
 	"events.objective.new": "Obiettivo: {objective}",
 	"events.objective.done": "Fatto: {task}"
 }

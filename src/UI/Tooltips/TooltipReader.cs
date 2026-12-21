@@ -68,9 +68,17 @@ namespace FarthestSight.UI.Tooltips {
 			for (int at = name.IndexOf(part, System.StringComparison.Ordinal); at >= 0; at = name.IndexOf(part, at + 1, System.StringComparison.Ordinal)) {
 				int end = at + part.Length;
 				if ((at == 0 || at >= 2 && name[at - 1] == ' ' && ",.".IndexOf(name[at - 2]) >= 0)
-					&& (end == name.Length || ",.".IndexOf(name[end]) >= 0)) return true;
+					&& (end == name.Length || ",.".IndexOf(name[end]) >= 0 || CountFollows(name, end))) return true;
 			}
 			return false;
+		}
+
+		// Whether the name goes on with how many there are: "Berries 40", "Berries x40".
+		private static bool CountFollows(string name, int end) {
+			if (name[end] != ' ') return false;
+			int at = end + 1;
+			if (at < name.Length && name[at] == 'x') at++;
+			return at < name.Length && char.IsDigit(name[at]);
 		}
 
 		// A text as it compares with a name: no markup, case or closing stop or colon.

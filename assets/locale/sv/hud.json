@@ -42,6 +42,7 @@
 	"hud.tools": "Verktyg",
 	"hud.screens": "Spelskärmar",
 	"hud.objective.done": "{task}, klart",
+	"events.raid": "{what}, {ways} om staden",
 	"events.objective.new": "Mål: {objective}",
 	"events.objective.done": "Klart: {task}"
 }

@@ -44,6 +44,7 @@
 	"hud.tools": "Инструменты",
 	"hud.screens": "Экраны игры",
 	"hud.objective.done": "{task}, выполнено",
+	"events.raid": "{what}, {ways} от города",
 	"events.objective.new": "Задача: {objective}",
 	"events.objective.done": "Выполнено: {task}"
 }

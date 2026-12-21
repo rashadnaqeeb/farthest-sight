@@ -11,7 +11,7 @@ namespace FarthestSight.Map.Scanner {
 	/// - Construction sites.
 	/// - Resources: deposits and pits, forests, forage, fish.
 	/// - Animals: wild game, dangerous animals, livestock.
-	/// - Raiders: every hostile unit.
+	/// - Raiders: every hostile unit, and the banners of raiders out of sight.
 	/// - Places: raider camps, animal dens, herds of wild animals, ruins, salvage and excavation sites.
 	/// - Villagers.
 	/// - Needs attention: buildings showing one of the game's problem icons, by problem.
@@ -133,6 +133,8 @@ namespace FarthestSight.Map.Scanner {
 			yield return new ObjectsBackend("fish", Resources, FishThings);
 			yield return new ObjectsBackend("animals", Animals, AnimalThings);
 			yield return new ObjectsBackend("raiders", Raiders, RaiderThings);
+			// A raid's banner is on the game's minimap through the fog.
+			yield return new ObjectsBackend("raids", Raiders, BannerThings, throughFog: true);
 			yield return new ObjectsBackend("places", Places, PlaceThings);
 			// The player set these, mostly out in the fog they are meant to explore.
 			yield return new ObjectsBackend("exploration", Places, ExplorationThings, throughFog: true);
@@ -336,6 +338,20 @@ namespace FarthestSight.Map.Scanner {
 		}
 
 		private static IEnumerable<Found> RaiderThings() => RaiderThings(null);
+
+		// Each party of raiders whose banner bearer is out of sight, found where the bearer is. In
+		// sight, the bearer is a raider like the rest.
+		private static IEnumerable<Found> BannerThings() {
+			var raids = Manager?.combatManager?.raidIncursionTrackersRO;
+			if (raids == null) yield break;
+			foreach (var raid in raids) {
+				if (raid == null || raid.isRaidCampIncurson) continue;
+				foreach (var party in raid.activeRaiderGroupsRO) {
+					var bearer = party?.bannerHolder;
+					if (bearer != null && Fog.Hides(bearer)) yield return Found.Of(bearer, null, GameText.Get("UnitWidgetDisplayName_Raider"));
+				}
+			}
+		}
 
 		private static IEnumerable<Found> RaiderThings(System.Func<Vector3, bool> near) {
 			var combat = Manager?.combatManager;

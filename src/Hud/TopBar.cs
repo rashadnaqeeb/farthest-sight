@@ -142,7 +142,7 @@ namespace FarthestSight.Hud {
 		}
 
 		// The game's own line while raiders come, when it shows one.
-		private static string Attack() {
+		internal static string Attack() {
 			var bar = Bar;
 			var panel = bar != null ? Field<GameObject>(bar, "attackAlertPanel") : null;
 			if (panel == null || !panel.activeInHierarchy) return null;

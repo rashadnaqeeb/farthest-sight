@@ -15,7 +15,7 @@ namespace FarthestSight.Events {
 	///
 	/// The game's notifications are spoken whenever the game shows them: its own switches decide
 	/// that (<see cref="Blurbs"/>). The mod's own announcements
-	/// have switches in its settings (<see cref="Calendar"/>).
+	/// have switches in its settings (<see cref="Calendar"/>), all but raids (<see cref="Raids"/>).
 	/// </summary>
 	internal static class GameEvents {
 		// Quiet after a settlement loads, then the alerts gathered meanwhile, as one line.
@@ -25,7 +25,7 @@ namespace FarthestSight.Events {
 		internal static readonly EventDef Notification = new EventDef("notification", "game", "events.notification");
 
 		/// <summary>A fight: the game raises its notification again with every blow, about once a
-		/// second in a raid. Said once in half a minute while it goes on.</summary>
+		/// second in a raid. Said once in half a minute while it goes on, each time with how it stands.</summary>
 		internal static readonly EventDef Fight = new EventDef("fight", "game", "events.notification", priority: -5, ongoingSeconds: 30);
 
 		/// <summary>The game's warning that raiders prepare: said before anything with it.</summary>
@@ -64,8 +64,9 @@ namespace FarthestSight.Events {
 
 		/// <summary>Take a line from the game. <paramref name="detail"/> is kept in the history after
 		/// it, unspoken. A <paramref name="silent"/> line goes to the history only: something on the
-		/// screen says it already.</summary>
-		internal static void Raise(EventDef def, string text, string detail, EventPlace? place, bool silent = false) {
+		/// screen says it already. The <paramref name="subject"/> tells apart things that go on at once
+		/// under the same text.</summary>
+		internal static void Raise(EventDef def, string text, string detail, EventPlace? place, bool silent = false, string subject = null) {
 			if (string.IsNullOrWhiteSpace(text)) return;
 			text = TextUtil.StripRichText(text).Trim();
 			if (Quiet) {
@@ -73,7 +74,7 @@ namespace FarthestSight.Events {
 				_pipeline.Raise(new EventLine(def, text) { Detail = detail, Place = place, Silent = true }, Now);
 				return;
 			}
-			_pipeline.Raise(new EventLine(def, text) { Detail = detail, Place = place, Silent = silent }, Now);
+			_pipeline.Raise(new EventLine(def, text) { Detail = detail, Place = place, Silent = silent, Subject = subject }, Now);
 		}
 
 		internal static void Tick() {
@@ -86,10 +87,12 @@ namespace FarthestSight.Events {
 				History.Reset();
 				_standing.Clear();
 				Calendar.Reset();
+				Raids.Reset();
 				_loadedAt = id != 0 ? Now : -1;
 			}
 			if (_settlement == 0) return;
 			Calendar.Tick(Quiet);
+			Raids.Tick();
 			if (_standing.Count > 0 && !Quiet) {
 				var line = new EventLine(Notification, Loc.T("events.standing", new { alerts = string.Join(", ", _standing) })) { Unrecorded = true };
 				_standing.Clear();
@@ -104,6 +107,7 @@ namespace FarthestSight.Events {
 			_standing.Clear();
 			_settlement = 0;
 			_loadedAt = -1;
+			Raids.Reset();
 		}
 	}
 }

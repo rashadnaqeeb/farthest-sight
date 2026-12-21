@@ -87,6 +87,8 @@
 	"_hud.objective.done": "The HUD's objectives stop: one of the objective's tasks, already done. task is the game's text for it.",
 	"hud.objective.done": "{task}, done",
 
+	"_events.raid": "Raiders seen from the town: what is the game's 'Raiders are approaching' when they first show, then the game's 'Raiders' as they come nearer. ways is a distance in cells and a compass point for each party (map.dir.step), joined by commas: 'Raiders are approaching, 190 ne, 150 w of town'.",
+	"events.raid": "{what}, {ways} of town",
 	"_events.objective.new": "The guided start shows a new objective: objective is its name, then its tasks not yet done, joined.",
 	"events.objective.new": "Objective: {objective}",
 	"_events.objective.done": "The guided start ticks off one of an objective's tasks: task is the game's text for it.",

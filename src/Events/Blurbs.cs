@@ -68,9 +68,16 @@ namespace FarthestSight.Events {
 				var shown = Matching(__instance, blurbContainer);
 				if (shown != null && blurbContainer.blurbConsolidationType == BlurbConsolidationType.OVERWRITE
 					&& shown.GetLocalizedTitle() == title) return;
-				string description = blurbContainer.GetLocalizedDescription();
+				// A fight's notification is raised with one blow alone; the one on the screen, which
+				// takes the blow in after this, has the whole fight.
+				var told = blurbContainer;
+				if (shown is CombatBlurbContainer) {
+					told = shown;
+					told.UpdateArgs();
+				}
+				string description = told.GetLocalizedDescription();
 				GameEvents.Raise(blurbContainer is CombatBlurbContainer ? GameEvents.Fight : GameEvents.Notification,
-					title, description, Place(blurbContainer));
+					title, description, Place(blurbContainer), subject: blurbContainer.consolidateId);
 			} catch (Exception e) {
 				LogOnce.Error("[events] blurb", e);
 			} finally {

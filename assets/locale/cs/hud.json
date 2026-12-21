@@ -44,6 +44,7 @@
 	"hud.tools": "Nástroje",
 	"hud.screens": "Herní obrazovky",
 	"hud.objective.done": "{task}, splněno",
+	"events.raid": "{what}, {ways} od města",
 	"events.objective.new": "Úkol: {objective}",
 	"events.objective.done": "Splněno: {task}"
 }

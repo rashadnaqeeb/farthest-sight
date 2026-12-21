@@ -44,6 +44,7 @@
 	"hud.tools": "Narzędzia",
 	"hud.screens": "Ekrany gry",
 	"hud.objective.done": "{task}, ukończono",
+	"events.raid": "{what}, {ways} od miasta",
 	"events.objective.new": "Cel: {objective}",
 	"events.objective.done": "Ukończono: {task}"
 }

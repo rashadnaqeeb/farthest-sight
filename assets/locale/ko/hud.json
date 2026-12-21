@@ -40,6 +40,7 @@
 	"hud.tools": "도구",
 	"hud.screens": "게임 화면",
 	"hud.objective.done": "{task}, 완료",
+	"events.raid": "{what}, 마을에서 {ways}",
 	"events.objective.new": "목표: {objective}",
 	"events.objective.done": "완료: {task}"
 }

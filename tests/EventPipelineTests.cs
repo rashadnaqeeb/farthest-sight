@@ -42,15 +42,36 @@ namespace FarthestSight.Tests {
 			Raise(Lost, "Villager died", 1);
 			_pipeline.Flush(1);
 			Blow("2 wolves", 2, 5);
-			Assert.Equal(new[] { "Attack!", "Villager died" }, _spoken);
+			Assert.Equal(new[] { "Attack! 1 wolf", "Villager died" }, _spoken);
 			Assert.Equal(2, history.Count);
 			history.Step(-1);
 			history.Step(-1);
 			Assert.Equal("Attack! 2 wolves", history.Current);
 			Assert.Equal(new EventPlace(5, 0), history.JumpPlace);
 			Blow("3 wolves", 31, 5);
-			Assert.Equal("Attack!", _spoken[2]);
+			// The same fight: how it stands is news, what it is is not.
+			Assert.Equal("3 wolves", _spoken[2]);
 			Assert.Equal(3, history.Count);
+			Blow("4 wolves", 120, 5);
+			Assert.Equal("Attack! 4 wolves", _spoken[3]);
+		}
+
+		[Fact]
+		public void Lines_made_one_keep_every_detail() {
+			foreach (string who in new[] { "Ann starved.", "Bo froze.", "Ann starved." })
+				_pipeline.Raise(new EventLine(Lost, "Villager died") { Detail = who }, 0);
+			_pipeline.Flush(1);
+			Assert.Equal(new[] { "Villager died x3" }, _spoken);
+			Assert.Equal("Villager died x3. Ann starved. Bo froze.", Assert.Single(_kept).Key);
+		}
+
+		[Fact]
+		public void Two_that_go_on_at_once_are_each_spoken() {
+			_pipeline.Raise(new EventLine(Fight, "Attack!") { Detail = "6 raiders", Subject = "a" }, 0);
+			_pipeline.Flush(0);
+			_pipeline.Raise(new EventLine(Fight, "Attack!") { Detail = "14 raiders", Subject = "b" }, 5);
+			_pipeline.Flush(5);
+			Assert.Equal(new[] { "Attack! 6 raiders", "Attack! 14 raiders" }, _spoken);
 		}
 
 		[Fact]
