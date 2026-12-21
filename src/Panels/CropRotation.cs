@@ -264,10 +264,20 @@ namespace FarthestSight.Panels {
 		private static string Planting(UICropInfoScheduleBar bar, UIHorizontalDraggableArea area, UIHorizontalDragItem item) {
 			string crop = CropName(item.data.typeID);
 			float width = area.draggableAreaData != null ? area.draggableAreaData.width : 0f;
-			if (width <= 0f) return crop;
+			if (width <= 0f) return Spoken.Join(crop, Trouble(item));
 			string from = Month(item.data.x / width);
 			string to = Month((item.data.x + item.data.width) / width - 1f / BarDays);
-			return Loc.T("panels.crop.planting", new { crop, from, to });
+			return Spoken.Join(Loc.T("panels.crop.planting", new { crop, from, to }), Trouble(item));
+		}
+
+		// What the game marks on a planted crop with a picture, in the picture's words ("Failed To
+		// Begin Planting", "Late Harvest").
+		private static string Trouble(UIHorizontalDragItem item) {
+			var said = new List<string>();
+			foreach (var status in new[] { item.failedBeginStatus, item.lateHarvestStatus })
+				if (status != null && status.gameObject.activeInHierarchy)
+					said.Add(UI.Tooltips.TooltipSources.FirstRow(status.GetComponent<GenericTooltipDataProvider>()).name);
+			return said.Count > 0 ? Spoken.Join(said) : null;
 		}
 
 		private static string Month(float share) {

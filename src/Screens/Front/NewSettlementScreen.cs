@@ -82,7 +82,7 @@ namespace FarthestSight.Screens.Front {
 			if (group == null) return;
 			b.PushContext(TrimColon(Game.GameText.Get(titleTerm)));
 			b.StartRow("category");
-			foreach (var level in group.toggles) b.Toggle(level);
+			foreach (var level in group.toggles) b.Toggle(level).WithLevel(level);
 			b.EndRow();
 			b.PopContext();
 		}

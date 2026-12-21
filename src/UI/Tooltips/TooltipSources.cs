@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Text;
 using FarthestSight.UI.Tooltips.Renderers;
 using UnityEngine;
@@ -6,9 +7,11 @@ using UnityEngine.UI;
 namespace FarthestSight.UI.Tooltips {
 	/// <summary>
 	/// The game's tooltip sources on a control, read at rest. A control's tooltip is a provider
-	/// component on the control or on the row that holds it (<c>GenericTooltipDataProvider</c>,
-	/// or a <c>ReroutedTooltipDataProvider</c> pointing at one). The game's tooltip shows its rows
-	/// as a column of names beside a column of values; a row without a value is a paragraph.
+	/// component on the control, on the row that holds it, or on the pictures inside it, which the
+	/// game shows as the mouse passes over that part (<c>GenericTooltipDataProvider</c>, or a
+	/// <c>ReroutedTooltipDataProvider</c> pointing at one). The game's tooltip shows its rows
+	/// as a column of names beside a column of values; a row without a value is a paragraph. The
+	/// game's tooltips of a kind of their own are written out by <see cref="SpecialTooltips"/>.
 	/// </summary>
 	public static class TooltipSources {
 		// How far above a control its row may hold the tooltip (a slider's row is two levels up).
@@ -16,32 +19,90 @@ namespace FarthestSight.UI.Tooltips {
 
 		/// <summary>The tooltip of a control as a thing the details page can show, or null.</summary>
 		public static object Read(Component control) {
-			var provider = Provider(control);
-			if (provider == null) return null;
-			var text = Text(provider);
+			var text = Text(control);
 			return text == null ? null : new PlainDetails(null, text) { Again = () => Again(control) };
 		}
 
 		private static PlainDetails Again(Component control) {
-			if (control == null) return null;
-			var provider = Provider(control);
-			string text = provider != null ? Text(provider) : null;
+			string text = Text(control);
 			return text == null ? null : new PlainDetails(null, text);
 		}
 
 		/// <summary>The generic provider that answers for this control, or null.</summary>
 		public static GenericTooltipDataProvider Provider(Component control) {
-			if (control == null) return null;
-			Transform t = control.transform;
-			for (int depth = 0; depth <= RowDepth && t != null; depth++, t = t.parent) {
-				// A level that holds another control is a list of rows: its tooltip is not this one's.
-				if (depth > 0 && HoldsOtherControl(t, control)) return null;
-				var generic = t.GetComponent<GenericTooltipDataProvider>();
-				if (generic != null) return generic;
-				var rerouted = t.GetComponent<ReroutedTooltipDataProvider>();
-				if (rerouted != null && rerouted.provider != null) return rerouted.provider;
-			}
+			foreach (var source in Sources(control))
+				if (source is GenericTooltipDataProvider generic) return generic;
 			return null;
+		}
+
+		// Every tooltip that answers for the control: its own, else its row's, else all those on the
+		// parts inside it.
+		private static List<ITooltipDataProvider> Sources(Component control) {
+			var found = new List<ITooltipDataProvider>();
+			if (control == null) return found;
+			var own = On(control.transform);
+			if (own != null) {
+				found.Add(own);
+				return found;
+			}
+			// A villager's slot shows its states as pictures inside, beside a button or two: nothing
+			// above speaks for one slot.
+			if (control.GetComponent<UIVillagerWindowResident>() != null) {
+				Inside(control, found);
+				return found;
+			}
+			Transform t = control.transform.parent;
+			for (int depth = 1; depth <= RowDepth && t != null; depth++, t = t.parent) {
+				// A level that holds another control is a list of rows: its tooltip is not this one's.
+				if (HoldsOtherControl(t, control)) break;
+				var above = On(t);
+				if (above != null) {
+					found.Add(above);
+					return found;
+				}
+			}
+			// A control that holds others is a panel that takes clicks: what is in it speaks for itself.
+			if (!HoldsControlInside(control)) Inside(control, found);
+			return found;
+		}
+
+		// The provider on an object, of a kind the mod reads.
+		private static ITooltipDataProvider On(Transform t) {
+			var generic = t.GetComponent<GenericTooltipDataProvider>();
+			if (generic != null) return generic;
+			var rerouted = t.GetComponent<ReroutedTooltipDataProvider>();
+			if (rerouted != null && rerouted.provider != null) return rerouted.provider;
+			return SpecialTooltips.On(t);
+		}
+
+		// The tooltips of the shown parts inside a control, less those that belong to a control in it.
+		// The game shows none on a part it has switched off for the mouse or faded out.
+		private static void Inside(Component control, List<ITooltipDataProvider> found) {
+			foreach (var component in control.GetComponentsInChildren<ITooltipDataProvider>(false)) {
+				var part = component as Component;
+				if (part == null || !Reachable(part.transform, control.transform)) continue;
+				var source = On(part.transform);
+				if (source != null && !found.Contains(source)) found.Add(source);
+			}
+		}
+
+		private static bool Reachable(Transform part, Transform control) {
+			var cursor = part.GetComponent<CursorOverTooltip>();
+			if (cursor != null && !cursor.enabled) return false;
+			for (var t = part; t != null && t != control; t = t.parent) {
+				if (t.GetComponent<Selectable>() != null || t.GetComponent<CEToggle>() != null) return false;
+				var group = t.GetComponent<CanvasGroup>();
+				if (group != null && group.alpha <= 0.01f) return false;
+			}
+			return true;
+		}
+
+		private static bool HoldsControlInside(Component control) {
+			foreach (var other in control.GetComponentsInChildren<Selectable>(false))
+				if (other.transform != control.transform && !(other is Scrollbar)) return true;
+			foreach (var other in control.GetComponentsInChildren<CEToggle>(false))
+				if (other.transform != control.transform) return true;
+			return false;
 		}
 
 		/// <summary>The first row of a provider's tooltip: its name, which is the name of what it
@@ -82,6 +143,27 @@ namespace FarthestSight.UI.Tooltips {
 				if (!other.transform.IsChildOf(control.transform) && !control.transform.IsChildOf(other.transform))
 					return true;
 			return false;
+		}
+
+		// The texts of every tooltip of the control, a paragraph each; none twice (the game puts one
+		// tooltip on a picture and again on what holds it).
+		private static string Text(Component control) {
+			var sources = Sources(control);
+			if (sources.Count == 0) return null;
+			// The villager's own summary comes after what is wrong with them, and leaves out the
+			// illnesses where they have a tooltip of their own.
+			bool illnesses = false;
+			foreach (var source in sources) illnesses |= source is ResidentDiseaseTooltipDataProvider;
+			var texts = new List<string>();
+			void Add(string text) {
+				if (text != null && !texts.Contains(text)) texts.Add(text);
+			}
+			foreach (var source in sources)
+				if (source is GenericTooltipDataProvider generic) Add(Text(generic));
+				else if (!(source is VillagerTooltipDataProvider)) Add(SpecialTooltips.Text(source));
+			foreach (var source in sources)
+				if (source is VillagerTooltipDataProvider villager) Add(SpecialTooltips.Villager(villager, !illnesses));
+			return texts.Count == 0 ? null : string.Join("\n\n", texts);
 		}
 
 		// The rows as the game would show them now: the provider's owner may fill them just before

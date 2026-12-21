@@ -590,12 +590,17 @@ namespace FarthestSight.Panels {
 		// line on what they are doing.
 		private static void HeavyTools(GraphBuilder b, UIBuildingSubWidgetHeavyTools widget) {
 			var button = widget.toggleHeavyToolsButton;
-			if (button != null)
-				b.Toggle(button, () => widget.building != null && widget.building.userEnabledHeavyTools, () => Spoken.Join(
+			if (button != null) {
+				var node = b.Toggle(button, () => widget.building != null && widget.building.userEnabledHeavyTools, () => Spoken.Join(
 					Spoken.Join(ShownText(widget.itemNameText)) is string tools
 						? tools + (ShownText(widget.itemQuantityText) is string count ? " " + count : "")
 						: null,
 					widget.slider != null && widget.slider.gameObject.activeInHierarchy ? ShownText(widget.sliderValueText) : null));
+				// What the tools' bar counts down is on the bar's own tooltip.
+				var wear = widget.slider != null && widget.slider.transform.parent != null
+					? widget.slider.transform.parent.GetComponentInChildren<GenericTooltipDataProvider>(false) : null;
+				if (wear != null) node.WithControlDetails(wear);
+			}
 			if (widget.descText != null) b.Text(widget.descText);
 		}
 
@@ -726,12 +731,16 @@ namespace FarthestSight.Panels {
 				UiText.Of(row.residentValueText),
 				row.residentStatusText != null && row.residentStatusText.gameObject.activeInHierarchy ? UiText.Of(row.residentStatusText) : null,
 				row.productionHaltedImage != null && row.productionHaltedImage.gameObject.activeInHierarchy ? GameText.Get("ResourcesWindow_ProductionDetails_Status_Halted") : null);
+			// What is wrong with the villager, why the slot is empty, then the game's summary of them:
+			// the game shows each as a picture in the slot, with its own tooltip.
+			NodeVtable node;
 			if (row.fillVacancyParent != null && row.fillVacancyParent.activeInHierarchy && row.fillVacancyButton != null)
-				b.Button(row.fillVacancyButton, label);
+				node = b.Button(row.fillVacancyButton, label);
 			else if (row.button != null)
-				b.Button(row.button, label);
+				node = b.Button(row.button, label);
 			else
-				b.Line(row, label);
+				node = b.Line(row, label);
+			node.WithControlDetails(row);
 			// The game's own button to take the worker out, beside the name.
 			var fire = row.fireVillagerButtonObj != null && row.fireVillagerButtonObj.activeInHierarchy
 				? row.fireVillagerButtonObj.GetComponentInChildren<Button>() : null;

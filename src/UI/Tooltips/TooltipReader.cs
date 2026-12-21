@@ -33,7 +33,7 @@ namespace FarthestSight.UI.Tooltips {
 			void Add(string part, bool heading = false) {
 				part = TextUtil.StripRichText(part)?.Trim();
 				if (GameData.IsMissing(part)) return;
-				if (same != null && Comparable(part) == same) return;
+				if (Says(same, Comparable(part))) return;
 				parts.Add(heading && !TextUtil.EndsWithColon(part) ? part + ":" : part);
 			}
 			if (!GameData.IsBlank(text.Header)) Add(text.Header);
@@ -52,6 +52,18 @@ namespace FarthestSight.UI.Tooltips {
 				said.Append(part);
 			}
 			return said.ToString();
+		}
+
+		// Whether the name already says this: it is the name, or one of the parts of a name put
+		// together from several ("Berries, abundance 2 of 3").
+		private static bool Says(string name, string part) {
+			if (name == null || part == null) return false;
+			for (int at = name.IndexOf(part, System.StringComparison.Ordinal); at >= 0; at = name.IndexOf(part, at + 1, System.StringComparison.Ordinal)) {
+				int end = at + part.Length;
+				if ((at == 0 || at >= 2 && name[at - 1] == ' ' && ",.".IndexOf(name[at - 2]) >= 0)
+					&& (end == name.Length || ",.".IndexOf(name[end]) >= 0)) return true;
+			}
+			return false;
 		}
 
 		// A text as it compares with a name: no markup, case or closing stop or colon.

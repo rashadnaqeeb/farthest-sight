@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using FarthestSight.UI;
 using FarthestSight.UI.Controls;
+using FarthestSight.UI.Graph;
 using FarthestSight.UI.Tooltips;
 using UnityEngine;
 using UnityEngine.UI;
@@ -46,14 +48,32 @@ namespace FarthestSight.Hud {
 			return said.Count > 0 ? string.Join(". ", said) : null;
 		}
 
+		/// <summary>A level of one category (the advanced settings): its marks, then what the level
+		/// gives, which is the tooltip of the level itself.</summary>
+		internal static NodeVtable WithLevel(this NodeVtable node, Component level) {
+			var name = node.SearchText;
+			node.OnDetails = () => UI.Tooltips.Details.OpenPage(doc => {
+				if (level == null) return;
+				Write(doc, level);
+				if (TooltipReader.Read(level) is UI.Tooltips.Renderers.PlainDetails text) doc.Text(text.Body);
+			});
+			return node.With(GraphNodes.TooltipPart(() => {
+				string marks = Summary(level), gives = TooltipReader.DescriptionOf(level, name?.Invoke());
+				return marks != null && gives != null ? marks + ". " + gives : marks ?? gives;
+			}));
+		}
+
 		/// <summary>What Space does on a difficulty: each row, with the game's description of it.</summary>
 		internal static Action Details(Component root) => () => UI.Tooltips.Details.OpenPage(doc => {
-			if (root == null) return;
+			if (root != null) Write(doc, root);
+		});
+
+		private static void Write(DetailsDoc doc, Component root) {
 			foreach (var row in Under(root)) {
 				doc.Line(Line(row.transform));
 				foreach (var text in row.toolTipRowKeyNames) doc.Text(text);
 			}
-		});
+		}
 
 		// By hue: the game's green, orange (its neutral) and red.
 		private static string Tone(Color color) {

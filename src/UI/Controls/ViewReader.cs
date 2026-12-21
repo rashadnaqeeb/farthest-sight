@@ -255,6 +255,12 @@ namespace FarthestSight.UI.Controls {
 			return null;
 		}
 
+		private ITooltipDataProvider SpecialProvider() {
+			foreach (var component in _components)
+				if (component is ITooltipDataProvider provider && Tooltips.SpecialTooltips.Reads(provider)) return provider;
+			return null;
+		}
+
 		// Which handler takes each kind of component, or none: a view has thousands of components
 		// of a few dozen kinds.
 		private readonly Dictionary<Type, int> _handlerFor = new Dictionary<Type, int>();
@@ -300,6 +306,15 @@ namespace FarthestSight.UI.Controls {
 			var provider = Find<GenericTooltipDataProvider>() ?? Find<ReroutedTooltipDataProvider>()?.provider;
 			if (provider != null && Find<CEToggle>() == null && !HoldsControl(t))
 				return TooltipRow(t, provider);
+
+			// An icon with one of the game's tooltips that are a panel of their own (a crop's disease,
+			// what a harvest is made of): the tooltip is all it has to say.
+			var special = SpecialProvider();
+			if (special != null && !HoldsControl(t)) {
+				var icon = t;
+				_b.Line(icon, () => Spoken.Join(Tooltips.SpecialTooltips.Name(special), Spoken.Texts(icon))).WithControlDetails(icon);
+				return true;
+			}
 
 			// A label and its value below or beside it ("Capacity:" and "0 / 0"): one line.
 			if (LabelAndTip(t)) return true;
