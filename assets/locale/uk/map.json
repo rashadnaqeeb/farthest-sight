@@ -82,6 +82,8 @@
 	"map.value.varies": "{height}, ±{amount}",
 	"map.time.paused": "Пауза",
 	"map.time.speed": "Швидкість {speed}",
+	"map.time.stopped": "час зупинено",
+	"map.time.stopped.town_center": "час зупинено, доки не розміщено центр поселення",
 	"map.settings": "Мапа",
 	"map.settings.coordinates": "Координати на кожній клітинці",
 	"map.settings.footsteps": "Кроки",

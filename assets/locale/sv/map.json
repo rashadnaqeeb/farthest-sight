@@ -73,6 +73,8 @@
 	"map.value.varies": "{height}, ±{amount}",
 	"map.time.paused": "Pausat",
 	"map.time.speed": "Hastighet {speed}",
+	"map.time.stopped": "tiden står still",
+	"map.time.stopped.town_center": "tiden står still tills stadskärnan är utplacerad",
 	"map.settings": "Karta",
 	"map.settings.coordinates": "Koordinater på varje ruta",
 	"map.settings.footsteps": "Fotsteg",

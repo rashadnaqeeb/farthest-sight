@@ -647,3 +647,4 @@ Still open:
     - Both checked by build and tests only. To do on the rig: a new settlement (prompt, scouting, Enter, Escape, No in the confirmation), and a turned door.
   - What a thing has left is said as "Small Thicket, 1 left, 0, 0": a bare number ran into the coordinates after it. Only counts take the word; "+50%", "Unlimited" and "Empty" stay as they were.
   - The big cursor says the ground and water by share before what stands on them: "soil 56%, Water 42%, shallow water 2%, 5 trees, 12 Button Bush". The land's figures (overlays, then ground) are now together.
+  - Until the first Town Center is placed the game keeps its calendar stopped (`TimeManager.simulationPaused`) and swallows the pause key. The status line said "Speed 1" and Space "Resume". Both now say "clock stopped until the Town Center is placed".

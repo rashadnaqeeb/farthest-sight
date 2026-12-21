@@ -64,6 +64,8 @@
 	"map.value.varies": "{height}，±{amount}",
 	"map.time.paused": "已暫停",
 	"map.time.speed": "速度 {speed}",
+	"map.time.stopped": "時間已停止",
+	"map.time.stopped.town_center": "放置城鎮中心前時間停止",
 	"map.settings": "地圖",
 	"map.settings.coordinates": "每格報讀座標",
 	"map.settings.footsteps": "腳步聲",

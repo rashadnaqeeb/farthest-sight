@@ -73,6 +73,8 @@
 	"map.value.varies": "{height}, ±{amount}",
 	"map.time.paused": "In pausa",
 	"map.time.speed": "Velocità {speed}",
+	"map.time.stopped": "tempo fermo",
+	"map.time.stopped.town_center": "tempo fermo finché il Centro città non è posizionato",
 	"map.settings": "Mappa",
 	"map.settings.coordinates": "Coordinate su ogni casella",
 	"map.settings.footsteps": "Passi",

@@ -82,6 +82,8 @@
 	"map.value.varies": "{height}, ±{amount}",
 	"map.time.paused": "Wstrzymano",
 	"map.time.speed": "Prędkość {speed}",
+	"map.time.stopped": "czas zatrzymany",
+	"map.time.stopped.town_center": "czas zatrzymany do umieszczenia centrum miasta",
 	"map.settings": "Mapa",
 	"map.settings.coordinates": "Współrzędne przy każdym polu",
 	"map.settings.footsteps": "Kroki",

@@ -73,6 +73,8 @@
 	"map.value.varies": "{height}, ±{amount}",
 	"map.time.paused": "En pause",
 	"map.time.speed": "Vitesse {speed}",
+	"map.time.stopped": "temps arrêté",
+	"map.time.stopped.town_center": "temps arrêté jusqu’au placement de l’hôtel de ville",
 	"map.settings": "Carte",
 	"map.settings.coordinates": "Coordonnées sur chaque case",
 	"map.settings.footsteps": "Bruits de pas",

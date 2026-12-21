@@ -46,7 +46,7 @@ namespace FarthestSight.Hud {
 				time.realWorldSeasonString,
 				Loc.T("hud.time.date", new { month, day = date.dayOfMonth }),
 				game.weather != null ? game.weather.GetWeatherString() : null,
-				Loc.T("map.time.speed", new { speed = time.GetTimeScale().ToString("0.#") }));
+				GameClock.Stopped() ?? Loc.T("map.time.speed", new { speed = time.GetTimeScale().ToString("0.#") }));
 		}
 
 		/// <summary>Villagers and housing, happiness, the sick, food, gold.</summary>

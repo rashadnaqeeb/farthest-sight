@@ -73,6 +73,8 @@
 	"map.value.varies": "{height}, ±{amount}",
 	"map.time.paused": "Pausiert",
 	"map.time.speed": "Geschwindigkeit {speed}",
+	"map.time.stopped": "Zeit angehalten",
+	"map.time.stopped.town_center": "Zeit angehalten, bis das Stadtzentrum platziert ist",
 	"map.settings": "Karte",
 	"map.settings.coordinates": "Koordinaten auf jeder Kachel",
 	"map.settings.footsteps": "Schritte",

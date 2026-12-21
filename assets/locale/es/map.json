@@ -73,6 +73,8 @@
 	"map.value.varies": "{height}, ±{amount}",
 	"map.time.paused": "En pausa",
 	"map.time.speed": "Velocidad {speed}",
+	"map.time.stopped": "tiempo detenido",
+	"map.time.stopped.town_center": "tiempo detenido hasta ubicar el centro del asentamiento",
 	"map.settings": "Mapa",
 	"map.settings.coordinates": "Coordenadas en cada casilla",
 	"map.settings.footsteps": "Pasos",

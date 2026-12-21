@@ -64,6 +64,8 @@
 	"map.value.varies": "{height}, ±{amount}",
 	"map.time.paused": "일시 정지",
 	"map.time.speed": "속도 {speed}",
+	"map.time.stopped": "시간 정지됨",
+	"map.time.stopped.town_center": "마을 회관을 배치할 때까지 시간 정지됨",
 	"map.settings": "맵",
 	"map.settings.coordinates": "모든 칸에서 좌표 읽기",
 	"map.settings.footsteps": "발소리",

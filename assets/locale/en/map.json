@@ -141,6 +141,10 @@
 	"map.time.resumed": "@ButtonText_Resume Resume",
 	"_map.time.speed": "The game's speed after a speed key: 0.5, 1, 2, 3 or 5.",
 	"map.time.speed": "Speed {speed}",
+	"_map.time.stopped": "In the status line in place of the speed, and after the pause key: a new settlement's calendar has not started yet.",
+	"map.time.stopped": "clock stopped",
+	"_map.time.stopped.town_center": "The same, while the first Town Center is not yet placed.",
+	"map.time.stopped.town_center": "clock stopped until the Town Center is placed",
 
 	"_map.settings": "The map settings in the mod menu.",
 	"map.settings": "Map",

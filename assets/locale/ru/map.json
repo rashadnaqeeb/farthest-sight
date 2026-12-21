@@ -82,6 +82,8 @@
 	"map.value.varies": "{height}, ±{amount}",
 	"map.time.paused": "Пауза",
 	"map.time.speed": "Скорость {speed}",
+	"map.time.stopped": "время остановлено",
+	"map.time.stopped.town_center": "время остановлено, пока не размещён центр города",
 	"map.settings": "Карта",
 	"map.settings.coordinates": "Координаты на каждой клетке",
 	"map.settings.footsteps": "Шаги",

@@ -82,6 +82,8 @@
 	"map.value.varies": "{height}, ±{amount}",
 	"map.time.paused": "Pozastaveno",
 	"map.time.speed": "Rychlost {speed}",
+	"map.time.stopped": "čas stojí",
+	"map.time.stopped.town_center": "čas stojí, dokud není umístěno městské centrum",
 	"map.settings": "Mapa",
 	"map.settings.coordinates": "Souřadnice u každého políčka",
 	"map.settings.footsteps": "Kroky",

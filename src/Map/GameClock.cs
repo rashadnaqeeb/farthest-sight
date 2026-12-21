@@ -10,11 +10,26 @@ namespace FarthestSight.Map {
 		// The game handles its pause signal within a frame or two; past this, nothing happened.
 		private const int PauseWait = 10;
 
+		/// <summary>What to say in place of the pause and the speed on a new settlement: the game
+		/// keeps its calendar stopped, and takes no pause, from the start until the first town centre
+		/// is placed and a few seconds more. Null once time runs.</summary>
+		public static string Stopped() {
+			var game = Game.FfState.Manager;
+			if (game?.timeManager == null || !game.timeManager.simulationPaused) return null;
+			return Loc.T(game.initialSetupManager != null && !game.initialSetupManager.tcPlaced ? "map.time.stopped.town_center" : "map.time.stopped");
+		}
+
 		/// <summary>Pause or resume as the bottom bar's button does: the game's pause signal,
 		/// which the input state in force handles. Spoken once the game has answered.</summary>
 		public static void TogglePause() {
 			var game = Game.FfState.Manager;
 			if (game?.inputManager == null) return;
+			string stopped = Stopped();
+			if (stopped != null) {
+				// The game would swallow the signal without a word.
+				Tts.Speak(stopped, interrupt: true);
+				return;
+			}
 			_pausedBefore = game.paused;
 			_pauseAsked = UnityEngine.Time.frameCount;
 			game.inputManager.TogglePause();
