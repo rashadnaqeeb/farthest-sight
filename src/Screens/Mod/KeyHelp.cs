@@ -20,6 +20,10 @@ namespace FarthestSight.Screens.Mod {
 		// Actions left out of the list: the speech reset is a way out for a developer, not a command.
 		private static readonly HashSet<string> Unlisted = new HashSet<string> { "speech.reset" };
 
+		/// <summary>Keys that are the game's own and not the mod's, for a category's list: what each
+		/// does, and the key. Asked as the list is read.</summary>
+		internal static System.Func<InputCategory, IEnumerable<(string action, string key)>> GameKeys;
+
 		/// <summary>Read the keys now, before the help itself takes the keyboard.</summary>
 		public static List<Section> Capture() {
 			var sections = new List<Section>();
@@ -41,6 +45,8 @@ namespace FarthestSight.Screens.Mod {
 					var keys = Together(ModInput.Actions.Where(a => a.Category == category && a.HelpKey == action.HelpKey));
 					if (keys.Count > 0) section.Lines.Add(Line(Loc.T(action.HelpKey), Short(keys)));
 				}
+				if (GameKeys != null)
+					foreach (var (action, key) in GameKeys(category)) section.Lines.Add(Line(action, key));
 				if (category == InputCategory.UI && navigator != null && navigator.TypeaheadLive)
 					section.Lines.Add(Line(Loc.T("mod.help.search"), Loc.T("mod.help.letters")));
 				if (section.Lines.Count > 0) sections.Add(section);

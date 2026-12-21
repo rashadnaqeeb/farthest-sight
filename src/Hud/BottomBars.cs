@@ -37,17 +37,32 @@ namespace FarthestSight.Hud {
 			return toolbars != null ? toolbars.GetComponentInChildren<T>(true) : null;
 		}
 
+		private static System.Collections.Generic.IEnumerable<Toggle> Tools(UIBottomRightBar bar) {
+			foreach (var toggle in bar.GetComponentsInChildren<Toggle>(false))
+				if (!bar.buildingFilterToggles.Contains(toggle)) yield return toggle;
+		}
+
+		private static string ToolName(UIBottomRightBar bar, Toggle tool) =>
+			bar.roadToggles.Contains(tool) ? GameText.Get("Hotkey_ToggleRoadMode") : ControlLabels.TooltipName(tool);
+
+		// The tools' keys that are the game's own, for the list of keys; the mod's list themselves.
+		private static System.Collections.Generic.IEnumerable<(string, string)> GameKeys(Input.InputCategory category) {
+			var bar = Right;
+			if (category != Input.InputCategory.Settlement || bar == null) yield break;
+			foreach (var tool in Tools(bar))
+				if (!ReplacedBy(tool, out _) && Shown(tool) is string key) yield return (ToolName(bar, tool), key);
+		}
+
 		internal static void RegisterHud() {
+			Screens.Mod.KeyHelp.GameKeys = GameKeys;
 			SettlementMap.Hud.Add("tools", 200, b => {
 				var bar = Right;
 				if (bar == null) return;
 				b.PushList(Loc.T("hud.tools"));
 				// The bar's switches are its tools, the building menu first; its plain buttons are the
 				// windows and the soldiers' commands. The building filter only hides markers on the map.
-				foreach (var toggle in bar.GetComponentsInChildren<Toggle>(false)) {
-					if (bar.buildingFilterToggles.Contains(toggle)) continue;
-					var t = toggle;
-					var node = b.Toggle(t, () => Spoken.Join(bar.roadToggles.Contains(t) ? GameText.Get("Hotkey_ToggleRoadMode") : ControlLabels.TooltipName(t), Key(t)));
+				foreach (var t in Tools(bar)) {
+					var node = b.Toggle(t, () => Spoken.Join(ToolName(bar, t), Key(t)));
 					// Switched on, the tool says so itself, on the map.
 					node.StateText = ControlNodes.Unrefused(() => t.isOn ? null : ControlNodes.State(false));
 				}
