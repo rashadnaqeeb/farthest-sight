@@ -7,7 +7,7 @@
 	"hud.bind.weather": "Weather",
 	"_hud.bind.villagers": "Key on the map: speak the villagers and their state (how many, housing, happiness, the sick).",
 	"hud.bind.villagers": "@ResourcesWindow_Description_villagers Villagers",
-	"_hud.bind.resources": "Key on the map: speak the gold, the food and the top bar's other resources.",
+	"_hud.bind.resources": "Key on the map: speak the critical resources, food and gold.",
 	"hud.bind.resources": "@ButtonText_Resources Resources",
 
 	"_hud.time.date": "The day of the year, as month name and day of the month. month is the game's month name.",

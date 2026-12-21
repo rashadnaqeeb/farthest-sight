@@ -15,8 +15,8 @@ namespace FarthestSight.Hud {
 	///
 	/// Four keys speak it without leaving the map: T the time (paused, the season and year as the
 	/// game words them, the date, the speed), S the villagers (how many and their housing, their
-	/// happiness, the sick, and raiders when they come), W the weather, R the resources (gold, food,
-	/// then the bar's six). The whole bar is the HUD's first stop on Tab, one line per value, each
+	/// happiness, the sick, and raiders when they come), W the weather, R the food and
+	/// gold. The whole bar is the HUD's first stop on Tab, one line per value, each
 	/// over the game's own entry so Space reads the game's tooltip for it (the villagers' age
 	/// brackets, the gold's monthly change).
 	///
@@ -61,18 +61,8 @@ namespace FarthestSight.Hud {
 		// Villagers and housing, happiness, the sick, and the game's warning while raiders come.
 		private static string People() => Game?.resourceManager == null ? null : Spoken.Join(Villagers(), Happiness(), Sick(), Attack());
 
-		// Gold, food, then the bar's six resources in its order.
-		private static string Stores() {
-			if (Game?.resourceManager == null) return null;
-			var parts = new List<string> { Gold(), Food() };
-			var bar = Bar;
-			if (bar != null)
-				foreach (var (field, term) in Resources) {
-					var text = Field<TextMeshProUGUI>(bar, field);
-					if (text != null) parts.Add(Resource(term, text));
-				}
-			return Spoken.Join(parts);
-		}
+		// What the town cannot do without; the bar's other resources are in the stop (the owner's choice).
+		private static string Stores() => Game?.resourceManager == null ? null : Spoken.Join(Food(), Gold());
 
 		private static string Resource(string term, TextMeshProUGUI count) =>
 			Loc.T("hud.resource", new { name = FarthestSight.Game.GameText.Get(term), count = UiText.Of(count) });
