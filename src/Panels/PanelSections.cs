@@ -274,8 +274,9 @@ namespace FarthestSight.Panels {
 			var inside = Reader(b);
 			Name(inside, c.militaryCompanyNameInput, c.nameChangeButton);
 			System.Func<string> banner = () => Banners.Of(c.garrisonsSoldiers?.militaryCompany?.bannerSprite);
-			inside.Use(c.changeBannerButton, Banners.Button(c.changeBannerButton, "UIMilitaryCompany_ChangeBannerButton", banner));
-			if (c.changeBanner != null) inside.At(c.changeBanner, () => Banners.Choice(b, c.changeBanner, banner));
+			inside.Use(c.changeBannerButton, Banners.Button(c.changeBannerButton, "UIMilitaryCompany_ChangeBannerButton", banner, c.changeBanner));
+			if (c.changeBanner != null) inside.At(c.changeBanner, () => Banners.Choice(b, c.changeBanner, banner, c.changeBannerButton));
+			if (c.militaryTransfer != null) Transfer(b, inside, c);
 			var count = c.soldierCountText != null ? c.soldierCountText.transform.parent : null;
 			if (count != null) inside.At(count, () => b.Line(count, () => Soldiers(c.soldierCountText, c.soldierCountMaxText)));
 			if (c.veterancyTT != null) inside.At(c.veterancyTT, () => b.Line(c.veterancyTT, () => Veterancy(c.veterancyStars)).WithDetails(Details.OfControl(c.veterancyTT)));
@@ -287,6 +288,43 @@ namespace FarthestSight.Panels {
 				b.PopContext();
 			}
 			b.PopContext();
+		}
+
+		// Sending soldiers to another company, a part of the panel that Transfer Soldiers opens. First
+		// the company to send them to: the game's two arrows and the name between them are one stepper,
+		// with how many it can take, then Confirm. Then a slider for each kind both companies have, how
+		// many to send, and Transfer. Focus follows from step to step, and back to the button at the end.
+		private static void Transfer(GraphBuilder b, ViewReader inside, UIRecruitmentInfo c) {
+			var t = c.militaryTransfer;
+			var opener = c.transferButton;
+			inside.Use(opener, ControlNodes.Button(opener).ThenFocusId(() => Notice(t.noValidBuildingsToTransferTo, t.nextButton)));
+			inside.At(t, () => {
+				if (!t.gameObject.activeInHierarchy) return;
+				System.Func<string> company = () => Spoken.Join(UiText.Of(t.transferCompanyName),
+					GameText.Get("UIMilitaryCompany_TransferableCount") + " " + UiText.Of(t.transferSoldiersAvailableText));
+				var reader = Reader(b).Skip(t.previousButton, t.nextButton, t.selectButton, t.executeTransferButton, t.cancelTransferButton);
+				if (GraphBuilderControls.Shown(t.nextButton)) {
+					b.Stepper(() => GameText.Get("UIMilitaryCompany_TransferButton"), company, t.previousButton, t.nextButton);
+					b.Button(t.selectButton).ThenFocus(() => t.sliders.Count > 0 ? t.sliders[0].slider : null);
+				}
+				reader.Skip(t.transferArea);
+				foreach (var kind in t.sliders) {
+					var shown = kind;
+					reader.Skip(shown.slider, shown.label, shown.value);
+					b.Slider(shown.slider, () => UiText.Of(shown.label), () => UiText.Of(shown.value));
+				}
+				reader.Read(t.transform);
+				System.Func<Component> back = () => t.gameObject.activeInHierarchy ? null : opener;
+				b.Button(t.executeTransferButton).ThenFocus(back).WithResult(() => SoldiersNow());
+				b.Button(t.cancelTransferButton).ThenFocus(back);
+			});
+		}
+
+		/// <summary>What a choice that has just opened is read from: the game's notice that there is
+		/// nothing to choose, when it shows it, else the choice.</summary>
+		internal static ControlId Notice(GameObject notice, Component choice) {
+			var text = notice != null && notice.activeInHierarchy ? UiText.First(notice.transform) : null;
+			return text != null ? GraphBuilderControls.TextId(text) : choice != null ? ControlNodes.Id(choice) : null;
 		}
 
 		internal static string Soldiers(TMPro.TMP_Text count, TMPro.TMP_Text most) =>
@@ -690,8 +728,8 @@ namespace FarthestSight.Panels {
 		// military one has a banner to choose.
 		private static void Monument(GraphBuilder b, UISubWidgetMonumentControls widget) {
 			System.Func<string> banner = () => Banners.Of(widget.militaryMonument != null ? widget.militaryMonument.bannerIdentifier : null);
-			var inside = Reader(b).Use(widget.changeBannerButton, Banners.Button(widget.changeBannerButton, "MilitaryMonument_ChangeBannerButton", banner));
-			if (widget.changeBannerPanel != null) inside.At(widget.changeBannerPanel, () => Banners.Choice(b, widget.changeBannerPanel, banner));
+			var inside = Reader(b).Use(widget.changeBannerButton, Banners.Button(widget.changeBannerButton, "MilitaryMonument_ChangeBannerButton", banner, widget.changeBannerPanel));
+			if (widget.changeBannerPanel != null) inside.At(widget.changeBannerPanel, () => Banners.Choice(b, widget.changeBannerPanel, banner, widget.changeBannerButton));
 			foreach (Transform area in widget.GetComponentsInChildren<Transform>(false)) {
 				if (area.name != "TextArea" || area.childCount < 2) continue;
 				var name = area.GetChild(0).GetComponent<TMPro.TMP_Text>();

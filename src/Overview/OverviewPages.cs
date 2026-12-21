@@ -256,9 +256,10 @@ namespace FarthestSight.Overview {
 			if (c.militaryCompany == null) return;
 			b.PushContext(c.militaryCompany.name);
 			b.Add(c.companyNameInputField, () => ControlNodes.NameField(c.companyNameInputField, () => GameText.Get("UIMilitaryCompany_RenameCompany")));
+			// The count is drawn inside the name field.
+			b.Line(c.soldierCountText.transform.parent, () => Panels.PanelSections.Soldiers(c.soldierCountText, c.soldierCountMaxText));
 			var inside = new ViewReader(b).Skip(c.companyNameInputField, c.renameButton);
-			var count = c.soldierCountText.transform.parent;
-			inside.At(count, () => b.Line(count, () => Panels.PanelSections.Soldiers(c.soldierCountText, c.soldierCountMaxText)));
+			inside.On<UISoldierOverviewDivisionInfo>(kind => b.Line(kind, () => Division(kind)));
 			var stars = c.veterancyStars.Count > 0 ? c.veterancyStars[0].GetComponentInParent<GenericTooltipDataProvider>() : null;
 			if (stars != null)
 				inside.At(stars, () => b.Line(stars, () => Panels.PanelSections.Veterancy(c.veterancyStars)).WithDetails(Details.OfControl(stars)));
@@ -266,6 +267,27 @@ namespace FarthestSight.Overview {
 			if (home != null) inside.Use(home, ControlNodes.Button(home, () => c.militaryCompany?.garrisonBuilding != null ? c.militaryCompany.garrisonBuilding.displayName : null));
 			inside.Read(c.transform);
 			b.PopContext();
+		}
+
+		// A company's soldiers of one kind and what is wrong with any of them, which the game marks with
+		// a picture each ("4 Light Infantry, Villager has no shield!..."). A picture is switched off in
+		// one of two ways, so the marks are asked for, not whether the pictures show.
+		private static string Division(UISoldierOverviewDivisionInfo kind) {
+			var marks = kind.alertsDisplay;
+			var said = new System.Collections.Generic.List<string> { UiText.Of(kind.unitCountText) + " " + UiText.Of(kind.unitLabelText) };
+			void Mark(bool on, UnityEngine.GameObject icon) {
+				var tip = on && icon != null ? icon.GetComponentInChildren<GenericTooltipDataProvider>(true) : null;
+				if (tip != null) said.Add(TooltipSources.FirstRow(tip).name);
+			}
+			if (marks != null) {
+				Mark(marks.isWounded, marks.woundedIcon);
+				Mark(marks.noMeleeWeapon, marks.noMeleeWeaponIcon);
+				Mark(marks.noRangedWeapon, marks.noRangedWeaponIcon);
+				Mark(marks.noAmmoItems, marks.noAmmoIcon);
+				Mark(marks.noArmorItem, marks.noArmorIcon);
+				Mark(marks.noShieldItem, marks.noShieldIcon);
+			}
+			return Spoken.Join(said.ToArray());
 		}
 
 		private static string MoodDetails(UIHappinessEntry entry) {
