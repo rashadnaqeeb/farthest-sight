@@ -12,7 +12,8 @@ namespace FarthestSight.Map.Scanner {
 	/// the best few places far enough apart to be a choice are listed, each with what it was judged
 	/// by, so that the choice stays the player's.
 	///
-	/// - Never: too close to a wolf or boar den or a raider camp, or ground too uneven for the building.
+	/// - Never: too close to a wolf or boar den or a raider camp, ground too uneven for the building,
+	///   or a pit it would cover whole.
 	/// - For it, most first: how much of the land round it is flat; groundwater, and fertile land close
 	///   by but not underneath; deer and shoals; open water; clay, coal and iron. Deep deposits do
 	///   not count.
@@ -238,8 +239,9 @@ namespace FarthestSight.Map.Scanner {
 				}
 			sites.Sort((a, b) => a.Score != b.Score ? b.Score.CompareTo(a.Score) : a.X != b.X ? a.X.CompareTo(b.X) : a.Y.CompareTo(b.Y));
 			var best = new List<Site>();
+			var pits = Pits();
 			foreach (var site in sites) {
-				bool clear = true;
+				bool clear = !Buries(site, pits);
 				foreach (var other in best)
 					if (Distance(site, new Vector2(other.X * Step, other.Y * Step)) < Apart) { clear = false; break; }
 				if (!clear) continue;
@@ -247,6 +249,28 @@ namespace FarthestSight.Map.Scanner {
 				if (best.Count == Most) break;
 			}
 			return best;
+		}
+
+		// The ground of every pit of clay, sand and stone. A pit's building must stand on it, so one that
+		// is covered whole is lost. A mine only has to reach its ore, which stays in reach beside it.
+		private static List<Rect> Pits() {
+			var pits = new List<Rect>();
+			foreach (var found in SettlementScan.DepositThings()) {
+				var pit = found.Thing is Component thing ? thing.GetComponentInChildren<Resource>() : null;
+				var ground = pit != null ? Cell.Footprint(pit) : null;
+				if (ground != null) pits.Add(ground.Value);
+			}
+			return pits;
+		}
+
+		// Whether the Town Center would leave less than a cell of some pit clear on every side.
+		private static bool Buries(Site site, List<Rect> pits) {
+			var ground = Placement.TownCentreGround(new Vector2Int(site.X * Step, site.Y * Step));
+			float spare = 0.9f * MapGrid.Rect(Vector2Int.zero).width;
+			foreach (var pit in pits)
+				if (pit.xMin > ground.xMin - spare && pit.xMax < ground.xMax + spare
+					&& pit.yMin > ground.yMin - spare && pit.yMax < ground.yMax + spare) return true;
+			return false;
 		}
 
 		private static float Distance(Site site, Vector2 at) => Vector2.Distance(new Vector2(site.X * Step, site.Y * Step), at);

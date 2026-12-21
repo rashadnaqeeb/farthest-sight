@@ -49,6 +49,13 @@ namespace FarthestSight.Map {
 			return data == null ? middle : middle - ToMiddle(new Vector2Int(Mathf.RoundToInt(data.gridSize.x), Mathf.RoundToInt(data.gridSize.y)));
 		}
 
+		/// <summary>The ground the first town centre would stand on with its middle on a cell.</summary>
+		internal static Rect TownCentreGround(Vector2Int middle) {
+			var data = Game.FfState.FindInputState<Input_PlaceInitialTownCenter>()?.buildingData;
+			var corner = MapGrid.Rect(TownCentreCorner(middle));
+			return data == null ? corner : new Rect(corner.position, new Vector2(data.gridSize.x * corner.width, data.gridSize.y * corner.height));
+		}
+
 		// The game centres a footprint on the cell under the mouse, half a cell to the north-east
 		// for an even side: how far that cell is from the footprint's south-west corner.
 		internal static Vector2Int ToMiddle(Vector2Int size) => new Vector2Int((size.x - 1) / 2, (size.y - 1) / 2);
