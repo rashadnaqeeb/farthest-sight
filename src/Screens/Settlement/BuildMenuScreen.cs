@@ -37,16 +37,21 @@ namespace FarthestSight.Screens.Settlement {
 				if (closed == null || open == null) continue;
 				bool expanded = open.gameObject.activeSelf;
 				var title = Find<TMPro.TMP_Text>(closed, "Category Title");
-				var header = GraphNodes.Group(() => UiText.Of(title));
+				var header = GraphNodes.Group(() => UiText.Of(title), searchInside: true);
 				var opener = closed.GetComponent<Button>();
 				var closer = Find<Button>(open, "ButtonArea");
 				header.OnExpand = () => ControlNodes.Click(opener);
 				header.OnCollapse = () => ControlNodes.Click(closer);
 				header.OnActivate = () => ControlNodes.Click(open.gameObject.activeSelf ? closer : opener);
-				b.BeginGroup(ControlId.Referenced(category, "build:category:" + category.name), header, expanded: expanded);
-				if (expanded) {
-					var icons = open.Find("Icon Selectables");
-					if (icons != null) Tiers(b, icons);
+				var id = ControlId.Referenced(category, "build:category:" + category.name);
+				b.BeginGroup(id, header, expanded: expanded);
+				var icons = open.Find("Icon Selectables");
+				if (icons != null) {
+					if (expanded) Tiers(b, icons);
+					// A search looks into closed categories too, whose buildings the game has hidden.
+					else if (b.IsExpanded(id))
+						foreach (var slot in icons.GetComponentsInChildren<UIToolbarBuildingButton>(true))
+							if (slot.gameObject.activeSelf) BuildingButton(b, slot, hidden: true);
 				}
 				b.EndGroup();
 			}
@@ -70,16 +75,18 @@ namespace FarthestSight.Screens.Settlement {
 			if (captioned) b.PopContext();
 		}
 
-		private static void BuildingButton(GraphBuilder b, UIToolbarBuildingButton slot) {
+		private static void BuildingButton(GraphBuilder b, UIToolbarBuildingButton slot, bool hidden = false) {
 			var button = slot.GetComponent<Button>();
 			var data = slot.GetComponent<BuildingTooltipDataProvider>();
 			if (button == null || data == null) return;
-			b.Add(button, () => ControlNodes.Button(button, () => Name(data))
+			NodeVtable Node() => ControlNodes.Button(button, () => Name(data))
 				.WithValue(() => button.interactable ? null : Locked(data))
 				.WithValue(() => Cost(data))
 				.WithValue(() => Desirability(data))
 				.WithText(() => Name(data), () => About(data))
-				.WithRefusal(() => Locked(data)));
+				.WithRefusal(() => Locked(data));
+			if (hidden) b.AddItem(ControlNodes.Id(button), Node());
+			else b.Add(button, Node);
 		}
 
 		private static string Record(BuildingTooltipDataProvider data) =>

@@ -211,15 +211,32 @@ namespace FarthestSight.UI {
 
 		// The groups a search opened to land inside them. The next result elsewhere closes them again,
 		// so stepping through results leaves only the last one's groups open.
-		private readonly List<ControlId> _searchOpened = new List<ControlId>();
+		private readonly List<GraphNode> _searchOpened = new List<GraphNode>();
 
 		private void OpenFor(GraphNode result) {
-			var around = new HashSet<ControlId>();
+			var around = new List<GraphNode>();
 			for (var level = result.Parent; level != null; level = level.Parent)
-				if (level.Vtable.SearchInside) around.Add(level.Id);
-			_searchOpened.RemoveAll(group => !around.Contains(group) && _state.Expanded.Remove(group));
+				if (level.Vtable.SearchInside) around.Add(level);
+			_searchOpened.RemoveAll(group => !around.Exists(level => level.Id.Equals(group.Id)) && Close(group));
 			foreach (var group in around)
-				if (_state.Expanded.Add(group)) _searchOpened.Add(group);
+				if (Open(group)) _searchOpened.Add(group);
+		}
+
+		// A group of the game's own opens and closes by its own press; any other in the player's set.
+		// The groups come from what the search was built from, where all are open: whether one is open
+		// now is asked of what is shown.
+		private bool Open(GraphNode group) {
+			if (group.Vtable.OnExpand == null) return _state.Expanded.Add(group.Id);
+			if (_graph.Current?.NodeAt(group.Id)?.Expanded != false) return false;
+			group.Vtable.OnExpand();
+			return true;
+		}
+
+		private bool Close(GraphNode group) {
+			if (group.Vtable.OnCollapse == null) return _state.Expanded.Remove(group.Id);
+			if (_graph.Current?.NodeAt(group.Id)?.Expanded != true) return false;
+			group.Vtable.OnCollapse();
+			return true;
 		}
 
 		private void ClearSearch(bool announce) {
