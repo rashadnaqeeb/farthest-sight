@@ -95,6 +95,16 @@ namespace FarthestSight.Hud {
 					return type == null ? null : GameText.Get("StartScreen_Difficulty_Title_MapType") + " " + type;
 				}));
 			}
+			// A multiplier and its level, side by side: "Clay Multiplier, Normal".
+			foreach (var text in view.GetComponentsInChildren<TMPro.TMP_Text>(false)) {
+				if (!text.name.EndsWith("LevelText")) continue;
+				var row = text.transform.parent;
+				reader.At(row, () => b.Line(row, () => {
+					var said = new List<string>();
+					foreach (var part in row.GetComponentsInChildren<TMPro.TMP_Text>(false)) said.Add(UiText.Of(part));
+					return Spoken.Join(said.ToArray());
+				}));
+			}
 			reader.Read(view.transform);
 		}
 

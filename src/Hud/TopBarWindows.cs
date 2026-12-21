@@ -82,7 +82,23 @@ namespace FarthestSight.Hud {
 
 		protected override void Build(GraphBuilder b, UIWindow view) {
 			b.BeginStop("window");
-			new ViewReader(b).Read(view.transform);
+			var reader = new ViewReader(b);
+			// The window's title repeats the screen's name, which is the line it was opened from.
+			foreach (var text in view.GetComponentsInChildren<TMPro.TMP_Text>(false))
+				if (text.name == "Food Stores Title Text" || text.name == "KP Title Text" || text.name == "Happiness Title") reader.Skip(text);
+			reader.Headings(text => text.name == "Category Title");
+			// The diseases about, and those that threaten: headings over the lines after them.
+			bool headed = false;
+			foreach (var text in view.GetComponentsInChildren<TMPro.TMP_Text>(false)) {
+				if (text.name != "Active Diseases Title" && text.name != "Disease Risks Title") continue;
+				reader.At(text, () => {
+					if (headed) b.PopContext();
+					headed = true;
+					b.SetRegion(text.name).PushContext(UiText.Of(text), positions: false);
+				});
+			}
+			reader.Read(view.transform);
+			if (headed) b.PopContext().SetRegion(null);
 		}
 
 		// The mouse leaving.

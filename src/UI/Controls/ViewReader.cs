@@ -432,7 +432,8 @@ namespace FarthestSight.UI.Controls {
 			var value = second;
 			var node = _b.Line(row, () => {
 				// Joined as they read on screen ("0 / 0").
-				var parts = new List<string> { UiText.Of(label)?.TrimEnd() };
+				// A long label is broken over two lines.
+				var parts = new List<string> { TextUtil.OneLine(UiText.Of(label))?.TrimEnd() };
 				UiText.Under(value, _rowTexts);
 				foreach (var text in _rowTexts)
 					if (GraphBuilderControls.Shown(text)) {

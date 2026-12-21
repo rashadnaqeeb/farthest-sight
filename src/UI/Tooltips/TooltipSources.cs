@@ -181,13 +181,28 @@ namespace FarthestSight.UI.Tooltips {
 					bool hasValue = !string.IsNullOrWhiteSpace(value);
 					if (!hasName && !hasValue) continue;
 					if (sb.Length > 0) sb.Append("\n\n");
-					if (hasName && hasValue) sb.Append(name.Trim()).Append(": ").Append(value.Trim());
+					// Some of the game's names end in a colon of their own, some do not.
+					if (hasName && hasValue) sb.Append(TextUtil.WithoutColon(name.Trim())).Append(": ").Append(value.Trim());
+					else if (hasName && Heads(names, values, i)) sb.Append("<b>").Append(TextUtil.WithoutColon(name.Trim())).Append("</b>");
 					else sb.Append(hasName ? name.Trim() : value.Trim());
 				}
 				return sb.Length == 0 ? null : sb.ToString();
 			} finally {
 				provider.PreHideToolTip();
 			}
+		}
+
+		// A name alone with named values under it is their heading ("Recurring", "Age Brackets:"),
+		// marked as the game marks one inside a text. A sentence is not.
+		private static bool Heads(List<string> names, List<string> values, int row) {
+			string said = TextUtil.StripRichText(names[row])?.Trim() ?? "";
+			if (said.IndexOf('\n') >= 0 || said.EndsWith(".") || said.EndsWith("\u3002")) return false;
+			for (int i = row + 1; i < names.Count; i++) {
+				bool hasName = !string.IsNullOrWhiteSpace(names[i]);
+				bool hasValue = i < values.Count && !string.IsNullOrWhiteSpace(values[i]);
+				if (hasName || hasValue) return hasName && hasValue;
+			}
+			return false;
 		}
 	}
 }

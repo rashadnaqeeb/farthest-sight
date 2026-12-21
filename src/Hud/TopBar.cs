@@ -184,7 +184,7 @@ namespace FarthestSight.Hud {
 					var entry = text.transform.parent;
 					b.Line(entry, () => Resource(term, text));
 				}
-				Entry(b, bar, "goldValueText", Gold, up: 2);
+				Entry(b, bar, "goldMonthlyChangeToolTipDataProvider", Gold, details: true);
 				b.Line("attack", Attack);
 				b.PopContext();
 			});
