@@ -94,11 +94,11 @@ namespace FarthestSight.Hud {
 				reader.At(text, () => {
 					if (headed) b.PopContext();
 					headed = true;
-					b.SetRegion(text.name).PushContext(UiText.Of(text), positions: false);
+					b.PushSection(UiText.Of(text), positions: false);
 				});
 			}
 			reader.Read(view.transform);
-			if (headed) b.PopContext().SetRegion(null);
+			if (headed) b.PopContext();
 		}
 
 		// The mouse leaving.

@@ -158,7 +158,106 @@ namespace FarthestSight.UI.Graph {
 			if (_lists.Count == 0) return;
 			foreach (var list in _lists) list.ListLines = 0;
 			foreach (var n in _declared)
-				if (n.Focusable && n.Parent != null && _lists.Contains(n.Parent)) n.Parent.ListLines++;
+				if (n.Focusable && Level(n) is GraphNode level && _lists.Contains(level)) level.ListLines++;
+		}
+
+		/// <summary>
+		/// A titled part of a screen: a group the player opens with Right, closed until then, so a long
+		/// screen is a short list of its parts. Close with <see cref="PopContext"/>. A header has to
+		/// earn its place: with nothing under it there is none, and with one line under it, or alone in
+		/// its Tab-stop, it is a heading as <see cref="PushContext"/> makes, with nothing to open.
+		/// <paramref name="key"/> names the part where its label changes (a count in it).
+		/// </summary>
+		public GraphBuilder PushSection(Func<string> label, object key = null, bool positions = true) {
+			var parent = CurrentParent;
+			bool suppressed = Suppressed;
+			var id = ControlId.Structural("section:" + _stopKey + ":" + (parent?.Id.StructuralKey ?? "") + "/" + (key ?? label()));
+			GraphNode header = null;
+			if (!suppressed) {
+				header = MakeNode(id, SectionHeader(label));
+				if (ForSearch) _searchOpen.Add(header.Id);
+				header.Section = true;
+				header.Expandable = true;
+				header.Expanded = IsExpanded(header.Id);
+				header.SuppressChildPositions = !positions;
+				var row = new Row { StopKey = _stopKey };
+				row.Items.Add(header);
+				_rows.Add(row);
+				_rowOf[header] = row;
+				_sections.Add(header);
+			}
+			// Built whether open or not, to know what is in it; a closed one is emptied at the end.
+			_parents.Add(new ParentFrame { Node = header ?? parent, Suppressed = suppressed });
+			return this;
+		}
+
+		/// <summary>The same with a title that does not change. No title, no part: a plain level.</summary>
+		public GraphBuilder PushSection(string label, bool positions = true) =>
+			string.IsNullOrWhiteSpace(label) ? PushContext(label, null, positions) : PushSection(() => label, label, positions);
+
+		/// <summary>The header of a section: the host's group node, which must have a SearchText.</summary>
+		public static Func<Func<string>, NodeVtable> SectionHeader = label => new NodeVtable {
+			Announcements = new[] { new NodeAnnouncement(label, kind: AnnouncementKinds.Label) }, SearchText = label, SearchInside = true,
+		};
+
+		private readonly List<GraphNode> _sections = new List<GraphNode>();
+
+		private static bool Under(GraphNode node, GraphNode ancestor) {
+			for (var p = node.Parent; p != null; p = p.Parent)
+				if (p == ancestor) return true;
+			return false;
+		}
+
+		// The level a node stands straight under, past the sections that turned out to be no header:
+		// their lines are the outer level's.
+		private static GraphNode Level(GraphNode node) {
+			var p = node.Parent;
+			while (p != null && p.Section && !p.Focusable) p = p.Parent;
+			return p;
+		}
+
+		// The level a node is a line of: the nearest one that is itself a line.
+		private static GraphNode LineOf(GraphNode node) {
+			var p = node.Parent;
+			while (p != null && !p.Focusable) p = p.Parent;
+			return p;
+		}
+
+		private void SettleSections() {
+			if (_sections.Count == 0) return;
+			// Inner ones first: one that is no header counts to its outer as the line it holds.
+			for (int i = _sections.Count - 1; i >= 0; i--) {
+				var section = _sections[i];
+				int lines = 0;
+				foreach (var row in _rows)
+					if (LineOf(row.Items[0]) == section) lines++;
+				foreach (var raw in _rawNodes)
+					if (Under(raw, section)) lines += 2;
+				if (lines < 2) Unhead(section);
+			}
+			foreach (var section in _sections) {
+				if (!section.Focusable || LineOf(section) != null) continue;
+				bool alone = true;
+				foreach (var node in _declared)
+					if (node != section && Equals(node.StopKey, section.StopKey) && !Under(node, section)) { alone = false; break; }
+				if (alone) Unhead(section);
+			}
+			foreach (var section in _sections) {
+				if (!section.Focusable || section.Expanded) continue;
+				_rows.RemoveAll(row => Under(row.Items[0], section));
+				_rawNodes.RemoveAll(node => Under(node, section));
+				_declared.RemoveAll(node => Under(node, section));
+			}
+		}
+
+		private void Unhead(GraphNode section) {
+			section.Focusable = false;
+			section.Expandable = false;
+			section.Expanded = false;
+			section.Vtable = new NodeVtable { Announcements = new[] { new NodeAnnouncement(section.Vtable.SearchText, kind: AnnouncementKinds.Label) } };
+			_rows.Remove(_rowOf[section]);
+			_rowOf.Remove(section);
+			_declared.Remove(section);
 		}
 
 		public GraphBuilder PopContext() {
@@ -338,6 +437,8 @@ namespace FarthestSight.UI.Graph {
 			if (_currentRow != null) throw new InvalidOperationException("Unclosed row - call EndRow()");
 			if (_rawNodes.Count == 0 && _rows.Count == 0) return null;
 
+			SettleSections();
+			if (_declared.Count == 0) return null;
 			var render = new GraphRender();
 			if (ListRole != null) ListUnnamedStops();
 			CountListLines();
@@ -419,11 +520,12 @@ namespace FarthestSight.UI.Graph {
 			var rowGroup = new Dictionary<Row, object>();
 			foreach (var row in _rows) {
 				var node = row.Items[0];
-				if (node.Parent != null && node.Parent.SuppressChildPositions) {
+				var level = Level(node);
+				if (level != null && level.SuppressChildPositions) {
 					if (row.Items.Count > 1) Stamp(row.Items);
 					continue;
 				}
-				var key = new KeyValuePair<GraphNode, object>(node.Parent, node.StopKey);
+				var key = new KeyValuePair<GraphNode, object>(level, node.StopKey);
 				if (!groups.TryGetValue(key, out var list)) {
 					list = new List<GraphNode>();
 					groups.Add(key, list);

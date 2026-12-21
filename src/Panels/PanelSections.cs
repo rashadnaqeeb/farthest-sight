@@ -78,7 +78,7 @@ namespace FarthestSight.Panels {
 					var title = text;
 					var place = title.transform.parent;
 					reader.At(place, () => {
-						b.PushContext(TextUtil.WithoutColon(UiText.Of(title)), positions: false);
+						b.PushSection(TextUtil.WithoutColon(UiText.Of(title)), positions: false);
 						Reader(b).Skip(title).Read(place);
 						b.PopContext();
 					});
@@ -91,7 +91,7 @@ namespace FarthestSight.Panels {
 						goods.name.StartsWith("ItemsMoved") ? "UITemple_Controls_RelicSelection_None" : "BuildingsWindow_ThisStorageIsEmpty")));
 					return;
 				}
-				b.PushContext(UiText.Of(name), positions: false);
+				b.PushSection(() => UiText.Of(name) + " " + Total(goods.transform), "goods:" + goods.name, positions: false);
 				foreach (var item in items) StorageItem(b, item);
 				b.PopContext();
 			});
@@ -265,6 +265,7 @@ namespace FarthestSight.Panels {
 			reader.Skip(previous, next);
 			// A storehouse's help switch, which shows the game's hint on storage limits.
 			if (w.helpToggle != null) reader.Use(w.helpToggle, ControlNodes.Toggle(w.helpToggle, () => GameText.Get("Label_Hints")));
+			reader.Use(w.relocateButton, ControlNodes.Button(w.relocateButton, () => Loc.T("panels.relocate")));
 			reader.Read(bar);
 			if (previous != null && previous.gameObject.activeInHierarchy) b.Button(previous, () => Loc.T("panels.cycle.previous"));
 			if (next != null && next.gameObject.activeInHierarchy) b.Button(next, () => Loc.T("panels.cycle.next"));
@@ -286,7 +287,7 @@ namespace FarthestSight.Panels {
 			inside.Read(c.transform);
 			foreach (var kind in garrison) {
 				var shown = kind;
-				b.PushContext(Spoken.Join(ShownText(shown.soldierTypeText), ShownText(shown.soldierCountText)));
+				b.PushSection(() => Spoken.Join(ShownText(shown.soldierTypeText), ShownText(shown.soldierCountText)), "garrison:" + shown.GetInstanceID());
 				Reader(b).Skip(shown.soldierTypeText, shown.soldierCountText).Read(shown.transform);
 				b.PopContext();
 			}
@@ -424,7 +425,7 @@ namespace FarthestSight.Panels {
 				return;
 			}
 			reader.At(group, () => {
-				b.PushContext(TextUtil.WithoutColon(UiText.Of(title)), positions: false);
+				b.PushSection(TextUtil.WithoutColon(UiText.Of(title)), positions: false);
 				Reader(b).Skip(title).Read(group);
 				if (also != null) Reader(b).Read(also.transform);
 				b.PopContext();
@@ -478,7 +479,7 @@ namespace FarthestSight.Panels {
 			if (title == null || !GraphBuilderControls.Shown(title)) return;
 			var place = title.transform.parent;
 			reader.At(place, () => {
-				b.PushContext(TextUtil.WithoutColon(UiText.Of(title)));
+				b.PushSection(TextUtil.WithoutColon(UiText.Of(title)));
 				Reader(b).Skip(title).Read(place);
 				b.PopContext();
 			});
@@ -498,7 +499,7 @@ namespace FarthestSight.Panels {
 					var button = panel.upgradeButton;
 					if (button != null && !button.transform.IsChildOf(column)) button = null;
 					reader.At(column, () => {
-						b.PushContext(TextUtil.WithoutColon(UiText.Of(title)), positions: false);
+						b.PushSection(TextUtil.WithoutColon(UiText.Of(title)), positions: false);
 						Reader(b).Skip(title).Skip(button).Read(column);
 						b.PopContext();
 						if (button != null) Reader(b).Read(button.transform);
@@ -515,7 +516,7 @@ namespace FarthestSight.Panels {
 				var place = title.transform.parent;
 				if (place.childCount == 1 && place.parent != null) place = place.parent;
 				reader.At(place, () => {
-					b.PushContext(TextUtil.WithoutColon(UiText.Of(title)), positions: false);
+					b.PushSection(TextUtil.WithoutColon(UiText.Of(title)), positions: false);
 					Reader(b).Skip(title).Read(place);
 					b.PopContext();
 				});
@@ -566,7 +567,7 @@ namespace FarthestSight.Panels {
 
 			// A sick field says so first, as every panel begins with what is wrong.
 			var sick = Part("DiseaseSection");
-			if (sick != null) Headed(b, reader, sick, sick.Find("Title"));
+			if (sick != null) Headed(b, reader, sick, sick.Find("Title"), open: true);
 			reader.Skip(sick);
 			b.SetRegion("field");
 			if (rotation != null) reader.Skip(rotation);
@@ -574,7 +575,7 @@ namespace FarthestSight.Panels {
 				foreach (string name in new[] { "WorkersSegment (1)", "WorkersSegment" }) reader.Read(schedule.Find(name));
 			b.SetRegion(null);
 			if (bars != null) {
-				b.PushContext(rotation != null ? UiText.Of(rotation.GetComponent<TMPro.TMP_Text>()) : null, positions: false);
+				b.PushSection(rotation != null ? UiText.Of(rotation.GetComponent<TMPro.TMP_Text>()) : null, positions: false);
 				reader.Read(bars);
 				if (clear != null) reader.Read(clear);
 				b.PopContext();
@@ -612,10 +613,12 @@ namespace FarthestSight.Panels {
 			reader.Read(window);
 		}
 
-		private static void Headed(GraphBuilder b, ViewReader reader, Transform part, Transform title, string name = null) {
+		private static void Headed(GraphBuilder b, ViewReader reader, Transform part, Transform title, string name = null, bool open = false) {
 			if (part == null || !part.gameObject.activeInHierarchy) return;
 			var text = title != null ? title.GetComponent<TMPro.TMP_Text>() : null;
-			b.PushContext(name ?? (text != null ? TextUtil.WithoutColon(UiText.Of(text)) : null), positions: false);
+			string heading = name ?? (text != null ? TextUtil.WithoutColon(UiText.Of(text)) : null);
+			if (open) b.PushContext(heading, positions: false);
+			else b.PushSection(heading, positions: false);
 			if (title != null) reader.Skip(title);
 			reader.Read(part);
 			b.PopContext();
@@ -878,7 +881,7 @@ namespace FarthestSight.Panels {
 					bool any = false;
 					for (int i = 0; i < needs.childCount && !any; i++) any = needs.GetChild(i).gameObject.activeSelf;
 					if (!any) return;
-					b.SetRegion(null).PushContext(TextUtil.WithoutColon(UiText.Of(heading)));
+					b.SetRegion(null).PushSection(TextUtil.WithoutColon(UiText.Of(heading)));
 					Reader(b).Read(needs);
 					b.PopContext().SetRegion("site");
 				});
@@ -982,7 +985,7 @@ namespace FarthestSight.Panels {
 				Need(b, needs, w.exposureTooltipProvider, w.exposureFillImage, invert: false);
 				Need(b, needs, w.happinessTooltipProvider, w.happinessFillImage, invert: false);
 				Need(b, needs, w.healthTooltipProvider, w.healthFillImage, invert: false);
-				b.SetRegion(null).PushContext(GameText.Get("TownOverview_VillagerNeeds"));
+				b.SetRegion(null).PushSection(GameText.Get("TownOverview_VillagerNeeds"));
 				needs.Read(stats.transform);
 				b.PopContext().SetRegion("villager");
 			});
@@ -1022,7 +1025,7 @@ namespace FarthestSight.Panels {
 		// is there to be seen at a glance.
 		private static void VillagerStorage(GraphBuilder b, UIVillagerStorageWindow widget) {
 			var inside = new ViewReader(b).On<UIBuildingInfoWindowStorageModuleItem>(item => StorageItem(b, item));
-			b.SetRegion(null).PushContext(UiText.Of(widget.storageNameValue));
+			b.SetRegion(null).PushSection(UiText.Of(widget.storageNameValue));
 			foreach (var grid in new[] { widget.clothingItemsGrid, widget.occupationItemsGrid, widget.foodItemsGrid, widget.carriedItemsGrid }) {
 				if (grid == null || !grid.gameObject.activeInHierarchy) continue;
 				var items = grid.transform;
@@ -1314,7 +1317,7 @@ namespace FarthestSight.Panels {
 					inside.Skip(title);
 					var heading = title;
 					inside.At(piles, () => {
-						b.PushContext(TextUtil.WithoutColon(UiText.Of(heading)), positions: false);
+						b.PushSection(TextUtil.WithoutColon(UiText.Of(heading)), positions: false);
 						for (int i = 0; i < piles.childCount; i++) inside.Read(piles.GetChild(i));
 						b.PopContext();
 					});

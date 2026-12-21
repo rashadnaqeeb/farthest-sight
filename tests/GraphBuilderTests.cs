@@ -310,5 +310,51 @@ namespace FarthestSight.Tests {
 			Assert.Equal(Id("cell2"), render.Nodes[Id("cell1")].Transitions[GraphDir.Right].Destination);
 			Assert.Equal(Id("list1"), render.Nodes[Id("cell1")].Transitions[GraphDir.Up].Destination);
 		}
+
+		// A stop with a line, a section of two and a section of one.
+		private static GraphRender Sections(System.Collections.Generic.HashSet<ControlId> open) => new GraphBuilder(open)
+			.BeginStop("s").PushList("Stop").AddItem(Id("a"), Vt("A"))
+			.PushSection("Two").AddItem(Id("b"), Vt("B")).AddItem(Id("c"), Vt("C")).PopContext()
+			.PushSection("One").AddItem(Id("d"), Vt("D")).PopContext()
+			.PushSection("None").PopContext()
+			.PopContext().Build();
+
+		[Fact]
+		public void SectionIsClosedUntilOpened() {
+			var open = new System.Collections.Generic.HashSet<ControlId>();
+			var closed = Sections(open);
+			Assert.Equal(3, closed.Order.Count); // A, the header of Two, D
+			var header = closed.Order[1];
+			Assert.True(header.Expandable);
+			Assert.False(header.Expanded);
+			Assert.False(closed.Nodes.ContainsKey(Id("b")));
+			Assert.Equal(header.Id, closed.Nodes[Id("a")].Transitions[GraphDir.Down].Destination);
+
+			open.Add(header.Id);
+			var opened = Sections(open);
+			Assert.Equal(5, opened.Order.Count);
+			Assert.Same(opened.Nodes[header.Id], opened.Nodes[Id("b")].Parent);
+		}
+
+		[Fact]
+		public void SectionOfOneLineIsAHeadingAndItsLineCountsWithTheRest() {
+			var render = Sections(null);
+			var line = render.Nodes[Id("d")];
+			Assert.False(line.Parent.Focusable);
+			Assert.Equal("One", line.Parent.Vtable.Announcements[0].Text());
+			Assert.Equal(3, line.PositionIndex);
+			Assert.Equal(3, line.PositionCount);
+		}
+
+		[Fact]
+		public void SectionAloneInItsStopIsAHeading() {
+			var render = new GraphBuilder()
+				.BeginStop("s").PushList("Stop").PushSection("All").AddItem(Id("a"), Vt("A"))
+				.PushSection("Inner").AddItem(Id("b"), Vt("B")).AddItem(Id("c"), Vt("C")).PopContext().PopContext().PopContext()
+				.BeginStop("t").AddItem(Id("d"), Vt("D")).Build();
+			Assert.Equal(3, render.Order.Count);
+			Assert.False(render.Nodes[Id("a")].Parent.Focusable);
+			Assert.True(render.Order[1].Expandable); // the inner one stays closed
+		}
 	}
 }

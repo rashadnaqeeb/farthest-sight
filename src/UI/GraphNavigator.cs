@@ -45,6 +45,7 @@ namespace FarthestSight.UI {
 			// Navigation.Reset replaces the navigator, and with it this hook, on every module load.
 			GraphErrors.OnError = message => LogOnce(Screen, message);
 			GraphBuilder.UnnamedListRole = () => Loc.T("common.role.list");
+			GraphBuilder.SectionHeader = label => GraphNodes.Group(label, searchInside: true);
 		}
 
 		// ---- failure containment: a screen that throws reads as empty (or loses one part) instead of

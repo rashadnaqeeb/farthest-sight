@@ -15,6 +15,7 @@
 	"panels.storage.allowed": "erlaubt",
 	"panels.storage.forbidden": "verboten",
 	"panels.storage.reset": "Limits zurücksetzen",
+	"panels.relocate": "Umsetzen",
 	"panels.forage.level": "Häufigkeit {level} von 3",
 	"panels.cycle.previous": "Vorheriges Gebäude",
 	"panels.cycle.next": "Nächstes Gebäude",

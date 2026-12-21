@@ -15,6 +15,7 @@
 	"panels.storage.allowed": "允許",
 	"panels.storage.forbidden": "禁止",
 	"panels.storage.reset": "重設限制",
+	"panels.relocate": "搬遷",
 	"panels.forage.level": "豐富度 {level}，共 3 級",
 	"panels.cycle.previous": "上一棟建築",
 	"panels.cycle.next": "下一棟建築",

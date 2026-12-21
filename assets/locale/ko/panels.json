@@ -15,6 +15,7 @@
 	"panels.storage.allowed": "허용",
 	"panels.storage.forbidden": "금지",
 	"panels.storage.reset": "제한 초기화",
+	"panels.relocate": "이전",
 	"panels.forage.level": "풍부도 3단계 중 {level}",
 	"panels.cycle.previous": "이전 건물",
 	"panels.cycle.next": "다음 건물",

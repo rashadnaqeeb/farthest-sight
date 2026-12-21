@@ -15,6 +15,7 @@
 	"panels.storage.allowed": "разрешено",
 	"panels.storage.forbidden": "запрещено",
 	"panels.storage.reset": "Сбросить лимиты",
+	"panels.relocate": "Переместить",
 	"panels.forage.level": "запас {level} из 3",
 	"panels.cycle.previous": "Предыдущая постройка",
 	"panels.cycle.next": "Следующая постройка",

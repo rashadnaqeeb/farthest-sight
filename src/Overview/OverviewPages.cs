@@ -13,7 +13,7 @@ namespace FarthestSight.Overview {
 			Reader(b, w.currentTab, content).Read(content.transform);
 			// Two of the window's own buttons, which the game draws beside its title.
 			var relocate = w.relocateButton != null ? w.relocateButton.GetComponentInChildren<Button>() : null;
-			if (relocate != null) b.Button(relocate, () => GameText.Get("BuildingInfo_ButtonRelocate"));
+			if (relocate != null) b.Button(relocate, () => Loc.T("panels.relocate"));
 			if (w.helpToggle != null) b.Toggle(w.helpToggle, () => GameText.Get("Label_Hints"));
 		}
 
@@ -36,8 +36,15 @@ namespace FarthestSight.Overview {
 			var center = content.GetComponentInChildren<UIBuildingProgressionSimple>(false);
 			if (center != null)
 				reader.At(center, () => {
-					b.PushContext(GameText.Get("BuildersData_DisplayName_TownCenter"));
-					var inside = new ViewReader(b);
+					var tier = center.currentTierText;
+					b.PushSection(() => Spoken.Join(GameText.Get("BuildersData_DisplayName_TownCenter"),
+						tier != null && tier.gameObject.activeInHierarchy ? UiText.Of(tier) : null), "center");
+					var inside = new ViewReader(b).Skip(tier);
+					// The switches for the villagers' garrison are pictures. The mod would name one by the
+					// text beside it, the tier.
+					var eject = center.GetComponentInChildren<UITownCenterEject>(false);
+					var bells = center.GetComponentInChildren<UITownCenterGarrison>(false);
+					inside.Skip(eject, bells);
 					Panels.PanelSections.Upgrades(b, inside, center.transform);
 					foreach (var text in center.GetComponentsInChildren<TMPro.TMP_Text>(false))
 						if (text.name == "BuildingText") inside.Skip(text);
@@ -50,6 +57,11 @@ namespace FarthestSight.Overview {
 						});
 					}
 					inside.Read(center.transform);
+					if (bells != null) {
+						b.Toggle(bells.garrisonToggle, () => GameText.Get("BuildingTooltip_Bell"));
+						b.Toggle(bells.uberBellToggle, () => GameText.Get("BuildingTooltip_UberBell"));
+					}
+					if (eject != null) b.Button(eject.ejectToggle, () => GameText.Get("BuildingTooltip_Eject"));
 					b.PopContext();
 				});
 			foreach (var part in content.GetComponentsInChildren<UnityEngine.Transform>(false)) {
@@ -58,7 +70,7 @@ namespace FarthestSight.Overview {
 				if (title == null) continue;
 				var bar = part;
 				reader.At(part.parent, () => {
-					b.PushContext(UiText.Of(title));
+					b.PushSection(UiText.Of(title));
 					var inside = new ViewReader(b).Skip(bar)
 						// A need the villagers are unhappy about, and the game's sentence on it.
 						.On<UIOverviewWarning>(warning => b.Line(warning, () => Spoken.Join(warning.title,
@@ -84,7 +96,7 @@ namespace FarthestSight.Overview {
 		private static void Under(GraphBuilder b, ViewReader reader, TMPro.TMP_Text title, UnityEngine.Component list) {
 			if (title == null || list == null) return;
 			reader.Skip(title).At(list, () => {
-				b.PushContext(UiText.Of(title));
+				b.PushSection(UiText.Of(title));
 				for (int i = 0; i < list.transform.childCount; i++) reader.Read(list.transform.GetChild(i));
 				b.PopContext();
 			});
@@ -150,7 +162,7 @@ namespace FarthestSight.Overview {
 			reader.On<UIPolicyOverview>(page => Policies(b, page));
 			// The soldiers of each arm, then each company under its name.
 			reader.On<UISoldierOverviewUnitCategory>(arm => {
-				b.PushContext(UiText.Of(arm.categoryNameText));
+				b.PushSection(UiText.Of(arm.categoryNameText));
 				new ViewReader(b).Read(arm.soldierUnitTotalsParent);
 				b.PopContext();
 			});
@@ -239,7 +251,7 @@ namespace FarthestSight.Overview {
 				if (title == null) continue;
 				var bar = area;
 				inside.At(area.parent, () => {
-					b.PushContext(UiText.Of(title));
+					b.PushSection(UiText.Of(title));
 					var kind = bar.parent;
 					for (int i = 0; i < kind.childCount; i++)
 						if (kind.GetChild(i) != bar) new ViewReader(b).Read(kind.GetChild(i));
@@ -254,10 +266,10 @@ namespace FarthestSight.Overview {
 		// building's panel. The game draws veterancy as a row of stars filled in part.
 		private static void Company(GraphBuilder b, UISoldierOverviewMilitaryCompany c) {
 			if (c.militaryCompany == null) return;
-			b.PushContext(c.militaryCompany.name);
-			b.Add(c.companyNameInputField, () => ControlNodes.NameField(c.companyNameInputField, () => GameText.Get("UIMilitaryCompany_RenameCompany")));
 			// The count is drawn inside the name field.
-			b.Line(c.soldierCountText.transform.parent, () => Panels.PanelSections.Soldiers(c.soldierCountText, c.soldierCountMaxText));
+			b.PushSection(() => Spoken.Join(c.militaryCompany?.name, Panels.PanelSections.Soldiers(c.soldierCountText, c.soldierCountMaxText)),
+				"company:" + c.GetInstanceID());
+			b.Add(c.companyNameInputField, () => ControlNodes.NameField(c.companyNameInputField, () => GameText.Get("UIMilitaryCompany_RenameCompany")));
 			var inside = new ViewReader(b).Skip(c.companyNameInputField, c.renameButton);
 			inside.On<UISoldierOverviewDivisionInfo>(kind => b.Line(kind, () => Division(kind)));
 			var stars = c.veterancyStars.Count > 0 ? c.veterancyStars[0].GetComponentInParent<GenericTooltipDataProvider>() : null;

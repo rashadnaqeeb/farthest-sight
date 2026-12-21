@@ -67,7 +67,7 @@ namespace FarthestSight.Screens.Settlement {
 				if (caption == null) continue;
 				reader.At(child, () => {
 					if (captioned) b.PopContext();
-					b.PushContext(UiText.Of(caption));
+					b.PushSection(UiText.Of(caption));
 					captioned = true;
 				});
 			}

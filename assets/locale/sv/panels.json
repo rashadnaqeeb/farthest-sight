@@ -15,6 +15,7 @@
 	"panels.storage.allowed": "tillåtet",
 	"panels.storage.forbidden": "förbjudet",
 	"panels.storage.reset": "Återställ gränser",
+	"panels.relocate": "Flytta",
 	"panels.forage.level": "tillgång {level} av 3",
 	"panels.cycle.previous": "Föregående byggnad",
 	"panels.cycle.next": "Nästa byggnad",

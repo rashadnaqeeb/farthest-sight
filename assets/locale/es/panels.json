@@ -15,6 +15,7 @@
 	"panels.storage.allowed": "permitido",
 	"panels.storage.forbidden": "prohibido",
 	"panels.storage.reset": "Restablecer límites",
+	"panels.relocate": "Reubicar",
 	"panels.forage.level": "abundancia {level} de 3",
 	"panels.cycle.previous": "Edificio anterior",
 	"panels.cycle.next": "Edificio siguiente",

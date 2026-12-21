@@ -15,6 +15,7 @@
 	"panels.storage.allowed": "povoleno",
 	"panels.storage.forbidden": "zakázáno",
 	"panels.storage.reset": "Obnovit limity",
+	"panels.relocate": "Přemístit",
 	"panels.forage.level": "hojnost {level} ze 3",
 	"panels.cycle.previous": "Předchozí budova",
 	"panels.cycle.next": "Další budova",

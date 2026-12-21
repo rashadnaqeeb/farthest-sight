@@ -221,6 +221,10 @@ namespace FarthestSight.UI.Graph {
 		/// tree operations (expand/collapse/descend/ascend) key off this.</summary>
 		public bool Expandable;
 
+		/// <summary>A header made by <see cref="GraphBuilder.PushSection"/>, until the build has settled
+		/// whether it is worth one.</summary>
+		internal bool Section;
+
 		/// <summary>An <see cref="Expandable"/> group's state AT THIS RENDER (stamped by the builder from
 		/// the persistent expansion set, or the explicit value the declarer passed).</summary>
 		public bool Expanded;

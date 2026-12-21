@@ -59,10 +59,8 @@ namespace FarthestSight.Panels {
 				// Two things in one window: the settlement's numbers for the item, then this building's
 				// limits. The game sets them apart by place alone, so each is under its name.
 				reader.Skip(limits);
-				b.SetRegion("settlement");
-				b.PushContext(GameText.Get("Resourceswindow_Title"));
-				b.Line(view.itemCountText, () => string.Format(GameText.Get("UITradingPostWindow_GlobalInventory"),
-					view.itemInfo != null ? view.itemInfo.unusedCount : 0, UiText.Of(view.itemNameText)));
+				b.PushSection(() => string.Format(GameText.Get("UITradingPostWindow_GlobalInventory"),
+					view.itemInfo != null ? view.itemInfo.unusedCount : 0, UiText.Of(view.itemNameText)), "settlement");
 			}
 			reader.On<UIResourcesInStorageWindowProductionIcon>(icon => Icon(b, icon));
 			Production(b, reader, view);
@@ -75,9 +73,7 @@ namespace FarthestSight.Panels {
 			reader.Read(view.transform);
 			if (ofBuilding) {
 				b.PopContext();
-				b.SetRegion("limits");
 				Limits(b, limits);
-				b.SetRegion("dispose");
 			}
 			if (dispose != null) Dispose(b, view, dispose);
 		}
@@ -87,9 +83,15 @@ namespace FarthestSight.Panels {
 		// tooltip says what it does.
 		private static void Limits(GraphBuilder b, UIResourceLimitSubWindow limits) {
 			string title = GameText.Get("ResourcesWindow_StorageLimits_Status_Default");
-			string status = UiText.Of(limits.productionStatusText);
-			b.PushContext(Spoken.Join(limits.storageBuilding != null ? SelectionNames.Of(limits.storageBuilding.gameObject) : null,
-				title, status == title ? null : status));
+			// The limits there are stand on the closed part ("Minimum Quota 50").
+			string Set(TMPro.TMP_Text name, TMPro.TMP_InputField input, string none) =>
+				input.text == none || input.text == "" ? null : UiText.Of(name) + " " + Number(input);
+			b.PushSection(() => {
+				string status = UiText.Of(limits.productionStatusText);
+				return Spoken.Join(limits.storageBuilding != null ? SelectionNames.Of(limits.storageBuilding.gameObject) : null,
+					title, status == title ? null : status, Set(limits.minQuotaTitleText, limits.minQuotaInput, "0"),
+					Set(limits.maxQuotaTitleText, limits.maxQuotaInput, NoLimit));
+			}, "limits");
 			var reader = new ViewReader(b).Skip(limits.productionStatusText);
 			Quota(b, reader, limits.minQuotaTitleText, limits.minQuotaInput, limits.minDecrementButton, limits.minIncrementButton,
 				other: (limits.maxQuotaTitleText, limits.maxQuotaInput));
@@ -163,7 +165,7 @@ namespace FarthestSight.Panels {
 			reader.Skip(box);
 			reader.At(area.transform, () => {
 				Func<string> name = () => GameText.Get("Objectives_SideTask02_Name");
-				b.PushContext(name());
+				b.PushSection(name());
 				b.Add(box, () => ControlNodes.Switch(box, () => (view.quotaCheckedObj.activeInHierarchy ? view.quotaCheckedObj : view.quotaUncheckedObj).GetComponent<Button>(),
 					() => ControlNodes.State(view.quotaCheckedObj.activeInHierarchy), name));
 				for (int i = 0; i < area.transform.childCount; i++) reader.Read(area.transform.GetChild(i));

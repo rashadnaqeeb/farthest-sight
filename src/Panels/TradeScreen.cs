@@ -239,7 +239,7 @@ namespace FarthestSight.Panels {
 			reader.Skip(CloseControl(view));
 			if (view.helpToggle != null) reader.Use(view.helpToggle, ControlNodes.Toggle(view.helpToggle, () => GameText.Get("Label_Hints")));
 			if (view.relocateButton != null)
-				reader.Use(view.relocateButton, ControlNodes.Button(view.relocateButton, () => GameText.Get("BuildingInfo_ButtonRelocate")));
+				reader.Use(view.relocateButton, ControlNodes.Button(view.relocateButton, () => Loc.T("panels.relocate")));
 			if (view.salvageButton != null)
 				reader.Use(view.salvageButton, ControlNodes.Button(view.salvageButton, () => GameText.Get("ResourceInfo_Button_Salvage")));
 			// Its workers, its upgrade, then the title bar's buttons.

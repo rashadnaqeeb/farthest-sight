@@ -15,6 +15,7 @@
 	"panels.storage.allowed": "дозволено",
 	"panels.storage.forbidden": "заборонено",
 	"panels.storage.reset": "Скинути ліміти",
+	"panels.relocate": "Перемістити",
 	"panels.forage.level": "запас {level} з 3",
 	"panels.cycle.previous": "Попередня споруда",
 	"panels.cycle.next": "Наступна споруда",

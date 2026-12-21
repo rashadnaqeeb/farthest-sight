@@ -749,3 +749,8 @@ Still open:
   - Transfer Soldiers: the company to send to is one stepper, then Confirm, a slider for each kind, Transfer. Focus follows each step and returns to the button. The banner's choice does the same, on the monument too.
   - The military companies' page: each company's "Units: 2 / 12" was missing, and a kind of soldier with what it lacks is one line.
   - Checked on the rig with three barracks, a cavalry stable and a monument. Not tried: a Fort's kinds, cavalry with horses, a transfer of several kinds at once.
+- The owner's second test session (2026-12-21):
+  - Titled parts of a screen are groups, not headings: `GraphBuilder.PushSection`, closed until Right opens it. A part with one line, or alone in its Tab-stop, stays a heading; an empty one is left out. Use it for any new part with a title. Kept as headings: the name of a whole Tab-stop, the pages Space opens, small panels a button opens in place, and what is wrong with a sick field.
+  - Storage: a kind says how much of it is there, items in stock come first, "allowed" and "forbidden". Space on an item opens its window (numbers, limits). Unlimited is the top of the maximum, where the game puts it below 0.
+  - The town page's eject switch was named after the tier beside it. It and the two bells are named by their tooltips. "Relocate Building Location" is "Relocate".
+  - None of this was tried on the rig, which stays off while the owner plays: built, tested, and loaded into their game.
