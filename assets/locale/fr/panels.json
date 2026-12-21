@@ -14,6 +14,7 @@
 	"panels.storage.some": "partiellement autorisé",
 	"panels.storage.allowed": "autorisé",
 	"panels.storage.forbidden": "interdit",
+	"panels.storage.reset": "Réinitialiser les limites",
 	"panels.forage.level": "abondance {level} sur 3",
 	"panels.cycle.previous": "Bâtiment précédent",
 	"panels.cycle.next": "Bâtiment suivant",

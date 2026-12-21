@@ -1188,7 +1188,7 @@ namespace FarthestSight.Panels {
 		}
 
 		// How many of an item the game draws: "20", or "20/50" of the most the building holds.
-		private static int Count(UIBuildingInfoWindowStorageModuleItem item) {
+		internal static int Count(UIBuildingInfoWindowStorageModuleItem item) {
 			string text = item.countDisplayText != null && item.countDisplayText.gameObject.activeInHierarchy ? UiText.Of(item.countDisplayText) : null;
 			if (text == null) return 0;
 			int slash = text.IndexOf('/');
@@ -1236,9 +1236,9 @@ namespace FarthestSight.Panels {
 		}
 
 		// An item's name and count ("Grain 120"). Where the building takes it or not by the
-		// player's choice, the item is that switch: Enter presses the game's box. Backspace is the
-		// game's click on the item itself, which opens its storage limits where the building has
-		// them.
+		// player's choice, the item is that switch: Enter presses the game's box. Space is the
+		// game's click on the item itself, which opens its numbers and storage limits where the
+		// building has them; else the game's tooltip.
 		private static void StorageItem(GraphBuilder b, UIBuildingInfoWindowStorageModuleItem item) {
 			System.Func<string> label = () => {
 				// A worn or broken item is named so by its tooltip ("Worn Shoes").
@@ -1259,8 +1259,8 @@ namespace FarthestSight.Panels {
 				node = b.Button(button, label);
 			else
 				node = b.Line(item, label);
-			if (limits && node.OnActivate != null && box != null && box.activeInHierarchy) node.OnSecondary = () => ControlNodes.Click(button);
-			if (item.tooltipDataProvider != null) node.WithDetails(Details.OfControl(item.tooltipDataProvider));
+			if (limits) node.WithDetails(Details.OfWindow(button));
+			else if (item.tooltipDataProvider != null) node.WithDetails(Details.OfControl(item.tooltipDataProvider));
 		}
 
 		// The object's own button, while the game shows it.

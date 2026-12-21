@@ -35,9 +35,9 @@
 	"settlement.tutorial.hint.steps": "{less} and {more} change the number by 1, with Shift by 10, with Ctrl by 100.",
 	"_settlement.tutorial.hint.crop": "The crop field's hint on choosing a crop, in place of the mouse over it. key is a key (Space).",
 	"settlement.tutorial.hint.crop": "(2) Press {key} on a crop for detailed information about it.",
-	"_settlement.tutorial.hint.limits": "The storage panel's hint, in place of the game's \"Select a resource to set minimum and maximum storage limits for that item.\" key is a key (Backspace).",
+	"_settlement.tutorial.hint.limits": "The storage panel's hint, in place of the game's \"Select a resource to set minimum and maximum storage limits for that item.\" key is a key (Space).",
 	"settlement.tutorial.hint.limits": "Press {key} on a resource to set minimum and maximum storage limits for that item.",
-	"_settlement.tutorial.hint.limit": "The last line of a stored item's tooltip, in place of the game's \"(Select to set Storage Limits)\". key is a key (Backspace).",
+	"_settlement.tutorial.hint.limit": "The last line of a stored item's tooltip, in place of the game's \"(Select to set Storage Limits)\". key is a key (Space).",
 	"settlement.tutorial.hint.limit": "({key} to set Storage Limits)",
 	"_settlement.tutorial.discover": "A task of the guided start, in place of Left-Click to Discover New Technology. key is a key (Enter).",
 	"settlement.tutorial.discover": "Press {key} on a technology to discover it"

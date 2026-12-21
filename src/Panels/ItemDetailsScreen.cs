@@ -13,7 +13,8 @@ namespace FarthestSight.Panels {
 	/// Maximum Quota as steppers. Left and Right press the game's minus and plus (Shift for its
 	/// ten), Enter types a number into the game's field. For the settlement's items these stand
 	/// under their switch, and after them come what is built and made with the item and which
-	/// buildings make and use it, each a group closed until Right opens it. Throwing some of the
+	/// buildings make and use it, each a group closed until Right opens it. For a storehouse the
+	/// numbers are the settlement's and the limits the building's, each part under its name. Throwing some of the
 	/// item away is last. Escape presses the close button.
 	/// </summary>
 	internal sealed class ItemDetailsScreen: ViewScreen<UIResourceProductionDetails> {
@@ -53,9 +54,15 @@ namespace FarthestSight.Panels {
 			// The count over the item's icon: the panel's item line has it.
 			if (view.itemCountText != null) reader.Skip(view.itemCountText);
 			var limits = view.resourceLimitSubWindow;
-			if (limits != null && limits.gameObject.activeInHierarchy) {
-				Quota(b, reader, limits.minQuotaTitleText, limits.minQuotaInput, limits.minDecrementButton, limits.minIncrementButton);
-				Quota(b, reader, limits.maxQuotaTitleText, limits.maxQuotaInput, limits.maxDecrementButton, limits.maxIncrementButton);
+			bool ofBuilding = limits != null && limits.gameObject.activeInHierarchy;
+			if (ofBuilding) {
+				// Two things in one window: the settlement's numbers for the item, then this building's
+				// limits. The game sets them apart by place alone, so each is under its name.
+				reader.Skip(limits);
+				b.SetRegion("settlement");
+				b.PushContext(GameText.Get("Resourceswindow_Title"));
+				b.Line(view.itemCountText, () => string.Format(GameText.Get("UITradingPostWindow_GlobalInventory"),
+					view.itemInfo != null ? view.itemInfo.unusedCount : 0, UiText.Of(view.itemNameText)));
 			}
 			reader.On<UIResourcesInStorageWindowProductionIcon>(icon => Icon(b, icon));
 			Production(b, reader, view);
@@ -66,7 +73,47 @@ namespace FarthestSight.Panels {
 			var dispose = view.disposeButton;
 			reader.Skip(dispose).Skip(view.disposePanel);
 			reader.Read(view.transform);
+			if (ofBuilding) {
+				b.PopContext();
+				b.SetRegion("limits");
+				Limits(b, limits);
+				b.SetRegion("dispose");
+			}
 			if (dispose != null) Dispose(b, view, dispose);
+		}
+
+		// A building's limits on the item, under its name and the game's "Storage Limits", then what
+		// the limits are doing now, if anything ("Stocking Item"). The reset button is a picture: its
+		// tooltip says what it does.
+		private static void Limits(GraphBuilder b, UIResourceLimitSubWindow limits) {
+			string title = GameText.Get("ResourcesWindow_StorageLimits_Status_Default");
+			string status = UiText.Of(limits.productionStatusText);
+			b.PushContext(Spoken.Join(limits.storageBuilding != null ? SelectionNames.Of(limits.storageBuilding.gameObject) : null,
+				title, status == title ? null : status));
+			var reader = new ViewReader(b).Skip(limits.productionStatusText);
+			Quota(b, reader, limits.minQuotaTitleText, limits.minQuotaInput, limits.minDecrementButton, limits.minIncrementButton,
+				other: (limits.maxQuotaTitleText, limits.maxQuotaInput));
+			Quota(b, reader, limits.maxQuotaTitleText, limits.maxQuotaInput, limits.maxDecrementButton, limits.maxIncrementButton,
+				other: (limits.minQuotaTitleText, limits.minQuotaInput), here: () => PanelSections.Count(limits.storageUIIcon));
+			reader.Use(limits.resetButton, ControlNodes.Button(limits.resetButton, () => Loc.T("panels.storage.reset")).WithResult(() => Spoken.Join(
+				UiText.Of(limits.minQuotaTitleText) + " " + Number(limits.minQuotaInput),
+				UiText.Of(limits.maxQuotaTitleText) + " " + Number(limits.maxQuotaInput))));
+			reader.Read(limits.transform);
+			b.PopContext();
+		}
+
+		private const string NoLimit = "\u221E";
+
+		// A quota as it is said: the game writes no limit as the sign for infinity. A field left empty
+		// by a typing given up is the same; an empty one that cannot be used has nothing to say.
+		private static string Number(TMPro.TMP_InputField input) =>
+			input.text == NoLimit || (input.text == "" && input.interactable) ? GameText.Get("SettingsMenu_Unlimited")
+				: input.text == "" ? null : input.text;
+
+		// The game's own way for a typed number.
+		private static void Type(TMPro.TMP_InputField input, string number) {
+			input.SetTextWithoutNotify(number);
+			input.onEndEdit.Invoke(number);
 		}
 
 		// Throwing items away: the button, or, once it is pressed, the game's small panel in its
@@ -153,21 +200,55 @@ namespace FarthestSight.Panels {
 			if (item != null) b.Line(icon, () => UI.Tooltips.TooltipSources.FirstRow(item).name);
 		}
 
-		// One limit's row: its name, the number in the game's field, its minus and plus. The row's
-		// tooltip (what the limit does) is on Space.
+		// One limit's row: its name, the number in the game's field, its minus and plus, and the row's
+		// tooltip (what the limit does). A step that makes the game move the other limit too says so.
+		//
+		// A building's most (here: how many of the item it holds) can be no limit at all, which the
+		// game's buttons put below 0: a plus there makes it 1, and the villagers carry the rest away.
+		// For the player it is the top: Right stops there, Left starts at what the building holds, and
+		// 0 is the bottom. The reset button brings it back.
 		private static void Quota(GraphBuilder b, ViewReader reader, TMPro.TMP_Text title, TMPro.TMP_InputField input,
-			Button minus, Button plus, Func<string> shown = null) {
+			Button minus, Button plus, Func<string> shown = null, (TMPro.TMP_Text title, TMPro.TMP_InputField input)? other = null, Func<int> here = null) {
 			if (title == null || input == null || minus == null || plus == null) return;
 			var row = title.transform.parent;
 			if (row == null) return;
 			var tip = row.GetComponentInChildren<GenericTooltipDataProvider>(false);
-			Func<string> value = shown ?? (() => input.text);
+			Func<string> value = shown ?? (() => Number(input));
 			reader.At(row, () => {
 				var node = b.Add(plus, () => ControlNodes.TypedStepper(() => UiText.Of(title), value, minus, plus, input));
 				// The quota's own tooltip, not the buttons' list of click modifiers.
 				foreach (var provider in row.GetComponentsInChildren<GenericTooltipDataProvider>(false))
 					if (provider.transform.name.StartsWith("QuotaTooltipArea", StringComparison.Ordinal)) { tip = provider; break; }
-				if (tip != null) node.WithDetails(UI.Tooltips.Details.OfControl(tip));
+				if (tip != null) node.WithControlDetails(tip);
+				if (other == null) return;
+				var (otherTitle, otherInput) = other.Value;
+				var step = node.OnAdjust;
+				var type = node.OnActivate;
+				var typed = node.StateText;
+				bool stepped = false;
+				string was = null, otherWas = null;
+				node.OnAdjust = (sign, large) => {
+					stepped = true;
+					was = value();
+					otherWas = Number(otherInput);
+					bool none = here != null && input.interactable && (input.text == NoLimit || input.text == "");
+					if (none && sign > 0) ControlNodes.RefuseStep(sign, true);
+					else if (none) Type(input, here().ToString());
+					else if (here != null && sign < 0 && input.text == "0") ControlNodes.RefuseStep(sign, true);
+					else {
+						step(sign, large);
+						if (here != null && sign < 0 && input.text == NoLimit) Type(input, "0");
+					}
+				};
+				node.OnActivate = () => {
+					stepped = false;
+					// The sign would stay before the typed number, and the game would not take it.
+					if (input.text == NoLimit && input.interactable) input.SetTextWithoutNotify("");
+					type();
+				};
+				var change = ControlNodes.Unrefused(() => Spoken.Join(value() == was ? null : value(),
+					Number(otherInput) == otherWas ? null : UiText.Of(otherTitle) + " " + Number(otherInput)));
+				node.StateText = () => stepped ? change() : typed();
 			});
 		}
 	}

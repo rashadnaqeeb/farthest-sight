@@ -14,6 +14,7 @@
 	"panels.storage.some": "一部許可",
 	"panels.storage.allowed": "許可",
 	"panels.storage.forbidden": "禁止",
+	"panels.storage.reset": "制限をリセット",
 	"panels.forage.level": "豊富さ、3段階中{level}",
 	"panels.cycle.previous": "前の建物",
 	"panels.cycle.next": "次の建物",

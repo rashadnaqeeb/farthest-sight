@@ -533,7 +533,8 @@ namespace FarthestSight.Overview {
 				item.noStorageForItem ? GameText.Get("ResourcesWindow_Details_NoStorageDepots") : null);
 			// Without the game's tooltip: it repeats this, then says on every item that a click sets
 			// production limits.
-			if (button != null) b.AddItem(ControlNodes.Id(button), GraphNodes.Button(label, () => ControlNodes.Click(button)));
+			if (button != null) b.AddItem(ControlNodes.Id(button), GraphNodes.Button(label, () => ControlNodes.Click(button))
+				.WithDetails(Details.OfWindow(button))); // as Space opens it in a storehouse
 			else b.Line(item, label);
 		}
 	}

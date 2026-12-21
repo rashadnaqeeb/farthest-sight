@@ -29,6 +29,8 @@
 	"panels.storage.allowed": "allowed",
 	"_panels.storage.forbidden": "The other state of that switch: it may not be stored there.",
 	"panels.storage.forbidden": "forbidden",
+	"_panels.storage.reset": "The picture button that takes away an item's two storage limits in a building. The game's sentence on what it does follows.",
+	"panels.storage.reset": "Reset limits",
 	"_panels.forage.level": "How plentiful a resource is in a forager's work area, which the game draws as up to three chevrons: level is the number of chevrons, 0 to 3.",
 	"panels.forage.level": "abundance {level} of 3",
 	"_panels.cycle.previous": "The arrow button beside a building panel's title that selects the previous building of the same kind.",

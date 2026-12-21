@@ -37,6 +37,12 @@ namespace FarthestSight.UI.Tooltips {
 		/// tooltip for that control shows, without the mouse.</summary>
 		public static Action OfControl(Component control) => () => OpenControl(control);
 
+		/// <summary>What Space does on a node whose details are a window of the game's own: the click
+		/// that opens it.</summary>
+		public static Action OfWindow(Component control) => () => {
+			if (!_seeking) Controls.ControlNodes.Click(control);
+		};
+
 		/// <summary>What Space does on a node whose details are plain text read live.</summary>
 		public static Action OfText(Func<string> text) => () => Open(text == null ? null : new Renderers.LiveText(null, text));
 

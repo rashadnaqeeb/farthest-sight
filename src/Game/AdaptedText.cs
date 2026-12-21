@@ -110,8 +110,8 @@ namespace FarthestSight.Game {
 				case "settlement.tutorial.hint.steps":
 					return Loc.T("settlement.tutorial.hint.steps", new { less = ModInput.KeyOf("ui.left"), more = ModInput.KeyOf("ui.right") });
 				case "settlement.tutorial.hint.crop": return Loc.T("settlement.tutorial.hint.crop", new { key = ModInput.KeyOf("ui.details") });
-				case "settlement.tutorial.hint.limits": return Loc.T("settlement.tutorial.hint.limits", new { key = ModInput.KeyOf("ui.secondary") });
-				case "settlement.tutorial.hint.limit": return Loc.T("settlement.tutorial.hint.limit", new { key = ModInput.KeyOf("ui.secondary") });
+				case "settlement.tutorial.hint.limits": return Loc.T("settlement.tutorial.hint.limits", new { key = ModInput.KeyOf("ui.details") });
+				case "settlement.tutorial.hint.limit": return Loc.T("settlement.tutorial.hint.limit", new { key = ModInput.KeyOf("ui.details") });
 				default: return null;
 			}
 		}
