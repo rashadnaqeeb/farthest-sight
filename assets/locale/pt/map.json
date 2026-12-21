@@ -50,6 +50,7 @@
 	"map.cell.den": "Covil de {animal}",
 	"map.cell.deer_den": "Covil de cervos",
 	"map.amount": "{name}, {amount}",
+	"map.amount.left": "{name}, restam {amount}",
 	"map.villager": "{name}, {task}",
 	"map.ground.soil": "terra",
 	"map.ground.sand": "areia",

@@ -50,6 +50,7 @@
 	"map.cell.den": "Antre ({animal})",
 	"map.cell.deer_den": "Antre de cerf",
 	"map.amount": "{name}, {amount}",
+	"map.amount.left": "{name}, reste {amount}",
 	"map.villager": "{name}, {task}",
 	"map.ground.soil": "terre",
 	"map.ground.sand": "sable",

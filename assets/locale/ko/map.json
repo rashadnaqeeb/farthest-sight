@@ -43,6 +43,7 @@
 	"map.cell.den": "{animal} 소굴",
 	"map.cell.deer_den": "사슴 소굴",
 	"map.amount": "{name}, {amount}",
+	"map.amount.left": "{name}, {amount} 남음",
 	"map.villager": "{name}, {task}",
 	"map.ground.soil": "흙",
 	"map.ground.sand": "모래",

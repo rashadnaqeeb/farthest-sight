@@ -57,6 +57,7 @@
 	"map.cell.den": "Doupě: {animal}",
 	"map.cell.deer_den": "Doupě vysoké",
 	"map.amount": "{name}, {amount}",
+	"map.amount.left": "{name}, zbývá {amount}",
 	"map.villager": "{name}, {task}",
 	"map.ground.soil": "půda",
 	"map.ground.sand": "písek",

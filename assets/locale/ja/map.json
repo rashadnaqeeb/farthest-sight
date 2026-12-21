@@ -43,6 +43,7 @@
 	"map.cell.den": "{animal}の巣",
 	"map.cell.deer_den": "シカの巣",
 	"map.amount": "{name}、{amount}",
+	"map.amount.left": "{name}、残り{amount}",
 	"map.villager": "{name}、{task}",
 	"map.ground.soil": "土",
 	"map.ground.sand": "砂",

@@ -57,6 +57,7 @@
 	"map.cell.den": "Лігво: {animal}",
 	"map.cell.deer_den": "Оленяче лігво",
 	"map.amount": "{name}, {amount}",
+	"map.amount.left": "{name}, залишилося {amount}",
 	"map.villager": "{name}, {task}",
 	"map.ground.soil": "ґрунт",
 	"map.ground.sand": "пісок",

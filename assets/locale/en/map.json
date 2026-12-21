@@ -87,8 +87,10 @@
 	"map.cell.den": "{animal} Den",
 	"_map.cell.deer_den": "Where deer gather and come back to. The game names it only 'Deer Sighted!'.",
 	"map.cell.deer_den": "Deer Den",
-	"_map.amount": "A thing on the map with what it has left, as the game's detailed map widget counts it. name is the game's name; amount is a number, a fishing bonus such as +50%, the game's word for a deposit that never runs out, or the game's Empty. The comma keeps the amount apart from the name in a list.",
+	"_map.amount": "A thing on the map with what it has left, as the game's detailed map widget counts it. name is the game's name; amount is a fishing bonus such as +50%, the game's word for a deposit that never runs out, or the game's Empty. The comma keeps the amount apart from the name in a list.",
 	"map.amount": "{name}, {amount}",
+	"_map.amount.left": "A thing on the map with how many it has left, as the game's detailed map widget counts it: Rock, 40 left. The word keeps the number apart from the cell's coordinates, which follow it.",
+	"map.amount.left": "{name}, {amount} left",
 	"_map.villager": "A villager on the map: their name, then what they are doing now, in the game's words (Chopping Trees), set off by a comma.",
 	"map.villager": "{name}, {task}",
 
