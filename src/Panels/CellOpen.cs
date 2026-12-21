@@ -25,6 +25,8 @@ namespace FarthestSight.Panels {
 		private static GameManager Game => FfState.Manager;
 
 		internal static void Open() {
+			// Until the first town centre stands, the game has nothing to select: Enter takes it up.
+			if (Placement.TakeTownCentre()) return;
 			var cell = SettlementMap.Cursor.Cell;
 			if (cell == null) return;
 			var found = Candidates(cell);

@@ -149,5 +149,6 @@
 	"map.coverage.placing": "覆盖{count}个住宅，新增{fresh}个",
 	"map.place.desirability": {
 		"other": "{count}个住宅吸引力{change}"
-	}
+	},
+	"map.place.town_center": "按{key}开始放置小镇中心"
 }

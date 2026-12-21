@@ -173,5 +173,6 @@
 		"one": "atraktivita {change}, obydlí: {count}",
 		"few": "atraktivita {change}, obydlí: {count}",
 		"other": "atraktivita {change}, obydlí: {count}"
-	}
+	},
+	"map.place.town_center": "{key} zahájí umísťování městského centra"
 }

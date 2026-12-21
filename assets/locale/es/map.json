@@ -161,5 +161,6 @@
 	"map.place.desirability": {
 		"one": "atractivo {change} para {count} residencia",
 		"other": "atractivo {change} para {count} residencias"
-	}
+	},
+	"map.place.town_center": "{key} empieza a ubicar el centro del asentamiento"
 }

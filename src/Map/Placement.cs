@@ -13,7 +13,12 @@ namespace FarthestSight.Map {
 	/// active on the map, and it ends when the game stops placing, whoever stopped it.
 	///
 	/// The mode keys, shared by every placement: Space places (and goes on placing, where the game
-	/// does), Enter places and stops, R turns the building a quarter, Shift+R back.
+	/// does), Enter places and stops, R turns the building a quarter clockwise, Shift+R back.
+	///
+	/// The first town centre is the exception: the game holds it from the start of a settlement and
+	/// never lets go, but the player has yet to see the map. The map stays bare, for scouting, until
+	/// Enter takes the building up (<see cref="TakeTownCentre"/>), and Escape puts it down again. The
+	/// game's own state is left alone throughout.
 	/// </summary>
 	internal static class Placement {
 		public static class Actions {
@@ -25,6 +30,33 @@ namespace FarthestSight.Map {
 
 		// A placement state whose mode failed to start: not tried again every frame.
 		private static State _failed;
+
+		// The first town centre's placing state: the one the player has taken the building up in,
+		// and the one whose prompt has been said.
+		private static State _taken;
+		private static State _prompted;
+
+		/// <summary>The frame the prompt for the first town centre was said, with the cursor's cell.</summary>
+		internal static int PromptedFrame { get; private set; } = -1;
+
+		// The game's state while the first town centre waits to be taken up, or null.
+		private static Input_PlaceInitialTownCenter Waiting() {
+			var state = Game.FfState.FindInputState<Input_PlaceInitialTownCenter>();
+			return state != null && !ReferenceEquals(state, _taken) ? state : null;
+		}
+
+		/// <summary>Enter on the bare map: take up the first town centre at the cursor, if it waits
+		/// to be placed. False when it does not.</summary>
+		internal static bool TakeTownCentre() {
+			var state = Waiting();
+			if (state == null || SettlementMap.Modes.Active) return false;
+			_taken = state;
+			Tick();
+			return true;
+		}
+
+		/// <summary>Escape while placing the first town centre: back to the bare map.</summary>
+		internal static void PutDownTownCentre() => _taken = null;
 
 		internal static void RegisterInput() {
 			SettlementMap.Keys.RegisterModeKey(Actions.Place, "map.bind.place.place").AddBinding(Key.Space);
@@ -56,6 +88,14 @@ namespace FarthestSight.Map {
 				modes.Leave(current);
 			}
 			if (state == null || ReferenceEquals(state, _failed)) return;
+			if (state is Input_PlaceInitialTownCenter && !ReferenceEquals(state, _taken)) {
+				// Said once, and not over a menu or the scouting popup.
+				if (ReferenceEquals(state, _prompted) || !SettlementMap.Screen.MapHasKeyboard) return;
+				_prompted = state;
+				PromptedFrame = Time.frameCount;
+				Tts.Speak(Spoken.Join(Loc.T("map.place.town_center", new { key = ModInput.KeyOf("panels.open") }), SettlementMap.Cursor.Describe()));
+				return;
+			}
 			FollowingMode mode = null;
 			try {
 				mode = For(state);
@@ -88,7 +128,7 @@ namespace FarthestSight.Map {
 
 		private static readonly Func<StackState, bool> IsBoxTool = BoxMode.IsTool;
 
-		internal static void Reset() => _failed = null;
+		internal static void Reset() => _failed = _taken = _prompted = null;
 
 		internal static void RegisterScreens() {
 			BoxMode.RegisterHud();
@@ -127,8 +167,8 @@ namespace FarthestSight.Map {
 	///
 	/// A move is read once the game has checked the new spot: why the spot is refused, if it is,
 	/// then the values the building cares about, then the cell. Space or Enter clicks for the
-	/// player; a refused spot says why. Escape is the game's: it ends placing, or for the first town
-	/// centre opens the game's menu.
+	/// player; a refused spot says why. Escape is the game's: it ends placing. The first town centre
+	/// it only puts down, and the game goes on waiting for it.
 	///
 	/// Everything is read from the game's live placement state; the state is held only to tell
 	/// when the game has moved on to another.
@@ -174,8 +214,8 @@ namespace FarthestSight.Map {
 				Game.inputManager.inputStateMachine.PushGlobalSignal(new ToggleFreeBuildSignal());
 			Aim();
 			// The game started placing: what, then the spot, once checked. Queued behind whatever
-			// led here.
-			Defer(() => Spoken.Join(Name, Size(), Doors(), WorkAreaSurvey.Radius(Prefab), SettlementMap.Cursor.Describe()), interrupt: false);
+			// led here, except for the first town centre, which the player's Enter took up.
+			Defer(() => Spoken.Join(Name, Size(), Doors(), WorkAreaSurvey.Radius(Prefab), SettlementMap.Cursor.Describe()), interrupt: IsTownCentre);
 		}
 
 		public override void OnLeave(MapModeEnd end) {
@@ -192,10 +232,10 @@ namespace FarthestSight.Map {
 					Place(finish: true);
 					return true;
 				case Placement.Actions.Rotate:
-					Rotate(-90f);
+					Rotate(clockwise: true);
 					return true;
 				case Placement.Actions.RotateBack:
-					Rotate(90f);
+					Rotate(clockwise: false);
 					return true;
 			}
 			return false; // the cursor's own keys move it; its speech comes to OnCursorSpeech
@@ -208,9 +248,15 @@ namespace FarthestSight.Map {
 		}
 
 		// Escape goes to the game, as its own Escape would: it stops placing (the mode then ends
-		// with the state), or for the first town centre opens the game's menu over it.
+		// with the state). The game never lets go of the first town centre, and its Escape there is
+		// for its menu: only the mode ends, and the next Escape, on the bare map, is the game's.
 		public override bool OnCancel() {
 			string name = Name;
+			if (IsTownCentre) {
+				Placement.PutDownTownCentre();
+				Tts.Speak(Loc.T("map.place.cancelled", new { name }), interrupt: true);
+				return false;
+			}
 			Game.inputManager.inputStateMachine.PushGlobalSignal(new EscapeSignal());
 			// The game handles the signal at once: if placing has stopped, say so.
 			if (FarthestSight.Game.FfState.FindInputState<Input_ConstructionPlacement>() != _state)
@@ -264,12 +310,17 @@ namespace FarthestSight.Map {
 				machine.PushGlobalSignal(new EscapeSignal());
 		}
 
-		// R, as the game's own key does it on the grid: a quarter turn; Shift+R the other way, as
-		// its "Rotate Building Opposite". The corner stays on the cursor, so the footprint is
+		// R turns the building a quarter clockwise, seen from above, and Shift+R the other way: the
+		// signals of the game's two keys, but its plain key goes counterclockwise. The corner stays on the cursor, so the footprint is
 		// aimed again before the readout.
-		private void Rotate(float degrees) {
+		private void Rotate(bool clockwise) {
 			if (Ghost == null) return;
-			Game.inputManager.inputStateMachine.PushGlobalSignal(new RotateSignal(degrees));
+			var prefab = Prefab;
+			// A building that turns by eighths goes an eighth counterclockwise whatever the signal
+			// says: seven of those are one clockwise.
+			int times = clockwise && prefab != null && prefab.allowRotation45 ? 7 : 1;
+			for (int i = 0; i < times; i++)
+				Game.inputManager.inputStateMachine.PushGlobalSignal(new RotateSignal(clockwise ? 90f : -90f));
 			Aim();
 			Defer(() => Spoken.Join(Size(), Doors(), Facts()), interrupt: true);
 		}

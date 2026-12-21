@@ -149,5 +149,6 @@
 	"map.coverage.placing": "범위 내 거주지 {count}곳, 새로 {fresh}곳",
 	"map.place.desirability": {
 		"other": "호감도 {change}, 거주지 {count}곳"
-	}
+	},
+	"map.place.town_center": "{key} 키로 마을 회관 배치 시작"
 }

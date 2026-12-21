@@ -149,5 +149,6 @@
 	"map.coverage.placing": "範囲内の住居{count}軒、新規{fresh}軒",
 	"map.place.desirability": {
 		"other": "好適度{change}、住居{count}軒"
-	}
+	},
+	"map.place.town_center": "{key}で中央集会所の配置を開始"
 }

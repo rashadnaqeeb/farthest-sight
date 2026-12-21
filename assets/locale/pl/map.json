@@ -173,5 +173,6 @@
 		"one": "atrakcyjność {change}, mieszkania: {count}",
 		"few": "atrakcyjność {change}, mieszkania: {count}",
 		"many": "atrakcyjność {change}, mieszkania: {count}"
-	}
+	},
+	"map.place.town_center": "{key} rozpoczyna umieszczanie centrum miasta"
 }

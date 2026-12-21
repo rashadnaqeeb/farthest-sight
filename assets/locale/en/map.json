@@ -325,5 +325,7 @@
 	"map.place.desirability": {
 		"one": "desirability {change} for {count} residence",
 		"other": "desirability {change} for {count} residences"
-	}
+	},
+	"_map.place.town_center": "A new settlement: the map is free to scout, and the Town Center waits to be placed. key is the key (Enter); the cursor's cell follows.",
+	"map.place.town_center": "{key} starts placing the Town Center"
 }

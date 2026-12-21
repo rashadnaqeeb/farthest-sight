@@ -161,5 +161,6 @@
 	"map.place.desirability": {
 		"one": "Attraktivität {change} für {count} Wohnhaus",
 		"other": "Attraktivität {change} für {count} Wohnhäuser"
-	}
+	},
+	"map.place.town_center": "{key} beginnt das Platzieren des Stadtzentrums"
 }

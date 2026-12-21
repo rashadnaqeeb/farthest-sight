@@ -161,5 +161,6 @@
 	"map.place.desirability": {
 		"one": "attrait {change} pour {count} résidence",
 		"other": "attrait {change} pour {count} résidences"
-	}
+	},
+	"map.place.town_center": "{key} commence le placement de l’hôtel de ville"
 }

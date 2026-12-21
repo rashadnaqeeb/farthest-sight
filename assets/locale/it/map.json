@@ -161,5 +161,6 @@
 	"map.place.desirability": {
 		"one": "desiderabilità {change} per {count} alloggio",
 		"other": "desiderabilità {change} per {count} alloggi"
-	}
+	},
+	"map.place.town_center": "{key} avvia il posizionamento del Centro città"
 }
