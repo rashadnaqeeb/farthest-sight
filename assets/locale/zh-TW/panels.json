@@ -15,5 +15,6 @@
 	"panels.forage.level": "豐富度 {level}，共 3 級",
 	"panels.cycle.previous": "上一棟建築",
 	"panels.cycle.next": "下一棟建築",
+	"panels.villagers.sort": "排序：{column}",
 	"panels.buildsite.next_builder": "下一位建築工"
 }

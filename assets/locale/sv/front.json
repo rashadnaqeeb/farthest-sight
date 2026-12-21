@@ -4,6 +4,7 @@
 	"front.settings.key_clash": "{key}, används även på annat håll",
 	"front.settings.press_key": "Tryck på en tangent",
 	"front.newsettlement.name": "Bosättningens namn",
+	"front.newsettlement.difficulty": "Svårighetsgrad",
 	"front.maptype.back": "Tillbaka",
 	"front.cinematic.title": "Introfilm. Escape hoppar över"
 }

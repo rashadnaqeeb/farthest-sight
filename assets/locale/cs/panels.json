@@ -15,5 +15,6 @@
 	"panels.forage.level": "hojnost {level} ze 3",
 	"panels.cycle.previous": "Předchozí budova",
 	"panels.cycle.next": "Další budova",
+	"panels.villagers.sort": "Seřadit: {column}",
 	"panels.buildsite.next_builder": "Další stavitel"
 }

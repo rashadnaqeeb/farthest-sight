@@ -15,5 +15,6 @@
 	"panels.forage.level": "abbondanza {level} su 3",
 	"panels.cycle.previous": "Edificio precedente",
 	"panels.cycle.next": "Edificio successivo",
+	"panels.villagers.sort": "Ordina: {column}",
 	"panels.buildsite.next_builder": "Edile successivo"
 }

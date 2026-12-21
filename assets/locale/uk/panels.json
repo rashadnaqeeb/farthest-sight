@@ -15,5 +15,6 @@
 	"panels.forage.level": "запас {level} з 3",
 	"panels.cycle.previous": "Попередня споруда",
 	"panels.cycle.next": "Наступна споруда",
+	"panels.villagers.sort": "Сортування: {column}",
 	"panels.buildsite.next_builder": "Наступний будівельник"
 }

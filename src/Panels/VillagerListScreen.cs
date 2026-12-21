@@ -54,7 +54,9 @@ namespace FarthestSight.Panels {
 				var label = sort.transform.parent.GetComponentInChildren<TMPro.TMP_Text>();
 				if (label == null) continue;
 				var button = sort;
-				var node = ControlNodes.Button(sort, () => UiText.Of(label));
+				var node = ControlNodes.Button(sort, () => Loc.T("panels.villagers.sort", new { column = UiText.Of(label) }))
+					// The list is another stop: pressing says who is first in it now.
+					.WithResult(() => view.allVillagerData != null && view.allVillagerData.Count > 0 ? Line(view.allVillagerData[0]) : null);
 				if (label.transform == sort.transform.parent) {
 					reader.At(label, () => b.AddItem(ControlNodes.Id(button), node));
 				} else {

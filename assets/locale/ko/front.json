@@ -4,6 +4,7 @@
 	"front.settings.key_clash": "{key}, 다른 곳에서도 사용 중",
 	"front.settings.press_key": "키를 누르세요",
 	"front.newsettlement.name": "정착지 이름",
+	"front.newsettlement.difficulty": "난이도",
 	"front.maptype.back": "뒤로",
 	"front.cinematic.title": "인트로 영상. 이스케이프 키로 건너뛰기"
 }

@@ -15,5 +15,6 @@
 	"panels.forage.level": "obfitość {level} z 3",
 	"panels.cycle.previous": "Poprzedni budynek",
 	"panels.cycle.next": "Następny budynek",
+	"panels.villagers.sort": "Sortuj: {column}",
 	"panels.buildsite.next_builder": "Następny budowniczy"
 }

@@ -4,6 +4,7 @@
 	"front.settings.key_clash": "{key}, використовується й деінде",
 	"front.settings.press_key": "Натисніть клавішу",
 	"front.newsettlement.name": "Назва поселення",
+	"front.newsettlement.difficulty": "Складність",
 	"front.maptype.back": "Назад",
 	"front.cinematic.title": "Вступний ролик. Esc — пропустити"
 }

@@ -15,5 +15,6 @@
 	"panels.forage.level": "풍부도 3단계 중 {level}",
 	"panels.cycle.previous": "이전 건물",
 	"panels.cycle.next": "다음 건물",
+	"panels.villagers.sort": "정렬: {column}",
 	"panels.buildsite.next_builder": "다음 건축가"
 }

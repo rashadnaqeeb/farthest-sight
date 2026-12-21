@@ -4,6 +4,7 @@
 	"front.settings.key_clash": "{key}, используется и в другом месте",
 	"front.settings.press_key": "Нажмите клавишу",
 	"front.newsettlement.name": "Название поселения",
+	"front.newsettlement.difficulty": "Сложность",
 	"front.maptype.back": "Назад",
 	"front.cinematic.title": "Вступительный ролик. Esc — пропустить"
 }

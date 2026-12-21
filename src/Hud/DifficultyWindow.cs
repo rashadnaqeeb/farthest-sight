@@ -80,9 +80,9 @@ namespace FarthestSight.Hud {
 				if (text.name == "Difficulty_TitleText" && text.transform.parent.name == "TitleTextArea") reader.Skip(text);
 			// Each challenge is drawn as one or two plus or minus signs, coloured for good, neutral or
 			// bad: said as the signs and their colour, the game's description on Space.
-			foreach (var tip in view.GetComponentsInChildren<GenericTooltipDataProvider>(false)) {
+			foreach (var tip in DifficultyRows.Under(view)) {
 				var entry = tip;
-				reader.At(entry.transform, () => b.Line(entry, () => Row(view, entry.transform)).WithDetails(Details.OfControl(entry)));
+				reader.At(entry.transform, () => b.Line(entry, () => DifficultyRows.Line(entry.transform)).WithDetails(Details.OfControl(entry)));
 			}
 			// The map's terrain, which the window shows only as its icon.
 			var icon = view.mapTypeIcon;
@@ -97,36 +97,6 @@ namespace FarthestSight.Hud {
 			}
 			reader.Read(view.transform);
 		}
-
-		private static string Row(UIDifficultyLevelQuickView view, Transform entry) {
-			string name = null;
-			foreach (var text in entry.GetComponentsInChildren<TMPro.TMP_Text>(false))
-				if (!string.IsNullOrWhiteSpace(UiText.Of(text))) { name = UiText.Of(text); break; }
-			// Found by walking: the game's name for it has a slash, which Find takes for a path.
-			Transform area = null;
-			for (int i = 0; i < entry.childCount && area == null; i++)
-				if (entry.GetChild(i).name == "Plus/MinusArea") area = entry.GetChild(i);
-			if (area == null) return name;
-			var marks = new List<string>();
-			Image first = null;
-			foreach (var image in area.GetComponentsInChildren<Image>(false)) {
-				if (image.sprite == null) continue;
-				if (first == null) first = image;
-				bool minus = image.sprite == view.minus || image.sprite.name.IndexOf("Minus", StringComparison.OrdinalIgnoreCase) >= 0;
-				marks.Add(Loc.T(minus ? "hud.difficulty.minus" : "hud.difficulty.plus"));
-			}
-			if (marks.Count == 0) return name;
-			return Loc.T("hud.difficulty.row", new { name, marks = string.Join(" ", marks), tone = Tone(view, first.color) });
-		}
-
-		private static string Tone(UIDifficultyLevelQuickView view, Color color) {
-			if (Near(color, view.colorPositive)) return Loc.T("hud.difficulty.good");
-			if (Near(color, view.colorNegative)) return Loc.T("hud.difficulty.bad");
-			return Loc.T("hud.difficulty.neutral");
-		}
-
-		private static bool Near(Color a, Color b) =>
-			Mathf.Abs(a.r - b.r) < 0.02f && Mathf.Abs(a.g - b.g) < 0.02f && Mathf.Abs(a.b - b.b) < 0.02f;
 
 		// The mouse leaving.
 		protected override void Close(UIDifficultyLevelQuickView view) => Leave();

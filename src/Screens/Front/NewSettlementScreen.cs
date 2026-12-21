@@ -1,3 +1,4 @@
+using FarthestSight.Hud;
 using FarthestSight.UI;
 using FarthestSight.UI.Controls;
 using FarthestSight.UI.Graph;
@@ -36,7 +37,8 @@ namespace FarthestSight.Screens.Front {
 		protected override void Build(GraphBuilder b, UIStartMenu_NewSettlement p) {
 			b.BeginStop("settlement");
 			b.TextField(p.settlementNameInputField, () => Loc.T("front.newsettlement.name"));
-			b.Button(p.rerollSettlementNameButton, () => Game.GameText.Get("StartScreen_Difficulty_Tooltip_RandomName"));
+			b.Button(p.rerollSettlementNameButton, () => Game.GameText.Get("StartScreen_Difficulty_Tooltip_RandomName"))
+				.WithResult(() => p.settlementNameInputField.text);
 			b.Button(p.mapTypeButton, () => TrimColon(Game.GameText.Get("StartScreen_Difficulty_Title_MapType")))
 				.WithValue(() => UiText.Of(p.mapTypeText));
 			b.Slider(p.mapSizeSlider, () => TrimColon(UiText.Of(p.mapSizeTitleText)), () => UiText.Of(p.mapSizeText));
@@ -47,15 +49,23 @@ namespace FarthestSight.Screens.Front {
 
 			b.BeginStop("difficulty");
 			if (GroupShown(p.advancedSettingsGroup)) {
+				b.PushList(Game.GameText.Get("ButtonText_AdvancedSettings"));
 				b.TextField(p.mapSeedInputField, () => TrimColon(Game.GameText.Get("StartScreen_Difficulty_Title_MapSeed")));
-				b.Button(p.rerollMapButton);
+				b.Button(p.rerollMapButton).WithResult(() => p.mapSeedInputField.text);
 				Category(b, p.startingResourcesDifficultyToggleGroup, "StartScreen_Difficulty_Title_StartingResources");
 				Category(b, p.diseaseDifficultyToggleGroup, "StartScreen_Difficulty_Title_Diseases");
 				Category(b, p.wildlifeDifficultyToggleGroup, "StartScreen_Difficulty_Title_Wildlife");
 				Category(b, p.raiderDifficultyToggleGroup, "StartScreen_Difficulty_Title_Raiders");
+				b.PopContext();
 			} else if (GroupShown(p.basicSettingsGroup)) {
-				foreach (var preset in p.basicSettingsGroup.GetComponentsInChildren<UIStartMenu_DifficultyButton>(false))
-					b.Toggle(preset.ceToggle);
+				// Each is a card: its name, and four challenges with their marks and a description each.
+				b.PushList(Loc.T("front.newsettlement.difficulty"));
+				foreach (var preset in p.basicSettingsGroup.GetComponentsInChildren<UIStartMenu_DifficultyButton>(false)) {
+					var card = preset;
+					b.Toggle(card.ceToggle).With(GraphNodes.TooltipPart(() => DifficultyRows.Summary(card)))
+						.WithDetails(DifficultyRows.Details(card));
+				}
+				b.PopContext();
 			}
 
 			b.BeginStop("buttons");

@@ -4,6 +4,7 @@
 	"front.settings.key_clash": "{key}, também usada em outra ação",
 	"front.settings.press_key": "Pressione uma tecla",
 	"front.newsettlement.name": "Nome da colônia",
+	"front.newsettlement.difficulty": "Dificuldade",
 	"front.maptype.back": "Voltar",
 	"front.cinematic.title": "Vídeo de introdução. Esc pula"
 }

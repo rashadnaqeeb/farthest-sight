@@ -4,6 +4,7 @@
 	"front.settings.key_clash": "{key}, auch anderweitig belegt",
 	"front.settings.press_key": "Taste drücken",
 	"front.newsettlement.name": "Name der Siedlung",
+	"front.newsettlement.difficulty": "Schwierigkeit",
 	"front.maptype.back": "Zurück",
 	"front.cinematic.title": "Introfilm. Escape überspringt"
 }

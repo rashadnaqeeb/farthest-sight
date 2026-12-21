@@ -4,6 +4,7 @@
 	"front.settings.key_clash": "{key}, usato anche altrove",
 	"front.settings.press_key": "Premi un tasto",
 	"front.newsettlement.name": "Nome dell'insediamento",
+	"front.newsettlement.difficulty": "Difficoltà",
 	"front.maptype.back": "Indietro",
 	"front.cinematic.title": "Filmato introduttivo. Esc per saltare"
 }

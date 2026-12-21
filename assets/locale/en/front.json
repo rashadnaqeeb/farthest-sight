@@ -9,6 +9,8 @@
 	"front.settings.press_key": "Press a key",
 	"_front.newsettlement.name": "The settlement name field of the new settlement setup. The game shows the field with no label.",
 	"front.newsettlement.name": "Settlement name",
+	"_front.newsettlement.difficulty": "The new settlement setup: the heading over the three difficulties (Pioneer, Trailblazer, Vanquisher). The game shows them with no heading.",
+	"front.newsettlement.difficulty": "Difficulty",
 	"_front.maptype.back": "The terrain picker's back arrow, which closes the picker without changing the terrain. The game shows an arrow with no text.",
 	"front.maptype.back": "Back",
 	"_front.cinematic.title": "Spoken when the intro film before a new settlement starts. Escape is the key that skips it, as in the game.",

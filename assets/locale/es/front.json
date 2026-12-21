@@ -4,6 +4,7 @@
 	"front.settings.key_clash": "{key}, también se usa en otra acción",
 	"front.settings.press_key": "Pulsa una tecla",
 	"front.newsettlement.name": "Nombre del asentamiento",
+	"front.newsettlement.difficulty": "Dificultad",
 	"front.maptype.back": "Volver",
 	"front.cinematic.title": "Vídeo de introducción. Escape para saltarlo"
 }

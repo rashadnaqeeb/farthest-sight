@@ -31,6 +31,8 @@
 	"panels.cycle.previous": "Previous building",
 	"_panels.cycle.next": "The arrow button beside a building panel's title that selects the next building of the same kind.",
 	"panels.cycle.next": "Next building",
+	"_panels.villagers.sort": "A sort button of the villager picker. column is the game's name of the column it sorts by (Name, Profession...).",
+	"panels.villagers.sort": "Sort: {column}",
 	"_panels.buildsite.next_builder": "A build site's button, a picture only, that shows the next villager working on it, a different one each press.",
 	"panels.buildsite.next_builder": "Next builder"
 }

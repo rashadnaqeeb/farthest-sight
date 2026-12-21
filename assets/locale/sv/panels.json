@@ -15,5 +15,6 @@
 	"panels.forage.level": "tillgång {level} av 3",
 	"panels.cycle.previous": "Föregående byggnad",
 	"panels.cycle.next": "Nästa byggnad",
+	"panels.villagers.sort": "Sortera: {column}",
 	"panels.buildsite.next_builder": "Nästa byggare"
 }
