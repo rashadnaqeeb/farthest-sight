@@ -13,6 +13,17 @@
 	"front.newsettlement.difficulty": "Difficulty",
 	"_front.maptype.back": "The terrain picker's back arrow, which closes the picker without changing the terrain. The game shows an arrow with no text.",
 	"front.maptype.back": "Back",
-	"_front.cinematic.title": "Spoken when the intro film before a new settlement starts. Escape is the key that skips it, as in the game.",
-	"front.cinematic.title": "Intro film. Escape skips"
+	"_front.cinematic.opening": "Audio description of the intro film, as are the other front.cinematic lines, each spoken at its moment in the film. This one is spoken as the film starts. Keep them short: the film goes on meanwhile.",
+	"front.cinematic.opening": "Out of darkness, a strip of pale sky appears above a narrow alley.",
+	"front.cinematic.washing": "Ragged washing hangs on lines between towering houses. The view sinks past a stone arch toward the street.",
+	"front.cinematic.speaker": "A man in a tricorn hat speaks to poor townsfolk.",
+	"front.cinematic.crumbs": "In a cottage, parents and two children stare at plates of crumbs.",
+	"front.cinematic.feast": "Richly dressed nobles gorge on roast pheasants and wine.",
+	"front.cinematic.raid": "A noble gazes from his window. Outside the walls, huts burn as a raider raises his axe over a villager.",
+	"front.cinematic.wagon": "A couple load a covered wagon. Oxen haul it through golden woods, toward falling snow.",
+	"front.cinematic.grave": "A woman weeps at a snowy grave.",
+	"front.cinematic.woods": "The settlers have followed the wagon out of the snow, and on through green, sunlit woods.",
+	"front.cinematic.cliff": "Now they stand together on a high cliff, beside the wagon and its oxen.",
+	"front.cinematic.valley": "Below, a vast valley opens out, forest and meadow threaded with shining rivers, all the way to a low, golden sun.",
+	"front.cinematic.fade": "The valley fades to black."
 }

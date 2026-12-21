@@ -6,5 +6,16 @@
 	"front.newsettlement.name": "集落の名前",
 	"front.newsettlement.difficulty": "難易度",
 	"front.maptype.back": "戻る",
-	"front.cinematic.title": "オープニング映像。エスケープでスキップ"
+	"front.cinematic.opening": "暗闇の中から、狭い路地の上に淡い空が細く現れる。",
+	"front.cinematic.washing": "そびえる家々の間のロープに、ぼろぼろの洗濯物が干されている。視点は石のアーチを過ぎ、通りへと下りていく。",
+	"front.cinematic.speaker": "三角帽の男が貧しい町の人々に語りかけている。",
+	"front.cinematic.crumbs": "小さな家で、両親と2人の子供がパンくずだけの皿を見つめている。",
+	"front.cinematic.feast": "豪華に着飾った貴族たちが、キジの丸焼きとワインをむさぼっている。",
+	"front.cinematic.raid": "貴族が窓から外を眺めている。城壁の外では小屋が燃え、略奪者が村人に斧を振り上げる。",
+	"front.cinematic.wagon": "男女が幌馬車に荷を積む。牛が馬車を引き、黄金色の森を抜けて、降る雪へと向かう。",
+	"front.cinematic.grave": "雪に覆われた墓の前で、女性が泣いている。",
+	"front.cinematic.woods": "入植者たちは馬車に続いて雪の中を抜け、日の差す緑の森を進んできた。",
+	"front.cinematic.cliff": "今、彼らは高い崖の上に、馬車と牛のそばで並んで立っている。",
+	"front.cinematic.valley": "眼下には広大な谷が開け、輝く川が縫う森と草原が、低い黄金色の太陽まで続いている。",
+	"front.cinematic.fade": "谷は暗転して消えていく。"
 }

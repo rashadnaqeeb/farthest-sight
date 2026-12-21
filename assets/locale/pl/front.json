@@ -6,5 +6,16 @@
 	"front.newsettlement.name": "Nazwa osady",
 	"front.newsettlement.difficulty": "Poziom trudności",
 	"front.maptype.back": "Wstecz",
-	"front.cinematic.title": "Film wprowadzający. Escape pomija"
+	"front.cinematic.opening": "Z ciemności wyłania się pas bladego nieba nad wąskim zaułkiem.",
+	"front.cinematic.washing": "Między strzelistymi domami na sznurach wisi podarte pranie. Obraz opada obok kamiennego łuku ku ulicy.",
+	"front.cinematic.speaker": "Mężczyzna w trójgraniastym kapeluszu przemawia do biednych mieszczan.",
+	"front.cinematic.crumbs": "W chacie rodzice i dwoje dzieci wpatrują się w talerze z okruchami.",
+	"front.cinematic.feast": "Bogato odziani szlachcice opychają się pieczonymi bażantami i winem.",
+	"front.cinematic.raid": "Szlachcic spogląda przez okno. Za murami płoną chaty, a najeźdźca unosi topór nad mieszkańcem wioski.",
+	"front.cinematic.wagon": "Para ładuje kryty wóz. Woły ciągną go przez złote lasy ku padającemu śniegowi.",
+	"front.cinematic.grave": "Kobieta płacze przy zaśnieżonym grobie.",
+	"front.cinematic.woods": "Osadnicy wyszli za wozem ze śniegu i ruszyli dalej przez zielone, słoneczne lasy.",
+	"front.cinematic.cliff": "Teraz stoją razem na wysokim klifie, obok wozu i wołów.",
+	"front.cinematic.valley": "W dole rozpościera się rozległa dolina, lasy i łąki poprzecinane lśniącymi rzekami, aż po niskie, złote słońce.",
+	"front.cinematic.fade": "Dolina niknie w czerni."
 }

@@ -6,5 +6,16 @@
 	"front.newsettlement.name": "Nom de la colonie",
 	"front.newsettlement.difficulty": "Difficulté",
 	"front.maptype.back": "Retour",
-	"front.cinematic.title": "Film d'introduction. Échap pour passer"
+	"front.cinematic.opening": "De l'obscurité surgit une bande de ciel pâle au-dessus d'une ruelle étroite.",
+	"front.cinematic.washing": "Du linge en lambeaux pend sur des cordes entre de hautes maisons. La vue descend le long d'une arche de pierre vers la rue.",
+	"front.cinematic.speaker": "Un homme coiffé d'un tricorne parle à de pauvres citadins.",
+	"front.cinematic.crumbs": "Dans une chaumière, des parents et leurs deux enfants fixent des assiettes de miettes.",
+	"front.cinematic.feast": "Des nobles richement vêtus se gavent de faisans rôtis et de vin.",
+	"front.cinematic.raid": "Un noble regarde par sa fenêtre. Hors des murs, des huttes brûlent tandis qu'un pillard lève sa hache sur un villageois.",
+	"front.cinematic.wagon": "Un couple charge un chariot bâché. Des bœufs le tirent à travers des bois dorés, vers la neige qui tombe.",
+	"front.cinematic.grave": "Une femme pleure devant une tombe enneigée.",
+	"front.cinematic.woods": "Les colons ont suivi le chariot hors de la neige, puis à travers des bois verts et ensoleillés.",
+	"front.cinematic.cliff": "Les voici réunis au sommet d'une haute falaise, près du chariot et de ses bœufs.",
+	"front.cinematic.valley": "En contrebas s'ouvre une vaste vallée, forêts et prairies parcourues de rivières scintillantes, jusqu'à un soleil bas et doré.",
+	"front.cinematic.fade": "La vallée disparaît dans le noir."
 }

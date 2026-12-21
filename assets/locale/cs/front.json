@@ -6,5 +6,16 @@
 	"front.newsettlement.name": "Název osady",
 	"front.newsettlement.difficulty": "Obtížnost",
 	"front.maptype.back": "Zpět",
-	"front.cinematic.title": "Úvodní film. Escape přeskočí"
+	"front.cinematic.opening": "Ze tmy se nad úzkou uličkou vynoří pruh bledé oblohy.",
+	"front.cinematic.washing": "Mezi vysokými domy visí na šňůrách otrhané prádlo. Pohled klesá kolem kamenného oblouku k ulici.",
+	"front.cinematic.speaker": "Muž v třírohém klobouku mluví k chudým měšťanům.",
+	"front.cinematic.crumbs": "V chalupě rodiče a dvě děti hledí na talíře s drobky.",
+	"front.cinematic.feast": "Bohatě oblečení šlechtici se cpou pečenými bažanty a vínem.",
+	"front.cinematic.raid": "Šlechtic hledí z okna. Za hradbami hoří chatrče a nájezdník zvedá sekeru nad vesničanem.",
+	"front.cinematic.wagon": "Muž a žena nakládají krytý vůz. Voli ho táhnou zlatým lesem vstříc padajícímu sněhu.",
+	"front.cinematic.grave": "Žena pláče u zasněženého hrobu.",
+	"front.cinematic.woods": "Osadníci vyšli za vozem ze sněhu a jdou dál zeleným, prosluněným lesem.",
+	"front.cinematic.cliff": "Teď stojí společně na vysokém útesu vedle vozu a volů.",
+	"front.cinematic.valley": "Pod nimi se otevírá rozlehlé údolí, lesy a louky protkané třpytivými řekami až k nízkému zlatému slunci.",
+	"front.cinematic.fade": "Údolí mizí ve tmě."
 }

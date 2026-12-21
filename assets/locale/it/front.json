@@ -6,5 +6,16 @@
 	"front.newsettlement.name": "Nome dell'insediamento",
 	"front.newsettlement.difficulty": "Difficoltà",
 	"front.maptype.back": "Indietro",
-	"front.cinematic.title": "Filmato introduttivo. Esc per saltare"
+	"front.cinematic.opening": "Dall'oscurità appare una striscia di cielo pallido sopra un vicolo stretto.",
+	"front.cinematic.washing": "Panni laceri pendono dai fili tra case altissime. Lo sguardo scende oltre un arco di pietra verso la strada.",
+	"front.cinematic.speaker": "Un uomo con il tricorno parla ai poveri del paese.",
+	"front.cinematic.crumbs": "In una casetta, due genitori e due bambini fissano piatti di briciole.",
+	"front.cinematic.feast": "Nobili riccamente vestiti si ingozzano di fagiani arrosto e vino.",
+	"front.cinematic.raid": "Un nobile guarda dalla finestra. Fuori dalle mura le capanne bruciano mentre un razziatore alza l'ascia su un abitante.",
+	"front.cinematic.wagon": "Una coppia carica un carro coperto. I buoi lo trainano tra boschi dorati, verso la neve che cade.",
+	"front.cinematic.grave": "Una donna piange davanti a una tomba innevata.",
+	"front.cinematic.woods": "I coloni hanno seguito il carro fuori dalla neve e poi attraverso boschi verdi e soleggiati.",
+	"front.cinematic.cliff": "Ora sono insieme su un'alta scogliera, accanto al carro e ai suoi buoi.",
+	"front.cinematic.valley": "In basso si apre una valle immensa, foreste e prati attraversati da fiumi splendenti, fino a un sole basso e dorato.",
+	"front.cinematic.fade": "La valle sfuma nel nero."
 }

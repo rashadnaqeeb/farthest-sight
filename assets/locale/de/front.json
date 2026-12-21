@@ -6,5 +6,16 @@
 	"front.newsettlement.name": "Name der Siedlung",
 	"front.newsettlement.difficulty": "Schwierigkeit",
 	"front.maptype.back": "Zurück",
-	"front.cinematic.title": "Introfilm. Escape überspringt"
+	"front.cinematic.opening": "Aus der Dunkelheit erscheint ein Streifen blassen Himmels über einer engen Gasse.",
+	"front.cinematic.washing": "Zerlumpte Wäsche hängt an Leinen zwischen hoch aufragenden Häusern. Der Blick sinkt an einem Steinbogen vorbei zur Straße.",
+	"front.cinematic.speaker": "Ein Mann mit Dreispitz spricht zu armen Stadtbewohnern.",
+	"front.cinematic.crumbs": "In einer Hütte starren Eltern und zwei Kinder auf Teller voller Krümel.",
+	"front.cinematic.feast": "Prächtig gekleidete Adlige schlemmen gebratene Fasane und Wein.",
+	"front.cinematic.raid": "Ein Adliger blickt aus seinem Fenster. Vor den Mauern brennen Hütten, während ein Plünderer seine Axt über einem Dorfbewohner erhebt.",
+	"front.cinematic.wagon": "Ein Paar belädt einen Planwagen. Ochsen ziehen ihn durch goldene Wälder, dem fallenden Schnee entgegen.",
+	"front.cinematic.grave": "Eine Frau weint an einem verschneiten Grab.",
+	"front.cinematic.woods": "Die Siedler sind dem Wagen aus dem Schnee gefolgt und weiter durch grüne, sonnenhelle Wälder.",
+	"front.cinematic.cliff": "Nun stehen sie gemeinsam auf einer hohen Klippe, neben dem Wagen und seinen Ochsen.",
+	"front.cinematic.valley": "Unter ihnen öffnet sich ein weites Tal, Wald und Wiesen, durchzogen von glänzenden Flüssen, bis hin zu einer tiefen, goldenen Sonne.",
+	"front.cinematic.fade": "Das Tal verblasst zu Schwarz."
 }

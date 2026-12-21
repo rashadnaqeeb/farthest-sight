@@ -6,5 +6,16 @@
 	"front.newsettlement.name": "聚落名稱",
 	"front.newsettlement.difficulty": "難度",
 	"front.maptype.back": "返回",
-	"front.cinematic.title": "開場動畫。按 Esc 跳過"
+	"front.cinematic.opening": "黑暗中，一線蒼白的天空出現在狹窄的小巷上方。",
+	"front.cinematic.washing": "高聳的房屋之間，繩子上掛著破舊的衣物。視線越過石拱門，落向街道。",
+	"front.cinematic.speaker": "一名戴三角帽的男子正對貧苦的鎮民說話。",
+	"front.cinematic.crumbs": "小屋裡，父母和兩個孩子盯著只剩碎屑的盤子。",
+	"front.cinematic.feast": "衣著華貴的貴族大啖烤雉雞，暢飲葡萄酒。",
+	"front.cinematic.raid": "一名貴族從窗口眺望。城牆外，棚屋起火，一名劫掠者向村民舉起斧頭。",
+	"front.cinematic.wagon": "一對男女往篷車上裝行李。牛拉著車穿過金色的樹林，走向飄落的大雪。",
+	"front.cinematic.grave": "一名女子在積雪的墳前哭泣。",
+	"front.cinematic.woods": "定居者跟著篷車走出雪地，繼續穿過陽光照耀的綠林。",
+	"front.cinematic.cliff": "現在，他們一起站在高高的懸崖上，身旁是篷車和牛。",
+	"front.cinematic.valley": "下方，遼闊的山谷展現在眼前，閃亮的河流穿過森林與草地，一直延伸到低垂的金色太陽。",
+	"front.cinematic.fade": "山谷漸漸隱入黑暗。"
 }

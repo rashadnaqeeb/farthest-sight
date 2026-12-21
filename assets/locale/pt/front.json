@@ -6,5 +6,16 @@
 	"front.newsettlement.name": "Nome da colônia",
 	"front.newsettlement.difficulty": "Dificuldade",
 	"front.maptype.back": "Voltar",
-	"front.cinematic.title": "Vídeo de introdução. Esc pula"
+	"front.cinematic.opening": "Da escuridão, surge uma faixa de céu pálido sobre um beco estreito.",
+	"front.cinematic.washing": "Roupas esfarrapadas pendem de varais entre casas altíssimas. A vista desce por um arco de pedra em direção à rua.",
+	"front.cinematic.speaker": "Um homem de chapéu tricórnio fala a moradores pobres.",
+	"front.cinematic.crumbs": "Em um casebre, os pais e duas crianças olham fixamente para pratos de migalhas.",
+	"front.cinematic.feast": "Nobres ricamente vestidos se empanturram de faisões assados e vinho.",
+	"front.cinematic.raid": "Um nobre olha de sua janela. Fora dos muros, cabanas queimam enquanto um saqueador ergue o machado sobre um aldeão.",
+	"front.cinematic.wagon": "Um casal carrega uma carroça coberta. Bois a puxam por bosques dourados, rumo à neve que cai.",
+	"front.cinematic.grave": "Uma mulher chora diante de um túmulo coberto de neve.",
+	"front.cinematic.woods": "Os colonos seguiram a carroça para fora da neve e através de bosques verdes e ensolarados.",
+	"front.cinematic.cliff": "Agora estão juntos no alto de um penhasco, ao lado da carroça e de seus bois.",
+	"front.cinematic.valley": "Abaixo, abre-se um vasto vale, florestas e campos cortados por rios brilhantes, até um sol baixo e dourado.",
+	"front.cinematic.fade": "O vale escurece até o preto."
 }

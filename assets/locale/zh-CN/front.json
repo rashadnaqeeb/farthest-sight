@@ -6,5 +6,16 @@
 	"front.newsettlement.name": "定居点名称",
 	"front.newsettlement.difficulty": "难度",
 	"front.maptype.back": "返回",
-	"front.cinematic.title": "开场动画。按Esc跳过"
+	"front.cinematic.opening": "黑暗中，一线苍白的天空出现在狭窄的小巷上方。",
+	"front.cinematic.washing": "高耸的房屋之间，绳子上挂着破旧的衣物。视线越过石拱门，落向街道。",
+	"front.cinematic.speaker": "一名戴三角帽的男子正对贫苦的镇民说话。",
+	"front.cinematic.crumbs": "小屋里，父母和两个孩子盯着只剩碎屑的盘子。",
+	"front.cinematic.feast": "衣着华贵的贵族大吃烤野鸡，畅饮葡萄酒。",
+	"front.cinematic.raid": "一名贵族从窗口眺望。城墙外，棚屋起火，一名劫掠者向村民举起斧头。",
+	"front.cinematic.wagon": "一对男女往篷车上装行李。牛拉着车穿过金色的树林，走向飘落的大雪。",
+	"front.cinematic.grave": "一名女子在积雪的坟前哭泣。",
+	"front.cinematic.woods": "定居者跟着篷车走出雪地，继续穿过阳光照耀的绿林。",
+	"front.cinematic.cliff": "现在，他们一起站在高高的悬崖上，身旁是篷车和牛。",
+	"front.cinematic.valley": "下方，辽阔的山谷展现在眼前，闪亮的河流穿过森林与草地，一直延伸到低垂的金色太阳。",
+	"front.cinematic.fade": "山谷渐渐隐入黑暗。"
 }

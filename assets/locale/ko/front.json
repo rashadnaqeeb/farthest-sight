@@ -6,5 +6,16 @@
 	"front.newsettlement.name": "정착지 이름",
 	"front.newsettlement.difficulty": "난이도",
 	"front.maptype.back": "뒤로",
-	"front.cinematic.title": "인트로 영상. 이스케이프 키로 건너뛰기"
+	"front.cinematic.opening": "어둠 속에서 좁은 골목 위로 희미한 하늘 한 줄기가 나타난다.",
+	"front.cinematic.washing": "우뚝 솟은 집들 사이 줄에 누더기 빨래가 걸려 있다. 시선이 돌 아치를 지나 거리로 내려간다.",
+	"front.cinematic.speaker": "삼각모를 쓴 남자가 가난한 마을 사람들에게 이야기한다.",
+	"front.cinematic.crumbs": "오두막에서 부모와 두 아이가 부스러기뿐인 접시를 바라본다.",
+	"front.cinematic.feast": "화려하게 차려입은 귀족들이 구운 꿩과 와인을 게걸스럽게 먹는다.",
+	"front.cinematic.raid": "한 귀족이 창밖을 바라본다. 성벽 밖에서는 오두막이 불타고, 약탈자가 주민 위로 도끼를 치켜든다.",
+	"front.cinematic.wagon": "한 쌍의 남녀가 포장마차에 짐을 싣는다. 황소들이 마차를 끌고 황금빛 숲을 지나 눈 내리는 곳으로 향한다.",
+	"front.cinematic.grave": "한 여인이 눈 덮인 무덤 앞에서 흐느낀다.",
+	"front.cinematic.woods": "정착민들은 마차를 따라 눈밭을 벗어나 햇살 비치는 푸른 숲을 지나왔다.",
+	"front.cinematic.cliff": "이제 그들은 높은 절벽 위, 마차와 황소들 곁에 함께 서 있다.",
+	"front.cinematic.valley": "아래로 광활한 계곡이 펼쳐지고, 반짝이는 강이 흐르는 숲과 초원이 낮게 걸린 황금빛 태양까지 이어진다.",
+	"front.cinematic.fade": "계곡이 어둠 속으로 사라진다."
 }

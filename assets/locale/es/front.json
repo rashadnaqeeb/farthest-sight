@@ -6,5 +6,16 @@
 	"front.newsettlement.name": "Nombre del asentamiento",
 	"front.newsettlement.difficulty": "Dificultad",
 	"front.maptype.back": "Volver",
-	"front.cinematic.title": "Vídeo de introducción. Escape para saltarlo"
+	"front.cinematic.opening": "De la oscuridad surge una franja de cielo pálido sobre un callejón estrecho.",
+	"front.cinematic.washing": "Ropa raída cuelga de cuerdas entre casas altísimas. La vista desciende junto a un arco de piedra hacia la calle.",
+	"front.cinematic.speaker": "Un hombre con sombrero de tres picos habla a gente pobre del pueblo.",
+	"front.cinematic.crumbs": "En una casita, unos padres y sus dos hijos miran fijamente platos con migajas.",
+	"front.cinematic.feast": "Nobles lujosamente vestidos se atiborran de faisanes asados y vino.",
+	"front.cinematic.raid": "Un noble mira desde su ventana. Fuera de las murallas arden las chozas mientras un saqueador alza su hacha sobre un aldeano.",
+	"front.cinematic.wagon": "Una pareja carga una carreta cubierta. Los bueyes la arrastran por bosques dorados, hacia la nieve que cae.",
+	"front.cinematic.grave": "Una mujer llora ante una tumba nevada.",
+	"front.cinematic.woods": "Los colonos han seguido la carreta fuera de la nieve y a través de bosques verdes y soleados.",
+	"front.cinematic.cliff": "Ahora están juntos en lo alto de un acantilado, junto a la carreta y sus bueyes.",
+	"front.cinematic.valley": "Abajo se abre un inmenso valle, bosques y prados surcados por ríos brillantes, hasta un sol bajo y dorado.",
+	"front.cinematic.fade": "El valle se funde a negro."
 }

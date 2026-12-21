@@ -6,5 +6,16 @@
 	"front.newsettlement.name": "Bosättningens namn",
 	"front.newsettlement.difficulty": "Svårighetsgrad",
 	"front.maptype.back": "Tillbaka",
-	"front.cinematic.title": "Introfilm. Escape hoppar över"
+	"front.cinematic.opening": "Ur mörkret träder en strimma blek himmel fram över en trång gränd.",
+	"front.cinematic.washing": "Trasig tvätt hänger på linor mellan höga hus. Blicken sjunker förbi ett stenvalv mot gatan.",
+	"front.cinematic.speaker": "En man i trekantig hatt talar till fattiga stadsbor.",
+	"front.cinematic.crumbs": "I en stuga stirrar föräldrar och två barn på tallrikar med smulor.",
+	"front.cinematic.feast": "Rikt klädda adelsmän frossar i stekta fasaner och vin.",
+	"front.cinematic.raid": "En adelsman blickar ut från sitt fönster. Utanför murarna brinner hyddor medan en plundrare höjer sin yxa över en bybo.",
+	"front.cinematic.wagon": "Ett par lastar en täckt vagn. Oxar drar den genom gyllene skogar, mot fallande snö.",
+	"front.cinematic.grave": "En kvinna gråter vid en snötäckt grav.",
+	"front.cinematic.woods": "Nybyggarna har följt vagnen ut ur snön och vidare genom gröna, solbelysta skogar.",
+	"front.cinematic.cliff": "Nu står de tillsammans på en hög klippa, bredvid vagnen och dess oxar.",
+	"front.cinematic.valley": "Nedanför öppnar sig en vidsträckt dal, skog och äng genomkorsade av glittrande floder, ända bort till en låg, gyllene sol.",
+	"front.cinematic.fade": "Dalen tonar bort i svart."
 }
