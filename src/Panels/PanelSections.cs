@@ -624,20 +624,73 @@ namespace FarthestSight.Panels {
 
 		// ---- what a building stores ----
 
-		// One kind of goods a building holds ("Raw Materials") and its items. In a storehouse the
-		// kind is a switch for all its items at once (on, some, off), and each item one for itself.
+		// One kind of goods a building holds ("Raw Materials") is a group, closed until Right opens
+		// it. In a storehouse the kind is also a switch for all its items at once (on, some, off),
+		// which Enter presses, and each item one for itself. A home's goods come from the game as one
+		// long list with no kinds: they are put under the kinds the game gives its items. A list with
+		// no name in any other building is short, and stays a list.
 		private static void StorageGrid(GraphBuilder b, UIBuildingInfoWindowStorageModuleSlim grid) {
 			var inside = new ViewReader(b).On<UIBuildingInfoWindowStorageModuleItem>(item => StorageItem(b, item));
 			var title = grid.titleObj;
 			var name = grid.storageNameValue;
+			if (title == null || name == null || !title.activeInHierarchy || string.IsNullOrWhiteSpace(UiText.Of(name))) {
+				if (grid.building is Residence) ByKind(b, grid, inside);
+				else Children(inside, grid.transform);
+				return;
+			}
+			inside.Skip(title);
+			bool any = false;
+			foreach (var item in grid.GetComponentsInChildren<UIBuildingInfoWindowStorageModuleItem>(false)) any |= item != null;
 			var boxes = grid.checkBoxCanvasGroup;
-			if (title != null && name != null && boxes != null && boxes.alpha > 0.05f && boxes.interactable)
-				inside.At(title.transform, () => b.Add(boxes, () => ControlNodes.Switch(boxes,
+			NodeVtable header = null;
+			if (boxes != null && boxes.alpha > 0.05f && boxes.interactable) {
+				header = ControlNodes.Switch(boxes,
 					() => Shown(grid.checkedObj) ?? Shown(grid.mixedObj) ?? Shown(grid.emptyObj),
 					() => Shown(grid.checkedObj) != null ? ControlNodes.State(true)
 						: Shown(grid.mixedObj) != null ? Loc.T("panels.storage.some") : ControlNodes.State(false),
-					() => UiText.Of(name))));
-			for (int i = 0; i < grid.transform.childCount; i++) inside.Read(grid.transform.GetChild(i));
+					() => UiText.Of(name));
+				header.SearchInside = true;
+			}
+			var id = ControlId.Referenced(grid, "storage.grid:" + grid.GetInstanceID());
+			if (!any) {
+				// The game's word for an empty list goes with its name.
+				b.AddItem(id, header ?? FarthestSight.UI.GraphNodes.Text(() => Spoken.Join(UiText.Of(name),
+					grid.emptyObject != null && grid.emptyObject.activeInHierarchy ? Spoken.Texts(grid.emptyObject.transform) : null)));
+				return;
+			}
+			b.BeginGroup(id, header ?? FarthestSight.UI.GraphNodes.Group(() => UiText.Of(name), searchInside: true));
+			if (b.IsExpanded(id)) Children(inside, grid.transform);
+			b.EndGroup();
+		}
+
+		private static void Children(ViewReader reader, Transform parent) {
+			for (int i = 0; i < parent.childCount; i++) reader.Read(parent.GetChild(i));
+		}
+
+		private static void ByKind(GraphBuilder b, UIBuildingInfoWindowStorageModuleSlim grid, ViewReader inside) {
+			var kinds = new List<string>();
+			var items = new Dictionary<string, List<UIBuildingInfoWindowStorageModuleItem>>();
+			foreach (var item in grid.GetComponentsInChildren<UIBuildingInfoWindowStorageModuleItem>(false)) {
+				string kind = item.item != null ? item.item.categoryLocTag : null;
+				string named = string.IsNullOrEmpty(kind) || kind == "none" ? "" : kind;
+				if (!items.TryGetValue(named, out var list)) {
+					items[named] = list = new List<UIBuildingInfoWindowStorageModuleItem>();
+					kinds.Add(named);
+				}
+				list.Add(item);
+			}
+			if (kinds.Count == 0) {
+				Children(inside, grid.transform);
+				return;
+			}
+			foreach (string kind in kinds) {
+				string tag = kind;
+				var id = ControlId.Structural("storage.kind:" + tag);
+				if (tag != "") b.BeginGroup(id, FarthestSight.UI.GraphNodes.Group(() => GameText.Get(tag), searchInside: true));
+				if (tag == "" || b.IsExpanded(id))
+					foreach (var item in items[tag]) StorageItem(b, item);
+				if (tag != "") b.EndGroup();
+			}
 		}
 
 		// An item's name and count ("Grain 120"). Where the building takes it or not by the
