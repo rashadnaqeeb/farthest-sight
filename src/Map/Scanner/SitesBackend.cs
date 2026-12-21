@@ -39,12 +39,12 @@ namespace FarthestSight.Map.Scanner {
 		// town's land; boars keep to 40 and go for whoever comes within 20.
 		private const float WolfNever = 36, WolfClear = 60, BoarNever = 12, BoarClear = 30;
 		private const float OreFar = 60, FoodFar = 40, WaterFar = 24;
+		private const float Close = 25;         // said as nearby; past it, further off
 
 		private enum Kind { Clay, Coal, Iron, Deer, Fish, Boar, Wolf, Camp }
 
 		private struct Thing {
 			public Kind Kind;
-			public string Name;
 			public Vector2 At;    // in cells
 			public int Count;
 		}
@@ -209,8 +209,8 @@ namespace FarthestSight.Map.Scanner {
 
 		private static void Put(List<Thing> list, Kind kind, Found found, int count = 1) {
 			var cell = MapGrid.CellOf(found.Where());
-			if (cell == null || string.IsNullOrEmpty(found.Item) || !SettlementScan.Explored(cell.Value)) return;
-			list.Add(new Thing { Kind = kind, Name = found.Item, At = cell.Value, Count = count });
+			if (cell == null || !SettlementScan.Explored(cell.Value)) return;
+			list.Add(new Thing { Kind = kind, At = cell.Value, Count = count });
 		}
 
 		// ---- the judging ----
@@ -310,55 +310,52 @@ namespace FarthestSight.Map.Scanner {
 
 		// ---- the words ----
 
-		// "Site 1, 82% flat, Wolf Den 45 away, Clay Deposit 12, 30 away, Fertility 62% 18 away, ...": what
-		// it was judged by, dangers right behind the land. What is not said is not within reach.
+		// Plain words, no figures, as the owner chose: "Site 1, very flat, good farmland, Clay, Coal and
+		// Deer nearby, Iron Ore further off, wolves in the area". What is not said is not within reach.
 		private static string Describe(int number, Site site, List<Thing> things) {
 			int x = site.X, y = site.Y;
+			float flat = Sum(_flatSum, x, y, Village) / (float)Square(Village);
 			var parts = new List<string> {
 				Loc.T("scanner.sites.site", new { number }),
-				Loc.T("scanner.sites.flat", new { percent = Percent(Sum(_flatSum, x, y, Village), Square(Village)) }),
+				Loc.T(flat >= 0.85f ? "scanner.sites.flat.very" : flat >= 0.65f ? "scanner.sites.flat.mostly"
+					: flat >= 0.45f ? "scanner.sites.flat.partly" : "scanner.sites.flat.hilly"),
 			};
-			int unknown = Percent(Square(Village) - Sum(_knownSum, x, y, Village), Square(Village));
-			if (unknown > 0) parts.Add(Loc.T("map.big.unexplored", new { percent = unknown }));
-			Say(parts, site, things, Kind.Wolf, WolfClear);
-			Say(parts, site, things, Kind.Boar, WolfClear);
-			Say(parts, site, things, Kind.Camp, OreFar);
-			Say(parts, site, things, Kind.Clay, OreFar);
-			if (site.FarmX >= 0) {
-				int fertility = Mathf.RoundToInt(Sum(_farmSum, site.FarmX, site.FarmY, Farm) / (float)Sum(_flatSum, site.FarmX, site.FarmY, Farm));
-				if (fertility > 0) parts.Add(Away(Named("map.label.fertility", fertility), Cells(Distance(site, new Vector2(site.FarmX * Step, site.FarmY * Step)))));
+			float farm = site.FarmX < 0 ? 0f : Sum(_farmSum, site.FarmX, site.FarmY, Farm) / (float)Sum(_flatSum, site.FarmX, site.FarmY, Farm);
+			parts.Add(Loc.T(farm >= 65f ? "scanner.sites.farm.good" : farm >= 45f ? "scanner.sites.farm.fair" : "scanner.sites.farm.poor"));
+			if (Sum(_groundwaterSum, x, y, Village) < 40f * Sum(_landSum, x, y, Village)) parts.Add(Loc.T("scanner.sites.dry"));
+
+			List<string> near = new List<string>(), far = new List<string>();
+			void Sort(float distance, float reach, string name) {
+				if (distance <= reach) (distance <= Close ? near : far).Add(name);
 			}
-			int groundwater = Mathf.RoundToInt(Sum(_groundwaterSum, x, y, Village) / (float)Mathf.Max(1, Sum(_landSum, x, y, Village)));
-			if (groundwater > 0) parts.Add(Named("map.label.groundwater", groundwater));
-			float water = NearestWater(site);
-			if (water <= WaterFar) parts.Add(Away(Loc.T("map.ground.water"), Cells(water)));
-			Say(parts, site, things, Kind.Fish, FoodFar);
-			Say(parts, site, things, Kind.Deer, FoodFar);
-			Say(parts, site, things, Kind.Coal, OreFar);
-			Say(parts, site, things, Kind.Iron, OreFar);
+			Sort(Nearest(site, things, Kind.Clay), OreFar, GameText.Get("ItemDescriptionSingular_Clay"));
+			Sort(NearestWater(site), WaterFar, Loc.T("map.ground.water"));
+			Sort(Nearest(site, things, Kind.Deer), FoodFar, GameText.Get("AnimalDisplayName_Deer"));
+			Sort(Nearest(site, things, Kind.Fish), FoodFar, GameText.Get("ResourceInfo_Title_FishSchool"));
+			Sort(Nearest(site, things, Kind.Coal), OreFar, GameText.Get("ItemDescriptionSingular_Coal"));
+			Sort(Nearest(site, things, Kind.Iron), OreFar, GameText.Get("ItemDescriptionSingular_IronOre"));
+			if (near.Count > 0) parts.Add(Loc.T("scanner.sites.near", new { things = Listed(near) }));
+			if (far.Count > 0) parts.Add(Loc.T("scanner.sites.far", new { things = Listed(far) }));
+
+			if (Nearest(site, things, Kind.Wolf) <= WolfClear) parts.Add(Loc.T("scanner.sites.wolves"));
+			if (Nearest(site, things, Kind.Boar) <= BoarClear) parts.Add(Loc.T("scanner.sites.boars"));
+			if (Nearest(site, things, Kind.Camp) <= OreFar) parts.Add(Loc.T("scanner.sites.raiders"));
+			if (Sum(_knownSum, x, y, Village) < 0.9f * Square(Village)) parts.Add(Loc.T("scanner.sites.unexplored"));
 			return Spoken.Join(parts);
 		}
 
-		// Everything of a kind within reach, by name, each with how far off it is, nearest first.
-		private static void Say(List<string> parts, Site site, List<Thing> things, Kind kind, float reach) {
-			var near = things.FindAll(thing => thing.Kind == kind && Distance(site, thing.At) <= reach);
-			near.Sort((a, b) => Distance(site, a.At).CompareTo(Distance(site, b.At)));
-			var names = new List<string>();
-			foreach (var thing in near) if (!names.Contains(thing.Name)) names.Add(thing.Name);
-			foreach (string name in names) {
-				var distances = near.FindAll(thing => thing.Name == name).ConvertAll(thing => Cells(Distance(site, thing.At)));
-				parts.Add(Away(name, Spoken.Join(distances)));
-			}
+		private static float Nearest(Site site, List<Thing> things, Kind kind) {
+			float best = float.MaxValue;
+			foreach (var thing in things) if (thing.Kind == kind) best = Mathf.Min(best, Distance(site, thing.At));
+			return best;
 		}
 
-		private static string Cells(float distance) => Mathf.RoundToInt(distance).ToString();
-
-		private static string Away(string what, string distance) => Loc.T("scanner.sites.away", new { what, distance });
-
-		private static string Named(string label, int percent) =>
-			Loc.T("map.value.named", new { name = Loc.T(label), value = Loc.T("map.value.percent", new { value = percent }) });
-
-		private static int Percent(int part, int whole) => Mathf.RoundToInt(100f * part / whole);
+		// "Clay, Coal and Deer".
+		private static string Listed(List<string> names) {
+			if (names.Count == 1) return names[0];
+			string list = Spoken.Join(names.GetRange(0, names.Count - 1));
+			return Loc.T("scanner.sites.and", new { list, last = names[names.Count - 1] });
+		}
 
 		private static float NearestWater(Site site) {
 			float best = float.MaxValue;

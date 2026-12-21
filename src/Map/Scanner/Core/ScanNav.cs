@@ -279,19 +279,20 @@ namespace FarthestSight.Map.Scanner {
 
 		// "name. direction. [coordinates.] n of m". The count is kept although menus do not speak
 		// one: "Woodcutters' Camp, 1 of 3" says there are three and this is the nearest.
+		// A ranked entry is alone in its item and has its number in its name: it says no count.
 		private string FormatInstance(SnapInstance instance, int index, int count) {
 			var origin = ReadoutOrigin();
 			string direction = origin == instance.Position
 				? _text.Text("scanner.here")
 				: DirectionFor(origin, instance.Position);
-			string position = _text.Text("scanner.count", new { index, total = count });
+			string position = instance.Entry.Rank > 0 ? "" : ". " + _text.Text("scanner.count", new { index, total = count });
 			string name = NameOf(instance.Entry);
 			if (_host.Coordinates) {
 				string coordinates = _geometry.CoordinateString(instance.Position);
 				if (!string.IsNullOrEmpty(coordinates))
-					return name + ". " + direction + ". " + coordinates + ". " + position;
+					return name + ". " + direction + ". " + coordinates + position;
 			}
-			return name + ". " + direction + ". " + position;
+			return name + ". " + direction + position;
 		}
 
 		private string NameOf(ScanEntry entry) {
