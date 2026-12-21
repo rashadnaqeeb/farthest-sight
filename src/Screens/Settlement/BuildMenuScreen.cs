@@ -46,11 +46,28 @@ namespace FarthestSight.Screens.Settlement {
 				b.BeginGroup(ControlId.Referenced(category, "build:category:" + category.name), header, expanded: expanded);
 				if (expanded) {
 					var icons = open.Find("Icon Selectables");
-					if (icons != null)
-						new ViewReader(b).On<UIToolbarBuildingButton>(button => BuildingButton(b, button)).Read(icons);
+					if (icons != null) Tiers(b, icons);
 				}
 				b.EndGroup();
 			}
+		}
+
+		// The buildings of a category, under the game's captions between them ("Tier 2"): a caption is
+		// said on entering its buildings. Those of the first tier have none.
+		private static void Tiers(GraphBuilder b, Transform icons) {
+			var reader = new ViewReader(b).On<UIToolbarBuildingButton>(button => BuildingButton(b, button));
+			bool captioned = false;
+			foreach (Transform child in icons) {
+				var caption = child.GetComponent<TMPro.TMP_Text>();
+				if (caption == null) continue;
+				reader.At(child, () => {
+					if (captioned) b.PopContext();
+					b.PushContext(UiText.Of(caption));
+					captioned = true;
+				});
+			}
+			reader.Read(icons);
+			if (captioned) b.PopContext();
 		}
 
 		private static void BuildingButton(GraphBuilder b, UIToolbarBuildingButton slot) {

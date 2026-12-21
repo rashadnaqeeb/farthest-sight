@@ -700,3 +700,4 @@ Still open:
   - A crop field's panel was 27 flat lines, buttons first. Now: its workers, then the game's headings (Crop Rotation, Yield Factors, Soil Mixture, the yield, Storage), then the buttons. The arrows to the previous and next field were not read; they are the last two buttons.
   - A villager's panel opens on their occupation. The field for their name repeated the title and comes after what they do, with the way to their home.
   - The town page's Upgrade button is no longer said to be a "Cost". An item in the settlement's list no longer says "(Select to set Production Limits)" each time.
+  - Small ones from the same walk: the build menu's tiers are headings; the technology screen's points are the stop "Knowledge"; "Speed Controls" is the heading of the combat settings. On a resource, pressing Harvest, Delete, Cull or Salvage goes to the button the game puts in its place, and "Remove As Target" says which order stands.

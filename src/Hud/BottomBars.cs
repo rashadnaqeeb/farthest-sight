@@ -141,8 +141,10 @@ namespace FarthestSight.Hud {
 					if (controls == null) return;
 					var reader = new ViewReader(inside).Skip(controls.highlightRaidersToggle);
 					foreach (var part in popup.GetComponentsInChildren<Transform>(false))
-						if (part.name == "TitlePanel") reader.Skip(part);
+						if (part.name == "TitlePanel" || part.name == "DescriptionText") reader.Skip(part);
+					inside.PushContext(GameText.Get("SpeedControls_Title"));
 					reader.Read(popup.transform);
+					inside.PopContext();
 				}, () => { if (popup != null) left.TurnOffSpeedControls(); });
 			}));
 		}

@@ -35,6 +35,7 @@ namespace FarthestSight.Panels {
 			if (view is UIHarvestableResourceWindow harvest && harvest.nameInputField != null && !harvest.nameInputField.interactable)
 				reader.Skip(harvest.nameInputField);
 			else if (view is UIHarvestableResourceWindow pet) Name(reader, pet.nameInputField, pet.editNameButton);
+			if (view is UIHarvestableResourceWindow target) Orders(reader, target);
 			if (view is UIHarvestableResourceWindow)
 				foreach (string title in new[] { "Yeilds Text", "ProductionTitle" }) Under(b, reader, view.transform, title);
 			if (view is UIVillagerWindow_New villager) Villager(b, reader, villager);
@@ -47,6 +48,35 @@ namespace FarthestSight.Panels {
 			if (view is UIBuildsiteWindow_New { salvageButton: not null } built)
 				b.Button(built.salvageButton, () => GameText.Get("BuildingInfo_ButtonSalvage"));
 		}
+
+		// The buttons that order a resource harvested, cleared, culled or dug up, and the one that
+		// takes the order back. The game swaps them in place at a press, so focus goes to the one that
+		// came: taking the order back says which order stands, which its words do not. (A dig shows its workers and progress instead.)
+		private static void Orders(ViewReader reader, UIHarvestableResourceWindow w) {
+			var buttons = new List<Button>();
+			foreach (var field in OrderButtons) {
+				var place = field(w);
+				buttons.Add(place != null ? place.GetComponentInChildren<Button>(true) : null);
+			}
+			foreach (var button in buttons) {
+				if (button == null) continue;
+				var node = ControlNodes.Button(button);
+				if (button == buttons[0])
+					node.WithValue(() => w.resource == null || w.resource is SalvagingResource || w.resource is RelicExtractionResource ? null
+						: w.resource.setToBeCleared ? Loc.T("map.cell.marked.clear")
+						: w.resource.IsSetToBeHarvested() ? Loc.T("map.cell.marked.harvest") : null);
+				reader.Use(button, node.ThenFocus(() => buttons.Find(other => other != null && other.gameObject.activeInHierarchy)));
+			}
+		}
+
+		// The order they are looked for in after a press: taking an order back first.
+		private static readonly HarmonyLib.AccessTools.FieldRef<UIHarvestableResourceWindow, GameObject>[] OrderButtons = {
+			OrderButton("removeAsTargetObj"), OrderButton("cancelCullFruitTreeObj"), OrderButton("harvestResourceObj"),
+			OrderButton("cullFruitTreeObj"), OrderButton("excavationObj"), OrderButton("deleteObj"),
+		};
+
+		private static HarmonyLib.AccessTools.FieldRef<UIHarvestableResourceWindow, GameObject> OrderButton(string field) =>
+			HarmonyLib.AccessTools.FieldRefAccess<UIHarvestableResourceWindow, GameObject>(field);
 
 		// ---- a building ----
 

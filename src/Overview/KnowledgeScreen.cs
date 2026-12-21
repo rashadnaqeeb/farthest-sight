@@ -143,11 +143,12 @@ namespace FarthestSight.Overview {
 					else GridEdges(b, tech, rows, focused);
 			b.PopContext();
 
-			b.BeginStop("points");
+			b.BeginStop("points").PushContext(GameText.Get("TechTree_KnowledgePoints"));
 			b.AddItem(ControlId.Structural("points.available"), GraphNodes.Text(() => UiText.Of(view.knowledgePointsField)));
 			b.AddItem(ControlId.Structural("points.used"), GraphNodes.Text(() => UiText.Of(view.knowledgePointsUsedField)));
 			if (view.kpsUsedButtonConfirm != null) b.AddItem(ControlNodes.Id(view.kpsUsedButtonConfirm), ControlNodes.Button(view.kpsUsedButtonConfirm));
 			if (view.kpsUsedButtonUndo != null) b.AddItem(ControlNodes.Id(view.kpsUsedButtonUndo), ControlNodes.Button(view.kpsUsedButtonUndo));
+			b.PopContext();
 		}
 
 		private static ControlId Id(int tech) => ControlId.Structural(Prefix + tech);
