@@ -63,16 +63,17 @@ namespace FarthestSight.Map.Scanner {
 			var things = Things();
 			var best = Choose(things);
 			for (int i = 0; i < best.Count; i++) {
-				int x = best[i].X * Step, y = best[i].Y * Step;
+				// Judged from its middle, but found where the player stands to place the building there.
+				var corner = Placement.TownCentreCorner(new Vector2Int(best[i].X * Step, best[i].Y * Step));
 				found.Add(new ScanEntry {
-					Position = new ScanPos(x, y),
+					Position = new ScanPos(corner.x, corner.y),
 					Backend = this,
 					Data = Describe(i + 1, best[i], things),
 					Category = SettlementScan.TownSites,
 					Subcategory = ScanTaxonomy.All,
 					ItemName = Loc.T("scanner.sites.site", new { number = i + 1 }),
 					Rank = i + 1,
-					Key = "site:" + x + "," + y,
+					Key = "site:" + corner.x + "," + corner.y,
 				});
 			}
 			return found;

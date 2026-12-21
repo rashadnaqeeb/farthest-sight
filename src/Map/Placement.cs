@@ -42,6 +42,17 @@ namespace FarthestSight.Map {
 		/// <summary>Whether the first town centre is still to be placed, taken up or not.</summary>
 		internal static bool TownCentreToPlace => Game.FfState.FindInputState<Input_PlaceInitialTownCenter>() != null;
 
+		/// <summary>The cell to stand on to put the first town centre's middle on a cell: its
+		/// south-west corner, which the cursor holds it by.</summary>
+		internal static Vector2Int TownCentreCorner(Vector2Int middle) {
+			var data = Game.FfState.FindInputState<Input_PlaceInitialTownCenter>()?.buildingData;
+			return data == null ? middle : middle - ToMiddle(new Vector2Int(Mathf.RoundToInt(data.gridSize.x), Mathf.RoundToInt(data.gridSize.y)));
+		}
+
+		// The game centres a footprint on the cell under the mouse, half a cell to the north-east
+		// for an even side: how far that cell is from the footprint's south-west corner.
+		internal static Vector2Int ToMiddle(Vector2Int size) => new Vector2Int((size.x - 1) / 2, (size.y - 1) / 2);
+
 		// The game's state while the first town centre waits to be taken up, or null.
 		private static Input_PlaceInitialTownCenter Waiting() {
 			var state = Game.FfState.FindInputState<Input_PlaceInitialTownCenter>();
@@ -384,12 +395,8 @@ namespace FarthestSight.Map {
 			return size.x == 1 && size.y == 1 ? null : Loc.T("map.place.size", new { width = size.x, depth = size.y });
 		}
 
-		// The game centres a footprint on the cell under the mouse, half a cell to the north-east
-		// for an even side. The cell to aim at puts the footprint's south-west corner on the cursor.
-		private Vector2Int Held() {
-			var size = Footprint();
-			return SettlementMap.Cursor.Position + new Vector2Int((size.x - 1) / 2, (size.y - 1) / 2);
-		}
+		// The cell to aim at puts the footprint's south-west corner on the cursor.
+		private Vector2Int Held() => SettlementMap.Cursor.Position + Placement.ToMiddle(Footprint());
 
 		private void Aim() {
 			var held = Held();
