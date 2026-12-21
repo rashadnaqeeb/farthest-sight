@@ -202,9 +202,11 @@ namespace FarthestSight.Panels {
 				heading = _texts[1];
 				inside.Skip(heading);
 			}
-			// A workshop's recipes are there too.
+			// A workshop's recipes are there too, and what a monument gives the town.
 			string title = key == "misc" && root.GetComponentInChildren<UIBuildingInfoWindowSubWidgetManufacturingSliders>(false) != null
-				? GameText.Get("BuildingWindow_Tab_Production") : null;
+				? GameText.Get("BuildingWindow_Tab_Production")
+				: key == "misc" && root.GetComponentInChildren<UISubWidgetMonumentControls>(false) != null
+				? TextUtil.WithoutColon(GameText.Get("UITradingPostWindow_Bonus")) : null;
 			b.BeginStop(key).PushList(title ?? (heading != null ? TextUtil.WithoutColon(UiText.Of(heading)) : null));
 			if (key == "occupancy") Occupancy(b, inside, w);
 			if (w.shelterNeedsDisplay != null) Titled(b, inside, w.shelterNeedsDisplay.transform);
@@ -249,6 +251,8 @@ namespace FarthestSight.Panels {
 			b.BeginStop("company").PushList(c.militaryCompanyNameInput != null ? c.militaryCompanyNameInput.text : null);
 			var inside = Reader(b);
 			Name(inside, c.militaryCompanyNameInput, c.nameChangeButton);
+			// The banner is a pattern of two colors and nothing else: there is nothing to choose by ear.
+			inside.Skip(c.changeBannerButton, c.changeBanner);
 			var count = c.soldierCountText != null ? c.soldierCountText.transform.parent : null;
 			if (count != null) inside.At(count, () => b.Line(count, () => Soldiers(c.soldierCountText, c.soldierCountMaxText)));
 			if (c.veterancyTT != null) inside.At(c.veterancyTT, () => b.Line(c.veterancyTT, () => Veterancy(c.veterancyStars)).WithDetails(Details.OfControl(c.veterancyTT)));
@@ -325,7 +329,9 @@ namespace FarthestSight.Panels {
 				});
 			if (w.jumpToTargetButton != null) reader.Use(w.jumpToTargetButton, Jump(w.jumpToTargetButton, () => Target(w)));
 			var production = w.productionToggle;
-			if (production != null)
+			// Greyed on what never works, a monument or a statue: there it says nothing.
+			if (production != null && !production.interactable) reader.Skip(production);
+			else if (production != null)
 				reader.Use(production, ControlNodes.Toggle(production, () => !production.isOn, () => GameText.Get("BuildingWindow_Tab_Production")));
 		}
 
@@ -597,6 +603,7 @@ namespace FarthestSight.Panels {
 			.On<UIRelicSlot>(slot => RelicSlot(b, slot))
 			.On<UISubWidgetTempleControls>(widget => Temple(b, widget))
 			.On<UISubWidgetAcademyControls>(widget => Academy(b, widget))
+			.On<UISubWidgetMonumentControls>(widget => Monument(b, widget))
 			.On<UISubWidgetLivestockStatus>(widget => LivestockStatus(b, widget))
 			.On<UISubWidgetLivestockControls>(widget => LivestockControls(b, widget));
 
@@ -632,6 +639,20 @@ namespace FarthestSight.Panels {
 			reader.Use(button, ControlNodes.Button(button, () => Spoken.Join(
 				(tip != null ? TooltipSources.FirstRow(tip).name : null) ?? ControlLabels.Of(button),
 				ShownText(count), ShownText(season))));
+		}
+
+		// A monument: each bonus it gives the town is a name with a sentence of what it does. The
+		// military one's banner is left out, as a company's is.
+		private static void Monument(GraphBuilder b, UISubWidgetMonumentControls widget) {
+			var inside = Reader(b).Skip(widget.changeBannerButton, widget.changeBannerPanel);
+			foreach (Transform area in widget.GetComponentsInChildren<Transform>(false)) {
+				if (area.name != "TextArea" || area.childCount < 2) continue;
+				var name = area.GetChild(0).GetComponent<TMPro.TMP_Text>();
+				var effect = area.GetChild(1).GetComponent<TMPro.TMP_Text>();
+				if (name == null || effect == null) continue;
+				inside.Skip(effect).At(name, () => b.Line(name, () => UiText.Of(name)).With(FarthestSight.UI.GraphNodes.TooltipPart(() => UiText.Of(effect))));
+			}
+			for (int i = 0; i < widget.transform.childCount; i++) inside.Read(widget.transform.GetChild(i));
 		}
 
 		// An academy: the paper it holds is a count on an icon, said with the item's name ("Paper

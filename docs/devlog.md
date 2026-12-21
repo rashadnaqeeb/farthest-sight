@@ -725,3 +725,5 @@ Still open:
   - After filling a worker's place, focus lands on the worker and not on the next place: a new line that stands where the focused one was gets the focus (`KeyGraph.Replacement`).
   - A panel begins with what is wrong with the thing, in the game's words: "Workers are unable to work: Missing Source Item(s): Iron, Coal". The game says it only as icons floating over the thing on the map, each with a tooltip (`src/Panels/Alerts.cs`). Icons for what the panel says anyway are left out (can be upgraded, room for workers, production off). Before, a temple stopped for unpaid costs read as "Production, on" and nothing else.
   - A sentence the game broke by hand to fit its box is read as one, with no comma at the break.
+  - Monuments: what they give the town is the stop "Bonus", each bonus with its effect, not "Misc.". Choosing a banner, on the military monument and in a barracks, is left out: banners are patterns of two colors. Buildings that never work (monuments, statues, plazas) no longer show "Production, on, disabled".
+  - After a refused press, Space and back still says "disabled".
