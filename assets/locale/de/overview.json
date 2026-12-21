@@ -11,5 +11,6 @@
 	"overview.bind.policies": "Richtlinien",
 	"overview.bind.report": "Jahresbericht",
 	"overview.bind.achievements": "Errungenschaften",
-	"overview.bind.tutorials": "Tutorials"
+	"overview.bind.tutorials": "Tutorials",
+	"overview.tabs": "Registerkarten"
 }

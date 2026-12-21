@@ -24,5 +24,7 @@
 	"_overview.bind.achievements": "Key anywhere in a settlement: open or close achievements.",
 	"overview.bind.achievements": "Achievements",
 	"_overview.bind.tutorials": "Key anywhere in a settlement: open or close the list of tutorials and hints.",
-	"overview.bind.tutorials": "Tutorials"
+	"overview.bind.tutorials": "Tutorials",
+	"_overview.tabs": "Heading of the town overview's row of tabs.",
+	"overview.tabs": "Tabs"
 }

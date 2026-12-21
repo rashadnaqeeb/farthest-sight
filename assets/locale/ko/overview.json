@@ -11,5 +11,6 @@
 	"overview.bind.policies": "정책",
 	"overview.bind.report": "연례 보고",
 	"overview.bind.achievements": "도전 과제",
-	"overview.bind.tutorials": "튜토리얼"
+	"overview.bind.tutorials": "튜토리얼",
+	"overview.tabs": "탭"
 }

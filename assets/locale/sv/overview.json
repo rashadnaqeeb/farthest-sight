@@ -11,5 +11,6 @@
 	"overview.bind.policies": "Policyer",
 	"overview.bind.report": "Årsrapport",
 	"overview.bind.achievements": "Prestationer",
-	"overview.bind.tutorials": "Handledning"
+	"overview.bind.tutorials": "Handledning",
+	"overview.tabs": "Flikar"
 }

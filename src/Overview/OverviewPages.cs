@@ -2,20 +2,175 @@ using FarthestSight.Game;
 using FarthestSight.UI;
 using FarthestSight.UI.Controls;
 using FarthestSight.UI.Graph;
+using FarthestSight.UI.Tooltips;
 using UnityEngine.UI;
 
 namespace FarthestSight.Overview {
 	/// <summary>How each page of the town overview is read.</summary>
 	internal static class OverviewPages {
+		internal static void Read(GraphBuilder b, UITownOverview w, UnityEngine.GameObject content) {
+			if (w.currentTab == UITownOverview.OverviewTab.HAPPINESS) Mood(b, w.happinessHeaderComp);
+			Reader(b, w.currentTab, content).Read(content.transform);
+			// Two of the window's own buttons, which the game draws beside its title.
+			var relocate = w.relocateButton != null ? w.relocateButton.GetComponentInChildren<Button>() : null;
+			if (relocate != null) b.Button(relocate, () => GameText.Get("BuildingInfo_ButtonRelocate"));
+			if (w.helpToggle != null) b.Toggle(w.helpToggle, () => GameText.Get("Label_Hints"));
+		}
+
+		// The head of the happiness page, which the game keeps outside the page: the four rates the
+		// villagers' happiness changes, then how many of them are at each level of happiness. (Those
+		// are filled in a moment after the page opens, so they cannot be where it opens.)
+		private static void Mood(GraphBuilder b, UIHappinessHeader header) {
+			if (header == null) return;
+			foreach (var rate in new[] { header.workRateText, header.birthRateText, header.immigrationRateText, header.combatEffectivenessText }) {
+				var row = rate != null ? rate.transform.parent : null;
+				if (row != null) b.Line(row, () => RowTexts(row, " "));
+			}
+			var graph = header.GetComponentInChildren<UIHappinessGraph>(false);
+			if (graph != null) new ViewReader(b).Read(graph.transform);
+		}
+
+		// The town's page: the Town Center and its upgrade under its name, then the game's three
+		// boxes, each under its title.
+		private static void Town(GraphBuilder b, ViewReader reader, UnityEngine.Transform content) {
+			var center = content.GetComponentInChildren<UIBuildingProgressionSimple>(false);
+			if (center != null)
+				reader.At(center, () => {
+					b.PushContext(GameText.Get("BuildersData_DisplayName_TownCenter"));
+					var inside = new ViewReader(b);
+					Panels.PanelSections.Upgrades(b, inside, center.transform);
+					foreach (var text in center.GetComponentsInChildren<TMPro.TMP_Text>(false))
+						if (text.name == "BuildingText") inside.Skip(text);
+					// The next tier's picture is a button that does nothing: only its words count.
+					foreach (var button in center.GetComponentsInChildren<Button>(false)) {
+						if (button == center.upgradeButton || button == center.buildsiteButton) continue;
+						var picture = button;
+						inside.At(picture, () => {
+							if (Spoken.Texts(picture.transform) != null) b.Line(picture, () => Spoken.Texts(picture.transform));
+						});
+					}
+					inside.Read(center.transform);
+					b.PopContext();
+				});
+			foreach (var part in content.GetComponentsInChildren<UnityEngine.Transform>(false)) {
+				if (part.name != "TitleBar" || part.parent == null) continue;
+				var title = UiText.First(part);
+				if (title == null) continue;
+				var bar = part;
+				reader.At(part.parent, () => {
+					b.PushContext(UiText.Of(title));
+					var inside = new ViewReader(b).Skip(bar)
+						// A need the villagers are unhappy about, and the game's sentence on it.
+						.On<UIOverviewWarning>(warning => b.Line(warning, () => Spoken.Join(warning.title,
+							warning.dataProvider != null && warning.dataProvider.gameObject.activeInHierarchy
+								? TooltipSources.FirstRow(warning.dataProvider).name : null)));
+					foreach (var needs in bar.parent.GetComponentsInChildren<UIBasicNeedsDisplay>(false)) Panels.PanelSections.Titled(b, inside, needs.transform);
+					var travel = content.GetComponent<UITownCenterOverview>()?.travellingSlider;
+					foreach (var time in bar.parent.GetComponentsInChildren<UIStateBreakdownGraph>(false)) {
+						inside.Skip(travel);
+						Panels.PanelSections.Titled(b, inside, time.transform, travel);
+					}
+					foreach (var health in bar.parent.GetComponentsInChildren<UITownHealthQuickView>(false)) {
+						Under(b, inside, health.activeDiseasesTitle, health.activeDiseasesLayoutGroup);
+						Under(b, inside, health.diseaseRisksTitle, health.diseaseRiskLayoutGroup);
+					}
+					inside.Read(bar.parent);
+					b.PopContext();
+				});
+			}
+		}
+
+		// A title and the list under it.
+		private static void Under(GraphBuilder b, ViewReader reader, TMPro.TMP_Text title, UnityEngine.Component list) {
+			if (title == null || list == null) return;
+			reader.Skip(title).At(list, () => {
+				b.PushContext(UiText.Of(title));
+				for (int i = 0; i < list.transform.childCount; i++) reader.Read(list.transform.GetChild(i));
+				b.PopContext();
+			});
+		}
+
+		// The settlement's stores, under the items: a kind of store with one building is a line
+		// ("Stockyard: 0/1,500"); with several it is a group with their number, closed until Right
+		// opens it, a line for each building. Then the homes' stocks, and how worn the food,
+		// clothing and equipment are: groups too, the first with the game's count of full homes.
+		private static void Stores(GraphBuilder b, ViewReader reader, UIResourcesInStorageWindow_Details_Global stores) {
+			foreach (var tip in new[] { stores.stockyardTooltipProvider, stores.storageDepotTooltipProvider, stores.storehouseTooltipProvider,
+				stores.rootCellarTooltipProvider, stores.granaryTooltipProvider }) {
+				if (tip == null) continue;
+				var its = tip;
+				reader.At(its, () => {
+					int count = its.toolTipRowValues.Count;
+					if (count < 2) {
+						b.Line(its, () => {
+							var (name, value) = TooltipSources.FirstRow(its);
+							return value != null ? WithoutNumber(name) + ": " + value : name;
+						});
+						return;
+					}
+					Rows(b, its, () => Spoken.Join(WithoutNumber(TooltipSources.FirstRow(its).name), its.toolTipRowValues.Count.ToString("N0")), 0);
+				});
+			}
+			foreach (var tip in new[] { stores.stockedSheltersTooltipProvider, stores.spoilageTooltipProvider, stores.clothingTooltipProvider, stores.equipmentTooltipProvider }) {
+				if (tip == null) continue;
+				var its = tip;
+				reader.At(its, () => Rows(b, its, () => {
+					var (name, value) = TooltipSources.FirstRow(its);
+					return value != null ? name + " " + value : TextUtil.WithoutColon(name);
+				}, 1));
+			}
+		}
+
+		// "Stockyard (1):" without the number the game gives each building of a kind.
+		private static string WithoutNumber(string name) {
+			int at = name != null ? name.LastIndexOf(" (") : -1;
+			return at > 0 ? name.Substring(0, at) : TextUtil.WithoutColon(name);
+		}
+
+		// A tooltip as a group: its rows, from one on, as lines.
+		private static void Rows(GraphBuilder b, GenericTooltipDataProvider tip, System.Func<string> label, int from) {
+			var id = ControlId.Referenced(tip, "rows:" + tip.GetInstanceID());
+			b.BeginGroup(id, GraphNodes.Group(label, searchInside: true));
+			if (b.IsExpanded(id))
+				for (int i = from; i < tip.toolTipRowKeyNames.Count; i++) {
+					int row = i;
+					b.Line("rows:" + tip.GetInstanceID() + ":" + row, () => {
+						if (row >= tip.toolTipRowKeyNames.Count) return null;
+						string name = tip.toolTipRowKeyNames[row]?.Trim();
+						return row < tip.toolTipRowValues.Count ? name + " " + tip.toolTipRowValues[row] : name;
+					});
+				}
+			b.EndGroup();
+		}
+
 		internal static ViewReader Reader(GraphBuilder b, UITownOverview.OverviewTab tab, UnityEngine.GameObject content) {
 			var reader = new ViewReader(b);
-			// The town centre's upgrade: requirements and cost said with their rows.
-			Panels.PanelSections.Upgrades(b, reader, content.transform);
+			if (tab == UITownOverview.OverviewTab.TOWN) Town(b, reader, content.transform);
+			// The policies under their kind.
+			reader.On<UIPolicyOverview>(page => Policies(b, page));
+			// The soldiers of each arm, then each company under its name.
+			reader.On<UISoldierOverviewUnitCategory>(arm => {
+				b.PushContext(UiText.Of(arm.categoryNameText));
+				new ViewReader(b).Read(arm.soldierUnitTotalsParent);
+				b.PopContext();
+			});
+			reader.On<UISoldierOverviewMilitaryCompany>(company => Company(b, company));
+			// A need: its score, and the game's sentence on it. What the game shows of it under the
+			// mouse, what the villagers want and what to build, is on Space.
+			reader.On<UIHappinessEntry>(entry => b.Line(entry, () => Spoken.Join(
+					TextUtil.WithoutColon(UiText.Of(entry.happinessTypeText)) + ": " + UiText.Of(entry.happinessPercentText), UiText.Of(entry.happinessInfoText)))
+				.WithDetails(Details.OfText(() => MoodDetails(entry))));
 			var slim = content.GetComponent<UIResourcesInStorageWindow_Slim>();
 			if (slim != null) {
 				// The view options are buttons with a check mark: read as switches.
 				Check(b, reader, slim.showEmptyItemsButton, slim.showEmptyItemsCheckmark);
 				Check(b, reader, slim.showEmptyItemsLastButton, slim.showEmptyItemsLastCheckmark);
+				// The page's title, the whole count, and "Select Item For More Info:".
+				var total = slim.totalItemCountText;
+				var titles = total != null ? total.transform.parent.Find("Header Area") : null;
+				if (titles != null) reader.Skip(titles);
+				if (total != null) reader.At(total, () => b.Line(total, () => GameText.Get("ResourcesWindow_Details_ItemDegredation_Total") + " " + UiText.Of(total)));
+				foreach (var stores in content.GetComponentsInChildren<UIResourcesInStorageWindow_Details_Global>(false)) Stores(b, reader, stores);
 				// The items are always under their categories here: whether the game draws the
 				// categories, and in a line or apart, changes nothing.
 				foreach (var button in new[] { slim.showCategoriesButton, slim.inlineCategoriesButton })
@@ -74,6 +229,54 @@ namespace FarthestSight.Overview {
 				if (least != null && least.transform.IsChildOf(entry.transform)) LeastLaborers(b, least);
 			});
 			return reader;
+		}
+
+		private static void Policies(GraphBuilder b, UIPolicyOverview page) {
+			var inside = new ViewReader(b);
+			foreach (var area in page.GetComponentsInChildren<UnityEngine.Transform>(false)) {
+				if (area.name != "Title Area" || area.parent == null) continue;
+				var title = UiText.First(area);
+				if (title == null) continue;
+				var bar = area;
+				inside.At(area.parent, () => {
+					b.PushContext(UiText.Of(title));
+					var kind = bar.parent;
+					for (int i = 0; i < kind.childCount; i++)
+						if (kind.GetChild(i) != bar) new ViewReader(b).Read(kind.GetChild(i));
+					b.PopContext();
+				});
+			}
+			for (int i = 0; i < page.transform.childCount; i++) inside.Read(page.transform.GetChild(i));
+		}
+
+		// A company: its name, which can be changed, its soldiers of the places its building has, its
+		// kinds of soldiers, its cost and strength, then its building, a picture that opens the
+		// building's panel. The game draws veterancy as a row of stars filled in part.
+		private static void Company(GraphBuilder b, UISoldierOverviewMilitaryCompany c) {
+			if (c.militaryCompany == null) return;
+			b.PushContext(c.militaryCompany.name);
+			b.Add(c.companyNameInputField, () => ControlNodes.NameField(c.companyNameInputField, () => GameText.Get("UIMilitaryCompany_RenameCompany")));
+			var inside = new ViewReader(b).Skip(c.companyNameInputField, c.renameButton);
+			var count = c.soldierCountText.transform.parent;
+			inside.At(count, () => b.Line(count, () => Spoken.Join(GameText.Get("MilitaryCompanyButton_Units") + ": " + UiText.Of(c.soldierCountText) + " / " + UiText.Of(c.soldierCountMaxText))));
+			var stars = c.veterancyStars.Count > 0 ? c.veterancyStars[0].GetComponentInParent<GenericTooltipDataProvider>() : null;
+			if (stars != null)
+				inside.At(stars, () => b.Line(stars, () => {
+					float full = 0f;
+					foreach (var star in c.veterancyStars) full += star.fillAmount;
+					return GameText.Get("UIMilitaryCompany_Veterancy") + " " + full.ToString("0.#") + " / " + c.veterancyStars.Count;
+				}).WithDetails(Details.OfControl(stars)));
+			var home = c.findBuildingButton;
+			if (home != null) inside.Use(home, ControlNodes.Button(home, () => c.militaryCompany?.garrisonBuilding != null ? c.militaryCompany.garrisonBuilding.displayName : null));
+			inside.Read(c.transform);
+			b.PopContext();
+		}
+
+		private static string MoodDetails(UIHappinessEntry entry) {
+			var moods = Game.FfState.Manager?.happinessManager;
+			if (moods == null || !moods.IsHappinessTypeActive(entry.happinessType)) return null;
+			string key = entry.GetCurrentHappinessLevel().detailsLocKey;
+			return string.IsNullOrEmpty(key) ? null : GameText.Get(key);
 		}
 
 		private static void Check(GraphBuilder b, ViewReader reader, Button button, Image mark) {

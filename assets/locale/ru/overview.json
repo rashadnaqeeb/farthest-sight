@@ -11,5 +11,6 @@
 	"overview.bind.policies": "Указы",
 	"overview.bind.report": "Ежегодный отчёт",
 	"overview.bind.achievements": "Достижения",
-	"overview.bind.tutorials": "Обучение и подсказки"
+	"overview.bind.tutorials": "Обучение и подсказки",
+	"overview.tabs": "Вкладки"
 }

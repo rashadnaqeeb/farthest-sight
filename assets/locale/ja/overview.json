@@ -11,5 +11,6 @@
 	"overview.bind.policies": "ポリシー",
 	"overview.bind.report": "年次レポート",
 	"overview.bind.achievements": "実績",
-	"overview.bind.tutorials": "チュートリアル"
+	"overview.bind.tutorials": "チュートリアル",
+	"overview.tabs": "タブ"
 }

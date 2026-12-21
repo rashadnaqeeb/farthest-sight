@@ -12,19 +12,15 @@ namespace FarthestSight.Overview {
 	/// The game's town overview (<c>UITownOverview</c>), opened by the town centre and by the
 	/// window keys: its tabs are the town, professions, resources, happiness, soldiers, crops,
 	/// knowledge and policies. The tabs are the first stop, named by the game's titles; the open
-	/// tab's page is the second, read from the live window. A new tab starts the screen afresh, named
-	/// by the window's title.
+	/// tab's page is the second, under the window's title, and is where the screen opens. A window
+	/// key that turns to another page starts the screen afresh there; a tab pressed keeps the focus.
 	///
 	/// Escape presses the window's close button.
 	/// </summary>
 	public sealed class TownOverviewScreen: ViewScreen<UITownOverview> {
-		private static readonly object[] Tabs = MakeTabs();
-
-		private static object[] MakeTabs() {
-			var tabs = new object[8];
-			for (int i = 0; i < tabs.Length; i++) tabs[i] = new object();
-			return tabs;
-		}
+		// The page shown, as the screen's subject: a new object starts the screen afresh.
+		private object _page = new object();
+		private int _tab = -1;
 
 		public override string Key => "overview.town";
 		public override int Layer => Layers.Panel + 20;
@@ -38,10 +34,25 @@ namespace FarthestSight.Overview {
 
 		protected override object Subject(UITownOverview w) {
 			int tab = (int)w.currentTab;
-			return tab >= 0 && tab < Tabs.Length ? Tabs[tab] : null;
+			if (tab != _tab) {
+				_tab = tab;
+				// A tab pressed here: the focus stays on it, and it says that it is selected.
+				var pressed = (FarthestSight.UI.Navigation.Active as GraphNavigator)?.FocusedNodeId?.Reference as Toggle;
+				if (pressed == null || pressed != ToggleOf(w, w.currentTab)) _page = new object();
+			}
+			return _page;
 		}
 
-		protected override string Title(UITownOverview w) => UiText.Of(w.title);
+		private static Toggle ToggleOf(UITownOverview w, UITownOverview.OverviewTab tab) {
+			foreach (var (toggle, _, id) in Pages(w))
+				if (id == tab) return toggle;
+			return null;
+		}
+
+		// The page's heading says the window's name, on opening too.
+		protected override string Title(UITownOverview w) => null;
+
+		public override object InitialFocusStop => _tab;
 
 		protected override Component CloseControl(UITownOverview w) {
 			foreach (var button in w.GetComponentsInChildren<Button>(false))
@@ -68,7 +79,7 @@ namespace FarthestSight.Overview {
 		}
 
 		protected override void Build(GraphBuilder b, UITownOverview w) {
-			b.BeginStop("tabs");
+			b.BeginStop("tabs").PushContext(Loc.T("overview.tabs"));
 			UITownOverviewTab open = null;
 			foreach (var (toggle, tab, id) in Pages(w)) {
 				if (toggle == null || !toggle.gameObject.activeInHierarchy) continue;
@@ -79,10 +90,12 @@ namespace FarthestSight.Overview {
 					b.SetStart(ControlNodes.Id(toggle));
 				}
 			}
+			b.PopContext();
 			var content = open != null ? open.content : null;
 			if (content == null || !content.activeInHierarchy) return;
-			b.BeginStop("page");
-			OverviewPages.Reader(b, w.currentTab, content).Read(content.transform);
+			b.BeginStop((int)w.currentTab).PushList(UiText.Of(w.title));
+			OverviewPages.Read(b, w, content);
+			b.PopContext();
 		}
 	}
 }
