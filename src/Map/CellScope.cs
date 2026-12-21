@@ -196,8 +196,9 @@ namespace FarthestSight.Map {
 			foreach (var obj in terrain.GetObjectsInRect(around)) {
 				if (obj == null) continue;
 				var resource = obj.GetComponent<Resource>();
-				// A planted tree is the cell's tree, read with the tree grid.
-				if (resource == null || resource is Building || resource is FruitTreeResource) continue;
+				// A planted tree is the cell's tree, read with the tree grid. A graveyard's plots are the
+				// graveyard; the game has every one of them set to be harvested.
+				if (resource == null || resource is Building || resource is FruitTreeResource || resource is GravePlot) continue;
 				if (resource is BuildSiteResource) {
 					var site = obj.GetComponentInParent<BuildSite>();
 					if (site != null && !_sites.Contains(site)) _sites.Add(site);

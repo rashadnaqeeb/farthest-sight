@@ -729,3 +729,4 @@ Still open:
   - After a refused press, Space and back still says "disabled".
   - No panel has a stop "Misc." now: it is named by what is in it, in the game's words (Fishing Resources, Livestock, Trees, Guilds, Production).
   - A building on shallow water or across a field's border was refused with "Invalid Placement": the game has no words for those two. They say "Obstructed By Water" and "Obstructed By Crop Field".
+  - The cells of a graveyard said "marked for harvest": its plots are resources to the game.
