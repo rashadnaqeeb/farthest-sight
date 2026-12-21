@@ -57,7 +57,7 @@ namespace FarthestSight.Map.Scanner {
 	/// Builds a snapshot from a flat list of entries.
 	///
 	/// Order: instances of an item by distance, then place. Items of a subcategory by
-	/// their nearest instance. Subcategories and categories in the taxonomy's order, "all" first, the
+	/// their nearest instance, unless they carry a rank (<see cref="ScanEntry.Rank"/>). Subcategories and categories in the taxonomy's order, "all" first, the
 	/// player's own categories before the rest.
 	///
 	/// The "all" subcategory holds the same item objects as the named subcategories, so an item that
@@ -178,7 +178,10 @@ namespace FarthestSight.Map.Scanner {
 				foreach (var sub in category.Subcategories) {
 					foreach (var item in sub.Items)
 						if (sorted.Add(item)) StableSort(item.Instances, CompareInstances);
-					StableSort(sub.Items, (a, b) => a.Instances[0].Distance.CompareTo(b.Instances[0].Distance));
+					StableSort(sub.Items, (a, b) => {
+						int rank = a.Instances[0].Entry.Rank.CompareTo(b.Instances[0].Entry.Rank);
+						return rank != 0 ? rank : a.Instances[0].Distance.CompareTo(b.Instances[0].Distance);
+					});
 				}
 			}
 		}

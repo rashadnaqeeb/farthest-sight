@@ -62,6 +62,10 @@ namespace FarthestSight.Map.Scanner {
 		/// are one item with several instances.</summary>
 		public string ItemName;
 
+		/// <summary>For a list with an order of its own, best first: 1, 2, 3. Lower goes first. 0, as
+		/// everything else has, leaves the order to the distance.</summary>
+		public int Rank;
+
 		/// <summary>Identifies the thing across scans, so the scanner stays on it when the list is
 		/// rebuilt. Two entries for the same thing carry the same key; different things never do.</summary>
 		public string Key;

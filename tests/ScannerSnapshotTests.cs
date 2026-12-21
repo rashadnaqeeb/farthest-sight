@@ -39,6 +39,17 @@ namespace FarthestSight.Tests {
 			Assert.Equal("Far", sub.Items[1].Name);
 		}
 
+		[Fact]
+		public void RankedItemsGoByRankNotDistance() {
+			var best = Entry("cities", "my", "Site 1", 9, 0);
+			var next = Entry("cities", "my", "Site 2", 1, 0);
+			best.Rank = 1;
+			next.Rank = 2;
+			var sub = ScannerTestKit.FindSub(ScannerTestKit.FindCategory(Build(next, best), "cities"), "my");
+			Assert.Equal("Site 1", sub.Items[0].Name);
+			Assert.Equal("Site 2", sub.Items[1].Name);
+		}
+
 		// The Lua broke a distance tie by plot index, which counts along a row and then up the
 		// rows; the C# breaks it by position, row first and then column, which is the same order.
 		// The Lua's two tied plots shared coordinates (a fake map); here they are (1,0) and (0,1),

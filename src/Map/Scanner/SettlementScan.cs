@@ -6,6 +6,7 @@ using UnityEngine;
 namespace FarthestSight.Map.Scanner {
 	/// <summary>
 	/// The settlement's scanner categories and backends, in spoken order:
+	/// - Suggested sites for the first Town Center, until it is placed.
 	/// - Buildings: every finished building, by the game's build menu categories.
 	/// - Construction sites.
 	/// - Resources: deposits and pits, forests, forage, fish.
@@ -17,6 +18,7 @@ namespace FarthestSight.Map.Scanner {
 	/// Nothing under fog is listed but what is the player's own, and no animal or raider out of view.
 	/// </summary>
 	internal static class SettlementScan {
+		public const string TownSites = "sites";
 		public const string Buildings = "buildings";
 		public const string Construction = "construction";
 		public const string Resources = "resources";
@@ -81,6 +83,8 @@ namespace FarthestSight.Map.Scanner {
 			ground == null ? found : found.On(ground.Value, cell => ground.Value.Overlaps(MapGrid.Rect(cell)));
 
 		public static void BuildTaxonomy(ScanTaxonomy taxonomy) {
+			taxonomy.Add(new ScanCategoryDef(TownSites, ScanLabel.Key("scanner.sites")));
+
 			// Buildings, by the build menu's own categories in its order.
 			var buildings = taxonomy.Add(new ScanCategoryDef(Buildings, ScanLabel.Key("scanner.buildings")));
 			foreach (var (category, term) in BuildCategories())
@@ -118,6 +122,7 @@ namespace FarthestSight.Map.Scanner {
 		}
 
 		public static IEnumerable<IScanBackend> CreateBackends() {
+			yield return new SitesBackend();
 			yield return new ObjectsBackend("buildings", Buildings, FinishedBuildings, throughFog: true);
 			yield return new ObjectsBackend("sites", Construction, Sites, throughFog: true);
 			yield return new ObjectsBackend("deposits", Resources, DepositThings);
@@ -201,7 +206,7 @@ namespace FarthestSight.Map.Scanner {
 
 		// ---- resources ----
 
-		private static IEnumerable<Found> DepositThings() {
+		internal static IEnumerable<Found> DepositThings() {
 			var resources = Manager?.resourceManager;
 			if (resources != null)
 				foreach (var rock in resources.stoneResourceInstancesRO)
@@ -210,7 +215,7 @@ namespace FarthestSight.Map.Scanner {
 			if (minerals == null) yield break;
 			if (minerals.claySites != null)
 				foreach (var site in minerals.claySites)
-					if (site?.claySite != null) yield return Pit(site.claySite);
+					if (site?.claySite != null) yield return Pit(site.claySite, "Clay");
 			if (minerals.sandSites != null)
 				foreach (var site in minerals.sandSites)
 					if (site?.sandSite != null) yield return Pit(site.sandSite);
@@ -237,6 +242,8 @@ namespace FarthestSight.Map.Scanner {
 						Where = () => at,
 						Subcategory = Deposits,
 						Item = item,
+						Mineral = site.type.ToString(),
+						Endless = Endless(placed),
 						Id = site.type + "@" + Mathf.RoundToInt(at.x) + "," + Mathf.RoundToInt(at.z),
 						Spoken = placed != null ? () => GameNames.WithAmount(item, placed) : (Func<string>)null,
 					};
@@ -260,8 +267,17 @@ namespace FarthestSight.Map.Scanner {
 				}
 		}
 
-		private static Found Pit(GameObject site) => OnGround(Found.Counted(site.transform, Deposits, GameNames.Of(site.transform)),
-			Cell.Footprint(site.GetComponentInChildren<Resource>()));
+		private static Found Pit(GameObject site, string mineral = null) {
+			var found = Found.Counted(site.transform, Deposits, GameNames.Of(site.transform));
+			found.Mineral = mineral;
+			found.Endless = Endless(site.transform);
+			return OnGround(found, Cell.Footprint(site.GetComponentInChildren<Resource>()));
+		}
+
+		private static bool Endless(Component thing) {
+			var board = thing != null ? thing.GetComponent<ResourceWidgetBlackboard>() : null;
+			return board != null && board.hasInfiniteResources;
+		}
 
 		private static Vector2Int Spot(Vector3 at) => new Vector2Int(Mathf.RoundToInt(at.x), Mathf.RoundToInt(at.z));
 
@@ -272,7 +288,7 @@ namespace FarthestSight.Map.Scanner {
 				if (plant != null) yield return Found.Counted(plant, Forage, GameNames.Of(plant));
 		}
 
-		private static IEnumerable<Found> FishThings() {
+		internal static IEnumerable<Found> FishThings() {
 			var schools = Manager?.fishingManager?.allFishSchools;
 			if (schools == null) yield break;
 			string name = GameText.Get("ResourceInfo_Title_FishSchool");
@@ -329,7 +345,7 @@ namespace FarthestSight.Map.Scanner {
 
 		// ---- places ----
 
-		private static IEnumerable<Found> PlaceThings() {
+		internal static IEnumerable<Found> PlaceThings() {
 			var resources = Manager?.resourceManager;
 			if (resources != null) {
 				foreach (var camp in resources.raiderCampsRO)

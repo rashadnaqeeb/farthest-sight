@@ -19,6 +19,10 @@ namespace FarthestSight.Map.Scanner {
 		/// <summary>The line as spoken now, read live when the scanner lands on it: the item's name
 		/// with what changes ("Rock x40"). Null: the item's name.</summary>
 		public Func<string> Spoken;
+		/// <summary>For a clay pit or an ore deposit, which it is ("Clay", "Coal"); null for the rest.</summary>
+		public string Mineral;
+		/// <summary>Whether it never runs out: the deep deposits, whose mines come much later.</summary>
+		public bool Endless;
 
 		public static Found Of(Component thing, string subcategory, string item) => new Found {
 			Thing = thing,

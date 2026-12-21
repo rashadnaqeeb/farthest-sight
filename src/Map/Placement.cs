@@ -39,6 +39,9 @@ namespace FarthestSight.Map {
 		/// <summary>The frame the prompt for the first town centre was said, with the cursor's cell.</summary>
 		internal static int PromptedFrame { get; private set; } = -1;
 
+		/// <summary>Whether the first town centre is still to be placed, taken up or not.</summary>
+		internal static bool TownCentreToPlace => Game.FfState.FindInputState<Input_PlaceInitialTownCenter>() != null;
+
 		// The game's state while the first town centre waits to be taken up, or null.
 		private static Input_PlaceInitialTownCenter Waiting() {
 			var state = Game.FfState.FindInputState<Input_PlaceInitialTownCenter>();
