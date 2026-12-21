@@ -20,7 +20,7 @@ Read from `HotkeyManager.Instance.hotkeys`. These are the defaults.
 - Stances: Offensive is Semicolon, Defensive is DoubleQuote, Hold is Quote.
 - Rally is Slash.
 - Select infantry F6, archers F7, cavalry F8, all military F9. The mod's window keys take all four.
-- Control groups: 1 to 9 recall, Left Ctrl with 1 to 9 sets. The mod uses 1 to 4 and Ctrl with digits on the map, so these clash.
+- Control groups: 1 to 9 recall, Left Ctrl with 1 to 9 sets. The mod uses 1 to 5 and Ctrl with digits on the map, so these clash.
 - Soldier menu M. Toggle unit widgets F3. Attack-move is Left Alt held. Formation editing is Left Ctrl held. Select town centre Z. Explore flag V. Follow villager has no key.
 
 ## Numbers that live in assets

@@ -71,14 +71,19 @@ namespace FarthestSight.Panels {
 			if (tree != null) {
 				if (tree is FruitTreeResource) AddObject(list, tree, GameNames.Of(tree.widgetBlackboard));
 				else {
-					// A wild tree is part of the terrain until something asks for it; the game turns
-					// the one nearest a click into an object of its own, and so does this.
+					// A wild tree is part of the terrain until something asks for it: the game then turns
+					// it, and the trees beside it, into objects of their own. Its click only knows the
+					// trees it has just turned (GetClickedTerrainTree), and an earlier one is clicked as an
+					// object. So the click's call makes the object, and the cell's own tree is opened.
 					var centre = cell.Center;
+					var at = cell.Position;
 					list.Add(new Candidate {
 						Id = "tree:" + cell.Position,
 						Name = GameNames.OfTree(tree),
 						Open = () => {
-							var obj = Game?.inputManager?.GetClickedTerrainTree(centre);
+							if (Game?.inputManager == null) return;
+							if (Cell.At(at)?.TreeObject == null) Game.inputManager.GetClickedTerrainTree(centre);
+							var obj = Cell.At(at)?.TreeObject;
 							if (obj != null) Game.inputManager.SelectGameObject(obj, shouldFocus: false);
 							else Tts.Speak(Loc.T("panels.open.gone"), interrupt: true);
 						},

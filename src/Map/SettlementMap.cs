@@ -63,6 +63,7 @@ namespace FarthestSight.Map {
 			public const string Speed2 = "map.time.speed2";
 			public const string Speed3 = "map.time.speed3";
 			public const string Speed4 = "map.time.speed4";
+			public const string Speed5 = "map.time.speed5";
 		}
 
 		internal static void RegisterInput() {
@@ -83,20 +84,23 @@ namespace FarthestSight.Map {
 			Keys.Register(Actions.Coordinates, "map.bind.cursor.coordinates",
 				() => { if (Loaded) Speak(MapGrid.Coordinates(Cursor.Position)); }).AddBinding(Key.K);
 
-			Keys.Register(Actions.Fertility, "map.bind.cell.fertility", () => Speak(CellValues.FertilityText(Cursor.Cell))).AddBinding(Key.Digit1);
-			Keys.Register(Actions.Groundwater, "map.bind.cell.groundwater", () => Speak(CellValues.GroundwaterText(Cursor.Cell))).AddBinding(Key.Digit2);
-			Keys.Register(Actions.Desirability, "map.bind.cell.desirability", () => Speak(CellValues.DesirabilityText(Cursor.Cell))).AddBinding(Key.Digit3);
-			Keys.Register(Actions.Height, "map.bind.cell.height", () => Speak(CellValues.HeightText(Cursor.Cell))).AddBinding(Key.Digit4);
+			Keys.Register(Actions.Fertility, "map.bind.cell.fertility", () => Overlays.Toggle(Overlays.Fertility)).AddBinding(Key.Digit1, shift: true);
+			Keys.Register(Actions.Groundwater, "map.bind.cell.groundwater", () => Overlays.Toggle(Overlays.Groundwater)).AddBinding(Key.Digit2, shift: true);
+			Keys.Register(Actions.Desirability, "map.bind.cell.desirability", () => Overlays.Toggle(Overlays.Desirability)).AddBinding(Key.Digit3, shift: true);
+			Keys.Register(Actions.Height, "map.bind.cell.height", () => Overlays.Toggle(Overlays.Height)).AddBinding(Key.Digit4, shift: true);
 
 			Keys.Register(Actions.Pause, "map.bind.time.pause", GameClock.TogglePause).AddBinding(Key.Space);
-			Keys.Register(Actions.Speed1, "map.bind.time.speed1", () => GameClock.SetSpeed(0)).HelpAs("map.bind.time.speed").AddBinding(Key.Digit1, shift: true);
-			Keys.Register(Actions.Speed2, "map.bind.time.speed2", () => GameClock.SetSpeed(1)).HelpAs("map.bind.time.speed").AddBinding(Key.Digit2, shift: true);
-			Keys.Register(Actions.Speed3, "map.bind.time.speed3", () => GameClock.SetSpeed(2)).HelpAs("map.bind.time.speed").AddBinding(Key.Digit3, shift: true);
-			Keys.Register(Actions.Speed4, "map.bind.time.speed4", () => GameClock.SetSpeed(3)).HelpAs("map.bind.time.speed").AddBinding(Key.Digit4, shift: true);
+			Keys.Register(Actions.Speed1, "map.bind.time.speed1", () => GameClock.SetSpeed(0)).HelpAs("map.bind.time.speed").AddBinding(Key.Digit1);
+			Keys.Register(Actions.Speed2, "map.bind.time.speed2", () => GameClock.SetSpeed(1)).HelpAs("map.bind.time.speed").AddBinding(Key.Digit2);
+			Keys.Register(Actions.Speed3, "map.bind.time.speed3", () => GameClock.SetSpeed(2)).HelpAs("map.bind.time.speed").AddBinding(Key.Digit3);
+			Keys.Register(Actions.Speed4, "map.bind.time.speed4", () => GameClock.SetSpeed(3)).HelpAs("map.bind.time.speed").AddBinding(Key.Digit4);
+			// Above 3 only where the game's own setting for it is on; the game refuses it otherwise.
+			Keys.Register(Actions.Speed5, "map.bind.time.speed5", () => GameClock.SetSpeed(4)).HelpAs("map.bind.time.speed").AddBinding(Key.Digit5);
 		}
 
 		internal static void RegisterScreens() {
 			CellReadout.RegisterCorePieces();
+			Overlays.RegisterPiece();
 		}
 
 		internal static void Speak(string text) => Tts.Speak(text, interrupt: true);
@@ -111,6 +115,7 @@ namespace FarthestSight.Map {
 			CellReadout.Clear();
 			Footsteps.Reset();
 			GameClock.Reset();
+			Overlays.Clear();
 			Screen = null;
 		}
 	}

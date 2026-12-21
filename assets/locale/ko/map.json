@@ -41,7 +41,7 @@
 	"map.cell.den": "{animal} 소굴",
 	"map.cell.deer_den": "사슴 소굴",
 	"map.amount": "{name}, {amount}",
-	"map.villager": "{name} {task}",
+	"map.villager": "{name}, {task}",
 	"map.ground.soil": "흙",
 	"map.ground.sand": "모래",
 	"map.ground.rock": "바위",
@@ -52,7 +52,8 @@
 	"map.cursor.skip.cells": {
 		"other": "{count}칸, {cell}"
 	},
-	"map.value.percent": "{name} {value}%",
+	"map.value.percent": "{value}%",
+	"map.value.named": "{name} {value}",
 	"map.label.groundwater": "지하수",
 	"map.value.height": {
 		"other": "{count}미터"
@@ -72,11 +73,12 @@
 	"map.bind.cell.groundwater": "지하수",
 	"map.bind.cell.height": "높이",
 	"map.bind.time.pause": "일시 정지",
-	"map.bind.time.speed": "게임 속도 0.5, 1, 2, 3",
+	"map.bind.time.speed": "게임 속도 0.5, 1, 2, 3, 5",
 	"map.bind.time.speed1": "속도 0.5",
 	"map.bind.time.speed2": "속도 1",
 	"map.bind.time.speed3": "속도 2",
 	"map.bind.time.speed4": "속도 3",
+	"map.bind.time.speed5": "속도 5",
 	"map.dir.n": "북",
 	"map.dir.ne": "북동",
 	"map.dir.e": "동",

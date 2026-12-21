@@ -175,6 +175,7 @@ namespace FarthestSight.Map {
 			_arriving = true;
 			SettlementMap.Modes.Drop();
 			SettlementMap.Cursor.Forget();
+			Overlays.Clear();
 			MapCamera.FaceNorth();
 			MapCamera.GoTo(SettlementMap.Cursor.Position);
 		}

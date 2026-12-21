@@ -8,8 +8,8 @@ using UnityEngine.UI;
 
 namespace FarthestSight.Hud {
 	/// <summary>
-	/// The game's bars along the bottom of the screen, as the HUD's second stop: the speed and pause
-	/// buttons, the minimap and tutorial buttons (left), and the tool and window buttons (right),
+	/// The game's bars along the bottom of the screen, as the HUD's second stop: the
+	/// minimap and tutorial buttons (left), and the tool and window buttons (right),
 	/// each the game's own control, read from the live bars in their order.
 	/// </summary>
 	internal static class BottomBars {
@@ -37,14 +37,13 @@ namespace FarthestSight.Hud {
 		private static ViewReader Reader(GraphBuilder b, Component bar) {
 			var reader = new ViewReader(b);
 			if (bar is UIBottomLeftBar left) {
-				// Icons only: named by the game's names for their keys.
-				if (left.pauseButton != null)
-					reader.Use(left.pauseButton, ControlNodes.Toggle(left.pauseButton, () => Game.FfState.Manager != null && Game.FfState.Manager.paused,
-						() => GameText.Get("Hotkey_PauseGame")));
-				foreach (var speed in left.gameSpeedTexts)
-					if (speed != null) reader.At(speed, () => b.Line(speed, () => Loc.T("map.time.speed", new { speed = UiText.Of(speed) })));
-				if (left.slowDownButton != null) reader.Use(left.slowDownButton, ControlNodes.Button(left.slowDownButton, () => GameText.Get("Hotkey_SetSpeedDown")));
-				if (left.speedUpButton != null) reader.Use(left.speedUpButton, ControlNodes.Button(left.speedUpButton, () => GameText.Get("Hotkey_SetSpeedUp")));
+				// The speed and pause controls are left out, with the owner: the map's keys do what they
+				// do, and the top bar says the pause and the speed.
+				reader.Skip(left.pauseButton);
+				foreach (var speed in left.gameSpeedTexts) reader.Skip(speed);
+				reader.Skip(left.slowDownButton);
+				reader.Skip(left.speedUpButton);
+				// An icon only: named by the title of its window.
 				if (left.tutorialListButton != null) reader.Use(left.tutorialListButton, ControlNodes.Button(left.tutorialListButton, () => GameText.Get("TutorialWindow_Title")));
 			}
 			if (bar is UIBottomRightBar right)

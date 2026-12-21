@@ -368,8 +368,8 @@ namespace FarthestSight.Map {
 		}
 
 		/// <summary>What the cursor's readout says first while placing: why the spot is refused, a
-		/// raider camp warning, then the values the building cares about: all four at the cursor
-		/// for the town centre, otherwise what the game's placement panel shows.</summary>
+		/// raider camp warning, then the values the building cares about, as the game's placement
+		/// panel shows them. The map's overlays follow, for those that are on.</summary>
 		internal string Facts() {
 			var parts = new List<string>();
 			var ghost = Ghost;
@@ -377,13 +377,7 @@ namespace FarthestSight.Map {
 			var hud = ghost != null ? ghost.placeableHUDUI : null;
 			if (hud != null && hud.raiderCampWarningText != null && hud.raiderCampWarningText.gameObject.activeSelf)
 				parts.Add(UiText.Of(hud.raiderCampWarningText));
-			var cell = SettlementMap.Cursor.Cell;
-			if (cell != null && IsTownCentre) {
-				parts.Add(CellValues.FertilityText(cell));
-				parts.Add(CellValues.GroundwaterText(cell));
-				parts.Add(CellValues.DesirabilityText(cell));
-				parts.Add(CellValues.HeightText(cell));
-			} else if (ghost != null) {
+			if (ghost != null) {
 				// The values the game's placement panel shows for this building and spot, then what
 				// its work area would hold.
 				parts.Add(PanelValues(ghost));

@@ -5,8 +5,8 @@ namespace FarthestSight.Map {
 	/// <summary>
 	/// The numbers behind the game's overlays, for one cell: fertility, groundwater (the game's
 	/// water overlay) and desirability, each as the game shows it in percent, and the height of
-	/// the ground above the map's water level. On the number row while the map has the keyboard.
-	/// Under fog each says only that the cell is unexplored, as the overlays show nothing there.
+	/// the ground above the map's water level. Spoken as overlays (<see cref="Overlays"/>). For
+	/// explored cells only: the game's overlays show nothing under fog.
 	/// </summary>
 	public static class CellValues {
 		private static GameManager Game => FfState.Manager;
@@ -34,21 +34,16 @@ namespace FarthestSight.Map {
 		/// <summary>Whole metres above the map's water level; negative under water.</summary>
 		public static int Height(Cell cell) => Mathf.RoundToInt(cell.Height);
 
-		public static string FertilityText(Cell cell) => Named(cell, "map.label.fertility", c => Fertility(c));
-		public static string GroundwaterText(Cell cell) => Named(cell, "map.label.groundwater", c => Groundwater(c));
-		public static string DesirabilityText(Cell cell) => Named(cell, "map.label.desirability", c => Desirability(c));
-
-		public static string HeightText(Cell cell) {
-			if (cell == null) return null;
-			if (!cell.Explored) return Loc.T("map.cell.unexplored");
-			int metres = Height(cell);
-			return Localization.Plurals.Text("map.value.height", System.Math.Abs(metres), new { count = MapGrid.Signed(metres) });
-		}
-
-		private static string Named(Cell cell, string labelKey, System.Func<Cell, int> value) {
-			if (cell == null) return null;
-			if (!cell.Explored) return Loc.T("map.cell.unexplored");
-			return Loc.T("map.value.percent", new { name = Loc.T(labelKey), value = MapGrid.Signed(value(cell)) });
+		/// <summary>"3 to 12 metres", the lowest and highest of some cells, or "12 metres" for one height.</summary>
+		public static string HeightText(System.Collections.Generic.List<Cell> cells) {
+			int min = int.MaxValue, max = int.MinValue;
+			foreach (var cell in cells) {
+				int metres = Height(cell);
+				min = Mathf.Min(min, metres);
+				max = Mathf.Max(max, metres);
+			}
+			string count = min == max ? MapGrid.Signed(max) : Loc.T("map.place.range", new { min = MapGrid.Signed(min), max = MapGrid.Signed(max) });
+			return Localization.Plurals.Text("map.value.height", System.Math.Abs(max), new { count });
 		}
 
 		private static Vector2 Middle(Cell cell) => new Vector2(cell.Center.x, cell.Center.z);

@@ -174,19 +174,37 @@ namespace FarthestSight.Map {
 				_treeRead = true;
 				var planted = Scope.FruitTree(Center);
 				if (planted != null) return _tree = planted;
-				var data = TerrainData;
-				if (data == null) return null;
-				float step = data.WorldSize / data.TreeGridSize;
-				int x = Mathf.FloorToInt(Center.x / step), z = Mathf.FloorToInt(Center.z / step);
-				if (x < 0 || z < 0 || x >= data.TreeGridSize || z >= data.TreeGridSize) return null;
+				int index = TreeIndex;
+				if (index < 0) return null;
 				// The grid's entries are large structs: only the one field is read, in place.
-				var trees = data.TreeGrid.Objects;
-				int index = x + data.TreeGrid.GetWidth() * z;
-				if (trees == null || index >= trees.Length) return null;
-				var kind = trees[index].prototype;
+				var kind = TerrainData.TreeGrid.Objects[index].prototype;
 				if (kind == null || kind.prefab == null) return null;
 				_tree = kind.prefab.GetComponent<TreeResource>();
 				return _tree;
+			}
+		}
+
+		/// <summary>The object of the cell's wild tree, or null while it is only part of the terrain:
+		/// the game gives a tree one the first time it, or a tree beside it, is clicked or marked, and
+		/// keeps it.</summary>
+		public GameObject TreeObject {
+			get {
+				int index = TreeIndex;
+				return index < 0 ? null : TerrainData.TreeGrid.Objects[index].spawnedInstance;
+			}
+		}
+
+		// The cell's place in the tree grid, or -1.
+		private int TreeIndex {
+			get {
+				var data = TerrainData;
+				if (data == null) return -1;
+				float step = data.WorldSize / data.TreeGridSize;
+				int x = Mathf.FloorToInt(Center.x / step), z = Mathf.FloorToInt(Center.z / step);
+				if (x < 0 || z < 0 || x >= data.TreeGridSize || z >= data.TreeGridSize) return -1;
+				int index = x + data.TreeGrid.GetWidth() * z;
+				var trees = data.TreeGrid.Objects;
+				return trees != null && index < trees.Length ? index : -1;
 			}
 		}
 

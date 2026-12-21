@@ -72,12 +72,12 @@ namespace FarthestSight.Map {
 		}
 
 		/// <summary>The cursor's cell as spoken on a move, led once by a work area's border just
-		/// crossed; with the big cursor, the summary of its square.</summary>
+		/// crossed; with the big cursor, the overlays that are on and the summary of its square.</summary>
 		public string Describe() {
 			if (!SettlementMap.Loaded) return null;
 			int radius = Radius;
 			if (radius == 0) return Spoken.Join(_borders.Take(), CellReadout.Describe(Position));
-			return Spoken.Join(_borders.Take(), (_modes?.Current as BoxMode)?.Facts(), BigCursor.Summary(Position, radius),
+			return Spoken.Join(_borders.Take(), (_modes?.Current as BoxMode)?.Facts(), Overlays.Square(Position, radius), BigCursor.Summary(Position, radius),
 				MapSettings.Coordinates ? MapGrid.Coordinates(Position) : null);
 		}
 

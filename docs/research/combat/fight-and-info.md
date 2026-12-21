@@ -453,7 +453,7 @@ Lists to read live: `combatManager.raidersRO`, `deadRaidersRO`, `batteringRamsRO
   - `GetRaiderUnderCursor()` uses a physics raycast with `enemyClickMask`. Whether it goes through `MiscUtilities.ScreenPointToRay`, and so follows `Aim`, needs a check. The orders fork should confirm.
 - `src/Map/BoxTools.cs`. `BoxMode`: two corners set with Space, handed to the game as `AreaSelectedSignal`. The model for box-selecting soldiers.
 - `src/Map/MapKeys.cs`. `Register(key, labelKey, handler)` for map keys. `RegisterModeKey(key, labelKey)` for keys live only in a mode. Mode keys today: Space place, Enter finish, R and Shift+R rotate, Ctrl+G shape, Shift+Space remove.
-- `src/Map/SettlementMap.cs`. `Actions` has the map's keys. Taken on the bare map: arrows with Ctrl and Shift forms, K, 1 to 4, Shift+1 to Shift+4, Space.
+- `src/Map/SettlementMap.cs`. `Actions` has the map's keys. Taken on the bare map: arrows with Ctrl and Shift forms, K, 1 to 5, Shift+1 to Shift+4, Space.
 
 ### Keys the mod takes from the game
 

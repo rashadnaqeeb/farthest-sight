@@ -41,7 +41,7 @@
 	"map.cell.den": "{animal}窝",
 	"map.cell.deer_den": "鹿窝",
 	"map.amount": "{name}，{amount}",
-	"map.villager": "{name} {task}",
+	"map.villager": "{name}，{task}",
 	"map.ground.soil": "泥土",
 	"map.ground.sand": "沙地",
 	"map.ground.rock": "岩石",
@@ -52,7 +52,8 @@
 	"map.cursor.skip.cells": {
 		"other": "{count}格，{cell}"
 	},
-	"map.value.percent": "{name}{value}%",
+	"map.value.percent": "{value}%",
+	"map.value.named": "{name}{value}",
 	"map.label.groundwater": "地下水",
 	"map.value.height": {
 		"other": "{count}米"
@@ -72,11 +73,12 @@
 	"map.bind.cell.groundwater": "地下水",
 	"map.bind.cell.height": "高度",
 	"map.bind.time.pause": "暂停",
-	"map.bind.time.speed": "游戏速度0.5、1、2、3",
+	"map.bind.time.speed": "游戏速度0.5、1、2、3、5",
 	"map.bind.time.speed1": "速度0.5",
 	"map.bind.time.speed2": "速度1",
 	"map.bind.time.speed3": "速度2",
 	"map.bind.time.speed4": "速度3",
+	"map.bind.time.speed5": "速度5",
 	"map.dir.n": "北",
 	"map.dir.ne": "东北",
 	"map.dir.e": "东",
