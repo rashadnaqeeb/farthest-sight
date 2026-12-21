@@ -15,8 +15,8 @@ namespace FarthestSight.Hud {
 	///
 	/// Four keys speak it without leaving the map: T the time (paused, the season and year as the
 	/// game words them, the date, the speed), S the villagers (how many and their housing, their
-	/// happiness, the sick, and raiders when they come), W the weather, R the food and
-	/// gold. The whole bar is the HUD's first stop on Tab, one line per value, each
+	/// happiness, the sick, and raiders when they come), W the weather, R the food,
+	/// firewood and gold. The whole bar is the HUD's first stop on Tab, one line per value, each
 	/// over the game's own entry so Space reads the game's tooltip for it (the villagers' age
 	/// brackets, the gold's monthly change).
 	///
@@ -62,7 +62,12 @@ namespace FarthestSight.Hud {
 		private static string People() => Game?.resourceManager == null ? null : Spoken.Join(Villagers(), Happiness(), Sick(), Attack());
 
 		// What the town cannot do without; the bar's other resources are in the stop (the owner's choice).
-		private static string Stores() => Game?.resourceManager == null ? null : Spoken.Join(Food(), Gold());
+		private static string Stores() => Game?.resourceManager == null ? null : Spoken.Join(Food(), Firewood(), Gold());
+
+		private static string Firewood() {
+			var text = Bar != null ? Field<TextMeshProUGUI>(Bar, "firewoodValueText") : null;
+			return text != null ? Resource("ResourcesToolTip_Firewood", text) : null;
+		}
 
 		private static string Resource(string term, TextMeshProUGUI count) =>
 			Loc.T("hud.resource", new { name = FarthestSight.Game.GameText.Get(term), count = UiText.Of(count) });
