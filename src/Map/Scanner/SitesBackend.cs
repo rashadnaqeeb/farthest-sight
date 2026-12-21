@@ -318,7 +318,7 @@ namespace FarthestSight.Map.Scanner {
 		// ---- the words ----
 
 		// Plain words, no figures, as the owner chose: "Site 1, very flat, good farmland, fair
-		// groundwater, Deer, Clay and Coal nearby, Iron Ore further off, wolves in the area". What is not said is not within reach.
+		// groundwater, Deer, Clay and Coal nearby, Iron Ore further off, wolves in the distance". What is not said is not within reach.
 		private static string Describe(int number, Site site, List<Thing> things) {
 			int x = site.X, y = site.Y;
 			float flat = Sum(_flatSum, x, y, Village) / (float)Square(Village);
@@ -345,8 +345,10 @@ namespace FarthestSight.Map.Scanner {
 			if (near.Count > 0) parts.Add(Loc.T("scanner.sites.near", new { things = Listed(near) }));
 			if (far.Count > 0) parts.Add(Loc.T("scanner.sites.far", new { things = Listed(far) }));
 
+			// Wolves and raiders any nearer have ruled the site out.
 			if (Nearest(site, things, Kind.Wolf) <= WolfClear) parts.Add(Loc.T("scanner.sites.wolves"));
-			if (Nearest(site, things, Kind.Boar) <= BoarClear) parts.Add(Loc.T("scanner.sites.boars"));
+			float boars = Nearest(site, things, Kind.Boar);
+			if (boars <= BoarClear) parts.Add(Loc.T(boars <= Close ? "scanner.sites.boars" : "scanner.sites.boars.far"));
 			if (Nearest(site, things, Kind.Camp) <= OreFar) parts.Add(Loc.T("scanner.sites.raiders"));
 			if (Sum(_knownSum, x, y, Village) < 0.9f * Square(Village)) parts.Add(Loc.T("scanner.sites.unexplored"));
 			return Spoken.Join(parts);

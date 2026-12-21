@@ -50,7 +50,6 @@
   "166fe2e5ea42a020": "{value}, overridden",
   "1698bcb0c0077277": "Groups become submenus. Right goes in, Left goes back, and Up and Down continue from one submenu into the next.",
   "174022564d2f0753": "Happiness {percent}%",
-  "174f4aab578fb5c0": "boars in the area",
   "17eb3c0168d0d7b2": "disabled",
   "180053ac1ea47d1c": "no firewood",
   "1917913444e89442": "{category}: Default",
@@ -115,9 +114,11 @@
   "361e48d0308f20e3": "end",
   "383ef36928344f56": "plus",
   "38a9c1e721584da2": "line",
+  "38d9f8ffffa5c233": "raiders in the distance",
   "390f25134ba04a8e": "Town",
   "3955e551684e70d1": "researched",
   "3984addc37d148db": "Scanner: next or previous subcategory",
+  "39a5f2f192e3a3c0": "boars nearby",
   "3a05693b4b1cc1af": "First or last item",
   "3a235f44a6117f85": {
     "one": "{count} cell",
@@ -168,6 +169,7 @@
   "5254595a2539f269": "Key binding",
   "52656e1f1b31710d": "Gold {gold}",
   "526e0087cc3f254d": "Description",
+  "53342490df5b90bd": "boars in the distance",
   "537b79e97710abea": "Caret",
   "53c284af1783bd77": "no workers",
   "553ffc9f4fe1c13e": "Numpad 1",
@@ -361,12 +363,10 @@
   "ab7e3aa3d0d8c787": "Less Than",
   "abc6eb093ca99dac": "very negative",
   "abdd7be48f4f708b": "no food",
-  "ac4bd7db6ad8fbf5": "wolves in the area",
   "ad1e83230421d33c": "{percent}% unexplored",
   "ad9a67fefa847de8": "se",
   "af28d1f826376e6d": "Numpad Enter",
   "afa6e9ab3ac6574d": "positive",
-  "b062eeb0d2fd10f9": "raiders in the area",
   "b07913e85f962cc5": "Very Low",
   "b0cd4e369b6e2bae": "Reset speech to the screen reader",
   "b10fb966d72063f5": "Volume",
@@ -544,5 +544,6 @@
   "ff71cf74abb3ccb0": "blank",
   "ff7744568082a6b8": "northwest",
   "ff8defe79bfdcfa5": "all settings",
-  "ffc6432c6740c88b": "No longer there"
+  "ffc6432c6740c88b": "No longer there",
+  "ffd2bcaccce537a9": "wolves in the distance"
 }
