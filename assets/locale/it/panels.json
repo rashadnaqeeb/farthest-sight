@@ -16,5 +16,5 @@
 	"panels.cycle.previous": "Edificio precedente",
 	"panels.cycle.next": "Edificio successivo",
 	"panels.villagers.sort": "Ordina: {column}",
-	"panels.buildsite.next_builder": "Edile successivo"
+	"panels.crew.now": "Al lavoro ora: {count}"
 }

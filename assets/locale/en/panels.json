@@ -33,6 +33,6 @@
 	"panels.cycle.next": "Next building",
 	"_panels.villagers.sort": "A sort button of the villager picker. column is the game's name of the column it sorts by (Name, Profession...).",
 	"panels.villagers.sort": "Sort: {column}",
-	"_panels.buildsite.next_builder": "A build site's button, a picture only, that shows the next villager working on it, a different one each press.",
-	"panels.buildsite.next_builder": "Next builder"
+	"_panels.crew.now": "The villagers working on a building site or an excavation at this moment: how many, on the line that opens into the list of them.",
+	"panels.crew.now": "Working now: {count}"
 }

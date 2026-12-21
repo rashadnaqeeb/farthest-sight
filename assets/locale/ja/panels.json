@@ -16,5 +16,5 @@
 	"panels.cycle.previous": "前の建物",
 	"panels.cycle.next": "次の建物",
 	"panels.villagers.sort": "並べ替え: {column}",
-	"panels.buildsite.next_builder": "次の建設者"
+	"panels.crew.now": "作業中: {count}"
 }

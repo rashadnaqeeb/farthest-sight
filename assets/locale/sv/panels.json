@@ -16,5 +16,5 @@
 	"panels.cycle.previous": "Föregående byggnad",
 	"panels.cycle.next": "Nästa byggnad",
 	"panels.villagers.sort": "Sortera: {column}",
-	"panels.buildsite.next_builder": "Nästa byggare"
+	"panels.crew.now": "Arbetar nu: {count}"
 }

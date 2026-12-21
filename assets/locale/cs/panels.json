@@ -16,5 +16,5 @@
 	"panels.cycle.previous": "Předchozí budova",
 	"panels.cycle.next": "Další budova",
 	"panels.villagers.sort": "Seřadit: {column}",
-	"panels.buildsite.next_builder": "Další stavitel"
+	"panels.crew.now": "Právě pracuje: {count}"
 }

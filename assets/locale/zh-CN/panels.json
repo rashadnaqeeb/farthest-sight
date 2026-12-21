@@ -16,5 +16,5 @@
 	"panels.cycle.previous": "上一个建筑",
 	"panels.cycle.next": "下一个建筑",
 	"panels.villagers.sort": "排序：{column}",
-	"panels.buildsite.next_builder": "下一个建筑工人"
+	"panels.crew.now": "正在工作：{count}"
 }

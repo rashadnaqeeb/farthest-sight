@@ -53,7 +53,12 @@ namespace FarthestSight.Panels {
 				CropRotation.Declare(b, reader, view.transform);
 			}
 			Upgrades(b, reader, view.transform);
+			if (view is UIHarvestableResourceWindow dig)
+				Crew(b, reader, view.transform, () => GameText.Get("UIFertilityHUD_Title_NumWorkers"), dig.excavatorsAssignedText, dig.excavatorsAvailableText,
+					() => dig.resource != null ? dig.resource.storage : null);
 			reader.Read(view.transform);
+			if (view is UIBuildsiteWindow_New { salvageButton: not null } built)
+				b.Button(built.salvageButton, () => GameText.Get("BuildingInfo_ButtonSalvage"));
 			// A service building: the homes it reaches.
 			if (view is UIBuildingInfoWindow_New && view.targetObject != null) {
 				var target = view.targetObject.GetComponent<Building>();
@@ -374,38 +379,87 @@ namespace FarthestSight.Panels {
 
 		// ---- a build site ----
 
-		// A build site: its builders as one stepper ("Builders, 2 / 4", Left and Right pressing the
-		// game's minus and plus); the game's Salvage and its button that shows the next builder at
-		// work, which have only pictures.
+		// A build site: its builders, who is working on it, what it still needs under the game's
+		// heading, its two switches, then the game's Salvage, which has only a picture and which it
+		// draws first, beside the title. The title is the screen's name.
 		private static void BuildSite(GraphBuilder b, ViewReader reader, UIBuildsiteWindow_New w) {
-			Button minus = null, plus = null, find = null;
-			foreach (var button in w.GetComponentsInChildren<Button>(false))
+			if (w.titleText != null) reader.Skip(w.titleText);
+			if (w.salvageButton != null) reader.Skip(w.salvageButton);
+			var needs = w.requiredResourcesGrid != null ? w.requiredResourcesGrid.transform : null;
+			var heading = w.requiredResourcesTitleText;
+			if (needs != null && heading != null) {
+				reader.Skip(heading);
+				reader.At(needs, () => {
+					// With everything delivered the list is empty.
+					bool any = false;
+					for (int i = 0; i < needs.childCount && !any; i++) any = needs.GetChild(i).gameObject.activeSelf;
+					if (!any) return;
+					b.SetRegion(null).PushContext(TextUtil.WithoutColon(UiText.Of(heading)));
+					Reader(b).Read(needs);
+					b.PopContext().SetRegion("site");
+				});
+			}
+			b.SetRegion("site");
+			Crew(b, reader, w.transform, () => GameText.Get("TutorialScreen_BuilderShortage_Title"), w.workersAssignedText, w.workersAvailableText,
+				() => w.buildsiteResource != null ? w.buildsiteResource.storage : null);
+		}
+
+		// A site's workers: how many it may have as one stepper ("Builders, 2 / 4", Left and Right
+		// pressing the game's minus and plus), then a group of the villagers working on it now. The
+		// game has a button without a name for these, which opens the next one's panel at each press.
+		private static void Crew(GraphBuilder b, ViewReader reader, Transform window, System.Func<string> name,
+			TMPro.TMP_Text assigned, TMPro.TMP_Text available, System.Func<ReservableItemStorage> storage) {
+			Button minus = null, plus = null;
+			foreach (var button in window.GetComponentsInChildren<Button>(false))
 				switch (button.name) {
 					case "Decrement Builders Button": minus = button; break;
 					case "Increment Builders Button": plus = button; break;
-					case "Find Villager Button": find = button; break;
+					case "Find Villager Button": reader.Skip(button); break;
 				}
-			if (w.salvageButton != null)
-				reader.Use(w.salvageButton, ControlNodes.Button(w.salvageButton, () => GameText.Get("BuildingInfo_ButtonSalvage")));
-			if (find != null)
-				reader.Use(find, ControlNodes.Button(find, () => Loc.T("panels.buildsite.next_builder")));
-			// With everything delivered the list is empty: its heading alone says nothing.
-			var grid = w.requiredResourcesGrid != null ? w.requiredResourcesGrid.transform : null;
-			bool needs = false;
-			for (int i = 0; grid != null && i < grid.childCount && !needs; i++) needs = grid.GetChild(i).gameObject.activeSelf;
-			if (!needs && w.requiredResourcesTitleText != null) reader.Skip(w.requiredResourcesTitleText);
-			var assigned = w.workersAssignedText;
-			var available = w.workersAvailableText;
 			if (minus == null || plus == null || assigned == null || available == null) return;
 			var amount = assigned.transform.parent != null ? assigned.transform.parent.parent : null;
-			var tip = amount != null ? amount.GetComponentInChildren<GenericTooltipDataProvider>(false) : null;
-			reader.Skip(minus, plus);
 			if (amount == null) return;
+			var tip = amount.GetComponentInChildren<GenericTooltipDataProvider>(false);
+			reader.Skip(minus, plus);
 			reader.At(amount, () => {
-				var node = b.Stepper(() => GameText.Get("TutorialScreen_BuilderShortage_Title"),
-					() => UiText.Of(assigned) + " / " + UiText.Of(available), minus, plus);
+				var node = b.Stepper(name, () => UiText.Of(assigned) + " / " + UiText.Of(available), minus, plus);
 				if (tip != null) node.WithDetails(Details.OfControl(tip));
+				WorkingNow(b, storage);
 			});
+		}
+
+		private static void WorkingNow(GraphBuilder b, System.Func<ReservableItemStorage> storage) {
+			System.Func<string> label = () => Loc.T("panels.crew.now", new { count = Workers(storage()).Count });
+			var workers = Workers(storage());
+			if (workers.Count == 0) {
+				b.Line("panel.crew", label);
+				return;
+			}
+			var id = ControlId.Structural("panel.crew");
+			b.BeginGroup(id, FarthestSight.UI.GraphNodes.Group(label, searchInside: true));
+			if (b.IsExpanded(id))
+				foreach (var worker in workers) {
+					var villager = worker;
+					var node = FarthestSight.UI.GraphNodes.Button(
+						() => villager != null ? Spoken.Join(villager.villagerName, villager.GetStateString()) : null,
+						// What the game's button does with the villager it picks: it cannot be told which.
+						() => { if (villager != null) FfState.Manager?.inputManager?.InspectVillagerAtBuilding(villager); });
+					b.AddItem(ControlId.Referenced(villager, "crew:" + villager.GetInstanceID()), node);
+				}
+			b.EndGroup();
+		}
+
+		// The villagers with a task at a site: the ones the game's button goes through.
+		private static List<Villager> Workers(ReservableItemStorage storage) {
+			var workers = new List<Villager>();
+			if (storage == null) return workers;
+			var reservers = new List<ISimpleReserver>();
+			storage.GetReservers(ref reservers);
+			foreach (var reserver in reservers) {
+				var villager = reserver != null && !reserver.Equals(null) && reserver.gameObject != null ? reserver.gameObject.GetComponent<Villager>() : null;
+				if (villager != null && !workers.Contains(villager)) workers.Add(villager);
+			}
+			return workers;
 		}
 
 		// ---- a villager ----

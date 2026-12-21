@@ -16,5 +16,5 @@
 	"panels.cycle.previous": "Попередня споруда",
 	"panels.cycle.next": "Наступна споруда",
 	"panels.villagers.sort": "Сортування: {column}",
-	"panels.buildsite.next_builder": "Наступний будівельник"
+	"panels.crew.now": "Зараз працюють: {count}"
 }

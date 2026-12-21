@@ -16,5 +16,5 @@
 	"panels.cycle.previous": "Construção anterior",
 	"panels.cycle.next": "Próxima construção",
 	"panels.villagers.sort": "Ordenar: {column}",
-	"panels.buildsite.next_builder": "Próximo construtor"
+	"panels.crew.now": "Trabalhando agora: {count}"
 }
