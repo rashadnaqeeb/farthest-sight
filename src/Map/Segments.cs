@@ -253,10 +253,12 @@ namespace FarthestSight.Map {
 		/// run to here would be; and why the game refuses it, if it does.</summary>
 		internal string Facts() {
 			if (Rectangular) {
-				if (_corner == null) return null;
+				// The game checks only the corner under the cursor until the sides are laid.
+				string corner = Valid ? null : Refusal();
+				if (_corner == null) return corner;
 				var size = RectSize(_corner.Value, SettlementMap.Cursor.Position);
 				int cells = Perimeter(size);
-				return Localization.Plurals.Text("map.segment.rectangle", cells, new { width = size.x, depth = size.y, count = cells });
+				return Spoken.Join(Localization.Plurals.Text("map.segment.rectangle", cells, new { width = size.x, depth = size.y, count = cells }), corner);
 			}
 			var parts = new List<string>();
 			if (Started) {
