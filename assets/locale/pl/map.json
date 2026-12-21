@@ -168,5 +168,10 @@
 	"map.coverage.no": "brak: {service}",
 	"map.coverage.water": "Woda",
 	"map.coverage.reach": "mieszkania w zasięgu: {count}",
-	"map.coverage.placing": "mieszkania w zasięgu: {count}, nowe: {fresh}"
+	"map.coverage.placing": "mieszkania w zasięgu: {count}, nowe: {fresh}",
+	"map.place.desirability": {
+		"one": "atrakcyjność {change}, mieszkania: {count}",
+		"few": "atrakcyjność {change}, mieszkania: {count}",
+		"many": "atrakcyjność {change}, mieszkania: {count}"
+	}
 }

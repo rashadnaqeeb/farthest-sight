@@ -1,4 +1,20 @@
 {
 	"settlement.build.amount": "{item} {count}",
-	"settlement.build.labelled": "{label} {value}"
+	"settlement.build.labelled": "{label} {value}",
+	"settlement.build.desirability.very_negative": "velmi negativní",
+	"settlement.build.desirability.negative": "negativní",
+	"settlement.build.desirability.positive": "pozitivní",
+	"settlement.build.desirability.very_positive": "velmi pozitivní",
+	"settlement.tutorial.harvest": "Po otevření menu stiskni {place} ve dvou protilehlých rozích a vybereš suroviny mezi nimi. Stisknutím {remove} ve druhém rohu jejich výběr naopak zrušíš. S velkým kurzorem stačí jeden stisk na celý jeho čtverec.",
+	"settlement.tutorial.work_area": "Ve výchozím nastavení je pracovní oblast vycentrována na budovu, ale s největší pravděpodobností nepůjde o nejlepší nastavení. Oblast můžeš přesunout aktivací tlačítka Pracovní oblast a přesunutím kurzoru na požadované místo. Při každém pohybu se přečtou suroviny v pracovní oblasti. {place} umístění potvrdí, {back} je zruší.",
+	"settlement.tutorial.builders": "Pokud za počtem stavitelů následuje varování, znamená to, že jich pro nadcházející údržbu a stavbu budov nemáš dostatek. Pokud stavitelé nestíhají budovy udržovat, mohou budovy chátrat a přestat fungovat.",
+	"settlement.tutorial.laborers": "Nezapomeň, že když za počtem dělníků následuje varování, znamená to, že tvé město jich nemá dost na vykonání všech nezbytných činností.",
+	"settlement.tutorial.desirability": "Když vybíráš ve stavební nabídce budovu, kterou chceš postavit, její položka říká, zda má na atraktivitu pozitivní, nebo negativní vliv. Budova, jejíž položka atraktivitu nezmiňuje, na ni nemá žádný vliv.",
+	"settlement.tutorial.open.professions": "{key} otevře okno povolání.",
+	"settlement.tutorial.open.policies": "{key} otevře okno opatření.",
+	"settlement.tutorial.open.knowledge": "{key} otevře strom technologií.",
+	"settlement.tutorial.hint.laborers": "Na tyto úkoly budeš vždy potřebovat dělníky. Pokud tvé město občas mívá méně než doporučený počet dělníků, následuje za tímto číslem varování.",
+	"settlement.tutorial.hint.steps": "{less} a {more} změní počet o 1, s klávesou Shift o 10, s klávesou Ctrl o 100.",
+	"settlement.tutorial.hint.crop": "(2) Stisknutím {key} na plodině získáš podrobné informace o ní.",
+	"settlement.tutorial.discover": "Stisknutím {key} na technologii ji objevíš"
 }

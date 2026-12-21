@@ -1,4 +1,20 @@
 {
 	"settlement.build.amount": "{count} {item}",
-	"settlement.build.labelled": "{label} {value}"
+	"settlement.build.labelled": "{label} {value}",
+	"settlement.build.desirability.very_negative": "sehr negativ",
+	"settlement.build.desirability.negative": "negativ",
+	"settlement.build.desirability.positive": "positiv",
+	"settlement.build.desirability.very_positive": "sehr positiv",
+	"settlement.tutorial.harvest": "Wenn das Menü geöffnet ist, drücke {place} an zwei gegenüberliegenden Ecken, um die Ressourcen dazwischen zum Abbau auszuwählen. Drücke an der zweiten Ecke {remove}, um ihre Auswahl stattdessen aufzuheben. Mit dem großen Cursor genügt ein Druck für sein ganzes Quadrat.",
+	"settlement.tutorial.work_area": "Standardmäßig liegt der Mittelpunkt des Arbeitsbereichs genau auf dem Gebäude, was aber oft nicht die beste Wahl ist. Um den Mittelpunkt zu verschieben, aktiviere den Arbeitsbereich-Button und bewege den Cursor dann auf den gewünschten Punkt. Bei jeder Bewegung werden die im Arbeitsbereich vorhandenen Ressourcen vorgelesen. {place} bestätigt die Position, {back} bricht ab.",
+	"settlement.tutorial.builders": "Beachte bitte, dass deine Stadt unter Umständen keinen ausreichend großen Pool an Bauhandwerkern hat, die sich um zukünftige Gebäudewartungen und Bauaufgaben kümmern können, wenn auf die Anzahl der Bauhandwerker eine Warnung folgt. Können Bauhandwerker den Wartungsarbeiten nicht nachkommen, verfallen Gebäude unter Umständen und stellen ihre Funktion ein.",
+	"settlement.tutorial.laborers": "Hinweis: Wenn auf die Anzahl der Arbeitskräfte eine Warnung folgt, hat deine Stadt möglicherweise zu wenige Arbeiter, um alle notwendigen Aufgaben zu erfüllen.",
+	"settlement.tutorial.desirability": "Wenn du aus dem Baumenü ein Gebäude auswählst, sagt sein Eintrag, ob es sich positiv oder negativ auf die Attraktivität auswirkt. Gebäude, deren Eintrag die Attraktivität nicht erwähnt, haben keinen Einfluss auf sie.",
+	"settlement.tutorial.open.professions": "{key} öffnet das Berufefenster.",
+	"settlement.tutorial.open.policies": "{key} öffnet das Richtlinienfenster.",
+	"settlement.tutorial.open.knowledge": "{key} öffnet den Technologiebaum.",
+	"settlement.tutorial.hint.laborers": "Du benötigst immer eine bestimmte Anzahl an Arbeitern für solche Aufgaben. Wenn deine Stadt einmal weniger als die empfohlene Anzahl an Arbeitern besitzt, folgt auf diese Zahl eine Warnung.",
+	"settlement.tutorial.hint.steps": "{less} und {more} ändern die Anzahl um 1, mit Umschalt um 10, mit Strg um 100.",
+	"settlement.tutorial.hint.crop": "(2) Drücke {key} auf einer Feldfrucht, um detaillierte Informationen dazu zu erhalten.",
+	"settlement.tutorial.discover": "Drücke {key} auf einer Technologie, um sie zu entdecken"
 }

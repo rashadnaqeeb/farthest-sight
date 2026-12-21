@@ -146,5 +146,8 @@
 	"map.coverage.no": "{service}なし",
 	"map.coverage.water": "水",
 	"map.coverage.reach": "範囲内の住居{count}軒",
-	"map.coverage.placing": "範囲内の住居{count}軒、新規{fresh}軒"
+	"map.coverage.placing": "範囲内の住居{count}軒、新規{fresh}軒",
+	"map.place.desirability": {
+		"other": "好適度{change}、住居{count}軒"
+	}
 }

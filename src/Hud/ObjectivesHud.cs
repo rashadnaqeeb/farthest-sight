@@ -34,7 +34,7 @@ namespace FarthestSight.Hud {
 				if (task == null) continue;
 				var t = task;
 				b.Line("task:" + t.guid, () => {
-					string text = TextUtil.StripRichText(panel.LocalizeSubObjective(t));
+					string text = TextUtil.StripRichText(Game.AdaptedText.Task(panel, t));
 					return t.subObjectiveComplete ? Loc.T("hud.objective.done", new { task = text }) : text;
 				});
 			}

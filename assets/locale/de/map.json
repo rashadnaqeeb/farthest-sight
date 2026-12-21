@@ -157,5 +157,9 @@
 	"map.coverage.no": "ohne {service}",
 	"map.coverage.water": "Wasser",
 	"map.coverage.reach": "{count} Wohnhäuser in Reichweite",
-	"map.coverage.placing": "{count} Wohnhäuser in Reichweite, {fresh} neu"
+	"map.coverage.placing": "{count} Wohnhäuser in Reichweite, {fresh} neu",
+	"map.place.desirability": {
+		"one": "Attraktivität {change} für {count} Wohnhaus",
+		"other": "Attraktivität {change} für {count} Wohnhäuser"
+	}
 }

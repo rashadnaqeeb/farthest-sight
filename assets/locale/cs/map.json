@@ -168,5 +168,10 @@
 	"map.coverage.no": "chybí: {service}",
 	"map.coverage.water": "Voda",
 	"map.coverage.reach": "obydlí v dosahu: {count}",
-	"map.coverage.placing": "obydlí v dosahu: {count}, nová: {fresh}"
+	"map.coverage.placing": "obydlí v dosahu: {count}, nová: {fresh}",
+	"map.place.desirability": {
+		"one": "atraktivita {change}, obydlí: {count}",
+		"few": "atraktivita {change}, obydlí: {count}",
+		"other": "atraktivita {change}, obydlí: {count}"
+	}
 }

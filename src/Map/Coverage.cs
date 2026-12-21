@@ -176,6 +176,39 @@ namespace FarthestSight.Map {
 			return Loc.T("map.coverage.placing", new { count, fresh });
 		}
 
+		/// <summary>While placing a building the game shows its effect on homes for: how it would
+		/// change the desirability of the homes in its reach, as the game writes over each of them
+		/// (<c>UISubWidgetDesirabilityDisplay</c>). "desirability +4% to +10% for 6 residences".
+		/// Null when it would change none.</summary>
+		internal static string Desirability(Placeable ghost, Building prefab) {
+			var resources = FfState.Manager?.resourceManager;
+			var happiness = FfState.Manager?.happinessManager;
+			if (resources == null || happiness == null || ghost == null || prefab == null || !prefab.showDesirabilityWidgetsWhenPlacing) return null;
+			var at = ghost.transform.position;
+			var homes = new List<Vector3>();
+			InReach(resources, at, prefab.strategicPlanningRadius, flat: false, lived: false, home => homes.Add(home.transform.position));
+			// Every home as it is, then every home with the building: the game keeps what it has worked
+			// out only as long as the same building is asked about.
+			var now = new float[homes.Count];
+			for (int i = 0; i < now.Length; i++) now[i] = happiness.GetStrategicPlanningBonusAtLocation(homes[i]);
+			List<int> up = new List<int>(), down = new List<int>();
+			for (int i = 0; i < now.Length; i++) {
+				int change = Mathf.RoundToInt((happiness.GetStrategicPlanningBonusAtLocation(homes[i], null, prefab, at) - now[i]) * 100f);
+				if (change > 0) up.Add(change);
+				else if (change < 0) down.Add(-change);
+			}
+			return Spoken.Join(Change(up, "+"), Change(down, null));
+		}
+
+		private static string Change(List<int> amounts, string plus) {
+			if (amounts.Count == 0) return null;
+			amounts.Sort();
+			System.Func<int, string> say = n => Loc.T("map.value.percent", new { value = plus != null ? plus + n : MapGrid.Signed(-n) });
+			int least = amounts[0], most = amounts[amounts.Count - 1];
+			string change = least == most ? say(least) : Loc.T("map.place.range", new { min = say(least), max = say(most) });
+			return Localization.Plurals.Text("map.place.desirability", amounts.Count, new { change, count = amounts.Count });
+		}
+
 		// Homes within a reach of a place, as the game measures it for the service: flat for
 		// entertainment and spirituality, which also count only homes with people in them.
 		private static int InReach(ResourceManager resources, Vector3 at, float radius, bool flat, bool lived, System.Action<Residence> each) {

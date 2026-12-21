@@ -168,5 +168,10 @@
 	"map.coverage.no": "{service}: нет",
 	"map.coverage.water": "Вода",
 	"map.coverage.reach": "Домов в зоне охвата: {count}",
-	"map.coverage.placing": "Домов в зоне охвата: {count}, новых: {fresh}"
+	"map.coverage.placing": "Домов в зоне охвата: {count}, новых: {fresh}",
+	"map.place.desirability": {
+		"one": "привлекательность {change}, домов: {count}",
+		"few": "привлекательность {change}, домов: {count}",
+		"many": "привлекательность {change}, домов: {count}"
+	}
 }

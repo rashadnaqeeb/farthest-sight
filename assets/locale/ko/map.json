@@ -146,5 +146,8 @@
 	"map.coverage.no": "{service} 없음",
 	"map.coverage.water": "물",
 	"map.coverage.reach": "범위 내 거주지 {count}곳",
-	"map.coverage.placing": "범위 내 거주지 {count}곳, 새로 {fresh}곳"
+	"map.coverage.placing": "범위 내 거주지 {count}곳, 새로 {fresh}곳",
+	"map.place.desirability": {
+		"other": "호감도 {change}, 거주지 {count}곳"
+	}
 }

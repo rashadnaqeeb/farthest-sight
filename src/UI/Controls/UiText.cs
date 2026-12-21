@@ -13,11 +13,12 @@ namespace FarthestSight.UI.Controls {
 		/// <summary>Whether this component is one of the game's texts.</summary>
 		public static bool Is(Component c) => c is TMP_Text || c is Text;
 
-		/// <summary>The text a text component shows, raw (the speech layer cleans rich text). Null for
+		/// <summary>The text a text component shows, raw (the speech layer cleans rich text), with
+		/// the game's tutorials fitted to the mod (<see cref="Game.AdaptedText"/>). Null for
 		/// anything that is not a text.</summary>
 		public static string Of(Component c) {
-			if (c is TMP_Text tmp) return tmp.text?.Trim();
-			if (c is Text text) return text.text?.Trim();
+			if (c is TMP_Text tmp) return Game.AdaptedText.Of(tmp.text?.Trim());
+			if (c is Text text) return Game.AdaptedText.Of(text.text?.Trim());
 			return null;
 		}
 

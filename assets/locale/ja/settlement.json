@@ -1,4 +1,20 @@
 {
 	"settlement.build.amount": "{item} {count}",
-	"settlement.build.labelled": "{label} {value}"
+	"settlement.build.labelled": "{label} {value}",
+	"settlement.build.desirability.very_negative": "大きくマイナス",
+	"settlement.build.desirability.negative": "マイナス",
+	"settlement.build.desirability.positive": "プラス",
+	"settlement.build.desirability.very_positive": "大きくプラス",
+	"settlement.tutorial.harvest": "メニューが開いたら、向かい合う2つの角で{place}を押すと、その間にある収穫する資源を選択します。2つ目の角で{remove}を押すと、代わりに選択を解除します。大きいカーソルでは、1回押すだけでその範囲全体が対象になります。",
+	"settlement.tutorial.work_area": "デフォルトでは、作業対象範囲は建物を中心に定義されますが、これは最適な設定ではない可能性があります。作業エリアを再配置するには、「建物の作業半径を再指定」ボタンを実行し、カーソルを目的の場所に移動します。移動するたびに、作業範囲内のリソースが読み上げられます。{place}で配置を確定し、{back}で取り消します。",
+	"settlement.tutorial.builders": "建設者の数の後に警告が続く場合、あなたの集落には今後の建物のメンテナンスや建設のニーズに対応できる十分な建設者が確保できていない可能性があることに注意してください。建設者がメンテナンスをサポートできない場合、建物は劣化し始め、機能しなくなる可能性があります。",
+	"settlement.tutorial.laborers": "労働者の数の後に警告が続く場合、集落において必要なすべてのタスクを実行するのに十分な労働者がいない可能性があるということに注意してください。",
+	"settlement.tutorial.desirability": "建設メニューから配置する建物を選択すると、その項目で好適度への効果がプラスかマイナスかが読み上げられます。好適度に触れていない施設は、好適度に影響しません。",
+	"settlement.tutorial.open.professions": "{key}で職業ウィンドウを開きます。",
+	"settlement.tutorial.open.policies": "{key}でポリシーウィンドウを開きます。",
+	"settlement.tutorial.open.knowledge": "{key}で技術ツリーを開きます。",
+	"settlement.tutorial.hint.laborers": "こうしたさまざまなタスクを実行するには、常に何人かの労働者が必要になります。あなたの集落の労働者の数が推奨される数よりも少ない場合、この数字の後に警告が続きます。",
+	"settlement.tutorial.hint.steps": "{less}と{more}で数を1ずつ、Shiftを押しながらで10ずつ、Ctrlを押しながらで100ずつ変更します。",
+	"settlement.tutorial.hint.crop": "(2) 作物の上で{key}を押すと、その作物に関する詳細情報が読み上げられます。",
+	"settlement.tutorial.discover": "技術の上で{key}を押して発見する"
 }

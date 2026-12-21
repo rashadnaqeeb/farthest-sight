@@ -66,7 +66,7 @@ namespace FarthestSight.Events {
 				foreach (var task in done) {
 					string id = task.guid.ToString();
 					if (_done.Add(id) && speak)
-						GameEvents.Raise(GameEvents.Objective, Loc.T("events.objective.done", new { task = __instance.LocalizeSubObjective(task) }), null, null);
+						GameEvents.Raise(GameEvents.Objective, Loc.T("events.objective.done", new { task = Game.AdaptedText.Task(__instance, task) }), null, null);
 				}
 				var now = new HashSet<string>();
 				foreach (var objective in current) {
@@ -93,7 +93,7 @@ namespace FarthestSight.Events {
 			var parts = new List<string> { lm.Localize(objective.objectiveTag) };
 			if (objective.subObjectives != null)
 				foreach (var task in objective.subObjectives)
-					if (task != null && !task.subObjectiveComplete) parts.Add(panel.LocalizeSubObjective(task));
+					if (task != null && !task.subObjectiveComplete) parts.Add(Game.AdaptedText.Task(panel, task));
 			string sub = string.IsNullOrEmpty(objective.objectiveSubheaderTag) ? null : lm.Localize(objective.objectiveSubheaderTag);
 			GameEvents.Raise(GameEvents.Objective, Loc.T("events.objective.new", new { objective = Spoken.Join(parts.ToArray()) }), sub, null);
 		}

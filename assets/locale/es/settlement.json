@@ -1,4 +1,20 @@
 {
 	"settlement.build.amount": "{count} {item}",
-	"settlement.build.labelled": "{label} {value}"
+	"settlement.build.labelled": "{label} {value}",
+	"settlement.build.desirability.very_negative": "muy negativo",
+	"settlement.build.desirability.negative": "negativo",
+	"settlement.build.desirability.positive": "positivo",
+	"settlement.build.desirability.very_positive": "muy positivo",
+	"settlement.tutorial.harvest": "Cuando el menú esté abierto, pulsa {place} en dos esquinas opuestas para seleccionar los recursos que haya entre ellas. Pulsa {remove} en la segunda esquina para anular su selección. Con el cursor grande, basta una pulsación para todo su cuadrado.",
+	"settlement.tutorial.work_area": "De forma predeterminada, el área de trabajo está centrada según la posición de la estructura, pero puede que no sea la mejor configuración. Para reubicar un área de trabajo, activa el botón para redefinir el radio de acción y, a continuación, mueve el cursor a la ubicación deseada. Cada movimiento lee los recursos disponibles en el área de trabajo. {place} confirma el emplazamiento y {back} lo cancela.",
+	"settlement.tutorial.builders": "Ten en cuenta que si al número de constructores le sigue una advertencia, puede que tu asentamiento no tenga una reserva de constructores lo suficientemente grande como para hacer frente a las futuras necesidades de mantenimiento y construcción de edificios. Si los constructores no pueden seguir el ritmo del mantenimiento, entonces los edificios pueden acabar en ruinas y dejar de funcionar.",
+	"settlement.tutorial.laborers": "Ten en cuenta que si al número de trabajadores le sigue una advertencia, es posible que tu asentamiento no tenga trabajadores suficientes para realizar todas las tareas necesarias.",
+	"settlement.tutorial.desirability": "Al seleccionar un edificio para su colocación desde el menú de construcción, su entrada dice si su efecto sobre el atractivo es positivo o negativo. Un edificio cuya entrada no menciona el atractivo no tiene ningún efecto sobre él.",
+	"settlement.tutorial.open.professions": "{key} abre la ventana de profesiones.",
+	"settlement.tutorial.open.policies": "{key} abre la ventana de normas.",
+	"settlement.tutorial.open.knowledge": "{key} abre el árbol tecnológico.",
+	"settlement.tutorial.hint.laborers": "Siempre necesitarás jornaleros para realizar tareas diversas. Si tu asentamiento tiene en algún momento menos de los jornaleros recomendados, a este número le seguirá una advertencia.",
+	"settlement.tutorial.hint.steps": "{less} y {more} cambian el número en 1, con Mayús en 10 y con Ctrl en 100.",
+	"settlement.tutorial.hint.crop": "(2) Pulsa {key} sobre un cultivo para obtener información detallada sobre él.",
+	"settlement.tutorial.discover": "Pulsa {key} sobre una tecnología para descubrirla"
 }

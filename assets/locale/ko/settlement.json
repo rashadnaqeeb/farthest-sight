@@ -1,4 +1,20 @@
 {
 	"settlement.build.amount": "{item} {count}",
-	"settlement.build.labelled": "{label} {value}"
+	"settlement.build.labelled": "{label} {value}",
+	"settlement.build.desirability.very_negative": "매우 부정적",
+	"settlement.build.desirability.negative": "부정적",
+	"settlement.build.desirability.positive": "긍정적",
+	"settlement.build.desirability.very_positive": "매우 긍정적",
+	"settlement.tutorial.harvest": "메뉴가 열리면 마주 보는 두 모서리에서 {place} 키를 눌러 그 사이의 수확하려는 자원을 선택하세요. 두 번째 모서리에서 {remove} 키를 누르면 대신 선택이 해제됩니다. 큰 커서에서는 한 번만 눌러도 커서 영역 전체가 선택됩니다.",
+	"settlement.tutorial.work_area": "기본적으로 작업 지역은 건물을 중심으로 설정되어 있지만, 대부분의 경우 그다지 좋은 설정은 아닙니다. 작업 지역을 변경하려면 작업 지역 버튼을 활성화하고 커서를 원하는 위치로 옮기세요. 옮길 때마다 작업 지역 내에 있는 자원을 읽어 줍니다. {place} 키로 배치를 확정하고 {back} 키로 취소합니다.",
+	"settlement.tutorial.builders": "건축가의 수 뒤에 경고가 나오면, 마을에 건축가 인력이 크게 부족해서 향후에 건물 정비 및 건설 수요를 처리할 수 없게 됩니다. 건축가가 정비를 하지 못하면, 건물이 노후되고 제 기능을 하지 못하게 됩니다.",
+	"settlement.tutorial.laborers": "일꾼의 수 뒤에 경고가 나오면 당신의 마을에 필수적인 일을 수행할 수 있는 일꾼이 부족하다는 의미일 수도 있습니다.",
+	"settlement.tutorial.desirability": "건설 메뉴에서 배치할 건물을 선택할 때, 해당 항목이 호감도에 미치는 영향이 긍정적인지 부정적인지 알려 줍니다. 호감도를 언급하지 않는 건물은 호감도에 어떠한 영향도 미치지 않습니다.",
+	"settlement.tutorial.open.professions": "{key} 키로 직업 창을 엽니다.",
+	"settlement.tutorial.open.policies": "{key} 키로 정책 창을 엽니다.",
+	"settlement.tutorial.open.knowledge": "{key} 키로 기술 트리를 엽니다.",
+	"settlement.tutorial.hint.laborers": "이런 다양한 일을 수행하려면 항상 일꾼이 필요합니다. 마을에 일꾼의 수가 권장 일꾼 수보다 적어지면, 이 수치 뒤에 경고가 나옵니다.",
+	"settlement.tutorial.hint.steps": "{less} 및 {more} 키로 수를 1씩, Shift와 함께 누르면 10씩, Ctrl과 함께 누르면 100씩 변경합니다.",
+	"settlement.tutorial.hint.crop": "(2) 작물에서 {key} 키를 눌러 더 자세한 정보를 확인하세요.",
+	"settlement.tutorial.discover": "기술에서 {key} 키를 눌러 연구"
 }

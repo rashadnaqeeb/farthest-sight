@@ -1,4 +1,20 @@
 {
 	"settlement.build.amount": "{count} {item}",
-	"settlement.build.labelled": "{label} {value}"
+	"settlement.build.labelled": "{label} {value}",
+	"settlement.build.desirability.very_negative": "molto negativa",
+	"settlement.build.desirability.negative": "negativa",
+	"settlement.build.desirability.positive": "positiva",
+	"settlement.build.desirability.very_positive": "molto positiva",
+	"settlement.tutorial.harvest": "Una volta aperto il menu, premi {place} su due angoli opposti per selezionare le risorse comprese tra di essi. Premi {remove} sul secondo angolo per deselezionarle. Con il cursore grande basta una pressione per tutto il suo quadrato.",
+	"settlement.tutorial.work_area": "Come impostazione predefinita, l'area di lavoro è centrata sulla struttura a cui si riferisce, ma spesso non è la scelta ottimale. Per riposizionare un'area di lavoro, attiva il pulsante Area di lavoro e sposta il cursore nella posizione che desideri. A ogni spostamento vengono lette le risorse all'interno dell'area di lavoro. {place} conferma la posizione, {back} annulla.",
+	"settlement.tutorial.builders": "Se il numero di braccianti edili è seguito da un avviso, la città potrebbe non avere abbastanza edili a disposizione per gestire le esigenze future di manutenzione e costruzione degli edifici. Se gli edili non riescono a tenere il passo con la manutenzione, gli edifici potrebbero diventare pericolanti e smettere di funzionare.",
+	"settlement.tutorial.laborers": "Ricorda che, se il numero di braccianti è seguito da un avviso, la città potrebbe non averne a sufficienza per svolgere tutti i compiti necessari.",
+	"settlement.tutorial.desirability": "Quando selezioni un edificio da posizionare dal menu di costruzione, la sua voce indica se il suo effetto sulla desiderabilità è positivo o negativo. Un edificio la cui voce non cita la desiderabilità non ha effetto su di essa.",
+	"settlement.tutorial.open.professions": "{key} apre la finestra delle professioni.",
+	"settlement.tutorial.open.policies": "{key} apre la finestra delle direttive.",
+	"settlement.tutorial.open.knowledge": "{key} apre l'albero delle tecnologie.",
+	"settlement.tutorial.hint.laborers": "Avrai sempre bisogno di braccianti per queste attività. Se la città ha un numero di braccianti inferiore a quello consigliato, questo numero sarà seguito da un avviso.",
+	"settlement.tutorial.hint.steps": "{less} e {more} cambiano il numero di 1, con Maiusc di 10, con Ctrl di 100.",
+	"settlement.tutorial.hint.crop": "(2) Premi {key} su una coltura per informazioni dettagliate.",
+	"settlement.tutorial.discover": "Premi {key} su una tecnologia per scoprirla"
 }

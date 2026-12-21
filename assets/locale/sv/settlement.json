@@ -1,4 +1,20 @@
 {
 	"settlement.build.amount": "{count} {item}",
-	"settlement.build.labelled": "{label} {value}"
+	"settlement.build.labelled": "{label} {value}",
+	"settlement.build.desirability.very_negative": "mycket negativ",
+	"settlement.build.desirability.negative": "negativ",
+	"settlement.build.desirability.positive": "positiv",
+	"settlement.build.desirability.very_positive": "mycket positiv",
+	"settlement.tutorial.harvest": "När menyn är öppen trycker du på {place} i två motsatta hörn för att välja resurserna mellan dem för skörd eller plockning. Tryck på {remove} i det andra hörnet för att avmarkera dem i stället. Med den stora markören räcker ett tryck för hela dess kvadrat.",
+	"settlement.tutorial.work_area": "Som standard har ett arbetsområde arbetsbyggnaden i centrum, men det är sannolikt inte den bästa inställningen. Om du vill flytta ett arbetsområde aktiverar du knappen Arbetsområde och flyttar sedan markören till önskad plats. Varje förflyttning läser upp vilka resurser som finns inom arbetsområdet. {place} bekräftar placeringen och {back} avbryter den.",
+	"settlement.tutorial.builders": "Observera att om numret som anger antalet byggarbetare följs av en varning är det möjligt att det fattas byggarbetare för att hantera framtida behov av underhåll och nybyggen. Om byggarna inte kan hålla underhållet uppe kan byggnaderna börja förfalla och bli utdömda.",
+	"settlement.tutorial.laborers": "Tänk på att om siffran för antalet arbetare följs av en varning, kanske din stad inte har tillräckligt med arbetare för att utföra alla nödvändiga uppgifter.",
+	"settlement.tutorial.desirability": "När du väljer en byggnad för utplacering i byggmenyn säger dess post om den påverkar efterfrågansgraden positivt eller negativt. En byggnad vars post inte nämner efterfrågan påverkar den inte alls.",
+	"settlement.tutorial.open.professions": "{key} öppnar yrkesfönstret.",
+	"settlement.tutorial.open.policies": "{key} öppnar policyfönstret.",
+	"settlement.tutorial.open.knowledge": "{key} öppnar teknikträdet.",
+	"settlement.tutorial.hint.laborers": "Du kommer alltid att behöva några arbetare för att utföra dessa olika uppgifter. Om din stad någonsin har ett lägre antal än det rekommenderade antalet arbetare, kommer siffran att följas av en varning.",
+	"settlement.tutorial.hint.steps": "{less} och {more} ändrar antalet med 1, med Skift 10, med Ctrl 100.",
+	"settlement.tutorial.hint.crop": "(2) Tryck på {key} på en gröda för detaljerad information om den.",
+	"settlement.tutorial.discover": "Tryck på {key} på en teknik för att upptäcka den"
 }

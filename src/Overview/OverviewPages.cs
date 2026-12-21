@@ -46,12 +46,14 @@ namespace FarthestSight.Overview {
 
 			var professions = content.GetComponent<UIProfessionListWindow>();
 			reader.On<UIProfessionListWindowEntry>(entry => {
-				Profession(b, entry);
+				var row = Profession(b, entry);
+				var advice = Advice(professions, entry);
+				if (advice != null) row.WithText(() => UiText.Of(entry.professionText), advice);
 				// The laborers' row holds the switch for refilling professions on its own.
 				var auto = professions != null ? professions.autoSwapButton : null;
 				if (auto != null && auto.transform.IsChildOf(entry.transform) && professions.autoSwapCheckbox != null) {
-					var row = auto.transform.parent;
-					b.Toggle(auto, () => professions.autoSwapCheckbox.gameObject.activeSelf, () => Spoken.Texts(row));
+					var box = auto.transform.parent;
+					b.Toggle(auto, () => professions.autoSwapCheckbox.gameObject.activeSelf, () => Spoken.Texts(box));
 				}
 			});
 			return reader;
@@ -70,7 +72,7 @@ namespace FarthestSight.Overview {
 
 		// A profession: its name, then assigned of the places for it, and the bedridden among them.
 		// Left and Right press the game's minus and plus.
-		private static void Profession(GraphBuilder b, UIProfessionListWindowEntry entry) {
+		private static NodeVtable Profession(GraphBuilder b, UIProfessionListWindowEntry entry) {
 			System.Func<string> label = () => Spoken.Join(UiText.Of(entry.professionText),
 				entry.requiresEducationParent != null && entry.requiresEducationParent.activeInHierarchy
 					? Spoken.Texts(entry.requiresEducationParent.transform) : null);
@@ -83,9 +85,32 @@ namespace FarthestSight.Overview {
 				return Spoken.Join(count, bedridden);
 			};
 			bool buttons = entry.assignedUpButton != null && entry.assignedUpButton.gameObject.activeInHierarchy;
-			if (buttons) b.Stepper(label, value, entry.assignedDownButton, entry.assignedUpButton);
-			else b.Line(entry, () => Spoken.Join(label(), value()));
+			if (buttons) return b.Stepper(label, value, entry.assignedDownButton, entry.assignedUpButton);
+			return b.Line(entry, () => Spoken.Join(label(), value()));
 		}
+
+		// The laborers' and builders' numbers turn orange when there are too few and red at none, and
+		// each colour has a tooltip that says so. The laborers' also gives the number the game
+		// recommends, whatever the colour. Null for any other profession.
+		private static System.Func<string> Advice(UIProfessionListWindow window, UIProfessionListWindowEntry entry) {
+			var shown = window != null ? window.editorInterfaceObjects : null;
+			if (shown == null) return null;
+			if (entry.entryOccupation == VillagerOccupation.Occupation.Laborer)
+				return () => {
+					var resources = Game.FfState.Manager?.resourceManager;
+					string advised = resources == null ? null
+						: resources.localizationManager.Localize("ProfessionsWindow_Laborer_RecommendedCount", resources.GetRecommendedLaborers());
+					string few = Shows(shown.laborersCriticalInfoTooltip) ? GameText.Get("ProfessionsWindow_LaborersCritical_Tooltip")
+						: Shows(shown.laborersLowInfoTooltip) ? GameText.Get("ProfessionsWindow_LaborersLow_Tooltip") : null;
+					return few != null ? few + "\n" + advised : advised;
+				};
+			if (entry.entryOccupation == VillagerOccupation.Occupation.Builder)
+				return () => Shows(shown.buildersCriticalInfoTooltip) ? GameText.Get("ProfessionsWindow_BuildersCritical_Tooltip")
+					: Shows(shown.buildersLowInfoTooltip) ? GameText.Get("ProfessionsWindow_BuildersLow_Tooltip") : null;
+			return null;
+		}
+
+		private static bool Shows(UnityEngine.Component mark) => mark != null && mark.gameObject.activeSelf;
 
 		// A field of the crop summary (UICropSummarySection). The game draws each as a band: its
 		// name and size, its workers, a bar for each year of its rotation, its diseases, and

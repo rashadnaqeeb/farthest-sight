@@ -11,8 +11,9 @@ namespace FarthestSight.Screens.Settlement {
 	/// The game's build menu (<c>UIBuildingWindow</c>, B on the map). Its categories are groups
 	/// that open and close as the game's own do: opening one presses the category's button, which
 	/// closes any other. Inside, the buildings by tier, each a button: its name, why it is locked
-	/// (the game's "Requires:" list, or the limit reached), and its cost. Space reads the game's
-	/// description. Enter is the game's click: the window closes and placing starts on the map.
+	/// (the game's "Requires:" list, or the limit reached), its cost, and whether it raises or lowers
+	/// desirability. Then the rest of the game's tooltip: the description, the knowledge it would
+	/// earn, its monthly cost, what it needs and what it makes. Enter is the game's click: the window closes and placing starts on the map.
 	/// </summary>
 	public sealed class BuildMenuScreen: ViewScreen<UIBuildingWindow> {
 		public override string Key => "settlement.build";
@@ -59,7 +60,8 @@ namespace FarthestSight.Screens.Settlement {
 			b.Add(button, () => ControlNodes.Button(button, () => Name(data))
 				.WithValue(() => button.interactable ? null : Locked(data))
 				.WithValue(() => Cost(data))
-				.WithText(() => Name(data), () => Description(data))
+				.WithValue(() => Desirability(data))
+				.WithText(() => Name(data), () => About(data))
 				.WithRefusal(() => Locked(data)));
 		}
 
@@ -73,6 +75,55 @@ namespace FarthestSight.Screens.Settlement {
 		private static string Description(BuildingTooltipDataProvider data) {
 			var building = BuildingData(data);
 			return building != null ? GameText.Get("BuildersData_Description_" + building.identifier) : null;
+		}
+
+		// The tooltip under its costs, a line for each thing it shows. Goods are only icons there.
+		private static string About(BuildingTooltipDataProvider data) {
+			var lines = new List<string> { Description(data) };
+			var tech = FfState.Manager?.techTreeManager;
+			string record = Record(data);
+			// The game's mark for a building whose first construction earns knowledge.
+			if (tech != null && tech.knowledgePointBuildings.Contains(record) && !tech.knowledgePointBuildingsBuilt.Contains(record))
+				lines.Add(GameText.Get("BuildersData_KnowledgeProducingBuilding"));
+			// As the game does before it shows the tooltip: its lists are brought up to date.
+			data.PreSendProviderToReceiver();
+			if (data.monthlyUpkeepCost > 0)
+				lines.Add(Labelled(GameText.Get("RecurringExpense_Frequency_Monthly"), data.monthlyUpkeepCost.ToString()));
+			string needs = Goods(data.rawMaterialsItemIcons), makes = Goods(data.producedItemIcons);
+			if (needs != null) lines.Add(Labelled(GameText.Get("BuildingToolTip_RequirementsLabel"), needs));
+			if (makes != null) lines.Add(Labelled(GameText.Get("BuildingToolTip_ProducedItemsLabel"), makes));
+			lines.RemoveAll(string.IsNullOrEmpty);
+			return lines.Count > 0 ? string.Join("\n", lines.ToArray()) : null;
+		}
+
+		// The goods behind a row of the tooltip's icons, by the item each icon is drawn for.
+		private static string Goods(List<Sprite> icons) {
+			var manager = FfState.Manager;
+			if (icons == null || icons.Count == 0 || manager == null) return null;
+			var names = new List<string>();
+			foreach (var icon in icons) {
+				if (icon == null) continue;
+				string name = null;
+				if (icon == manager.assetMapManager?.uiAssetMap?.wagonIcon) name = GameText.Get("BuildersData_DisplayName_TransportWagon");
+				else
+					foreach (var item in manager.workBucketManager.itemByItemIDRO.Values)
+						if (item != null && item.icon == icon) { name = ItemNames.Of(item); break; }
+				if (name != null && !names.Contains(name)) names.Add(name);
+			}
+			return names.Count > 0 ? Spoken.Join(names) : null;
+		}
+
+		// The arrow beside the name in the tooltip, by the game's own limits (DesirabilityIcon in
+		// BuildingTooltip): two down, one down, level, one up, two up. Level says nothing.
+		private static string Desirability(BuildingTooltipDataProvider data) {
+			if (data.building == null) return null;
+			float bonus = data.building.strategicPlanningBonus;
+			string level = bonus <= -0.1f ? Loc.T("settlement.build.desirability.very_negative")
+				: bonus <= -0.01f ? Loc.T("settlement.build.desirability.negative")
+				: bonus <= 0.01f ? null
+				: bonus <= 0.1f ? Loc.T("settlement.build.desirability.positive")
+				: Loc.T("settlement.build.desirability.very_positive");
+			return level != null ? Labelled(GameText.Get("BuildingToolTip_Desirability"), level) : null;
 		}
 
 		private static BuildingData BuildingData(BuildingTooltipDataProvider data) =>

@@ -1,4 +1,20 @@
 {
 	"settlement.build.amount": "{item} {count}",
-	"settlement.build.labelled": "{label} {value}"
+	"settlement.build.labelled": "{label} {value}",
+	"settlement.build.desirability.very_negative": "bardzo negatywna",
+	"settlement.build.desirability.negative": "negatywna",
+	"settlement.build.desirability.positive": "pozytywna",
+	"settlement.build.desirability.very_positive": "bardzo pozytywna",
+	"settlement.tutorial.harvest": "Po otwarciu menu naciśnij {place} w dwóch przeciwległych rogach, aby wybrać zasoby między nimi do zbioru. Naciśnij {remove} w drugim rogu, aby je odznaczyć. Z dużym kursorem wystarczy jedno naciśnięcie na cały jego kwadrat.",
+	"settlement.tutorial.work_area": "Domyślnie obszar roboczy jest wyśrodkowany na strukturze, ale prawdopodobnie nie jest to najlepsza konfiguracja. Aby przenieść obszar roboczy, aktywuj przycisk Obszar roboczy, a następnie przesuń kursor w wybrane miejsce. Każdy ruch odczytuje zasoby w obszarze roboczym. {place} potwierdza wybór, {back} go anuluje.",
+	"settlement.tutorial.builders": "Pamiętaj: jeśli po liczbie budowniczych następuje ostrzeżenie, miasto może mieć za małą pulę budowniczych, żeby realizować przyszłe prace konserwacyjne i budowlane. Jeśli budowniczowie nie mogą nadążyć z konserwacją, budynki staną się potępione i przestaną funkcjonować.",
+	"settlement.tutorial.laborers": "Należy pamiętać, że jeśli po liczbie robotników następuje ostrzeżenie, to w twoim mieście może nie być wystarczającej liczby pracowników do podjęcia niezbędnych zadań.",
+	"settlement.tutorial.desirability": "Gdy wybierasz budynek w menu budowy, jego pozycja informuje, czy jego wpływ na atrakcyjność jest pozytywny, czy negatywny. Budynek, którego pozycja nie wspomina o atrakcyjności, nie ma na nią wpływu.",
+	"settlement.tutorial.open.professions": "{key} otwiera okno profesji.",
+	"settlement.tutorial.open.policies": "{key} otwiera okno polityk.",
+	"settlement.tutorial.open.knowledge": "{key} otwiera drzewo technologii.",
+	"settlement.tutorial.hint.laborers": "Zawsze będziesz potrzebować robotników, którzy będą podejmowali się rozmaitych zadań. Jeśli w mieście będzie mniejsza liczba robotników niż wymagana, po tej liczbie nastąpi ostrzeżenie.",
+	"settlement.tutorial.hint.steps": "{less} i {more} zmieniają liczbę o 1, z klawiszem Shift o 10, z klawiszem Ctrl o 100.",
+	"settlement.tutorial.hint.crop": "(2) Naciśnij {key} na roślinie, aby uzyskać szczegółowe informacje.",
+	"settlement.tutorial.discover": "Naciśnij {key} na technologii, aby ją odkryć"
 }

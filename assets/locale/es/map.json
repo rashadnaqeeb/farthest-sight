@@ -157,5 +157,9 @@
 	"map.coverage.no": "sin {service}",
 	"map.coverage.water": "Agua",
 	"map.coverage.reach": "{count} residencias al alcance",
-	"map.coverage.placing": "{count} residencias al alcance, {fresh} nuevas"
+	"map.coverage.placing": "{count} residencias al alcance, {fresh} nuevas",
+	"map.place.desirability": {
+		"one": "atractivo {change} para {count} residencia",
+		"other": "atractivo {change} para {count} residencias"
+	}
 }

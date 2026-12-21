@@ -1,4 +1,20 @@
 {
 	"settlement.build.amount": "{count} {item}",
-	"settlement.build.labelled": "{label} {value}"
+	"settlement.build.labelled": "{label} {value}",
+	"settlement.build.desirability.very_negative": "muito negativa",
+	"settlement.build.desirability.negative": "negativa",
+	"settlement.build.desirability.positive": "positiva",
+	"settlement.build.desirability.very_positive": "muito positiva",
+	"settlement.tutorial.harvest": "Após o menu ser aberto, pressione {place} em dois cantos opostos para selecionar os recursos a serem coletados entre eles. Pressione {remove} no segundo canto para remover a seleção. Com o cursor grande, basta pressionar uma vez para todo o seu quadrado.",
+	"settlement.tutorial.work_area": "Por padrão, a área de trabalho é centralizada na estrutura, mas essa provavelmente não é a melhor opção. Para realocar uma área de trabalho, ative o botão área de trabalho e mova o cursor para o local desejado. Cada movimento lê os recursos na área de trabalho. {place} confirma o posicionamento e {back} o cancela.",
+	"settlement.tutorial.builders": "Lembre-se que se o número de construtores for seguido de um aviso, sua cidade pode não ter uma seleção de trabalhadores grande o suficiente para lidar com necessidades de manutenção e construção futuras. Se os construtores não puderem cuidar da manutenção, as construções podem ficar condenadas e pararem de funcionar.",
+	"settlement.tutorial.laborers": "Observe que, se o número de trabalhadores for seguido de um aviso, sua cidade pode não ter trabalhadores suficientes para realizar todas as tarefas necessárias.",
+	"settlement.tutorial.desirability": "Ao selecionar uma construção para posicionar no menu de construção, seu item diz se o efeito dela na atratividade é positivo ou negativo. Uma construção cujo item não menciona a atratividade não a afeta.",
+	"settlement.tutorial.open.professions": "{key} abre a janela de profissões.",
+	"settlement.tutorial.open.policies": "{key} abre a janela de políticas.",
+	"settlement.tutorial.open.knowledge": "{key} abre a árvore de tecnologia.",
+	"settlement.tutorial.hint.laborers": "Você sempre precisará de trabalhadores para executar essas diversas funções. Se sua cidade tiver menos do que o número recomendado de trabalhadores, este número será seguido de um aviso.",
+	"settlement.tutorial.hint.steps": "{less} e {more} alteram o número em 1, com Shift em 10, com Ctrl em 100.",
+	"settlement.tutorial.hint.crop": "(2) Pressione {key} em uma plantação para obter informações detalhadas sobre ela.",
+	"settlement.tutorial.discover": "Pressione {key} em uma tecnologia para descobri-la"
 }
