@@ -231,15 +231,16 @@ namespace FarthestSight.Map {
 		// ---- the object space ----
 
 		private List<Resource> _things;
-		private List<Resource> _animals;
 		private List<BuildSite> _sites;
 
 		/// <summary>What lies on the cell: harvestable and forageable things, pits and deposits.
 		/// Not trees (<see cref="Tree"/>), buildings, build sites or animals.</summary>
 		public List<Resource> Things { get { Objects(); return _things; } }
 
-		/// <summary>Animals on the cell that the player can see.</summary>
-		public List<Resource> Animals { get { Objects(); return _animals; } }
+		/// <summary>Animals, raiders and wagons on the cell that the player can see.</summary>
+		internal List<Scanner.Found> Movers => Scope.Movers(Position) ?? NoMovers;
+
+		private static readonly List<Scanner.Found> NoMovers = new List<Scanner.Found>();
 
 		/// <summary>Build sites whose ground covers the cell.</summary>
 		public List<BuildSite> Sites { get { Objects(); return _sites; } }
@@ -255,7 +256,6 @@ namespace FarthestSight.Map {
 		private void Objects() {
 			if (_things != null) return;
 			_things = new List<Resource>();
-			_animals = new List<Resource>();
 			_sites = new List<BuildSite>();
 			var scope = Scope;
 			foreach (var site in scope.Sites)
@@ -268,11 +268,7 @@ namespace FarthestSight.Map {
 					Mark(resource);
 					continue;
 				}
-				if (resource is LandAnimalResource) {
-					// Out of view, the game does not show a wild animal.
-					if (!Fog.Hides(resource)) _animals.Add(resource);
-					continue;
-				}
+				if (resource is LandAnimalResource) continue; // among the movers
 				_things.Add(resource);
 				Mark(resource);
 			}

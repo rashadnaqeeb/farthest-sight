@@ -87,6 +87,25 @@ namespace FarthestSight.Map {
 			return _villagers[Slot(cell)];
 		}
 
+		// ---- animals, raiders, wagons ----
+
+		private List<Scanner.Found>[] _movers;
+
+		/// <summary>The animals, raiders and wagons standing on a cell of the block that the player can
+		/// see. Null for none.</summary>
+		internal List<Scanner.Found> Movers(Vector2Int cell) {
+			if (_movers == null) {
+				_movers = new List<Scanner.Found>[_width * _depth];
+				foreach (var found in Scanner.SettlementScan.Movers(point => _world.Contains(new Vector2(point.x, point.z)))) {
+					// Out of view, the game does not show a wild animal or a raider.
+					if (found.Moves && Fog.Hides(found.Thing as Component)) continue;
+					var at = found.Where();
+					Put(_movers, SlotAt(at.x, at.z), found);
+				}
+			}
+			return _movers[Slot(cell)];
+		}
+
 		// ---- planted trees, fields, graveyards: each a rectangle on the ground ----
 
 		private List<KeyValuePair<FruitTreeResource, Bounds>> _fruit;

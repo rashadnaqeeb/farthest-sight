@@ -277,13 +277,19 @@ namespace FarthestSight.Map {
 			}
 		}
 
-		// Animals by their kind, then villagers by name with what each is doing.
+		// Animals, raiders and wagons by their kind, then villagers by name with what each is doing.
 		private static string UnitsText(Cell cell) {
 			var parts = new List<string>();
-			foreach (var animal in cell.Animals) {
-				string name = GameNames.Of(animal.widgetBlackboard);
-				if (!string.IsNullOrEmpty(name)) parts.Add(name);
+			// Several of a kind (a herd, a raid) are one count.
+			var counts = new Dictionary<string, int>();
+			var kinds = new List<string>();
+			foreach (var mover in cell.Movers) {
+				if (string.IsNullOrEmpty(mover.Item)) continue;
+				if (!counts.TryGetValue(mover.Item, out int n)) kinds.Add(mover.Item);
+				counts[mover.Item] = n + 1;
 			}
+			foreach (string kind in kinds)
+				parts.Add(counts[kind] == 1 ? kind : Loc.T("map.big.count", new { count = counts[kind], name = kind }));
 			foreach (var villager in cell.Villagers) {
 				string name = GameNames.OfVillager(villager);
 				if (!string.IsNullOrEmpty(name)) parts.Add(name);

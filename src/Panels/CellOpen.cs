@@ -103,7 +103,7 @@ namespace FarthestSight.Panels {
 				if (deposit != null) AddObject(list, deposit, GameNames.Of(deposit) ?? GameNames.OfOre(site.type));
 			}
 			foreach (var school in cell.FishSchools) AddObject(list, school, GameText.Get("ResourceInfo_Title_FishSchool"));
-			foreach (var animal in cell.Animals) AddObject(list, animal, GameNames.Of(animal.widgetBlackboard));
+			foreach (var mover in cell.Movers) AddObject(list, mover.Thing as Component, mover.Item);
 			foreach (var villager in cell.Villagers) {
 				var v = villager;
 				list.Add(new Candidate {
@@ -112,13 +112,6 @@ namespace FarthestSight.Panels {
 					Open = () => { if (v != null) Game?.inputManager?.SelectVillager(v, shouldFocus: false, shouldFollow: false); },
 				});
 			}
-			var wagons = Game.resourceManager?.transportWagonsRO;
-			if (wagons != null)
-				foreach (var wagon in wagons) {
-					if (wagon == null) continue;
-					var at = wagon.transform.position;
-					if (cell.Rect.Contains(new Vector2(at.x, at.z))) AddObject(list, wagon, GameNames.Of(wagon));
-				}
 			return list;
 		}
 

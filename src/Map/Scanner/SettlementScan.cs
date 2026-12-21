@@ -298,12 +298,29 @@ namespace FarthestSight.Map.Scanner {
 
 		// ---- animals, raiders, villagers ----
 
-		private static IEnumerable<Found> AnimalThings() {
+		private static bool Away(Component thing, System.Func<Vector3, bool> near) =>
+			near != null && (!near(thing.transform.position) || !thing.gameObject.activeInHierarchy);
+
+		/// <summary>What moves about and is no villager, where <paramref name="near"/> says: animals,
+		/// raiders and their engines, wagons. For the cursor. The game's own table of what lies where
+		/// (TerrainManager.GetObjectsInRect) is behind for most animals.</summary>
+		internal static IEnumerable<Found> Movers(System.Func<Vector3, bool> near) {
+			foreach (var animal in AnimalThings(near)) yield return animal;
+			foreach (var raider in RaiderThings(near)) yield return raider;
+			var wagons = Manager?.resourceManager?.transportWagonsRO;
+			if (wagons != null)
+				foreach (var wagon in wagons)
+					if (wagon != null && !Away(wagon, near)) yield return Found.Of(wagon, null, GameNames.Of(wagon));
+		}
+
+		private static IEnumerable<Found> AnimalThings() => AnimalThings(null);
+
+		private static IEnumerable<Found> AnimalThings(System.Func<Vector3, bool> near) {
 			var animals = Manager?.animalManager;
 			if (animals != null)
 				foreach (var animal in animals.allSpawnedAnimalsRO) {
 					var thing = animal?.gameObject;
-					if (thing == null) continue;
+					if (thing == null || Away(thing.transform, near)) continue;
 					bool dangerous = thing.GetComponent<AggressiveAnimal>() != null;
 					yield return Found.Of(thing.transform, dangerous ? Dangerous : Game, GameNames.Of(thing.transform)).Moving();
 				}
@@ -313,18 +330,20 @@ namespace FarthestSight.Map.Scanner {
 				resources.cowsRO, resources.horsesRO, resources.goatsRO, resources.chickensRO, resources.catsRO, resources.dogsRO })
 				if (herd != null)
 					foreach (var beast in herd)
-						if (beast != null) yield return Found.Of(beast, Livestock, GameNames.Of(beast));
+						if (beast != null && !Away(beast, near)) yield return Found.Of(beast, Livestock, GameNames.Of(beast));
 		}
 
-		private static IEnumerable<Found> RaiderThings() {
+		private static IEnumerable<Found> RaiderThings() => RaiderThings(null);
+
+		private static IEnumerable<Found> RaiderThings(System.Func<Vector3, bool> near) {
 			var combat = Manager?.combatManager;
 			if (combat == null) yield break;
 			foreach (var raider in combat.raidersRO)
-				if (raider != null) yield return Found.Of(raider, null, RaiderName(raider)).Moving();
+				if (raider != null && !Away(raider, near)) yield return Found.Of(raider, null, RaiderName(raider)).Moving();
 			foreach (var ram in combat.batteringRamsRO)
-				if (ram != null) yield return Found.Of(ram, null, GameNames.Of(ram)).Moving();
+				if (ram != null && !Away(ram, near)) yield return Found.Of(ram, null, GameNames.Of(ram)).Moving();
 			foreach (var catapult in combat.catapultsRO)
-				if (catapult != null) yield return Found.Of(catapult, null, GameNames.Of(catapult)).Moving();
+				if (catapult != null && !Away(catapult, near)) yield return Found.Of(catapult, null, GameNames.Of(catapult)).Moving();
 		}
 
 		// A raider's name is a term the game translates for its window (UIRaiderInfo).

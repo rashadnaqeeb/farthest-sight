@@ -35,6 +35,10 @@ namespace FarthestSight.Panels {
 			if (view is UIHarvestableResourceWindow harvest && harvest.nameInputField != null && !harvest.nameInputField.interactable)
 				reader.Skip(harvest.nameInputField);
 			else if (view is UIHarvestableResourceWindow pet) Name(reader, pet.nameInputField, pet.editNameButton);
+			// A raider's title is a button that only turns the camera to them; the title is spoken.
+			if (view is UIRaiderInfo)
+				foreach (var button in view.GetComponentsInChildren<Button>(false))
+					if (button.transform.parent.name == "TitleArea") reader.Skip(button);
 			if (view is UIHarvestableResourceWindow target) Orders(reader, target);
 			if (view is UIHarvestableResourceWindow)
 				foreach (string title in new[] { "Yeilds Text", "ProductionTitle" }) Under(b, reader, view.transform, title);

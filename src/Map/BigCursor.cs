@@ -61,7 +61,7 @@ namespace FarthestSight.Map {
 						}
 					foreach (var school in cell.FishSchools) things.Add(GameText.Get("ResourceInfo_Title_FishSchool"));
 					ground.Add(GroundName(cell.Ground));
-					foreach (var animal in cell.Animals) animals.Add(GameNames.Of(animal.widgetBlackboard));
+					foreach (var mover in cell.Movers) animals.Add(mover.Item);
 					foreach (var villager in cell.Villagers) villagers.Add(villager.GetInstanceID());
 				}
 			}
