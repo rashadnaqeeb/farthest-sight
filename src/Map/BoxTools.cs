@@ -230,17 +230,35 @@ namespace FarthestSight.Map {
 			_report = () => {
 				if (harvest) {
 					int after = MarkedIn(area);
+					if (after == 0 && !remove) return Nothing("map.box.marked", args.width, args.depth);
 					return remove
 						? Localization.Plurals.Text("map.box.unmarked", Mathf.Max(0, before - after), new { args.width, args.depth, count = Mathf.Max(0, before - after) })
 						: Localization.Plurals.Text("map.box.marked", after, new { args.width, args.depth, count = after });
 				}
 				if (finish && _state is Input_ClearArea) {
 					int cleared = Clear();
+					if (cleared == 0) return Nothing("map.box.cleared", args.width, args.depth);
 					return Localization.Plurals.Text("map.box.cleared", cleared, new { args.width, args.depth, count = cleared });
 				}
 				int selected = Selected;
+				if (selected == 0 && !remove) return Nothing("map.box.selected", args.width, args.depth);
 				return Localization.Plurals.Text(remove ? "map.box.removed" : "map.box.selected", selected, new { args.width, args.depth, count = selected });
 			};
+		}
+
+		// A box that took nothing says which kinds the tool takes, unless it takes them all: managing
+		// starts with walls alone, and a shelter in the box is passed over.
+		private string Nothing(string key, int width, int depth) {
+			string report = Localization.Plurals.Text(key, 0, new { width, depth, count = 0 });
+			var on = new System.Collections.Generic.List<string>();
+			bool all = true;
+			var window = Window;
+			if (window != null)
+				foreach (var toggle in window.GetComponentsInChildren<UnityEngine.UI.Toggle>(false))
+					if (toggle.isOn) on.Add(ControlLabels.Of(toggle));
+					else all = false;
+			if (all) return report;
+			return Spoken.Join(report, Loc.T("map.bind.box.filters") + ": " + (on.Count > 0 ? Spoken.Join(on) : Loc.T("common.value.off")));
 		}
 
 		// Press the game's Clear button for the whole selection. Returns how many things it takes: the

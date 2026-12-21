@@ -208,6 +208,18 @@ namespace FarthestSight.Map {
 			bool valid = Valid;
 			string name = Name;
 			var machine = Game.inputManager.inputStateMachine;
+			// The game has gone on from the end of the last run, and the cursor is still there: there is
+			// nothing to lay. Enter is done; Space only says where the next run starts.
+			if (started && _placed && Length() == 0) {
+				if (!finish) {
+					Tts.Speak(Loc.T("map.segment.start"), interrupt: true);
+					return;
+				}
+				machine.PushGlobalSignal(new EscapeSignal()); // lets go of the start
+				if (ReferenceEquals(FarthestSight.Game.FfState.InputState, _state)) machine.PushGlobalSignal(new EscapeSignal());
+				Tts.Speak(Loc.T("map.place.finished", new { name }), interrupt: true);
+				return;
+			}
 			GamePointer.Clicking(() => {
 				machine.PushGlobalSignal(new Mouse0PressedSignal());
 				machine.PushGlobalSignal(new Mouse0ReleasedSignal());
@@ -222,7 +234,8 @@ namespace FarthestSight.Map {
 				return;
 			}
 			_placed = true;
-			Tts.Speak(Loc.T("map.place.placed", new { name }), interrupt: true);
+			// The game may go on from the run's end: the next one's start is set already.
+			Tts.Speak(Spoken.Join(Loc.T("map.place.placed", new { name }), !finish && Started ? Loc.T("map.segment.start") : null), interrupt: true);
 			// Enter stops once the run is laid. A road the game carries on from its end is stopped
 			// too: with no start of the player's own set, the game's Escape ends placing.
 			if (finish && ReferenceEquals(FarthestSight.Game.FfState.InputState, _state) && !_state.isPlacing)
