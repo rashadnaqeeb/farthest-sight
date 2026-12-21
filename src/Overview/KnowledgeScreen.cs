@@ -24,6 +24,9 @@ namespace FarthestSight.Overview {
 	/// description. Enter clicks it, as the game does; the game then holds the points spent until
 	/// they are confirmed, by the Confirm button in the second stop or the dialog on closing.
 	///
+	/// The game draws the tree over the town overview and its tabs. The tabs are a stop here all the
+	/// same: Enter on one closes the tree, as Escape does, and opens that page.
+	///
 	/// Escape is the game's: the window reads it itself, and asks about unconfirmed points.
 	/// </summary>
 	public sealed class KnowledgeScreen: ViewScreen<UITechTreeOverview> {
@@ -46,7 +49,42 @@ namespace FarthestSight.Overview {
 			return FfState.Manager?.techTreeManager?.uiTechTreeOverview;
 		}
 
-		protected override bool IsShown(UITechTreeOverview view) => view.isOpen && view.gameObject.activeInHierarchy;
+		protected override bool IsShown(UITechTreeOverview view) {
+			if (view.isOpen && view.gameObject.activeInHierarchy) return true;
+			if (_next != null && !view.isOpen) Follow();
+			return false;
+		}
+
+		// The overview's page to open once the tree is closed.
+		private static UITownOverview.OverviewTab? _next;
+
+		/// <summary>From the tree, while it is open, to a page of the town overview. The game asks
+		/// first about points that are not confirmed. False when the tree is not open.</summary>
+		internal static bool Leave(UITownOverview.OverviewTab tab) {
+			var view = Manager?.uiTechTreeOverview;
+			if (view == null || !view.isOpen) return false;
+			_next = tab;
+			view.Close();
+			return true;
+		}
+
+		// The tree is closed, and the overview with it: open the page asked for, before the map under
+		// them is read.
+		private static void Follow() {
+			var tab = _next.Value;
+			_next = null;
+			var windows = FfState.Manager?.uiManager?.windowManager;
+			if (windows == null) return;
+			windows.OpenTownOverviewWindow();
+			windows.townOverviewWindow.OpenTab(tab);
+			ScreenManager.NoteArrival();
+		}
+
+		public override void OnUpdate() {
+			base.OnUpdate();
+			// The question about unconfirmed points was answered with Cancel: the player stays.
+			if (_next != null && View != null && View.isOpen && !View.unsavedChangesModalRT.gameObject.activeInHierarchy) _next = null;
+		}
 
 		protected override string Title(UITechTreeOverview view) {
 			string tag = FfState.Manager?.uiManager?.windowManager?.townOverviewWindow?.techTreeOverview?.titleLocalizationTag;
@@ -125,6 +163,7 @@ namespace FarthestSight.Overview {
 				_last = focused;
 			}
 
+			TownOverviewScreen.TabsFromKnowledge(b);
 			b.BeginStop("tree");
 			// A level of no name: the tree is no list to announce.
 			b.PushContext(null, positions: false);

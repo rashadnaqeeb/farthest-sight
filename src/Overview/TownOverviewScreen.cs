@@ -102,13 +102,35 @@ namespace FarthestSight.Overview {
 			return string.IsNullOrEmpty(tab.titleLocalizationTag) ? null : GameText.Get(tab.titleLocalizationTag);
 		}
 
+		/// <summary>The tabs as the technology window reads them, which covers this one: Enter leaves
+		/// it for a page here.</summary>
+		internal static void TabsFromKnowledge(GraphBuilder b) {
+			var w = FfState.Manager?.uiManager?.windowManager?.townOverviewWindow;
+			if (w == null) return;
+			b.BeginStop("tabs").PushContext(Loc.T("overview.tabs"));
+			foreach (var (toggle, tab, id) in Pages(w)) {
+				if (toggle == null || !toggle.gameObject.activeSelf) continue;
+				var t = tab;
+				var page = id;
+				var node = GraphNodes.Tab(() => TabName(t), () => page == UITownOverview.OverviewTab.TECH, () => KnowledgeScreen.Leave(page));
+				node.PressOnFocus = null;
+				var key = ControlId.Structural("tab:" + page);
+				b.AddItem(key, node);
+				if (page == UITownOverview.OverviewTab.TECH) b.SetStart(key);
+			}
+			b.PopContext();
+		}
+
 		protected override void Build(GraphBuilder b, UITownOverview w) {
 			b.BeginStop("tabs").PushContext(Loc.T("overview.tabs"));
 			UITownOverviewTab open = null;
 			foreach (var (toggle, tab, id) in Pages(w)) {
 				if (toggle == null || !toggle.gameObject.activeInHierarchy) continue;
 				var t = tab;
-				b.Tab(toggle, () => toggle.isOn, () => TabName(t));
+				var node = b.Tab(toggle, () => toggle.isOn, () => TabName(t));
+				// Technology is a window of its own, over this one: only Enter opens it, or passing over
+				// it to the next tab would leave the tabs.
+				if (id == UITownOverview.OverviewTab.TECH) node.PressOnFocus = null;
 				if (w.currentTab == id) {
 					open = tab;
 					b.SetStart(ControlNodes.Id(toggle));

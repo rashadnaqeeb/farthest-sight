@@ -19,12 +19,12 @@ namespace FarthestSight.Overview {
 		internal static void RegisterInput() {
 			Bind("town", Key.F1, () => Page(UITownOverview.OverviewTab.TOWN, m => m.OpenTownCenterMenu()));
 			Bind("happiness", Key.F2, () => Page(UITownOverview.OverviewTab.HAPPINESS, m => m.OpenTownCenterHappinessMenu()));
-			Bind("policies", Key.F3, () => Signal(new TogglePolicyMenuSignal()));
-			Bind("professions", Key.F4, () => Signal(new ToggleProfessionMenuSignal()));
-			Bind("items", Key.F5, () => Signal(new ToggleResourcesMenuSignal()));
-			Bind("crops", Key.F6, () => Signal(new ToggleCropMenuSignal()));
+			Bind("policies", Key.F3, () => Tab(UITownOverview.OverviewTab.POLICY, new TogglePolicyMenuSignal()));
+			Bind("professions", Key.F4, () => Tab(UITownOverview.OverviewTab.PROFESSIONS, new ToggleProfessionMenuSignal()));
+			Bind("items", Key.F5, () => Tab(UITownOverview.OverviewTab.RESOURCES, new ToggleResourcesMenuSignal()));
+			Bind("crops", Key.F6, () => Tab(UITownOverview.OverviewTab.CROPS, new ToggleCropMenuSignal()));
 			Bind("knowledge", Key.F7, () => Signal(new ToggleTechTreeSignal()));
-			Bind("military", Key.F8, () => Signal(new ToggleSoldierMenuSignal()));
+			Bind("military", Key.F8, () => Tab(UITownOverview.OverviewTab.SOLDIER, new ToggleSoldierMenuSignal()));
 			Bind("report", Key.F9, () => Signal(new ToggleReportWindowSignal()));
 			Bind("achievements", Key.F10, () => Signal(new ToggleAchievementsWindowSignal()));
 			Bind("tutorials", Key.F11, Tutorials);
@@ -46,6 +46,12 @@ namespace FarthestSight.Overview {
 		private static void Signal(Signal signal) =>
 			Game.FfState.Manager?.inputManager?.inputStateMachine?.PushGlobalSignal(signal);
 
+		// A page of the overview by the game's signal. The game ignores these while the technology window
+		// is open: there the mod closes it and opens the page.
+		private static void Tab(UITownOverview.OverviewTab tab, Signal signal) {
+			if (!KnowledgeScreen.Leave(tab)) Signal(signal);
+		}
+
 		// The game has no key for the tutorial list: the mod presses its button on the bottom bar,
 		// which also places the list as the game does.
 		private static void Tutorials() {
@@ -55,7 +61,7 @@ namespace FarthestSight.Overview {
 
 		private static void Page(UITownOverview.OverviewTab tab, Action<UIWindowManager> open) {
 			var manager = Game.FfState.Manager?.uiManager?.windowManager;
-			if (manager == null) return;
+			if (manager == null || KnowledgeScreen.Leave(tab)) return;
 			var overview = manager.townOverviewWindow;
 			if (overview != null && overview.isOpen && overview.currentTab == tab) manager.CloseTownCenterMenu();
 			else open(manager);
