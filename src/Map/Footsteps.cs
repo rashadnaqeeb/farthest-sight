@@ -32,6 +32,7 @@ namespace FarthestSight.Map {
 				if (building is SplineRoadBuilding) return OfRoad(cell);
 				return "building";
 			}
+			if (cell.Ruins.Count > 0) return "ruins";
 			if (cell.Road != null) return OfRoad(cell);
 			if (cell.Sites.Count > 0) return "construction-site";
 			if (cell.Den != null) return OfDen(cell.Den);

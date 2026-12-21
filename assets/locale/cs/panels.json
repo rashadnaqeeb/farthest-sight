@@ -19,6 +19,7 @@
 	"panels.forage.level": "hojnost {level} ze 3",
 	"panels.forage.first": "upřednostněno",
 	"panels.forage.not_first": "neupřednostněno",
+	"panels.trapping.yield": "výnos {level} z {count}",
 	"panels.trade.cancel": "Zrušit přesun",
 	"panels.cycle.previous": "Předchozí budova",
 	"panels.cycle.next": "Další budova",

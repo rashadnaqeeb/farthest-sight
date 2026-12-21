@@ -81,6 +81,8 @@ namespace FarthestSight.Game {
 		/// text as it is. <paramref name="shown"/> is trimmed.</summary>
 		internal static string Of(string shown) {
 			if (string.IsNullOrEmpty(shown)) return shown;
+			// An endless deposit's amount is a sign alone ("Stone: \u221e"), which is not spoken.
+			if (shown.Contains(MiscUtilities.infString)) return shown.Replace(MiscUtilities.infString, GameText.Get("SettingsMenu_Unlimited"));
 			var terms = Terms();
 			if (shown.Length < _shortest || !terms.TryGetValue(shown, out var term)) return shown;
 			var lines = new List<string>(shown.Split('\n'));

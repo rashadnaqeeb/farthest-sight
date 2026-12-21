@@ -164,6 +164,45 @@ namespace FarthestSight.Map {
 			return null;
 		}
 
+		// ---- ruins of the settlement's own buildings ----
+
+		private List<BuildingRuins>[] _ruins;
+
+		/// <summary>What is left of destroyed buildings on a cell of the block. The game keeps the
+		/// cells each building stood on. Null for none.</summary>
+		public List<BuildingRuins> Ruins(Vector2Int cell) {
+			if (_ruins == null) {
+				_ruins = new List<BuildingRuins>[_width * _depth];
+				var resources = Game?.resourceManager;
+				if (resources != null) {
+					foreach (var ruins in resources.buildingRuinsRO) Put(ruins);
+					foreach (var ruins in resources.tCBuildingRuinsRO) Put(ruins);
+				}
+			}
+			return _ruins[Slot(cell)];
+		}
+
+		private void Put(BuildingRuins ruins) {
+			if (ruins == null) return;
+			var cells = ruins.gridCellLocations;
+			if (cells != null && cells.Length > 0) {
+				foreach (var at in cells)
+					if (_world.Contains(at)) Put(SlotAt(at.x, at.y), ruins);
+				return;
+			}
+			var body = ruins.GetComponent<BoxCollider>();
+			var bounds = body != null ? body.bounds : new Bounds(ruins.transform.position, Vector3.one);
+			if (!Reaches(bounds)) return;
+			for (int x = 0; x < _width; x++)
+				for (int y = 0; y < _depth; y++)
+					if (Inside(bounds, MapGrid.Center(new Vector2Int(_min.x + x, _min.y + y)))) Put(x * _depth + y, ruins);
+		}
+
+		// The game lists a town center's ruins twice over.
+		private void Put(int slot, BuildingRuins ruins) {
+			if (_ruins[slot] == null || !_ruins[slot].Contains(ruins)) Put(_ruins, slot, ruins);
+		}
+
 		// ---- the object space ----
 
 		private List<Resource>[] _resources;

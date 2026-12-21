@@ -52,9 +52,9 @@ namespace FarthestSight.UI.Tooltips {
 				found.Add(own);
 				return found;
 			}
-			// A villager's slot shows its states as pictures inside, beside a button or two: nothing
+			// A villager's or a pet's slot shows its states as pictures inside, beside a button or two: nothing
 			// above speaks for one slot.
-			if (control.GetComponent<UIVillagerWindowResident>() != null) {
+			if (control.GetComponent<UIVillagerWindowResident>() != null || control.GetComponent<UIPetResident>() != null) {
 				Inside(control, found);
 				return found;
 			}

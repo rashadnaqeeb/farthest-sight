@@ -19,6 +19,7 @@
 	"panels.forage.level": "abundancia {level} de 3",
 	"panels.forage.first": "con prioridad",
 	"panels.forage.not_first": "sin prioridad",
+	"panels.trapping.yield": "rendimiento {level} de {count}",
 	"panels.trade.cancel": "Cancelar transferencia",
 	"panels.cycle.previous": "Edificio anterior",
 	"panels.cycle.next": "Edificio siguiente",

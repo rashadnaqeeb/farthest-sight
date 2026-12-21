@@ -115,6 +115,12 @@ namespace FarthestSight.Map {
 			}
 		}
 
+		/// <summary>What is left of the settlement's destroyed buildings on the cell. Not buildings to
+		/// the game, nor resources, as the wild ruins among <see cref="Things"/> are.</summary>
+		public List<BuildingRuins> Ruins => Scope.Ruins(Position) ?? NoRuins;
+
+		private static readonly List<BuildingRuins> NoRuins = new List<BuildingRuins>();
+
 		// ---- roads ----
 
 		private bool _roadRead;

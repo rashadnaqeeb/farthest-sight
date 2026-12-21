@@ -19,6 +19,7 @@
 	"panels.forage.level": "豐富度 {level}，共 3 級",
 	"panels.forage.first": "優先",
 	"panels.forage.not_first": "不優先",
+	"panels.trapping.yield": "產量 {level}，共 {count} 級",
 	"panels.trade.cancel": "取消轉移",
 	"panels.cycle.previous": "上一棟建築",
 	"panels.cycle.next": "下一棟建築",

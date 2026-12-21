@@ -19,6 +19,7 @@
 	"panels.forage.level": "Häufigkeit {level} von 3",
 	"panels.forage.first": "priorisiert",
 	"panels.forage.not_first": "nicht priorisiert",
+	"panels.trapping.yield": "Ertrag {level} von {count}",
 	"panels.trade.cancel": "Transfer abbrechen",
 	"panels.cycle.previous": "Vorheriges Gebäude",
 	"panels.cycle.next": "Nächstes Gebäude",

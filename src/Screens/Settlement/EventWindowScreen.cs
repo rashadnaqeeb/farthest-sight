@@ -19,12 +19,15 @@ namespace FarthestSight.Screens.Settlement {
 		private readonly Func<UIWindowManager, T> _window;
 		private readonly Func<T, TMP_Text> _title;
 		private readonly Func<T, Component> _ok;
+		private readonly Action<ViewReader, GraphBuilder, T> _read;
 
-		public EventWindowScreen(string key, Func<UIWindowManager, T> window, Func<T, TMP_Text> title, Func<T, Component> ok = null) {
+		public EventWindowScreen(string key, Func<UIWindowManager, T> window, Func<T, TMP_Text> title, Func<T, Component> ok = null,
+			Action<ViewReader, GraphBuilder, T> read = null) {
 			_key = key;
 			_window = window;
 			_title = title;
 			_ok = ok;
+			_read = read ?? ((reader, b, view) => reader.Read(view.transform));
 		}
 
 		public override string Key => "settlement.event." + _key;
@@ -47,7 +50,8 @@ namespace FarthestSight.Screens.Settlement {
 
 		protected override void Build(GraphBuilder b, T view) {
 			b.BeginStop(_key);
-			new ViewReader(b).Skip(_title(view)).Read(view.transform);
+			var reader = new ViewReader(b).Skip(_title(view));
+			_read(reader, b, view);
 		}
 	}
 }

@@ -19,6 +19,7 @@
 	"panels.forage.level": "запас {level} из 3",
 	"panels.forage.first": "с приоритетом",
 	"panels.forage.not_first": "без приоритета",
+	"panels.trapping.yield": "добыча {level} из {count}",
 	"panels.trade.cancel": "Отменить перевод",
 	"panels.cycle.previous": "Предыдущая постройка",
 	"panels.cycle.next": "Следующая постройка",

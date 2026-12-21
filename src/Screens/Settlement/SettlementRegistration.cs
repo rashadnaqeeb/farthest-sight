@@ -14,9 +14,12 @@ namespace FarthestSight.Screens.Settlement {
 			ScreenManager.Register(new EventWindowScreen<UIImmigrationEvent>("immigration", m => m.immigrationEventWindow, w => w.title));
 			ScreenManager.Register(new EventWindowScreen<UITriggeredImmigrationEvent>("arrivals", m => m.triggeredImmigrationEventWindow, w => w.title, w => w.okButton));
 			ScreenManager.Register(new EventWindowScreen<UIRansomEvent>("ransom", m => m.ransomEventWindow, w => w.title));
-			ScreenManager.Register(new EventWindowScreen<UIExcavationEvent>("excavation", m => m.excavationEventWindow, w => w.title, w => w.okButton));
-			ScreenManager.Register(new EventWindowScreen<UIEnemyDefeatedEvent>("defeated", m => m.enemyDefeatedEventWindow, w => w.title, w => w.okButton));
-			ScreenManager.Register(new EventWindowScreen<UISalvageSuccessEvent>("salvage", m => m.salvageSuccessEventWindow, w => w.title, w => w.okButton));
+			ScreenManager.Register(new EventWindowScreen<UIExcavationEvent>("excavation", m => m.excavationEventWindow, w => w.title, w => w.okButton,
+				(reader, b, w) => Loot.Relic(reader, b, w.transform, w.findTempleButton)));
+			ScreenManager.Register(new EventWindowScreen<UIEnemyDefeatedEvent>("defeated", m => m.enemyDefeatedEventWindow, w => w.title, w => w.okButton,
+				(reader, b, w) => Loot.Read(reader, b, w.transform, w.findButton, r => r.locationOfLastRemovedRaidCamp)));
+			ScreenManager.Register(new EventWindowScreen<UISalvageSuccessEvent>("salvage", m => m.salvageSuccessEventWindow, w => w.title, w => w.okButton,
+				(reader, b, w) => Loot.Read(reader, b, w.transform, w.findButton, r => r.locationOfLastRemovedSalvageSite)));
 			ScreenManager.Register(new EventWindowScreen<UIRaiderPreparationWarningWindow>("raidwarning", m => m.raiderPreparationWarningWindow, w => w.title, w => w.okButton));
 		}
 	}

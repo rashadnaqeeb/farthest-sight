@@ -45,7 +45,11 @@ namespace FarthestSight.Panels {
 				return;
 			}
 			if (view is UIGraveyardInfoWindow graves) Graveyard(b, reader, graves);
-			if (view is UIHarvestableResourceWindow target) Orders(reader, target);
+			if (view is UIRuinsInfoWindow ruins) Ruins(b, reader, ruins);
+			if (view is UIHarvestableResourceWindow target) {
+				Orders(reader, target);
+				reader.Skip(target.relocateButton, target.goToKennelButton);
+			}
 			if (view is UIHarvestableResourceWindow)
 				foreach (string title in new[] { "Yeilds Text", "ProductionTitle" }) Under(b, reader, view.transform, title);
 			if (view is UIVillagerWindow_New villager) Villager(b, reader, villager);
@@ -55,6 +59,12 @@ namespace FarthestSight.Panels {
 				Crew(b, reader, view.transform, () => GameText.Get("UIFertilityHUD_Title_NumWorkers"), dig.excavatorsAssignedText, dig.excavatorsAvailableText,
 					() => dig.resource != null ? dig.resource.storage : null);
 			reader.Read(view.transform);
+			// The game draws these two first and names neither: a bush's move, and a pet's button to its
+			// home, named by the home. The one to find the pet only moves the camera along with it.
+			if (view is UIHarvestableResourceWindow last) {
+				if (GraphBuilderControls.Shown(last.relocateButton)) b.Button(last.relocateButton, () => Loc.T("panels.relocate"));
+				if (GraphBuilderControls.Shown(last.goToKennelButton)) b.Button(last.goToKennelButton, () => HomeOf(last.targetObject));
+			}
 			// A pet's name repeats the panel's title: the field to change it comes last, as a villager's.
 			if (view is UIHarvestableResourceWindow { nameInputField: { interactable: true } field })
 				b.AddItem(ControlNodes.Id(field), ControlNodes.NameField(field, () => GameText.Get("AssignVillager_Name")));
@@ -109,6 +119,31 @@ namespace FarthestSight.Panels {
 			});
 			b.Line(w.capacityValueText, () => UiText.Of(w.capacityLabelText) + " " + UiText.Of(w.capacityValueText));
 			b.Line(w.graveyardDescrText, () => UiText.Of(w.graveyardDescrText));
+		}
+
+		private static string HomeOf(GameObject pet) {
+			var home = pet != null ? pet.GetComponentInParent<Pet>()?.herd?.homeBuilding : null;
+			return home != null ? GameNames.Of(home) : null;
+		}
+
+		// The ruins of a building: why it fell, then what building it again costs, which the game
+		// shows as icons with a number, then its buttons. The title is the screen's name.
+		private static void Ruins(GraphBuilder b, ViewReader reader, UIRuinsInfoWindow w) {
+			reader.Skip(w.title);
+			// For any other cause the game has only a developer's note.
+			var ruins = w.targetObject != null ? w.targetObject.GetComponent<BuildingRuins>() : null;
+			if (ruins == null) return;
+			if (ruins.reasonForDestroy == Building.DestructionReason.Unknown) reader.Skip(w.destroyedReason);
+			foreach (var entry in w.costEntries) reader.Skip(entry.costImage, entry.costText);
+			System.Func<string> cost = () => {
+				var parts = new List<string>();
+				if (ruins != null)
+					foreach (var pair in ruins.GetRebuildMaterials())
+						if (!(pair.Key is ItemWorkUnit)) parts.Add(ItemNames.Of(pair.Key) + " " + pair.Value);
+				string all = Spoken.Join(parts);
+				return all == null ? null : GameText.Get("ManageBuildingsRebuildCost") + ": " + all;
+			};
+			if (w.costEntries.Length > 0 && cost() != null) reader.At(w.costEntries[0], () => b.Line("panel.rebuild", cost));
 		}
 
 		// The buttons that order a resource harvested, cleared, culled or dug up, and the one that
@@ -243,6 +278,9 @@ namespace FarthestSight.Panels {
 			if (Has<UISubwidgetGuildHall>()) return GameText.Get("TechTree_Tech077");
 			if (Has<UIArboristInfo>()) return GameText.Get("SelectionMode_Trees");
 			if (Has<UISubWidgetLivestockStatus>()) return GameText.Get("BuildingWindow_Tab_Livestock");
+			if (Has<UISubWidgetAcademyControls>()) return GameText.Get("TechTree_KnowledgePoints");
+			if (Has<UISubWidgetTempleControls>()) return GameText.Get("ExpenseManager_Type_Spirituality");
+			if (Has<UIPetResident>()) return GameText.Get("BuildingWindow_Tab_Occupancy");
 			return null;
 		}
 
@@ -359,7 +397,7 @@ namespace FarthestSight.Panels {
 
 		// A game button that only moves the camera to a place: the cursor goes there too, and says
 		// where that is.
-		private static NodeVtable Jump(Button button, System.Func<Vector3?> place, System.Func<string> label = null) {
+		internal static NodeVtable Jump(Button button, System.Func<Vector3?> place, System.Func<string> label = null) {
 			var node = ControlNodes.Button(button, label);
 			node.OnActivate = () => {
 				if (!Press.Left(button)) { ControlNodes.Refuse(); return; }
@@ -669,7 +707,10 @@ namespace FarthestSight.Panels {
 				if (icon.button != null) b.Button(icon.button, () => ItemIcon(icon));
 				else b.Line(icon, () => ItemIcon(icon));
 			})
+			// A pet's slot is made from a villager's and carries both.
+			.On<UIPetResident>(slot => PetSlot(b, slot))
 			.On<UIVillagerWindowResident>(row => Resident(b, row))
+			.On<HunterWindowTrappingSubWidget>(widget => Trapping(b, widget))
 			.On<UIBuildingInfoWidgetCompostYard>(widget => Compost(b, widget))
 			.On<UIBuildingSubWidgetHeavyTools>(widget => HeavyTools(b, widget))
 			.On<UIBuildingInfoWindowStorageModuleSlim>(grid => StorageGrid(b, grid))
@@ -710,6 +751,36 @@ namespace FarthestSight.Panels {
 				return Spoken.Join(name, Loc.T("panels.forage.level", new { level }));
 			}));
 			if (icon.tooltipProvider != null) node.WithDetails(Details.OfControl(icon.tooltipProvider));
+		}
+
+		// A pet's place in its house: its name, what it is doing and, as pictures in the game, what is
+		// wrong with it. An empty place does nothing.
+		private static void PetSlot(GraphBuilder b, UIPetResident slot) {
+			if (slot.petComp == null) {
+				b.Line(slot, () => UiText.Of(slot.petValueText));
+				return;
+			}
+			b.Button(slot.button, () => Spoken.Join(UiText.Of(slot.petValueText), ShownText(slot.petStatusText))).WithControlDetails(slot);
+		}
+
+		// A hunter's traps: how many to keep, a slider the game names only by its picture's tooltip, and
+		// how well trapping pays in the work area, which it draws as one of four chevrons.
+		private static void Trapping(GraphBuilder b, HunterWindowTrappingSubWidget widget) {
+			var slider = widget.trapCountSlider;
+			if (slider == null) return;
+			System.Func<string> name = () => GameText.Get("UIWidget_AnimalTrapping")?.Split('\n')[0].Trim();
+			var tip = widget.GetComponentInChildren<GenericTooltipDataProvider>(false);
+			var node = b.Slider(slider, () => Spoken.Join(name(), Yield(widget)), () => UiText.Of(widget.countText));
+			if (tip != null) node.WithDetails(Details.OfControl(tip));
+		}
+
+		// The game's list goes from the best yield to the worst.
+		private static string Yield(HunterWindowTrappingSubWidget widget) {
+			var levels = FfState.Manager?.animalManager?.trappingSettings.trapChevronDefs;
+			var shown = widget.trapChevronImage != null ? widget.trapChevronImage.sprite : null;
+			if (levels == null || shown == null) return null;
+			int at = levels.FindIndex(level => level.spriteToUse == shown);
+			return at < 0 ? null : Loc.T("panels.trapping.yield", new { level = levels.Count - at, count = levels.Count });
 		}
 
 		// An arborist's plant buttons, named by their tooltips, with the trees planted and when they
@@ -843,7 +914,8 @@ namespace FarthestSight.Panels {
 		}
 
 		// A work camp's balance between logs and stone: the slider's value is the two shares the game
-		// shows at its ends ("Logs 2, Stone 1"), not its position.
+		// shows at its ends ("Logs 2, Stone 1"), not its position. With one of them at none the game
+		// hides both numbers and crosses that one out.
 		private static void WorkCamp(GraphBuilder b, UIBuildingInfoWindowWorkCampPanel widget) {
 			var inside = Reader(b);
 			var slider = widget.t1ratioSlider;
@@ -853,17 +925,15 @@ namespace FarthestSight.Panels {
 				inside.Use(slider, ControlNodes.Slider(slider, null, () => {
 					var items = FfState.Manager != null ? FfState.Manager.workBucketManager : null;
 					return Spoken.Join(
-						Share(items != null ? ItemNames.Of(items.itemLogs) : null, widget.t1logRatioText),
-						Share(items != null ? ItemNames.Of(items.itemStone) : null, widget.t1stoneRatioText));
+						Share(items != null ? ItemNames.Of(items.itemLogs) : null, widget.cachedWorkCamp?.userDefinedLogRatio),
+						Share(items != null ? ItemNames.Of(items.itemStone) : null, widget.cachedWorkCamp?.userDefinedStoneRatio));
 				}));
 			}
 			for (int i = 0; i < widget.transform.childCount; i++) inside.Read(widget.transform.GetChild(i));
 		}
 
-		private static string Share(string name, TMPro.TMP_Text value) {
-			string shown = ShownText(value);
-			return shown == null ? null : name != null ? name + " " + shown : shown;
-		}
+		private static string Share(string name, float? value) =>
+			value == null ? null : Spoken.Join((name + " " + value.Value.ToString("N0")).Trim());
 
 		// ---- a build site ----
 
@@ -1088,7 +1158,7 @@ namespace FarthestSight.Panels {
 		// generic reader finds it from the tooltip), and the number chosen for the open one of herd
 		// size, slaughter or dividing, named by that button.
 		private static void LivestockControls(GraphBuilder b, UISubWidgetLivestockControls widget) {
-			var inside = new ViewReader(b);
+			var inside = new ViewReader(b).On<UIPetResident>(slot => PetSlot(b, slot));
 			// A kennel's two buttons are pictures with only an explanation: they do what a barn's do.
 			if (widget is UISubWidgetKennelControls) {
 				inside.Use(widget.divideHerdButton, ControlNodes.Button(widget.divideHerdButton, () => GameText.Get("UIWidget_LivestockControls_DivideHerd")));

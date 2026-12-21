@@ -19,6 +19,7 @@
 	"panels.forage.level": "tillgång {level} av 3",
 	"panels.forage.first": "prioriterad",
 	"panels.forage.not_first": "inte prioriterad",
+	"panels.trapping.yield": "avkastning {level} av {count}",
 	"panels.trade.cancel": "Avbryt överföring",
 	"panels.cycle.previous": "Föregående byggnad",
 	"panels.cycle.next": "Nästa byggnad",

@@ -19,6 +19,7 @@
 	"panels.forage.level": "풍부도 3단계 중 {level}",
 	"panels.forage.first": "우선",
 	"panels.forage.not_first": "우선 아님",
+	"panels.trapping.yield": "수확량 {count}단계 중 {level}",
 	"panels.trade.cancel": "운송 취소",
 	"panels.cycle.previous": "이전 건물",
 	"panels.cycle.next": "다음 건물",

@@ -19,6 +19,7 @@
 	"panels.forage.level": "запас {level} з 3",
 	"panels.forage.first": "з пріоритетом",
 	"panels.forage.not_first": "без пріоритету",
+	"panels.trapping.yield": "здобич {level} з {count}",
 	"panels.trade.cancel": "Скасувати переміщення",
 	"panels.cycle.previous": "Попередня споруда",
 	"panels.cycle.next": "Наступна споруда",

@@ -64,6 +64,11 @@ namespace FarthestSight.Game {
 			return GameText.Get("ResourceInfo_Title_" + thing.displayName.Replace(" ", ""));
 		}
 
+		/// <summary>What is left of a destroyed building, as its window's title says it: "Smithy
+		/// (Destroyed)".</summary>
+		public static string OfRuins(BuildingRuins ruins) =>
+			(TextUtil.StripRichText(ruins.buildingDisplayName) + " (" + GameText.Get("RuinsPanel_Destroyed") + ")").Trim();
+
 		/// <summary>What a thing on the map has left, as its widget counts it with the game's
 		/// detailed widgets on: "40", the game's "Unlimited" for a
 		/// deep deposit, the game's "Empty" for nothing (a plant picked or out of season, a den

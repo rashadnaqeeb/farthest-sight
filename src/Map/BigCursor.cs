@@ -44,6 +44,8 @@ namespace FarthestSight.Map {
 					if (!cell.Seen) unseen++;
 					foreach (var building in cell.Buildings)
 						if (seen.Add(building.GetInstanceID())) buildings.Add(GameNames.Of(building) ?? building.displayName);
+					foreach (var ruins in cell.Ruins)
+						if (seen.Add(ruins.GetInstanceID())) places.Add(GameNames.OfRuins(ruins));
 					foreach (var site in cell.Sites)
 						if (seen.Add(site.GetInstanceID())) places.Add(GameNames.Of(site.widgetBlackboard));
 					if (cell.Field != null && seen.Add(cell.Field.GetInstanceID())) places.Add(GameText.Get("BuildersData_DisplayName_CropField"));

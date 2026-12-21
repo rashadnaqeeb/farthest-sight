@@ -11,6 +11,8 @@ namespace FarthestSight.Panels {
 			if (villager != null) return villager.villagerName;
 			var building = target.GetComponentInParent<Building>();
 			if (building != null) return GameNames.Of(building) ?? building.displayName;
+			var ruins = target.GetComponentInParent<BuildingRuins>();
+			if (ruins != null) return GameNames.OfRuins(ruins);
 			if (target.GetComponentInParent<Cropfield>() != null) return GameText.Get("BuildersData_DisplayName_CropField");
 			if (target.GetComponentInParent<Graveyard>() != null) return GameText.Get("BuildersData_DisplayName_Graveyard");
 			if (target.GetComponentInParent<FishSchool>() != null) return GameText.Get("ResourceInfo_Title_FishSchool");

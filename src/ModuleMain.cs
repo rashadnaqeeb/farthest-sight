@@ -123,6 +123,7 @@ namespace FarthestSight {
 			Stage("input", ModInput.Tick);
 			Stage("loading", Screens.Start.StartRegistration.Tick); // before the screens: the loading line comes first
 			Stage("map", Map.MapRegistration.Tick);         // before the screens: a mode the game started is up when the map is read
+			Stage("panels", Panels.CellOpen.Tick);
 			Stage("events", Events.EventsRegistration.Tick);
 			Stage("screens", ScreenManager.Tick);
 			Stage("typeahead", UI.Navigation.TickTypeahead); // typed letters, after dispatch

@@ -9,11 +9,15 @@ namespace FarthestSight.Panels {
 	/// <summary>
 	/// Enter on the map: open the panel of what is on the cursor's cell, as a click on it would.
 	/// One thing opens straight away; more than one gives a list to pick from, in the order the
-	/// cell readout says them (buildings, build sites, a field or graveyard, a den, a tree, things,
+	/// cell readout says them (buildings, their ruins, build sites, a field or graveyard, a den, a tree, things,
 	/// ore deposits and fish, animals, raiders, villagers, wagons). Selecting goes through the game's own
 	/// signals, so the game's sounds, camera and panel come along.
 	///
-	/// The list holds each thing's instance id, not the thing: picking reads the cell again.
+	/// Only what opens a window is listed. The game lets more be selected (the drinking water along a
+	/// shore, a body on its way to the graveyard), but a click there shows nothing.
+	///
+	/// The list holds each thing's instance id, not the thing: picking reads the cell again, and
+	/// finds a villager, an animal or a raider who has walked on since wherever they are now.
 	/// </summary>
 	internal static class CellOpen {
 		private sealed class Candidate {
@@ -52,8 +56,28 @@ namespace FarthestSight.Panels {
 						c.Open();
 						return;
 					}
+				foreach (var c in Moved())
+					if (c.Id == ids[index]) {
+						c.Open();
+						return;
+					}
 				Tts.Speak(Loc.T("panels.open.gone"), interrupt: true);
 			});
+		}
+
+		// Everything that moves and that the player can see, wherever it is.
+		private static IEnumerable<Candidate> Moved() {
+			var villagers = Game?.resourceManager?.villagersRO;
+			if (villagers != null)
+				foreach (var villager in villagers)
+					if (villager != null) yield return OfVillager(villager);
+			var one = new List<Candidate>();
+			foreach (var mover in Map.Scanner.SettlementScan.Movers(_ => true)) {
+				if (mover.Moves && Fog.Hides(mover.Thing as Component)) continue;
+				one.Clear();
+				AddMover(one, mover);
+				foreach (var c in one) yield return c;
+			}
 		}
 
 		private static List<Candidate> Candidates(Cell cell) {
@@ -66,6 +90,7 @@ namespace FarthestSight.Panels {
 				return list;
 			}
 			foreach (var building in cell.Buildings) AddObject(list, building, GameNames.Of(building) ?? building.displayName);
+			foreach (var ruins in cell.Ruins) AddObject(list, ruins, GameNames.OfRuins(ruins));
 			foreach (var site in cell.Sites) AddObject(list, site, GameNames.Of(site.widgetBlackboard));
 			if (cell.Field != null) AddObject(list, cell.Field, GameText.Get("BuildersData_DisplayName_CropField"));
 			if (cell.Graveyard != null) AddObject(list, cell.Graveyard, GameText.Get("BuildersData_DisplayName_Graveyard"));
@@ -78,7 +103,8 @@ namespace FarthestSight.Panels {
 					// A wild tree is part of the terrain until something asks for it: the game then turns
 					// it, and the trees beside it, into objects of their own. Its click only knows the
 					// trees it has just turned (GetClickedTerrainTree), and an earlier one is clicked as an
-					// object. So the click's call makes the object, and the cell's own tree is opened.
+					// object. So the click's call makes the object, and the cell's own tree is opened: a
+					// moment later when it was only made now (Tick).
 					var centre = cell.Center;
 					var at = cell.Position;
 					list.Add(new Candidate {
@@ -86,10 +112,13 @@ namespace FarthestSight.Panels {
 						Name = GameNames.OfTree(tree),
 						Open = () => {
 							if (Game?.inputManager == null) return;
-							if (Cell.At(at)?.TreeObject == null) Game.inputManager.GetClickedTerrainTree(centre);
-							var obj = Cell.At(at)?.TreeObject;
-							if (obj != null) Game.inputManager.SelectGameObject(obj, shouldFocus: false);
-							else Tts.Speak(Loc.T("panels.open.gone"), interrupt: true);
+							if (Cell.At(at)?.TreeObject != null) {
+								OpenTree(at);
+								return;
+							}
+							Game.inputManager.GetClickedTerrainTree(centre);
+							_newTree = at;
+							_newTreeFrame = Time.frameCount;
 						},
 					});
 				}
@@ -103,33 +132,59 @@ namespace FarthestSight.Panels {
 				if (deposit != null) AddObject(list, deposit, GameNames.Of(deposit) ?? GameNames.OfOre(site.type));
 			}
 			foreach (var school in cell.FishSchools) AddObject(list, school, GameText.Get("ResourceInfo_Title_FishSchool"));
-			foreach (var mover in cell.Movers) {
-				// The game keeps raiders apart from what it selects by its object: they have a call of their own.
-				if (mover.Thing is Raider raider)
-					list.Add(new Candidate {
-						Id = "raider:" + raider.GetInstanceID(),
-						Name = mover.Item,
-						Open = () => { if (raider != null) Game?.inputManager?.SelectRaider(raider, shouldFocus: false, shouldFollow: false); },
-					});
-				else AddObject(list, mover.Thing as Component, mover.Item);
-			}
-			foreach (var villager in cell.Villagers) {
-				var v = villager;
-				list.Add(new Candidate {
-					Id = "villager:" + v.GetInstanceID(),
-					Name = v.villagerName,
-					Open = () => { if (v != null) Game?.inputManager?.SelectVillager(v, shouldFocus: false, shouldFollow: false); },
-				});
-			}
+			foreach (var mover in cell.Movers) AddMover(list, mover);
+			foreach (var villager in cell.Villagers) list.Add(OfVillager(villager));
 			return list;
 		}
 
+		private static void AddMover(List<Candidate> list, Map.Scanner.Found mover) {
+			// The game keeps raiders apart from what it selects by its object: they have a call of their own.
+			if (mover.Thing is Raider raider)
+				list.Add(new Candidate {
+					Id = "raider:" + raider.GetInstanceID(),
+					Name = mover.Item,
+					Open = () => { if (raider != null) Game?.inputManager?.SelectRaider(raider, shouldFocus: false, shouldFollow: false); },
+				});
+			else AddObject(list, mover.Thing as Component, mover.Item);
+		}
+
+		private static Candidate OfVillager(Villager villager) => new Candidate {
+			Id = "villager:" + villager.GetInstanceID(),
+			Name = villager.villagerName,
+			Open = () => { if (villager != null) Game?.inputManager?.SelectVillager(villager, shouldFocus: false, shouldFollow: false); },
+		};
+
+		// Whether selecting the thing shows anything: a selection panel, an older window of its own (a
+		// trading post, a flag, a transport wagon), or the town center's page.
+		private static bool Opens(GameObject target) =>
+			target.GetComponent<DisplayInfoWhenSelected>() != null || target.GetComponent<UIInfoWindow>() != null
+				|| target.GetComponent<TownCenter>() != null;
+
+		private static void OpenTree(Vector2Int at) {
+			var tree = Cell.At(at)?.TreeObject;
+			if (tree != null) Game?.inputManager?.SelectGameObject(tree, shouldFocus: false);
+			else Tts.Speak(Loc.T("panels.open.gone"), interrupt: true);
+		}
+
+		// The cell of a wild tree whose object was made in that frame. The part that opens its panel
+		// first starts with the next frame: selected before that, the tree opens nothing. The mouse
+		// makes the object as it presses, and selects as it lets go.
+		private static Vector2Int? _newTree;
+		private static int _newTreeFrame;
+
+		internal static void Tick() {
+			if (_newTree == null || Time.frameCount < _newTreeFrame + 2) return;
+			var at = _newTree.Value;
+			_newTree = null;
+			OpenTree(at);
+		}
+
 		// A thing the game selects by its object: the one carrying its selectable part, if the
-		// game lets it be selected now.
+		// game lets it be selected now and shows something for it.
 		private static void AddObject(List<Candidate> list, Component thing, string name) {
 			if (thing == null) return;
 			var selectable = thing.GetComponentInParent<SelectableComponent>() ?? thing.GetComponentInChildren<SelectableComponent>();
-			if (selectable == null || !selectable.enabled || !selectable.canBeSelected) return;
+			if (selectable == null || !selectable.enabled || !selectable.canBeSelected || !Opens(selectable.gameObject)) return;
 			string id = "obj:" + selectable.gameObject.GetInstanceID();
 			foreach (var c in list) if (c.Id == id) return;
 			var target = selectable.gameObject;

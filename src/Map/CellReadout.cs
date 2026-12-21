@@ -19,6 +19,7 @@ namespace FarthestSight.Map {
 			public const int Prefix = 0;       // free for a mode's "first corner", a work area entered
 			public const int Fog = 50;
 			public const int Building = 100;
+			public const int Ruins = 102;
 			public const int Road = 105;
 			public const int Site = 110;
 			public const int Area = 115;
@@ -60,6 +61,7 @@ namespace FarthestSight.Map {
 			Add("fog", Order.Fog, c => Loc.T("map.cell.unexplored"), PieceVisibility.Unexplored);
 			Add("flags", Order.Fog + 1, FlagsText, PieceVisibility.Unexplored);
 			Add("building", Order.Building, BuildingText, kind: BuildingKind);
+			Add("ruins", Order.Ruins, RuinsText, kind: RuinsKind);
 			Add("road", Order.Road, c => RoadName(c.Road), kind: c => c.Road != null ? "road:" + c.Road.typeTag : null);
 			Add("site", Order.Site, SiteText);
 			Add("area", Order.Area, AreaText, kind: AreaKind);
@@ -114,6 +116,21 @@ namespace FarthestSight.Map {
 			var ids = new List<string>(buildings.Count);
 			foreach (var building in buildings) ids.Add(building.GetInstanceID().ToString());
 			return string.Join(",", ids);
+		}
+
+		private static string RuinsText(Cell cell) {
+			var names = new List<string>();
+			foreach (var ruins in cell.Ruins) {
+				string name = GameNames.OfRuins(ruins);
+				if (!names.Contains(name)) names.Add(name);
+			}
+			return names.Count == 0 ? null : string.Join(", ", names);
+		}
+
+		private static string RuinsKind(Cell cell) {
+			var ids = new List<string>();
+			foreach (var ruins in cell.Ruins) ids.Add(ruins.GetInstanceID().ToString());
+			return ids.Count == 0 ? null : string.Join(",", ids);
 		}
 
 		/// <summary>The build menu's record for a road's kind ("CobbledSplineRoad"), or null.</summary>
@@ -260,7 +277,7 @@ namespace FarthestSight.Map {
 				case Ground.ShallowWater: return Loc.T("map.ground.shallow");
 				case Ground.River: return Loc.T("map.ground.river");
 			}
-			if (cell.Buildings.Count > 0 || cell.Road != null || cell.Field != null || cell.Graveyard != null || cell.Sites.Count > 0
+			if (cell.Buildings.Count > 0 || cell.Ruins.Count > 0 || cell.Road != null || cell.Field != null || cell.Graveyard != null || cell.Sites.Count > 0
 				|| cell.Den != null || cell.Tree != null || cell.Things.Count > 0 || cell.OreSites.Count > 0)
 				return null;
 			return GroundWord(cell.Ground);

@@ -392,9 +392,9 @@ namespace FarthestSight.Map.Scanner {
 				foreach (var ruin in resources.stoneRuinsResourceInstancesRO)
 					if (ruin != null) yield return Found.Counted(ruin, Ruins, GameNames.Of(ruin));
 				foreach (var ruin in resources.buildingRuinsRO)
-					if (ruin != null) yield return Found.Of(ruin, Ruins, TextUtil.StripRichText(ruin.buildingDisplayName) ?? GameNames.Of(ruin));
+					if (ruin != null) yield return Found.Of(ruin, Ruins, GameNames.OfRuins(ruin));
 				foreach (var ruin in resources.tCBuildingRuinsRO)
-					if (ruin != null) yield return Found.Of(ruin, Ruins, TextUtil.StripRichText(ruin.buildingDisplayName) ?? GameNames.Of(ruin));
+					if (ruin != null) yield return Found.Of(ruin, Ruins, GameNames.OfRuins(ruin));
 				foreach (var site in resources.salvagingResourceInstancesRO)
 					if (site != null) yield return Found.Of(site, Salvage, GameNames.Of(site));
 				foreach (var site in resources.relicExtractionResourceInstancesRO)
