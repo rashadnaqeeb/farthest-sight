@@ -21,6 +21,9 @@ namespace FarthestSight.Map {
 	/// (<c>Input.GetMouseButtonDown</c>): the build menu's. While the mod presses a control
 	/// (<see cref="UI.Controls.Press.Pressing"/>), that button is answered as down.
 	///
+	/// Whatever is being placed clicks each time it moves a cell. While the mod aims it that is every
+	/// step of the cursor, which has its footstep, so the click is left out.
+	///
 	/// The patches are installed once per module load and removed when it is disposed.
 	/// </summary>
 	internal static class GamePointer {
@@ -86,6 +89,8 @@ namespace FarthestSight.Map {
 				_harmony.Patch(screen, prefix: new HarmonyMethod(typeof(GamePointer), nameof(ScreenRectPrefix)));
 				var valid = AccessTools.Method(typeof(UIObjectSelection), "SelectedObjectIsValid");
 				_harmony.Patch(valid, prefix: new HarmonyMethod(typeof(GamePointer), nameof(SelectionValidPrefix)));
+				var moved = AccessTools.Method(typeof(Placeable), nameof(Placeable.PlayGridMovementSound));
+				_harmony.Patch(moved, prefix: new HarmonyMethod(typeof(GamePointer), nameof(MovementSoundPrefix)));
 				var key = AccessTools.Method(typeof(UnityEngine.Input), nameof(UnityEngine.Input.GetKey), new[] { typeof(KeyCode) });
 				_harmony.Patch(key, prefix: new HarmonyMethod(typeof(GamePointer), nameof(KeyPrefix)));
 			} catch (Exception e) {
@@ -147,6 +152,8 @@ namespace FarthestSight.Map {
 			__result = !useFow || FOWSystem.instance == null || FOWSystem.instance.IsExplored(obj.transform.position);
 			return false;
 		}
+
+		private static bool MovementSoundPrefix() => _aim == null;
 
 		private static bool KeyPrefix(KeyCode key, ref bool __result) {
 			if (!_removing || key != KeyCode.LeftShift) return true;

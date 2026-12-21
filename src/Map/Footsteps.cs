@@ -46,7 +46,7 @@ namespace FarthestSight.Map {
 			if (cell.Tree != null) return "tree-wood";
 			foreach (var thing in cell.Things) {
 				if (thing is StoneResource) return "tree-stone";
-				if (thing is ForageableResource) return "bush";
+				if (thing is ForageableResource bush) return Low(bush) ? "roots" : "bush";
 			}
 			if (cell.Field != null) return "tall-field";
 			switch (cell.Ground) {
@@ -82,13 +82,17 @@ namespace FarthestSight.Map {
 					switch (item.itemID) {
 						case ItemID.Eggs: return "nest";
 						case ItemID.Mushroom: return "mushrooms";
-						case ItemID.Roots: return "roots";
+						case ItemID.Roots:
+						case ItemID.Herbs: return "roots";
 						case ItemID.Nuts: return "nuts";
 						case ItemID.Greens: return "tall-field";
 					}
 				}
-			return "bush"; // herbs, berries, willow
+			return "bush"; // berries, willow
 		}
+
+		// Blueberries are the lowest of the bushes: they go with the herbs (the owner's choice).
+		private static bool Low(ForageableResource bush) => bush.name.StartsWith("Bush_Blueberry", StringComparison.Ordinal);
 
 		private static string OfRoad(Cell cell) =>
 			CellReadout.RoadRecord(cell.Road) == "CobbledSplineRoad" ? "paved-road" : "road";
