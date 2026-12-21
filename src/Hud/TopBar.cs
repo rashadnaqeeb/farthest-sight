@@ -13,11 +13,12 @@ namespace FarthestSight.Hud {
 	/// The game's top bar (<c>UITopBar</c>): the date and weather, villagers and housing, the sick,
 	/// knowledge, months of food, the main resources and gold.
 	///
-	/// S on the map speaks it without leaving the map: the time (paused, the season and year as
-	/// the game words them, the date, the weather, the speed), then the status (villagers and
-	/// housing, happiness, the sick, food, gold). T is the game's (flatten), as the owner chose. The whole bar is the HUD's first
-	/// stop on Tab, one line per value, each over the game's own entry so Space reads the game's
-	/// tooltip for it (the villagers' age brackets, the gold's monthly change).
+	/// Four keys speak it without leaving the map: T the time (paused, the season and year as the
+	/// game words them, the date, the speed), S the villagers (how many and their housing, their
+	/// happiness, the sick, and raiders when they come), W the weather, R the resources (gold, food,
+	/// then the bar's six). The whole bar is the HUD's first stop on Tab, one line per value, each
+	/// over the game's own entry so Space reads the game's tooltip for it (the villagers' age
+	/// brackets, the gold's monthly change).
 	///
 	/// Everything is read from the game at the moment of speaking.
 	/// </summary>
@@ -25,7 +26,10 @@ namespace FarthestSight.Hud {
 		private static GameManager Game => FarthestSight.Game.FfState.Manager;
 
 		internal static void RegisterInput() {
-			SettlementMap.Keys.Register("hud.status", "hud.bind.status", () => Say(Spoken.Join(Time(), Status()))).AddBinding(Key.S);
+			SettlementMap.Keys.Register("hud.time", "hud.bind.time", () => Say(Time())).AddBinding(Key.T);
+			SettlementMap.Keys.Register("hud.villagers", "hud.bind.villagers", () => Say(People())).AddBinding(Key.S);
+			SettlementMap.Keys.Register("hud.weather", "hud.bind.weather", () => Say(Weather())).AddBinding(Key.W);
+			SettlementMap.Keys.Register("hud.resources", "hud.bind.resources", () => Say(Stores())).AddBinding(Key.R);
 		}
 
 		private static void Say(string text) {
@@ -34,7 +38,7 @@ namespace FarthestSight.Hud {
 
 		// ---- the lines ----
 
-		/// <summary>"Paused, Early Spring - Year 1, April 9, Freezing Temp, Moderate Breeze, Speed 1".</summary>
+		/// <summary>"Paused, Early Spring - Year 1, April 9, Speed 1".</summary>
 		internal static string Time() {
 			var game = Game;
 			var time = game?.timeManager;
@@ -45,16 +49,33 @@ namespace FarthestSight.Hud {
 				game.paused ? Loc.T("map.time.paused") : null,
 				time.realWorldSeasonString,
 				Loc.T("hud.time.date", new { month, day = date.dayOfMonth }),
-				game.weather != null ? game.weather.GetWeatherString() : null,
 				GameClock.Stopped() ?? Loc.T("map.time.speed", new { speed = time.GetTimeScale().ToString("0.#") }));
 		}
 
-		/// <summary>Villagers and housing, happiness, the sick, food, gold.</summary>
-		internal static string Status() {
-			var game = Game;
-			if (game?.resourceManager == null) return null;
-			return Spoken.Join(Villagers(), Happiness(), Sick(), Food(), Gold(), Attack());
+		/// <summary>"Freezing Temp, Moderate Breeze", in the game's words.</summary>
+		private static string Weather() {
+			var weather = Game?.weather;
+			return weather != null ? weather.GetWeatherString() : null;
 		}
+
+		// Villagers and housing, happiness, the sick, and the game's warning while raiders come.
+		private static string People() => Game?.resourceManager == null ? null : Spoken.Join(Villagers(), Happiness(), Sick(), Attack());
+
+		// Gold, food, then the bar's six resources in its order.
+		private static string Stores() {
+			if (Game?.resourceManager == null) return null;
+			var parts = new List<string> { Gold(), Food() };
+			var bar = Bar;
+			if (bar != null)
+				foreach (var (field, term) in Resources) {
+					var text = Field<TextMeshProUGUI>(bar, field);
+					if (text != null) parts.Add(Resource(term, text));
+				}
+			return Spoken.Join(parts);
+		}
+
+		private static string Resource(string term, TextMeshProUGUI count) =>
+			Loc.T("hud.resource", new { name = FarthestSight.Game.GameText.Get(term), count = UiText.Of(count) });
 
 		private static string Villagers() {
 			var resources = Game.resourceManager;
@@ -118,8 +139,9 @@ namespace FarthestSight.Hud {
 			SettlementMap.Hud.Add("top.bar", 100, b => {
 				var bar = Bar;
 				if (bar == null || !bar.gameObject.activeInHierarchy) return;
-				b.PushList(Loc.T("hud.bind.status"));
+				b.PushList(Loc.T("hud.status"));
 				b.Line("time", Time);
+				b.Line("weather", Weather);
 				// The difficulty icon: its window on Space, as the mouse resting there shows it.
 				foreach (var t in bar.GetComponentsInChildren<Transform>(false))
 					if (t.name == "DifficultyContainer") {
@@ -135,7 +157,7 @@ namespace FarthestSight.Hud {
 					var text = Field<TextMeshProUGUI>(bar, field);
 					if (text == null) continue;
 					var entry = text.transform.parent;
-					b.Line(entry, () => Loc.T("hud.resource", new { name = FarthestSight.Game.GameText.Get(term), count = UiText.Of(text) }));
+					b.Line(entry, () => Resource(term, text));
 				}
 				Entry(b, bar, "goldValueText", Gold, up: 2);
 				b.Line("attack", Attack);

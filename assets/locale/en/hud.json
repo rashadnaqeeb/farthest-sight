@@ -1,6 +1,14 @@
 {
-	"_hud.bind.status": "Key on the map: speak the time (paused, season and year, date, weather, speed), then the settlement's status (villagers and housing, happiness, the sick, food, gold).",
-	"hud.bind.status": "Status",
+	"_hud.status": "The name of the HUD's first stop: the game's top bar, a line a value (time, weather, villagers, food, gold...).",
+	"hud.status": "Status",
+	"_hud.bind.time": "Key on the map: speak the time (paused, season and year, date, speed).",
+	"hud.bind.time": "Time",
+	"_hud.bind.weather": "Key on the map: speak the weather (temperature and wind, rain or snow).",
+	"hud.bind.weather": "Weather",
+	"_hud.bind.villagers": "Key on the map: speak the villagers and their state (how many, housing, happiness, the sick).",
+	"hud.bind.villagers": "@ResourcesWindow_Description_villagers Villagers",
+	"_hud.bind.resources": "Key on the map: speak the gold, the food and the top bar's other resources.",
+	"hud.bind.resources": "@ButtonText_Resources Resources",
 
 	"_hud.time.date": "The day of the year, as month name and day of the month. month is the game's month name.",
 	"hud.time.date": "{month} {day}",

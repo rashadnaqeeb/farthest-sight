@@ -30,7 +30,7 @@ namespace FarthestSight.Map {
 
 		// The game's map keys the mod takes from it: the camera, its saved positions and the
 		// overlays, whose work the cursor does; the window letters, which the function keys replace
-		// (chosen with the owner); hiding the interface, which the mod reads; showing dropped items,
+		// (chosen with the owner); flattening, which is on F so that T can say the time; hiding the interface, which the mod reads; showing dropped items,
 		// which only draws; free building, which the mod's placing switches off again.
 		internal static readonly HotkeyCommand[] ReplacedHotkeys = {
 			HotkeyCommand.MoveCameraForward, HotkeyCommand.MoveCameraBackward, HotkeyCommand.MoveCameraLeft, HotkeyCommand.MoveCameraRight,
@@ -45,6 +45,7 @@ namespace FarthestSight.Map {
 			HotkeyCommand.ToggleResourcesMenu, HotkeyCommand.ToggleProfessionMenu, HotkeyCommand.ToggleCropSummaryMenu,
 			HotkeyCommand.ToggleAchievementsMenu, HotkeyCommand.TogglePolicyMenu, HotkeyCommand.ToggleTechTree,
 			HotkeyCommand.ToggleSoldierManagementMenu,
+			HotkeyCommand.ToggleFlattenMode,
 			HotkeyCommand.ToggleUI, HotkeyCommand.ShowDroppedResourceWidgets, HotkeyCommand.ToggleFreeBuild,
 		};
 

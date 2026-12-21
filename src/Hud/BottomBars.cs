@@ -107,8 +107,9 @@ namespace FarthestSight.Hud {
 			}));
 		}
 
-		// The game's windows whose letters the function keys replace, with the mod's action for each.
-		private static readonly System.Collections.Generic.Dictionary<HotkeyCommand, string> WindowActions =
+		// What the mod has a key of its own for in place of the game's: the windows on the function
+		// keys, and flattening. With the mod's action for each.
+		private static readonly System.Collections.Generic.Dictionary<HotkeyCommand, string> ReplacedActions =
 			new System.Collections.Generic.Dictionary<HotkeyCommand, string> {
 				{ HotkeyCommand.ToggleResourcesMenu, "window.items" },
 				{ HotkeyCommand.ToggleProfessionMenu, "window.professions" },
@@ -117,10 +118,11 @@ namespace FarthestSight.Hud {
 				{ HotkeyCommand.TogglePolicyMenu, "window.policies" },
 				{ HotkeyCommand.ToggleTechTree, "window.knowledge" },
 				{ HotkeyCommand.ToggleSoldierManagementMenu, "window.military" },
+				{ HotkeyCommand.ToggleFlattenMode, Placement.Actions.Flatten },
 			};
 
 		// Whether the map takes from the game the key it shows on a control, and the mod's action for
-		// the same window, or null.
+		// the same thing, or null.
 		private static bool ReplacedBy(Component control, out string action) {
 			action = null;
 			string key = Shown(control);
@@ -129,7 +131,7 @@ namespace FarthestSight.Hud {
 			foreach (var command in MapScreen.ReplacedHotkeys) {
 				var combo = hotkeys.hotkeys.GetKeyCombo(command);
 				if (combo.modifier != KeyCode.None || HotkeyManager.HotkeyManager.KeyCodeToString(combo.key) != key) continue;
-				WindowActions.TryGetValue(command, out action);
+				ReplacedActions.TryGetValue(command, out action);
 				return true;
 			}
 			return false;

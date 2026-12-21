@@ -1,5 +1,7 @@
 {
-	"hud.bind.status": "상태",
+	"hud.status": "상태",
+	"hud.bind.time": "시간",
+	"hud.bind.weather": "날씨",
 	"hud.time.date": "{month} {day}일",
 	"hud.villagers": "마을 주민 {count}명, 집 {housing}",
 	"hud.happiness": "행복도 {percent}%",

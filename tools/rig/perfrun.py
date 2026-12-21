@@ -72,7 +72,7 @@ def part_map():
         jump(x, y)
         keys("map.cursor.right", "map.cursor.right", "map.cursor.up", "map.cursor.left", "map.cursor.down")
         keys("map.cursor.skipRight", "map.cursor.skipUp", "map.cursor.skipLeft", "map.cursor.skipDown", pause=0.3)
-    keys("map.cursor.coordinates", "map.cell.fertility", "map.cell.groundwater", "map.cell.desirability", "map.cell.height", "hud.status")
+    keys("map.cursor.coordinates", "map.cell.fertility", "map.cell.groundwater", "map.cell.desirability", "map.cell.height", "hud.time", "hud.villagers", "hud.weather", "hud.resources")
 
 
 def part_big():

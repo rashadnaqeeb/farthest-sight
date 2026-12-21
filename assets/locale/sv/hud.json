@@ -1,5 +1,7 @@
 {
-	"hud.bind.status": "Status",
+	"hud.status": "Status",
+	"hud.bind.time": "Tid",
+	"hud.bind.weather": "Väder",
 	"hud.time.date": "{day} {month}",
 	"hud.villagers": "{count} inbyggare, bostäder {housing}",
 	"hud.happiness": "Lycka {percent} %",

@@ -1,5 +1,7 @@
 {
-	"hud.bind.status": "Stato",
+	"hud.status": "Stato",
+	"hud.bind.time": "Data",
+	"hud.bind.weather": "Meteo",
 	"hud.time.date": "{day} {month}",
 	"hud.villagers": "{count} abitanti, alloggi {housing}",
 	"hud.happiness": "Felicità {percent}%",

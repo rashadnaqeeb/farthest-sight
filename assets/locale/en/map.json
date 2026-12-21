@@ -323,6 +323,8 @@
 	"map.bind.box.remove": "Remove from selection",
 	"_map.bind.box.filters": "Key, with a box tool on (harvest, clear, manage): open the list of what kinds of thing the tool selects. Also that list's name.",
 	"map.bind.box.filters": "Filters",
+	"_map.bind.flatten": "Key on the map: the game's tool that flattens the ground.",
+	"map.bind.flatten": "@ToolbarBottomRight_Flatten Flatten Terrain",
 	"_map.bind.place.rotate": "Key, while placing a building: turn it a quarter.",
 	"map.bind.place.rotate": "@CriticalControlDisplay_RotatePlaceable Rotate",
 	"_map.bind.place.rotateBack": "Key, while placing a building: turn it a quarter the other way.",

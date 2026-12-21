@@ -64,6 +64,12 @@ namespace FarthestSight.Map {
 				case Placement.Actions.Finish:
 					Place(finish: true);
 					return true;
+				case Placement.Actions.Flatten when _state is Input_FlattenArea:
+					// The tool's own key again: the game turns it off, whatever is set.
+					string name = Name;
+					Game.inputManager.ToggleFlattenMode();
+					Tts.Speak(Loc.T(_placed ? "map.place.finished" : "map.place.cancelled", new { name }), interrupt: true);
+					return true;
 			}
 			return false; // the game keeps a rectangle square to the grid: R does nothing
 		}

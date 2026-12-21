@@ -1,5 +1,7 @@
 {
-	"hud.bind.status": "Состояние",
+	"hud.status": "Состояние",
+	"hud.bind.time": "Время",
+	"hud.bind.weather": "Погода",
 	"hud.time.date": "{month}, {day}",
 	"hud.villagers": "Поселенцы: {count}, жильё: {housing}",
 	"hud.happiness": "Счастье {percent}%",

@@ -1,5 +1,7 @@
 {
-	"hud.bind.status": "状況",
+	"hud.status": "状況",
+	"hud.bind.time": "時間",
+	"hud.bind.weather": "天気",
 	"hud.time.date": "{month}{day}日",
 	"hud.villagers": "住民{count}人、住居{housing}",
 	"hud.happiness": "幸福度{percent}%",

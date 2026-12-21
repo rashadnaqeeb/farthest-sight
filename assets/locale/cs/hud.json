@@ -1,5 +1,7 @@
 {
-	"hud.bind.status": "Stav",
+	"hud.status": "Stav",
+	"hud.bind.time": "Čas",
+	"hud.bind.weather": "Počasí",
 	"hud.time.date": "{month}, den {day}",
 	"hud.villagers": "Vesničané: {count}, bydlení: {housing}",
 	"hud.happiness": "Spokojenost {percent} %",

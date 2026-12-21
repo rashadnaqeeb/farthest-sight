@@ -26,6 +26,7 @@ namespace FarthestSight.Map {
 			public const string Finish = "map.place.finish";
 			public const string Rotate = "map.place.rotate";
 			public const string RotateBack = "map.place.rotateBack";
+			public const string Flatten = "map.flatten";
 		}
 
 		// A placement state whose mode failed to start: not tried again every frame.
@@ -87,6 +88,9 @@ namespace FarthestSight.Map {
 			SettlementMap.Keys.RegisterModeKey(SegmentMode.Shape, "map.bind.segment.shape").AddBinding(Key.G, ctrl: true);
 			SettlementMap.Keys.RegisterModeKey(BoxMode.Remove, "map.bind.box.remove").AddBinding(Key.Space, shift: true);
 			SettlementMap.Keys.RegisterModeKey(BoxMode.Filters, "map.bind.box.filters").AddBinding(Key.F);
+			// The game's own is T, which says the time here. The same signal: on, or off again.
+			SettlementMap.Keys.Register(Actions.Flatten, "map.bind.flatten", () =>
+				Game.FfState.Manager?.inputManager?.ToggleFlattenMode()).AddBinding(Key.F);
 		}
 
 		/// <summary>Start or end the mode with the game's placement state, and keep it aimed.</summary>

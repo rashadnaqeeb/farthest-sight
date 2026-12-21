@@ -1,5 +1,7 @@
 {
-	"hud.bind.status": "状态",
+	"hud.status": "状态",
+	"hud.bind.time": "时间",
+	"hud.bind.weather": "天气",
 	"hud.time.date": "{month}{day}日",
 	"hud.villagers": "{count}名村民，住房{housing}",
 	"hud.happiness": "幸福指数{percent}%",
