@@ -76,7 +76,7 @@
 		"few": "{count} metry",
 		"many": "{count} metrów"
 	},
-	"map.value.varies": "{height}, waha się o {amount}",
+	"map.value.varies": "{height}, ±{amount}",
 	"map.time.paused": "Wstrzymano",
 	"map.time.speed": "Prędkość {speed}",
 	"map.settings": "Mapa",

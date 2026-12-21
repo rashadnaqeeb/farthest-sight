@@ -67,7 +67,7 @@
 		"one": "{count} metro",
 		"other": "{count} metros"
 	},
-	"map.value.varies": "{height}, varía en {amount}",
+	"map.value.varies": "{height}, ±{amount}",
 	"map.time.paused": "En pausa",
 	"map.time.speed": "Velocidad {speed}",
 	"map.settings": "Mapa",

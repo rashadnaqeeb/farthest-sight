@@ -67,7 +67,7 @@
 		"one": "{count} Meter",
 		"other": "{count} Meter"
 	},
-	"map.value.varies": "{height}, schwankt um {amount}",
+	"map.value.varies": "{height}, ±{amount}",
 	"map.time.paused": "Pausiert",
 	"map.time.speed": "Geschwindigkeit {speed}",
 	"map.settings": "Karte",

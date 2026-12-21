@@ -34,8 +34,8 @@ namespace FarthestSight.Map {
 		/// <summary>Whole metres above the map's water level; negative under water.</summary>
 		public static int Height(Cell cell) => Mathf.RoundToInt(cell.Height);
 
-		/// <summary>"12 metres" for one cell; for more, their average and how far they usually are
-		/// from it, "12 metres, varies by 5": the standard deviation, worked out as the game does to
+		/// <summary>"12 metres" for one cell; for more, their average and standard
+		/// deviation, "12 metres, ±5", worked out as the game does to
 		/// tell whether ground is flat enough for a building (<c>CalculateFlatness</c>). Not the
 		/// game's own call, which would count the cells under fog.</summary>
 		public static string HeightText(System.Collections.Generic.List<Cell> cells) {

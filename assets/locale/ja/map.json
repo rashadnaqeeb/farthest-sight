@@ -58,7 +58,7 @@
 	"map.value.height": {
 		"other": "{count}メートル"
 	},
-	"map.value.varies": "{height}、ばらつき{amount}",
+	"map.value.varies": "{height}、±{amount}",
 	"map.time.paused": "一時停止",
 	"map.time.speed": "速度{speed}",
 	"map.settings": "マップ",

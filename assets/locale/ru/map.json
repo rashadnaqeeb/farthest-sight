@@ -76,7 +76,7 @@
 		"few": "{count} метра",
 		"many": "{count} метров"
 	},
-	"map.value.varies": "{height}, отклонение {amount}",
+	"map.value.varies": "{height}, ±{amount}",
 	"map.time.paused": "Пауза",
 	"map.time.speed": "Скорость {speed}",
 	"map.settings": "Карта",

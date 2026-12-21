@@ -58,7 +58,7 @@
 	"map.value.height": {
 		"other": "{count}미터"
 	},
-	"map.value.varies": "{height}, 편차 {amount}",
+	"map.value.varies": "{height}, ±{amount}",
 	"map.time.paused": "일시 정지",
 	"map.time.speed": "속도 {speed}",
 	"map.settings": "맵",
