@@ -17,6 +17,7 @@
 	"panels.cycle.next": "Další budova",
 	"panels.cycle.previous.field": "Předchozí pole",
 	"panels.cycle.next.field": "Další pole",
+	"panels.dismiss": "Propustit: {name}",
 	"panels.villagers.sort": "Seřadit",
 	"panels.crew.now": "Právě pracuje: {count}",
 	"panels.banner.01": "zelená nad oranžovou, rozdělená úhlopříčně",

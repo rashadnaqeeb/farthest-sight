@@ -17,6 +17,7 @@
 	"panels.cycle.next": "Следующая постройка",
 	"panels.cycle.previous.field": "Предыдущее поле",
 	"panels.cycle.next.field": "Следующее поле",
+	"panels.dismiss": "Уволить: {name}",
 	"panels.villagers.sort": "Сортировка",
 	"panels.crew.now": "Сейчас работают: {count}",
 	"panels.banner.01": "зелёный над оранжевым, разделено по диагонали",

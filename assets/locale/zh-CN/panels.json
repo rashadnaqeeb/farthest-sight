@@ -17,6 +17,7 @@
 	"panels.cycle.next": "下一个建筑",
 	"panels.cycle.previous.field": "上一块田",
 	"panels.cycle.next.field": "下一块田",
+	"panels.dismiss": "解除{name}的职务",
 	"panels.villagers.sort": "排序",
 	"panels.crew.now": "正在工作：{count}",
 	"panels.banner.01": "上绿下橙，斜向分割",

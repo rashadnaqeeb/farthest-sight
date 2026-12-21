@@ -17,6 +17,7 @@
 	"panels.cycle.next": "Bâtiment suivant",
 	"panels.cycle.previous.field": "Champ précédent",
 	"panels.cycle.next.field": "Champ suivant",
+	"panels.dismiss": "Renvoyer {name}",
 	"panels.villagers.sort": "Trier",
 	"panels.crew.now": "Au travail : {count}",
 	"panels.banner.01": "vert sur orange, divisé en diagonale",

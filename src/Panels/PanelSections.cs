@@ -154,6 +154,8 @@ namespace FarthestSight.Panels {
 			var garrison = w.GetComponentsInChildren<UIGarrisonInfo>(false);
 			if (company != null) reader.Skip(company);
 			reader.Skip(garrison);
+			// Its Recruit window is a screen of its own (RecruitScreen).
+			reader.Skip(RecruitScreen.Of(w));
 			var bar = w.nameInputField != null ? w.nameInputField.transform.parent : null;
 			if (bar != null) reader.Skip(bar);
 			var progress = w.buildingProgression;
@@ -289,6 +291,15 @@ namespace FarthestSight.Panels {
 
 		internal static string Soldiers(TMPro.TMP_Text count, TMPro.TMP_Text most) =>
 			GameText.Get("MilitaryCompanyButton_Units") + ": " + UiText.Of(count) + " / " + UiText.Of(most);
+
+		/// <summary>The same for the barracks whose panel is open, from the building: the panel's texts
+		/// change a frame after a press. "added" are soldiers chosen and not yet recruited.</summary>
+		internal static string SoldiersNow(int added = 0) {
+			var target = SelectionScreen.Open()?.targetObject;
+			var building = target != null ? target.GetComponent<Building>() : null;
+			return building == null ? null : GameText.Get("MilitaryCompanyButton_Units") + ": " + building.workersRO.Count + " / " + building.maxWorkers
+				+ (added > 0 ? " (+" + added + ")" : null);
+		}
 
 		// The stars filled, out of those drawn ("Veterancy: 0 / 4").
 		internal static string Veterancy(List<Image> stars) {
@@ -1373,10 +1384,14 @@ namespace FarthestSight.Panels {
 			else
 				node = b.Line(row, label);
 			node.WithControlDetails(row);
-			// The game's own button to take the worker out, beside the name.
+			// The game's own button to take the worker out, beside the name, which it does not name. The
+			// rows move up at once, so the button is then the next soldier's: that is said.
 			var fire = row.fireVillagerButtonObj != null && row.fireVillagerButtonObj.activeInHierarchy
 				? row.fireVillagerButtonObj.GetComponentInChildren<Button>() : null;
-			if (fire != null) b.Button(fire);
+			if (fire != null) {
+				System.Func<string> dismiss = () => Loc.T("panels.dismiss", new { name = UiText.Of(row.residentValueText) });
+				b.Button(fire, dismiss).WithResult(() => Spoken.Join(SoldiersNow(), fire.isActiveAndEnabled ? dismiss() : null));
+			}
 		}
 	}
 }

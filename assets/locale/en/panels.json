@@ -35,6 +35,8 @@
 	"panels.cycle.previous.field": "Previous field",
 	"_panels.cycle.next.field": "The arrow button beside a crop field panel's title that selects the next crop field.",
 	"panels.cycle.next.field": "Next field",
+	"_panels.dismiss": "The small unnamed button beside a soldier in a barracks' panel. It takes them out of the company; they become a laborer. {name}: the soldier.",
+	"panels.dismiss": "Dismiss {name}",
 	"_panels.villagers.sort": "The name of the villager picker's row of sort buttons, each named by the column it sorts by (Name, Profession...): what they do, as a verb or noun.",
 	"panels.villagers.sort": "Sort",
 	"_panels.crew.now": "The villagers working on a building site or an excavation at this moment: how many, on the line that opens into the list of them.",

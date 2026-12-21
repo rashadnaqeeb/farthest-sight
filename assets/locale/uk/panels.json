@@ -17,6 +17,7 @@
 	"panels.cycle.next": "Наступна споруда",
 	"panels.cycle.previous.field": "Попереднє поле",
 	"panels.cycle.next.field": "Наступне поле",
+	"panels.dismiss": "Звільнити: {name}",
 	"panels.villagers.sort": "Сортування",
 	"panels.crew.now": "Зараз працюють: {count}",
 	"panels.banner.01": "зелений над помаранчевим, поділено по діагоналі",

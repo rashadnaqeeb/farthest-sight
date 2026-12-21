@@ -17,6 +17,7 @@
 	"panels.cycle.next": "Następny budynek",
 	"panels.cycle.previous.field": "Poprzednie pole",
 	"panels.cycle.next.field": "Następne pole",
+	"panels.dismiss": "Zwolnij: {name}",
 	"panels.villagers.sort": "Sortuj",
 	"panels.crew.now": "Teraz pracuje: {count}",
 	"panels.banner.01": "zielony nad pomarańczowym, podzielony po skosie",

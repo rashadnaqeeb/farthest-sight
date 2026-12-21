@@ -17,6 +17,7 @@
 	"panels.cycle.next": "Nästa byggnad",
 	"panels.cycle.previous.field": "Föregående fält",
 	"panels.cycle.next.field": "Nästa fält",
+	"panels.dismiss": "Avskeda {name}",
 	"panels.villagers.sort": "Sortera",
 	"panels.crew.now": "Arbetar nu: {count}",
 	"panels.banner.01": "grönt över orange, delat diagonalt",

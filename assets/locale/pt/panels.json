@@ -17,6 +17,7 @@
 	"panels.cycle.next": "Próxima construção",
 	"panels.cycle.previous.field": "Campo anterior",
 	"panels.cycle.next.field": "Próximo campo",
+	"panels.dismiss": "Dispensar {name}",
 	"panels.villagers.sort": "Ordenar",
 	"panels.crew.now": "Trabalhando agora: {count}",
 	"panels.banner.01": "verde sobre laranja, dividido na diagonal",

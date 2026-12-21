@@ -17,6 +17,7 @@
 	"panels.cycle.next": "다음 건물",
 	"panels.cycle.previous.field": "이전 밭",
 	"panels.cycle.next.field": "다음 밭",
+	"panels.dismiss": "{name} 해임",
 	"panels.villagers.sort": "정렬",
 	"panels.crew.now": "작업 중: {count}",
 	"panels.banner.01": "위는 초록, 아래는 주황, 대각선 분할",

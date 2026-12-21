@@ -17,6 +17,7 @@
 	"panels.cycle.next": "Edificio siguiente",
 	"panels.cycle.previous.field": "Campo anterior",
 	"panels.cycle.next.field": "Campo siguiente",
+	"panels.dismiss": "Despedir a {name}",
 	"panels.villagers.sort": "Ordenar",
 	"panels.crew.now": "Trabajando ahora: {count}",
 	"panels.banner.01": "verde sobre naranja, dividido en diagonal",
