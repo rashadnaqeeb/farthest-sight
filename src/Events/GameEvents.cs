@@ -24,6 +24,10 @@ namespace FarthestSight.Events {
 		/// <summary>The game's notification feed, spoken as the game shows it.</summary>
 		internal static readonly EventDef Notification = new EventDef("notification", "game", "events.notification");
 
+		/// <summary>A fight: the game raises its notification again with every blow, about once a
+		/// second in a raid. Said once in half a minute while it goes on.</summary>
+		internal static readonly EventDef Fight = new EventDef("fight", "game", "events.notification", priority: -5, ongoingSeconds: 30);
+
 		/// <summary>The game's warning that raiders prepare: said before anything with it.</summary>
 		internal static readonly EventDef Raid = new EventDef("raid", "game", "events.notification", priority: -10);
 
@@ -51,6 +55,7 @@ namespace FarthestSight.Events {
 			_pipeline.Enabled = Calendar.Enabled;
 			_pipeline.Speak = text => Tts.Speak(text, interrupt: false);
 			_pipeline.Record = (text, place) => History.Append(TextUtil.StripRichText(text), place);
+			_pipeline.Renew = (start, text, place) => History.Renew(TextUtil.StripRichText(start), TextUtil.StripRichText(text), place);
 			_pipeline.Repeated = (text, count) => Loc.T("events.repeated", new { text, count });
 		}
 

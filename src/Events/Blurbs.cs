@@ -69,7 +69,8 @@ namespace FarthestSight.Events {
 				if (shown != null && blurbContainer.blurbConsolidationType == BlurbConsolidationType.OVERWRITE
 					&& shown.GetLocalizedTitle() == title) return;
 				string description = blurbContainer.GetLocalizedDescription();
-				GameEvents.Raise(GameEvents.Notification, title, description, Place(blurbContainer));
+				GameEvents.Raise(blurbContainer is CombatBlurbContainer ? GameEvents.Fight : GameEvents.Notification,
+					title, description, Place(blurbContainer));
 			} catch (Exception e) {
 				LogOnce.Error("[events] blurb", e);
 			} finally {

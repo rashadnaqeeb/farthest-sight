@@ -42,13 +42,20 @@ namespace FarthestSight.Events.Core {
 		/// comes back).</summary>
 		public double RepeatSeconds { get; }
 
-		public EventDef(string key, string group, string labelKey, bool defaultOn = true, int priority = 0, double repeatSeconds = 0) {
+		/// <summary>For something that goes on, raised over and over while it does (a fight): a line
+		/// with the same text as one spoken less than this many seconds ago is not spoken, and brings
+		/// that one's line in the history up to date. It has no count: the raises are one thing. Zero
+		/// for events that are each their own.</summary>
+		public double OngoingSeconds { get; }
+
+		public EventDef(string key, string group, string labelKey, bool defaultOn = true, int priority = 0, double repeatSeconds = 0, double ongoingSeconds = 0) {
 			Key = key;
 			Group = group;
 			LabelKey = labelKey;
 			DefaultOn = defaultOn;
 			Priority = priority;
 			RepeatSeconds = repeatSeconds;
+			OngoingSeconds = ongoingSeconds;
 		}
 	}
 

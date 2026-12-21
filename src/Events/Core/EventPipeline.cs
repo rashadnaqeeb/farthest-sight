@@ -13,6 +13,8 @@ namespace FarthestSight.Events.Core {
 	/// first place among them is kept.</item>
 	/// <item>Lines are ordered by their event's priority, then by arrival.</item>
 	/// <item>A line an event with a repeat time spoke that recently, about the same place, is dropped.</item>
+	/// <item>A line of something that goes on (<see cref="EventDef.OngoingSeconds"/>) is spoken once in
+	/// that time; between, it only renews its line in the history.</item>
 	/// </list>
 	/// Speech and the history are the two callbacks. The pipeline never interrupts: that is the
 	/// caller's speech function, which queues.
@@ -36,6 +38,10 @@ namespace FarthestSight.Events.Core {
 
 		/// <summary>Keep one line in the history: its final text and its place.</summary>
 		public Action<string, EventPlace?> Record { get; set; }
+
+		/// <summary>Bring the kept line that began with this text up to date: that text, the new line
+		/// and its place. Its place in the history stays.</summary>
+		public Action<string, string, EventPlace?> Renew { get; set; }
 
 		public int PendingCount => _pending.Count;
 
@@ -71,9 +77,14 @@ namespace FarthestSight.Events.Core {
 			foreach (int index in order) {
 				var line = lines[index];
 				if (TooSoon(line, now)) continue;
-				string text = line.Count > 1 ? Repeated(line.Text, line.Count) : line.Text;
+				bool ongoing = line.Event.OngoingSeconds > 0;
+				string text = line.Count > 1 && !ongoing ? Repeated(line.Text, line.Count) : line.Text;
 				if (!line.Unrecorded) {
 					string kept = string.IsNullOrEmpty(line.Detail) ? text : Sentences(text, line.Detail);
+					if (ongoing && StillGoing(line, now)) {
+						Renew?.Invoke(text, kept, line.Place);
+						continue;
+					}
 					Record?.Invoke(kept, line.Place);
 				}
 				if (!line.Silent) Speak?.Invoke(text);
@@ -103,14 +114,24 @@ namespace FarthestSight.Events.Core {
 				string key = line.Event.Key + "\n" + (line.Silent ? "s" : "") + (line.Unrecorded ? "u" : "") + "\n" + line.Text;
 				if (seen.TryGetValue(key, out var first)) {
 					first.Count += line.Count;
-					if (first.Place == null) first.Place = line.Place;
-					if (string.IsNullOrEmpty(first.Detail)) first.Detail = line.Detail;
+					// Of something that goes on, the last raise is how it stands.
+					bool newer = line.Event.OngoingSeconds > 0;
+					if (first.Place == null || newer && line.Place != null) first.Place = line.Place;
+					if (string.IsNullOrEmpty(first.Detail) || newer && !string.IsNullOrEmpty(line.Detail)) first.Detail = line.Detail;
 					continue;
 				}
 				seen[key] = line;
 				result.Add(line);
 			}
 			return result;
+		}
+
+		// Whether this was spoken within its event's time, wherever it was: a fight moves.
+		private bool StillGoing(EventLine line, double now) {
+			string key = line.Event.Key + "\n" + line.Text;
+			if (_spokenAt.TryGetValue(key, out double at) && now - at < line.Event.OngoingSeconds) return true;
+			_spokenAt[key] = now;
+			return false;
 		}
 
 		private bool TooSoon(EventLine line, double now) {

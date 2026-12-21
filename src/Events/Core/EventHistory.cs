@@ -43,6 +43,18 @@ namespace FarthestSight.Events.Core {
 			_stepped = false;
 		}
 
+		/// <summary>Bring the newest line that begins with this text up to date where it stands, or
+		/// add it when there is none. The player stays on the line they are on.</summary>
+		public void Renew(string start, string text, EventPlace? place) {
+			if (string.IsNullOrEmpty(text)) return;
+			for (int i = _lines.Count - 1; i >= 0; i--) {
+				if (!_lines[i].text.StartsWith(start, System.StringComparison.Ordinal)) continue;
+				_lines[i] = (text, place ?? _lines[i].place);
+				return;
+			}
+			Append(text, place);
+		}
+
 		/// <summary>One line back (-1) or on (1). At either end the player stays where they are.</summary>
 		public void Step(int by) {
 			if (_lines.Count == 0) return;

@@ -27,6 +27,32 @@ namespace FarthestSight.Tests {
 		private void Raise(EventDef def, string text, double now, EventPlace? place = null)
 			=> _pipeline.Raise(new EventLine(def, text) { Place = place }, now);
 
+		private static readonly EventDef Fight = new EventDef("fight", "game", "label", ongoingSeconds: 30);
+
+		[Fact]
+		public void Something_that_goes_on_is_spoken_once_in_its_time_and_renews_its_history_line() {
+			var history = new EventHistory();
+			_pipeline.Record = history.Append;
+			_pipeline.Renew = history.Renew;
+			void Blow(string detail, double now, int x) {
+				for (int i = 0; i < 2; i++) _pipeline.Raise(new EventLine(Fight, "Attack!") { Detail = detail, Place = new EventPlace(x, 0) }, now);
+				_pipeline.Flush(now);
+			}
+			Blow("1 wolf", 0, 1);
+			Raise(Lost, "Villager died", 1);
+			_pipeline.Flush(1);
+			Blow("2 wolves", 2, 5);
+			Assert.Equal(new[] { "Attack!", "Villager died" }, _spoken);
+			Assert.Equal(2, history.Count);
+			history.Step(-1);
+			history.Step(-1);
+			Assert.Equal("Attack! 2 wolves", history.Current);
+			Assert.Equal(new EventPlace(5, 0), history.JumpPlace);
+			Blow("3 wolves", 31, 5);
+			Assert.Equal("Attack!", _spoken[2]);
+			Assert.Equal(3, history.Count);
+		}
+
 		[Fact]
 		public void A_line_waits_for_the_batch_window_then_is_spoken_and_kept() {
 			Raise(Glade, "Glade revealed", 10);
