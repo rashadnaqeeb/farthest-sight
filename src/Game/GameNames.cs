@@ -91,17 +91,17 @@ namespace FarthestSight.Game {
 				&& board.resourceCount == 0 && !board.hasResourcesAvailable;
 		}
 
-		// A bare number, which beside a cell's coordinates would sound like one of them: not a
-		// percentage, nor a word.
+		// A number, said as the widget writes it, "x40": bare, it would sound like one of the cell's
+		// coordinates. Not a word.
 		private static bool IsCount(string amount) => char.IsDigit(amount[0]) && char.IsDigit(amount[amount.Length - 1]);
 
-		/// <summary>A name with what the thing has left after it ("Rock, 40 left", "Wolf Den,
+		/// <summary>A name with what the thing has left after it ("Rock x40", "Wolf Den,
 		/// Empty"), or the name alone.</summary>
 		public static string WithAmount(string name, Component thing) {
 			if (string.IsNullOrEmpty(name)) return name;
 			string amount = Amount(thing);
 			if (string.IsNullOrEmpty(amount)) return name;
-			return IsCount(amount) ? Loc.T("map.amount.left", new { name, amount }) : Loc.T("map.amount", new { name, amount });
+			return IsCount(amount) ? Loc.T("map.amount.count", new { name, amount }) : Loc.T("map.amount", new { name, amount });
 		}
 
 		/// <summary>A villager by name, with what they are doing now as their window says it
@@ -123,7 +123,7 @@ namespace FarthestSight.Game {
 		}
 
 		/// <summary>An ore deposit as the cell and the scanner say it: the deposit's own name with
-		/// what it has left ("Iron Ore, 11,712 left", "Deep Iron Deposit, Unlimited"), or the ore alone
+		/// what it has left ("Iron Ore x11,712", "Deep Iron Deposit, Unlimited"), or the ore alone
 		/// when the game has no deposit object for the site.</summary>
 		public static string OfDeposit(MineralDeposit deposit, MineralSite.MineralType type) {
 			if (deposit == null) return OfOre(type);

@@ -50,7 +50,7 @@
 	"map.cell.den": "Guarida de {animal}",
 	"map.cell.deer_den": "Guarida de ciervos",
 	"map.amount": "{name}, {amount}",
-	"map.amount.left": "{name}, quedan {amount}",
+	"map.amount.count": "{name} x{amount}",
 	"map.villager": "{name}, {task}",
 	"map.ground.soil": "tierra",
 	"map.ground.sand": "arena",

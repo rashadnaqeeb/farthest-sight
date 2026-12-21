@@ -57,7 +57,7 @@
 	"map.cell.den": "Kryjówka: {animal}",
 	"map.cell.deer_den": "Kryjówka jeleni",
 	"map.amount": "{name}, {amount}",
-	"map.amount.left": "{name}, zostało {amount}",
+	"map.amount.count": "{name} x{amount}",
 	"map.villager": "{name}, {task}",
 	"map.ground.soil": "gleba",
 	"map.ground.sand": "piasek",

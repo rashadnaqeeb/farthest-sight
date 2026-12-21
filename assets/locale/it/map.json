@@ -50,7 +50,7 @@
 	"map.cell.den": "Tana di {animal}",
 	"map.cell.deer_den": "Tana di cervo",
 	"map.amount": "{name}, {amount}",
-	"map.amount.left": "{name}, restano {amount}",
+	"map.amount.count": "{name} x{amount}",
 	"map.villager": "{name}, {task}",
 	"map.ground.soil": "terra",
 	"map.ground.sand": "sabbia",

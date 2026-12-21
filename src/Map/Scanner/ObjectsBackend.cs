@@ -17,7 +17,7 @@ namespace FarthestSight.Map.Scanner {
 		/// (several things that share one object). Null: the object's instance id.</summary>
 		public string Id;
 		/// <summary>The line as spoken now, read live when the scanner lands on it: the item's name
-		/// with what changes ("Rock, 40"). Null: the item's name.</summary>
+		/// with what changes ("Rock x40"). Null: the item's name.</summary>
 		public Func<string> Spoken;
 
 		public static Found Of(Component thing, string subcategory, string item) => new Found {

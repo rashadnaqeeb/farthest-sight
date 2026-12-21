@@ -50,7 +50,7 @@
 	"map.cell.den": "{animal}-lya",
 	"map.cell.deer_den": "Hjortlya",
 	"map.amount": "{name}, {amount}",
-	"map.amount.left": "{name}, {amount} kvar",
+	"map.amount.count": "{name} x{amount}",
 	"map.villager": "{name}, {task}",
 	"map.ground.soil": "jord",
 	"map.ground.sand": "sand",
