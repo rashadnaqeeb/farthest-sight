@@ -94,9 +94,9 @@ namespace FarthestSight.Panels {
 			}, "limits");
 			var reader = new ViewReader(b).Skip(limits.productionStatusText);
 			Quota(b, reader, limits.minQuotaTitleText, limits.minQuotaInput, limits.minDecrementButton, limits.minIncrementButton,
-				other: (limits.maxQuotaTitleText, limits.maxQuotaInput));
+				other: (limits.maxQuotaTitleText, () => Number(limits.maxQuotaInput)));
 			Quota(b, reader, limits.maxQuotaTitleText, limits.maxQuotaInput, limits.maxDecrementButton, limits.maxIncrementButton,
-				other: (limits.minQuotaTitleText, limits.minQuotaInput), here: () => PanelSections.Count(limits.storageUIIcon));
+				other: (limits.minQuotaTitleText, () => Number(limits.minQuotaInput)), here: () => PanelSections.Count(limits.storageUIIcon));
 			reader.Use(limits.resetButton, ControlNodes.Button(limits.resetButton, () => Loc.T("panels.storage.reset")).WithResult(() => Spoken.Join(
 				UiText.Of(limits.minQuotaTitleText) + " " + Number(limits.minQuotaInput),
 				UiText.Of(limits.maxQuotaTitleText) + " " + Number(limits.maxQuotaInput))));
@@ -150,27 +150,59 @@ namespace FarthestSight.Panels {
 			else base.Close(view);
 		}
 
-		// The production limits: the switch, a box beside no words, then how production stands and
-		// the two quotas. While the least is left to the game its field is empty and "Auto" is drawn
-		// over it; the number the game works out is in the tooltip.
+		// How production stands, then the production limits: a switch, which holds the two quotas while
+		// it is on and nothing while it is off, when the game leaves their fields empty. A least that
+		// is left to the game is "Auto" and the number it works out. A most of 999999, the game's
+		// first, is no limit, and the half of it that is then the least is no number to say.
 		private static void Production(GraphBuilder b, ViewReader reader, UIResourceProductionDetails view) {
 			var area = view.productionLimitArea;
 			if (area == null || !area.activeInHierarchy) return;
-			Quota(b, reader, view.minQuotaTitleText, view.minQuotaInput, view.minDecrementButton, view.minIncrementButton, () =>
-				view.autoQuotaText != null && view.autoQuotaText.gameObject.activeInHierarchy && view.itemInfo != null
-					? GameText.Get("ResourcesWindow_ProductionDetails_Quota_Min_Default") + " " + view.itemInfo.minQuota : view.minQuotaInput.text);
-			Quota(b, reader, view.maxQuotaTitleText, view.maxQuotaInput, view.maxDecrementButton, view.maxIncrementButton);
+			var item = view.itemInfo;
 			var box = view.quotaUncheckedObj != null ? view.quotaUncheckedObj.transform.parent : null;
-			if (box == null || view.quotaCheckedObj == null) return;
-			reader.Skip(box);
+			if (item == null || box == null || view.quotaCheckedObj == null) return;
+			bool Unlimited() => item.maxQuota >= ResourceManager.ItemInfo.maxQuotaDefault;
+			Func<string> least = () => !item.autoMinQuota ? view.minQuotaInput.text
+				: GameText.Get("ResourcesWindow_ProductionDetails_Quota_Min_Default") + (Unlimited() ? "" : " " + item.minQuota);
+			Func<string> most = () => Unlimited() ? GameText.Get("SettingsMenu_Unlimited") : item.maxQuota.ToString();
+			var status = view.productionStatusText;
+			reader.Skip(box).Skip(status);
+			var rows = new ViewReader(b).Skip(box).Skip(status);
+			Quota(b, rows, view.minQuotaTitleText, view.minQuotaInput, view.minDecrementButton, view.minIncrementButton, least,
+				(view.maxQuotaTitleText, most), auto: () => item.autoMinQuota ? (int)item.minQuota : (int?)null);
+			Quota(b, rows, view.maxQuotaTitleText, view.maxQuotaInput, view.maxDecrementButton, view.maxIncrementButton, most,
+				(view.minQuotaTitleText, least), unlimited: Unlimited);
 			reader.At(area.transform, () => {
-				Func<string> name = () => GameText.Get("Objectives_SideTask02_Name");
-				b.PushSection(name());
-				b.Add(box, () => ControlNodes.Switch(box, () => (view.quotaCheckedObj.activeInHierarchy ? view.quotaCheckedObj : view.quotaUncheckedObj).GetComponent<Button>(),
-					() => ControlNodes.State(view.quotaCheckedObj.activeInHierarchy), name));
-				for (int i = 0; i < area.transform.childCount; i++) reader.Read(area.transform.GetChild(i));
-				b.PopContext();
+				if (status != null) b.Line(status, () => Status(view));
+				var id = ControlNodes.Id(box);
+				bool on = view.quotaCheckedObj.activeInHierarchy;
+				var header = ControlNodes.Switch(box, () => (view.quotaCheckedObj.activeInHierarchy ? view.quotaCheckedObj : view.quotaUncheckedObj).GetComponent<Button>(),
+					() => ControlNodes.State(view.quotaCheckedObj.activeInHierarchy), () => GameText.Get("Objectives_SideTask02_Name"));
+				header.SearchInside = true;
+				if (!on) {
+					// Switched on to be set: its quotas are open then.
+					var press = header.OnActivate;
+					header.OnActivate = () => {
+						press();
+						if (view.quotaCheckedObj.activeInHierarchy) b.Open(id);
+					};
+					b.AddItem(id, header);
+					return;
+				}
+				b.BeginGroup(id, header);
+				if (b.IsExpanded(id))
+					for (int i = 0; i < area.transform.childCount; i++) rows.Read(area.transform.GetChild(i));
+				b.EndGroup();
 			});
+		}
+
+		// The game has two of its texts the wrong way round: with no building that makes the item it
+		// writes "Missing Workers", and with buildings and nobody in them "Production Unavailable".
+		private static string Status(UIResourceProductionDetails view) {
+			switch (view.productionState) {
+				case UIResourceProductionDetails.UIProductionState.Unavailable: return GameText.Get("ResourcesWindow_ProductionDetails_Status_NoWorkers");
+				case UIResourceProductionDetails.UIProductionState.NoWorkers: return GameText.Get("ResourcesWindow_ProductionDetails_Status_NotApplicable");
+				default: return UiText.Of(view.productionStatusText);
+			}
 		}
 
 		// One of the four lists of icons, a group with their number.
@@ -209,21 +241,24 @@ namespace FarthestSight.Panels {
 		// game's buttons put below 0: a plus there makes it 1, and the villagers carry the rest away.
 		// For the player it is the top: Right stops there, Left starts at what the building holds, and
 		// 0 is the bottom. The reset button brings it back.
+		//
+		// The settlement's most has no limit at its top number (unlimited). Its least may be the game's
+		// own (auto), which the game's buttons do not move: a step then goes on from the number it is.
 		private static void Quota(GraphBuilder b, ViewReader reader, TMPro.TMP_Text title, TMPro.TMP_InputField input,
-			Button minus, Button plus, Func<string> shown = null, (TMPro.TMP_Text title, TMPro.TMP_InputField input)? other = null, Func<int> here = null) {
+			Button minus, Button plus, Func<string> shown = null, (TMPro.TMP_Text title, Func<string> value)? other = null,
+			Func<int> here = null, Func<bool> unlimited = null, Func<int?> auto = null) {
 			if (title == null || input == null || minus == null || plus == null) return;
 			var row = title.transform.parent;
 			if (row == null) return;
-			var tip = row.GetComponentInChildren<GenericTooltipDataProvider>(false);
 			Func<string> value = shown ?? (() => Number(input));
+			Func<bool> none = unlimited ?? (() => here != null && (input.text == NoLimit || input.text == ""));
 			reader.At(row, () => {
 				var node = b.Add(plus, () => ControlNodes.TypedStepper(() => UiText.Of(title), value, minus, plus, input));
 				// The quota's own tooltip, not the buttons' list of click modifiers.
+				var tip = row.GetComponentInChildren<GenericTooltipDataProvider>(false);
 				foreach (var provider in row.GetComponentsInChildren<GenericTooltipDataProvider>(false))
 					if (provider.transform.name.StartsWith("QuotaTooltipArea", StringComparison.Ordinal)) { tip = provider; break; }
-				if (tip != null) node.WithControlDetails(tip);
-				if (other == null) return;
-				var (otherTitle, otherInput) = other.Value;
+				if (tip != null) node.WithText(() => UiText.Of(title), () => About(tip));
 				var step = node.OnAdjust;
 				var type = node.OnActivate;
 				var typed = node.StateText;
@@ -232,11 +267,12 @@ namespace FarthestSight.Panels {
 				node.OnAdjust = (sign, large) => {
 					stepped = true;
 					was = value();
-					otherWas = Number(otherInput);
-					bool none = here != null && input.interactable && (input.text == NoLimit || input.text == "");
-					if (none && sign > 0) ControlNodes.RefuseStep(sign, true);
-					else if (none) Type(input, here().ToString());
+					otherWas = other?.value();
+					if (!input.interactable) step(sign, large);
+					else if (none() && sign > 0) ControlNodes.RefuseStep(sign, true);
+					else if (none() && here != null) Type(input, here().ToString());
 					else if (here != null && sign < 0 && input.text == "0") ControlNodes.RefuseStep(sign, true);
+					else if (auto?.Invoke() is int number) Type(input, Math.Max(1, number + sign * (large ? 10 : 1)).ToString());
 					else {
 						step(sign, large);
 						if (here != null && sign < 0 && input.text == NoLimit) Type(input, "0");
@@ -244,14 +280,22 @@ namespace FarthestSight.Panels {
 				};
 				node.OnActivate = () => {
 					stepped = false;
-					// The sign would stay before the typed number, and the game would not take it.
-					if (input.text == NoLimit && input.interactable) input.SetTextWithoutNotify("");
+					// What stands for no limit would stay before the typed number.
+					if (input.interactable && none()) input.SetTextWithoutNotify("");
 					type();
 				};
 				var change = ControlNodes.Unrefused(() => Spoken.Join(value() == was ? null : value(),
-					Number(otherInput) == otherWas ? null : UiText.Of(otherTitle) + " " + Number(otherInput)));
+					other == null || other.Value.value() == otherWas ? null : UiText.Of(other.Value.title) + " " + other.Value.value()));
 				node.StateText = () => stepped ? change() : typed();
 			});
+		}
+
+		// What a limit does: its tooltip's last row. The one before it is the number again.
+		private static string About(GenericTooltipDataProvider tip) {
+			string about = null;
+			foreach (string text in tip.toolTipRowKeyNames)
+				if (!string.IsNullOrWhiteSpace(text)) about = text;
+			return about;
 		}
 	}
 }

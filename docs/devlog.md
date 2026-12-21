@@ -754,3 +754,4 @@ Still open:
   - Storage: a kind says how much of it is there, items in stock come first, "allowed" and "forbidden". Space on an item opens its window (numbers, limits). Unlimited is the top of the maximum, where the game puts it below 0.
   - The town page's eject switch was named after the tier beside it. It and the two bells are named by their tooltips. "Relocate Building Location" is "Relocate".
   - None of this was tried on the rig, which stays off while the owner plays: built, tested, and loaded into their game.
+  - An item's production limits: the switch holds the two quotas, and only while it is on. 999999, the game's first maximum, is "Unlimited". The game has two status texts swapped (no building that makes the item says "Missing Workers", no workers in them "Production Unavailable"); the mod says the right one.
