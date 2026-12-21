@@ -16,7 +16,7 @@ namespace FarthestSight.Map {
 	internal static class Overlays {
 		private sealed class Overlay {
 			internal Func<string> Name;
-			internal Func<List<Cell>, string> Value;     // over some cells, or the one
+			internal Func<List<Cell>, string> Value;     // over some cells, or the one; null for nothing to say
 			internal Func<string, string> Named;         // a value as a cell says it
 			internal bool On;
 		}
@@ -36,7 +36,9 @@ namespace FarthestSight.Map {
 			Value = cells => {
 				float sum = 0;
 				foreach (var cell in cells) sum += percent(cell);
-				return Loc.T("map.value.percent", new { value = MapGrid.Signed(Mathf.RoundToInt(sum / cells.Count)) });
+				int average = Mathf.RoundToInt(sum / cells.Count);
+				// 0% goes unsaid, as the owner chose; cells at 0 still count in an average.
+				return average == 0 ? null : Loc.T("map.value.percent", new { value = MapGrid.Signed(average) });
 			},
 			Named = value => Loc.T("map.value.named", new { name = Loc.T(label), value }),
 		};
@@ -62,7 +64,10 @@ namespace FarthestSight.Map {
 		private static string Of(List<Cell> cells) {
 			if (cells.Count == 0) return null;
 			var parts = new List<string>();
-			foreach (var overlay in All) if (overlay.On) parts.Add(overlay.Named(overlay.Value(cells)));
+			foreach (var overlay in All) {
+				string value = overlay.On ? overlay.Value(cells) : null;
+				if (value != null) parts.Add(overlay.Named(value));
+			}
 			return parts.Count == 0 ? null : Spoken.Join(parts);
 		}
 

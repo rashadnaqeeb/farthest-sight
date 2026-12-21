@@ -89,7 +89,8 @@ namespace FarthestSight.Map {
 			Keys.Register(Actions.Desirability, "map.bind.cell.desirability", () => Overlays.Toggle(Overlays.Desirability)).AddBinding(Key.Digit3, shift: true);
 			Keys.Register(Actions.Height, "map.bind.cell.height", () => Overlays.Toggle(Overlays.Height)).AddBinding(Key.Digit4, shift: true);
 
-			Keys.Register(Actions.Pause, "map.bind.time.pause", GameClock.TogglePause).AddBinding(Key.Space);
+			// Alt+Space as well: while placing, Space places.
+			Keys.Register(Actions.Pause, "map.bind.time.pause", GameClock.TogglePause).AddBinding(Key.Space).AddBinding(Key.Space, alt: true);
 			Keys.Register(Actions.Speed1, "map.bind.time.speed1", () => GameClock.SetSpeed(0)).HelpAs("map.bind.time.speed").AddBinding(Key.Digit1);
 			Keys.Register(Actions.Speed2, "map.bind.time.speed2", () => GameClock.SetSpeed(1)).HelpAs("map.bind.time.speed").AddBinding(Key.Digit2);
 			Keys.Register(Actions.Speed3, "map.bind.time.speed3", () => GameClock.SetSpeed(2)).HelpAs("map.bind.time.speed").AddBinding(Key.Digit3);
