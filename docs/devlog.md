@@ -646,3 +646,4 @@ Still open:
   - R turns a building clockwise and Shift+R counterclockwise, for every building; the game's own R goes the other way. A building that turns by eighths ignores the direction of the game's signal, so a clockwise turn is seven of the game's.
     - Both checked by build and tests only. To do on the rig: a new settlement (prompt, scouting, Enter, Escape, No in the confirmation), and a turned door.
   - What a thing has left is said as "Small Thicket, 1 left, 0, 0": a bare number ran into the coordinates after it. Only counts take the word; "+50%", "Unlimited" and "Empty" stay as they were.
+  - The big cursor says the ground and water by share before what stands on them: "soil 56%, Water 42%, shallow water 2%, 5 trees, 12 Button Bush". The land's figures (overlays, then ground) are now together.

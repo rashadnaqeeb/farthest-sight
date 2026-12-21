@@ -8,9 +8,9 @@ namespace FarthestSight.Map {
 	/// The big cursor, as VisionNotIncluded has it: a square of 3, 5, 9 or 21 cells round the
 	/// cursor's cell, moved a whole square at a time, and read as a summary of what it holds.
 	///
-	/// The summary, in order: how much is unexplored, how much explored but out of view, then of the explored cells the buildings,
-	/// build sites, fields, graveyards, pastures and ore deposits (each counted once, most first), the trees,
-	/// the things lying there by name, the ground and water by share, the villagers and the
+	/// The summary, in order: how much is unexplored, how much explored but out of view, then of the explored cells the ground and
+	/// water by share, the buildings, build sites, fields, graveyards, pastures and ore deposits (each
+	/// counted once, most first), the trees, the things lying there by name, the villagers and the
 	/// animals. Counts are of cells, except buildings and the like, which count once however many
 	/// cells they cover.
 	/// </summary>
@@ -68,13 +68,13 @@ namespace FarthestSight.Map {
 			var parts = new List<string>();
 			if (unexplored > 0) parts.Add(Loc.T("map.big.unexplored", new { percent = Percent(unexplored, total) }));
 			if (unseen > 0) parts.Add(Loc.T("map.big.unseen", new { percent = Percent(unseen, total) }));
+			int explored = total - unexplored;
+			foreach (var pair in ground.Sorted())
+				parts.Add(Loc.T("map.big.share", new { name = pair.Key, percent = Percent(pair.Value, explored) }));
 			buildings.Counted(parts);
 			places.Counted(parts);
 			if (trees > 0) parts.Add(Localization.Plurals.Text("map.big.trees", trees, new { count = trees }));
 			things.Counted(parts);
-			int explored = total - unexplored;
-			foreach (var pair in ground.Sorted())
-				parts.Add(Loc.T("map.big.share", new { name = pair.Key, percent = Percent(pair.Value, explored) }));
 			if (villagers.Count > 0) parts.Add(Localization.Plurals.Text("map.big.villagers", villagers.Count, new { count = villagers.Count }));
 			animals.Counted(parts);
 			return Spoken.Join(parts);
