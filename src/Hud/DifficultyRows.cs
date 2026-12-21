@@ -58,7 +58,14 @@ namespace FarthestSight.Hud {
 				if (TooltipReader.Read(level) is UI.Tooltips.Renderers.PlainDetails text) doc.Text(text.Body);
 			});
 			return node.With(GraphNodes.TooltipPart(() => {
-				string marks = Summary(level), gives = TooltipReader.DescriptionOf(level, name?.Invoke());
+				// What the category is about comes first in the game's tooltip and is the same on every
+				// level: said last, after what this level gives.
+				var parts = TooltipReader.DescriptionParts(level, name?.Invoke());
+				if (parts != null && parts.Count > 1) {
+					parts.Add(parts[0]);
+					parts.RemoveAt(0);
+				}
+				string marks = Summary(level), gives = TooltipReader.Join(parts);
 				return marks != null && gives != null ? marks + ". " + gives : marks ?? gives;
 			}));
 		}

@@ -128,9 +128,12 @@ namespace FarthestSight {
 			if (s.IndexOf('<') >= 0) s = LineBreakTag.Replace(s, "\n");
 			foreach (string part in s.Split('\n')) {
 				if (string.IsNullOrWhiteSpace(StripRichText(part))) continue;
-				yield return part.Trim();
+				yield return Bullet.Replace(part.Trim(), "$1");
 			}
 		}
+
+		// The dash the game starts a list's items with ("-Lowers the chance..."), which is no minus.
+		private static readonly Regex Bullet = new Regex(@"^((?:<[^>]+>)*)-\s*(?=\p{L})", RegexOptions.Compiled);
 
 		/// <summary>Whether a paragraph of the game's text is a heading in it: all of it bold or
 		/// underlined, and no sentence.</summary>
