@@ -18,5 +18,11 @@
 	"settlement.tutorial.hint.crop": "(2) Tryck på {key} på en gröda för detaljerad information om den.",
 	"settlement.tutorial.hint.limits": "Tryck på {key} på en resurs för att ställa in en högsta och lägsta lagergräns för den varan.",
 	"settlement.tutorial.hint.limit": "({key} för att ställa in lagerbegränsningar)",
+	"settlement.tutorial.hint.rotation": "(1) Tryck på {key} på ett år i växtrotationen för att lägga till grödor som ska planteras.",
+	"settlement.tutorial.hint.clear": "Tar bort grödan som valts med {key} från rotationen.",
+	"settlement.tutorial.hint.expand": "Utvidgar storleken på åkern.",
+	"settlement.tutorial.hint.trade": "Tryck på {key} på en vara för att börja handla.",
+	"settlement.tutorial.hint.keep": "{name}: behåller aktuellt varuantal i handelspostens förråd.",
+	"settlement.tutorial.hint.request": "{name}: begär att den här varan säljs av nästa handlare till ett högre pris.",
 	"settlement.tutorial.discover": "Tryck på {key} på en teknik för att upptäcka den"
 }

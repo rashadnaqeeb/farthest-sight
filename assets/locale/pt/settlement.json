@@ -18,5 +18,11 @@
 	"settlement.tutorial.hint.crop": "(2) Pressione {key} em uma plantação para obter informações detalhadas sobre ela.",
 	"settlement.tutorial.hint.limits": "Pressione {key} em um recurso para definir um limite mínimo e máximo de armazenamento para aquele item.",
 	"settlement.tutorial.hint.limit": "({key} para definir os limites de armazenamento)",
+	"settlement.tutorial.hint.rotation": "(1) Pressione {key} em um ano da rotação para adicionar plantações. Cada barra representa um ano e os agricultores passarão por elas em sequência. Preencha cada barra para criar uma rotação completa de plantação.",
+	"settlement.tutorial.hint.clear": "Remove da rotação a plantação selecionada com {key}.",
+	"settlement.tutorial.hint.expand": "Expande o tamanho do campo de cultivo.",
+	"settlement.tutorial.hint.trade": "Pressione {key} em um item para começar a negociar.",
+	"settlement.tutorial.hint.keep": "{name}: mantém a quantidade atual do item no armazém do Posto Comercial.",
+	"settlement.tutorial.hint.request": "{name}: solicita que o item atual seja vendido pelo próximo mercador por um preço premium.",
 	"settlement.tutorial.discover": "Pressione {key} em uma tecnologia para descobri-la"
 }

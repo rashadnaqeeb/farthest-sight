@@ -18,5 +18,11 @@
 	"settlement.tutorial.hint.crop": "(2) Drücke {key} auf einer Feldfrucht, um detaillierte Informationen dazu zu erhalten.",
 	"settlement.tutorial.hint.limits": "Drücke {key} auf einer Ressource, um minimale und maximale Lagerlimits dafür festzulegen.",
 	"settlement.tutorial.hint.limit": "({key}, um Lagerlimits festzulegen)",
+	"settlement.tutorial.hint.rotation": "(1) Drücke {key} auf einem Jahr der Fruchtfolge, um Feldfrüchte hinzuzufügen.",
+	"settlement.tutorial.hint.clear": "Entfernt die mit {key} gewählte Feldfrucht aus der Fruchtfolge.",
+	"settlement.tutorial.hint.expand": "Vergrößert den Acker.",
+	"settlement.tutorial.hint.trade": "Drücke {key} auf einer Ware, um zu handeln.",
+	"settlement.tutorial.hint.keep": "{name}: behält die aktuelle Menge an Waren im Lager des Handelspostens bei.",
+	"settlement.tutorial.hint.request": "{name}: fordert an, dass der nächste Händler diesen Gegenstand mit einem Preisaufschlag anbietet.",
 	"settlement.tutorial.discover": "Drücke {key} auf einer Technologie, um sie zu entdecken"
 }

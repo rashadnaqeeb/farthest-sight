@@ -18,5 +18,11 @@
 	"settlement.tutorial.hint.crop": "(2) Stisknutím {key} na plodině získáš podrobné informace o ní.",
 	"settlement.tutorial.hint.limits": "Stisknutím {key} na surovině nastavíš minimální a maximální množství, které se může uložit.",
 	"settlement.tutorial.hint.limit": "({key}: nastavit skladovací limity)",
+	"settlement.tutorial.hint.rotation": "(1) Stisknutím {key} na roku střídání plodin přidáš plodiny, které se mají vysadit.",
+	"settlement.tutorial.hint.clear": "Odstraní ze střídání plodin plodinu vybranou klávesou {key}.",
+	"settlement.tutorial.hint.expand": "Zvětší velikost pole.",
+	"settlement.tutorial.hint.trade": "Stisknutím {key} na předmětu začneš obchodovat.",
+	"settlement.tutorial.hint.keep": "{name}: udržuje stávající počet předmětů ve skladišti obchodu.",
+	"settlement.tutorial.hint.request": "{name}: požádá, aby tuto položku prodal příští obchodník za prémiovou cenu.",
 	"settlement.tutorial.discover": "Stisknutím {key} na technologii ji objevíš"
 }

@@ -702,12 +702,13 @@ namespace FarthestSight.Panels {
 		private static void Forage(GraphBuilder b, UIForagingIcon icon) {
 			var toggle = icon.prioritizedToggle;
 			if (toggle == null) return;
-			var node = b.Toggle(toggle, () => {
+			var node = b.Add(toggle, () => ControlNodes.Switch(toggle, () => toggle,
+				() => Loc.T(toggle.isOn ? "panels.forage.first" : "panels.forage.not_first"), () => {
 				string name = ItemNames.Of(icon.itemDisplayed) ?? TooltipSources.FirstRow(icon.tooltipProvider).name;
 				// While none grows there the game's one mark is its "unavailable" picture.
 				int level = icon.isUnavailable || icon.chevronImages == null ? 0 : icon.chevronImages.Count;
 				return Spoken.Join(name, Loc.T("panels.forage.level", new { level }));
-			});
+			}));
 			if (icon.tooltipProvider != null) node.WithDetails(Details.OfControl(icon.tooltipProvider));
 		}
 
@@ -1232,8 +1233,10 @@ namespace FarthestSight.Panels {
 					foreach (var item in items[tag]) if (item != null) total += Count(item);
 					return GameText.Get(tag) + " " + total;
 				}, searchInside: true));
-				if (tag == "" || b.IsExpanded(id))
-					foreach (var item in items[tag]) StorageItem(b, item);
+				if (tag == "" || b.IsExpanded(id)) {
+					foreach (var item in items[tag]) if (Count(item) > 0) StorageItem(b, item);
+					foreach (var item in items[tag]) if (Count(item) == 0) StorageItem(b, item);
+				}
 				if (tag != "") b.EndGroup();
 			}
 		}

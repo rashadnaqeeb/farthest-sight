@@ -39,6 +39,18 @@
 	"settlement.tutorial.hint.limits": "Press {key} on a resource to set minimum and maximum storage limits for that item.",
 	"_settlement.tutorial.hint.limit": "The last line of a stored item's tooltip, in place of the game's \"(Select to set Storage Limits)\". key is a key (Space).",
 	"settlement.tutorial.hint.limit": "({key} to set Storage Limits)",
+	"_settlement.tutorial.hint.rotation": "The crop field's hint on its three years, in place of \"Click any of the three crop rotation bars to add or remove crops to plant.\" key is a key (Enter). Portuguese only: the game's text is a single line, so its other two sentences follow here.",
+	"settlement.tutorial.hint.rotation": "(1) Press {key} on a year of the crop rotation to add crops to plant.",
+	"_settlement.tutorial.hint.clear": "The crop field's hint on its Clear Selected Crop button, in place of \"Click to remove the selected crop from the rotation\". key is a key (Enter), which selects a planted crop.",
+	"settlement.tutorial.hint.clear": "Removes the crop selected with {key} from the rotation.",
+	"_settlement.tutorial.hint.expand": "The first line of the crop field's hint on its Expand button, in place of \"Click to expand the size of the crop field.\"",
+	"settlement.tutorial.hint.expand": "Expands the size of the crop field.",
+	"_settlement.tutorial.hint.trade": "The trading post's hint on its Buy/Sell button, in place of \"Click to Start Trading\". key is a key (Enter).",
+	"settlement.tutorial.hint.trade": "Press {key} on an item to start trading.",
+	"_settlement.tutorial.hint.keep": "The trading post's hint on a good's switch, in place of \"Click to Maintain Current Item Amount in Trading Post's Storage\". name is the switch's name (Keep In Stock).",
+	"settlement.tutorial.hint.keep": "{name} maintains the current item amount in the Trading Post's storage.",
+	"_settlement.tutorial.hint.request": "The trading post's hint on a good's switch, in place of \"Click to request the current item to be sold by the next merchant at a premium price.\" name is the switch's name (Request Item).",
+	"settlement.tutorial.hint.request": "{name} asks for the current item to be sold by the next merchant at a premium price.",
 	"_settlement.tutorial.discover": "A task of the guided start, in place of Left-Click to Discover New Technology. key is a key (Enter).",
 	"settlement.tutorial.discover": "Press {key} on a technology to discover it"
 }

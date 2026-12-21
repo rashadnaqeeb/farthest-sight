@@ -18,5 +18,11 @@
 	"settlement.tutorial.hint.crop": "(2) 작물에서 {key} 키를 눌러 더 자세한 정보를 확인하세요.",
 	"settlement.tutorial.hint.limits": "자원에서 {key} 키를 눌러 해당 아이템의 최소 및 최대 저장 제한을 설정하세요.",
 	"settlement.tutorial.hint.limit": "({key} 키로 저장 제한 설정)",
+	"settlement.tutorial.hint.rotation": "(1) 윤작의 연도에서 {key} 키를 눌러 심을 작물을 추가하세요.",
+	"settlement.tutorial.hint.clear": "{key} 키로 선택한 작물을 윤작에서 제거합니다.",
+	"settlement.tutorial.hint.expand": "경작지의 크기를 확장합니다.",
+	"settlement.tutorial.hint.trade": "아이템에서 {key} 키를 눌러 거래를 시작하세요.",
+	"settlement.tutorial.hint.keep": "{name}: 교역소 저장소에 현재 아이템 수를 유지합니다.",
+	"settlement.tutorial.hint.request": "{name}: 다음 상인에게 현재 아이템을 높은 가격으로 판매하도록 요청합니다.",
 	"settlement.tutorial.discover": "기술에서 {key} 키를 눌러 연구"
 }

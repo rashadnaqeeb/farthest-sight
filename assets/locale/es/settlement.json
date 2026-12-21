@@ -18,5 +18,11 @@
 	"settlement.tutorial.hint.crop": "(2) Pulsa {key} sobre un cultivo para obtener información detallada sobre él.",
 	"settlement.tutorial.hint.limits": "Pulsa {key} sobre un recurso para establecer los límites mínimo y máximo de almacenamiento para ese artículo.",
 	"settlement.tutorial.hint.limit": "({key} para establecer los límites de almacenaje)",
+	"settlement.tutorial.hint.rotation": "(1) Pulsa {key} sobre un año de la rotación para añadir cultivos que plantar.",
+	"settlement.tutorial.hint.clear": "Quita de la rotación el cultivo seleccionado con {key}.",
+	"settlement.tutorial.hint.expand": "Expande el tamaño del campo de cultivo.",
+	"settlement.tutorial.hint.trade": "Pulsa {key} sobre un artículo para iniciar la transacción.",
+	"settlement.tutorial.hint.keep": "{name}: mantiene la cantidad actual de artículos en el almacén del puesto comercial.",
+	"settlement.tutorial.hint.request": "{name}: pide que el artículo actual sea entregado por el próximo mercader ambulante a un precio con recargo.",
 	"settlement.tutorial.discover": "Pulsa {key} sobre una tecnología para descubrirla"
 }

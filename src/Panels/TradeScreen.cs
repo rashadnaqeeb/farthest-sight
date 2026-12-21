@@ -69,7 +69,7 @@ namespace FarthestSight.Panels {
 		}
 
 		// "Keep In Stock", the game's words without their state.
-		internal static string KeepInStock() => TextUtil.WithoutColon(Before(GameText.Get("UITradingPostWindow_KeepInStock_False"), ':'));
+		internal static string KeepInStock() => TextUtil.BeforeColon(GameText.Get("UITradingPostWindow_KeepInStock_False"));
 
 		// ---- the trader ----
 
@@ -146,7 +146,7 @@ namespace FarthestSight.Panels {
 			var cells = new NodeVtable[8];
 			cells[0] = Count(entry.globalStockText, entry.globalInventoryTooltipProvider);
 			cells[1] = Count(entry.tradingPostIconText, entry.tradingPostInventoryTooltipProvider);
-			cells[2] = Count(entry.itemPriceText, null);
+			cells[2] = GraphNodes.Text(() => Price(entry));
 			cells[2].OnDetails = PriceDetails(entry);
 			cells[3] = Count(entry.traderIconText, entry.traderInventoryTooltipProvider);
 			if (Usable(entry.stockItemButton)) cells[4] = ControlNodes.Button(entry.stockItemButton);
@@ -159,7 +159,7 @@ namespace FarthestSight.Panels {
 			if (entry.requestItemToggle != null && entry.requestItemToggle.gameObject.activeInHierarchy)
 				cells[6] = ControlNodes.Toggle(entry.requestItemToggle, () => GameText.Get("UITradingPostWindow_ModalRequest_Title"));
 			if (Usable(entry.beingStockedButton) && entry.beingStockedButton.interactable)
-				cells[7] = ControlNodes.Button(entry.beingStockedButton, () => GameText.Get("UITradingPostWindow_CancelTransfer"));
+				cells[7] = ControlNodes.Button(entry.beingStockedButton, () => Loc.T("panels.trade.cancel"));
 			sheet.Row(primary, name, cells);
 		}
 
@@ -180,7 +180,7 @@ namespace FarthestSight.Panels {
 		}
 
 		/// <summary>"Offered Price": the game's line for it without its mouse hint.</summary>
-		internal static string OfferedPrice() => Before(GameText.Get("UITradingPostWindow_Price"), '-').Trim();
+		internal static string OfferedPrice() => TextUtil.BeforeDash(GameText.Get("UITradingPostWindow_Price"));
 
 		// The price's tooltip on Space, without its mouse hint: the game's first line is "Offered
 		// Price - Click to open Buy / Sell window", and Enter on the row is what opens it here.
@@ -208,10 +208,15 @@ namespace FarthestSight.Panels {
 			return node;
 		}
 
-		internal static string Before(string text, char mark) {
-			if (string.IsNullOrEmpty(text)) return text;
-			int at = text.IndexOf(mark);
-			return at > 0 ? text.Substring(0, at) : text;
+		// "Buy 12, Sell 8" for the game's "12/8": what the player pays, then what the player gets. A
+		// side the merchant has no price for ("--") is left out; one number alone is what they pay.
+		private static string Price(UITradingPostItemEntry entry) {
+			string shown = UiText.Of(entry.itemPriceText);
+			if (string.IsNullOrEmpty(shown)) return null;
+			var sides = shown.Split('/');
+			if (sides.Length != 2) return TextUtil.NoValue(shown) ? null : shown;
+			string Side(string term, string value) => TextUtil.NoValue(value) ? null : GameText.Get(term) + " " + value.Trim();
+			return Spoken.Join(Side("UITradingPostWindow_TradeSliderBuy", sides[0]), Side("UITradingPostWindow_TradeSliderSell", sides[1]));
 		}
 
 		// ---- the building ----
@@ -252,6 +257,22 @@ namespace FarthestSight.Panels {
 				reader.Skip(layout);
 			}
 			reader.Read(title);
+			Hints(b, view);
+			b.PopContext();
+		}
+
+		// What the game writes over the goods and the merchants' tabs while Hints is on: a group after
+		// the building's buttons. It draws them beside an example row of goods, which is left out.
+		private static void Hints(GraphBuilder b, UIBuildingInfoWindowTradingPost view) {
+			var panel = view.transform.Find("SizePivot/TraderPanel");
+			if (panel == null) return;
+			b.PushSection(GameText.Get("Label_Hints"));
+			foreach (string place in new[] { "Tabs", "Scroll View/HelpContent" }) {
+				var part = panel.Find(place);
+				if (part == null || !part.gameObject.activeInHierarchy) continue;
+				foreach (var text in part.GetComponentsInChildren<TMP_Text>(false))
+					if (text.transform.parent.name.StartsWith("HelpMessage")) b.Text(text);
+			}
 			b.PopContext();
 		}
 	}

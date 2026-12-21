@@ -18,5 +18,11 @@
 	"settlement.tutorial.hint.crop": "(2) 在作物上按{key}可获取有关该作物的详细信息。",
 	"settlement.tutorial.hint.limits": "在资源上按{key}可设置其储存下限及上限。",
 	"settlement.tutorial.hint.limit": "（按{key}设置存储限额）",
+	"settlement.tutorial.hint.rotation": "(1) 在轮作的某一年上按{key}可添加要种植的作物。",
+	"settlement.tutorial.hint.clear": "将用{key}选定的作物从轮作中移除。",
+	"settlement.tutorial.hint.expand": "扩大农田的面积。",
+	"settlement.tutorial.hint.trade": "在物品上按{key}即可开始交易。",
+	"settlement.tutorial.hint.keep": "{name}：维持贸易站存储空间中的当前物品数量。",
+	"settlement.tutorial.hint.request": "{name}：请求下一个商人以高价出售当前物品。",
 	"settlement.tutorial.discover": "在科技上按{key}进行研究"
 }

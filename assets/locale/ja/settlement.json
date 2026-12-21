@@ -18,5 +18,11 @@
 	"settlement.tutorial.hint.crop": "(2) 作物の上で{key}を押すと、その作物に関する詳細情報が読み上げられます。",
 	"settlement.tutorial.hint.limits": "リソースの上で{key}を押すと、そのアイテムの最小および最大貯蔵制限を設定できます。",
 	"settlement.tutorial.hint.limit": "({key}で貯蔵制限を設定)",
+	"settlement.tutorial.hint.rotation": "(1) 輪作の年の上で{key}を押すと、植える作物を追加できます。",
+	"settlement.tutorial.hint.clear": "{key}で選択した作物を周期から削除します。",
+	"settlement.tutorial.hint.expand": "作物を植え付ける畑のサイズを拡大します。",
+	"settlement.tutorial.hint.trade": "物品の上で{key}を押すと、取引を開始します。",
+	"settlement.tutorial.hint.keep": "{name}：交易所の倉庫の現在の物品量を維持します。",
+	"settlement.tutorial.hint.request": "{name}：次の商人に、現在のアイテムをプレミアム価格で販売するようリクエストします。",
 	"settlement.tutorial.discover": "技術の上で{key}を押して発見する"
 }

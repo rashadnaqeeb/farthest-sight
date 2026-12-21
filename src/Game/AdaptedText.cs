@@ -43,6 +43,13 @@ namespace FarthestSight.Game {
 			{ "ProfessionsWindow_HelpMessage_WorkerAssignment", new[] { Replace(2, "settlement.tutorial.hint.steps", rest: true) } },
 			// "Mouse over a crop to see detailed information"
 			{ "CropFieldWindow_HelpMessage_CropSelection", new[] { Replace(0, "settlement.tutorial.hint.crop") } },
+			// "Click any of the three crop rotation bars", "Click to..."
+			{ "CropFieldWindow_HelpMessage_CropRotation", new[] { Replace(0, "settlement.tutorial.hint.rotation") } },
+			{ "CropFieldWindow_HelpMessage_ClearCrop", new[] { Replace(0, "settlement.tutorial.hint.clear") } },
+			{ "CropFieldWindow_HelpMessage_ExpandField", new[] { Replace(0, "settlement.tutorial.hint.expand") } },
+			{ "UITradingPostWindow_HelpMessage_StartTrading", new[] { Replace(0, "settlement.tutorial.hint.trade") } },
+			{ "UITradingPostWindow_HelpMessage_MaintainCount", new[] { Replace(0, "settlement.tutorial.hint.keep") } },
+			{ "UITradingPostWindow_HelpMessage_RequestItem", new[] { Replace(0, "settlement.tutorial.hint.request") } },
 			// "Select a resource to set... storage limits", where Enter allows or forbids the resource.
 			{ "ResourcesWindow_StorageLimitHint", new[] { Replace(2, "settlement.tutorial.hint.limits") } },
 			{ "ResourcesWindow_SelectLimitTooltip", new[] { Replace(0, "settlement.tutorial.hint.limit") } },
@@ -112,6 +119,13 @@ namespace FarthestSight.Game {
 				case "settlement.tutorial.hint.crop": return Loc.T("settlement.tutorial.hint.crop", new { key = ModInput.KeyOf("ui.details") });
 				case "settlement.tutorial.hint.limits": return Loc.T("settlement.tutorial.hint.limits", new { key = ModInput.KeyOf("ui.details") });
 				case "settlement.tutorial.hint.limit": return Loc.T("settlement.tutorial.hint.limit", new { key = ModInput.KeyOf("ui.details") });
+				case "settlement.tutorial.hint.rotation": return Loc.T("settlement.tutorial.hint.rotation", new { key = ModInput.KeyOf("ui.activate") });
+				case "settlement.tutorial.hint.clear": return Loc.T("settlement.tutorial.hint.clear", new { key = ModInput.KeyOf("ui.activate") });
+				case "settlement.tutorial.hint.expand": return Loc.T("settlement.tutorial.hint.expand");
+				case "settlement.tutorial.hint.trade": return Loc.T("settlement.tutorial.hint.trade", new { key = ModInput.KeyOf("ui.activate") });
+				case "settlement.tutorial.hint.keep": return Loc.T("settlement.tutorial.hint.keep", new { name = Panels.TradeScreen.KeepInStock() });
+				case "settlement.tutorial.hint.request":
+					return Loc.T("settlement.tutorial.hint.request", new { name = GameText.Get("UITradingPostWindow_ModalRequest_Title") });
 				default: return null;
 			}
 		}

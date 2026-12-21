@@ -18,5 +18,11 @@
 	"settlement.tutorial.hint.crop": "(2) Appuyez sur {key} sur une culture pour obtenir des informations détaillées.",
 	"settlement.tutorial.hint.limits": "Appuyez sur {key} sur une ressource pour définir sa limite max. et son seuil de stockage.",
 	"settlement.tutorial.hint.limit": "({key} pour définir les limites de stockage)",
+	"settlement.tutorial.hint.rotation": "(1) Appuyez sur {key} sur une année de la rotation culturale pour ajouter des cultures à planter.",
+	"settlement.tutorial.hint.clear": "Retire de la rotation culturale la culture sélectionnée avec {key}.",
+	"settlement.tutorial.hint.expand": "Agrandit le champ.",
+	"settlement.tutorial.hint.trade": "Appuyez sur {key} sur un objet pour lancer la transaction.",
+	"settlement.tutorial.hint.keep": "{name} : garde le nombre actuel d’objets dans l’entrepôt du comptoir de commerce.",
+	"settlement.tutorial.hint.request": "{name} : demande au prochain marchand de vendre l’objet à prix fort.",
 	"settlement.tutorial.discover": "Appuyez sur {key} sur une technologie pour la découvrir"
 }
