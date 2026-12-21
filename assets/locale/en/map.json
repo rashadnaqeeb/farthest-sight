@@ -2,7 +2,7 @@
 	"_map.name": "Spoken when the settlement map gets the keyboard back from the HUD or from a screen that covered it.",
 	"map.name": "Map",
 
-	"_map.cell.coordinates": "A cell's coordinates, counted in cells from the town centre (from the middle of the map before it is placed): x east, then y north. Each is a number from map.number.minus when negative.",
+	"_map.cell.coordinates": "A cell's coordinates, counted in cells from the town centre (from where the settlers start before it is placed): x east, then y north. Each is a number from map.number.minus when negative.",
 	"map.cell.coordinates": "{x}, {y}",
 	"_map.number.minus": "A negative whole number as spoken: west or south of the town centre, or below the water.",
 	"map.number.minus": "minus {n}",
@@ -239,7 +239,7 @@
 	"map.bind.bookmark.jump": "Jump to bookmark",
 	"_map.bind.bookmark.way": "Key help: Alt with a digit says the way from the cursor to that bookmark.",
 	"map.bind.bookmark.way": "Way to bookmark",
-	"_map.bind.home": "Key help: Alt+H moves the cursor to the town centre, the zero of the coordinates (the middle of the map before there is one).",
+	"_map.bind.home": "Key help: Alt+H moves the cursor to the town centre, the zero of the coordinates (where the settlers start before there is one).",
 	"map.bind.home": "Jump to Town Center",
 
 	"_map.place.size": "While placing a building: its footprint in cells, east to west by south to north, as it is turned now.",

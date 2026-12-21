@@ -66,8 +66,9 @@ namespace FarthestSight.Map {
 		}
 
 		/// <summary>The zero point of the spoken coordinates: the town centre's cell (its middle,
-		/// the same whether built or still a build site), or the middle of the map before there
-		/// is one.</summary>
+		/// the same whether built or still a build site). Before there is one, where the settlers
+		/// start: the middle of the land the game reveals at first, which does not move as the player
+		/// scouts. The middle of the map if the game has no such place.</summary>
 		public static Vector2Int Home() {
 			var resources = Game.FfState.Manager?.resourceManager;
 			var centres = resources?.townCentersRO;
@@ -87,7 +88,8 @@ namespace FarthestSight.Map {
 						var cell = CellOf(new Vector3(middle.x, 0f, middle.y));
 						if (cell != null) return cell.Value;
 					}
-			return new Vector2Int(Width / 2, Depth / 2);
+			var start = Game.FfState.Manager?.villageStartingLocation;
+			return (start != null ? CellOf(start.Value) : null) ?? new Vector2Int(Width / 2, Depth / 2);
 		}
 
 		/// <summary>A cell's coordinates as spoken: from home, x then y, west and south negative.</summary>

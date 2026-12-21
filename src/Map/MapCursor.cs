@@ -8,7 +8,7 @@ namespace FarthestSight.Map {
 	/// bookmarks). Every move reads the cell aloud, plays its footstep and brings the camera along.
 	///
 	/// The position is the mod's own state and belongs to one loaded settlement: a new settlement
-	/// starts with the cursor at home (the town centre, else the middle of the map). Everything
+	/// starts with the cursor at home (the town centre, else where the settlers start). Everything
 	/// else is read from the game at the moment of use.
 	///
 	/// Up is north (+y), right is east (+x), whatever way the camera faces: the grid is the

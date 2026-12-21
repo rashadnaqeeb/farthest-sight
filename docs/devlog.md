@@ -656,3 +656,4 @@ Still open:
     - Only explored land is judged, and a site needs 70% of its land explored. The things come from the scanner's own lists, so a den known only by its edge counts.
     - Scanner entries can now carry a rank, which goes before distance.
     - Checked in the owner's running game: five sites, every distance against the scanner's own places. A scan of it takes about 10 ms. Not checked: the keys, and whether the building can always be put down at a site's exact cell.
+  - Before the Town Center is placed, 0, 0 is where the settlers start: the middle of the land the game reveals at first (`GameManager.villageStartingLocation`, which the save keeps, so it does not move with scouting). It was the middle of the whole map, which can lie in the fog.
