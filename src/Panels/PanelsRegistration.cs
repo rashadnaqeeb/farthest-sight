@@ -27,6 +27,7 @@ namespace FarthestSight.Panels {
 			Screens.ScreenManager.Register(new Overview.TownOverviewScreen());
 			Screens.ScreenManager.Register(new Overview.KnowledgeScreen());
 			Overview.ReportGraph.Install();
+			Overview.TownBells.Install();
 			Screens.ScreenManager.Register(new Overview.ReportScreen());
 			Overview.Achievements.Install();
 			Screens.ScreenManager.Register(new Overview.AchievementsScreen());

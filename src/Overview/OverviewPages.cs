@@ -57,12 +57,13 @@ namespace FarthestSight.Overview {
 						});
 					}
 					inside.Read(center.transform);
+					b.PopContext();
+					// After the group, not in it: these are pressed in a hurry.
 					if (bells != null) {
 						b.Toggle(bells.garrisonToggle, () => GameText.Get("BuildingTooltip_Bell"));
 						b.Toggle(bells.uberBellToggle, () => GameText.Get("BuildingTooltip_UberBell"));
 					}
 					if (eject != null) b.Button(eject.ejectToggle, () => GameText.Get("BuildingTooltip_Eject"));
-					b.PopContext();
 				});
 			foreach (var part in content.GetComponentsInChildren<UnityEngine.Transform>(false)) {
 				if (part.name != "TitleBar" || part.parent == null) continue;
