@@ -127,7 +127,7 @@ namespace FarthestSight.UI.Controls {
 			}
 		}
 
-		private static bool Refused => _refusedFrame == Time.frameCount;
+		internal static bool Refused => _refusedFrame == Time.frameCount;
 
 		// Read a text before a press, contained: a throw here must not stop the click being sent.
 		private static string Safely(Func<string> text) {

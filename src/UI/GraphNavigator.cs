@@ -752,6 +752,7 @@ namespace FarthestSight.UI {
 			_pressedHere = node.Id;
 			Acted(node.Id);
 			_graph.Activate();
+			if (Controls.ControlNodes.Refused) _pressedHere = null; // it was greyed before the press
 			node = _graph.CurrentNode;
 			var st = node?.Vtable.StateText;
 			if (st != null) {
@@ -783,6 +784,7 @@ namespace FarthestSight.UI {
 			_live.Activating(node, UnityEngine.Time.unscaledTime);
 			_pressedHere = node.Id;
 			node.Vtable.OnActivate();
+			if (Controls.ControlNodes.Refused) _pressedHere = null;
 		}
 
 		private bool VtableAdjust(int sign, bool large) {
