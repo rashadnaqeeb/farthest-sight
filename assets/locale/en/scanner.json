@@ -115,6 +115,12 @@
 	"scanner.attention.rats": "rats",
 	"_scanner.attention.funds": "A building problem: its expenses could not be paid.",
 	"scanner.attention.funds": "unpaid",
+	"_scanner.attention.entertainment": "A building problem: a pub, library or theater that provides no entertainment now.",
+	"scanner.attention.entertainment": "no entertainment",
+	"_scanner.attention.limit": "A building problem: production halted because the settlement has as much as its production limit asks for.",
+	"scanner.attention.limit": "production limit reached",
+	"_scanner.attention.off": "A building problem: its production is switched off.",
+	"scanner.attention.off": "production off",
 
 	"_scanner.resources": "Scanner category: things to gather.",
 	"scanner.resources": "@ButtonText_Resources Resources",
