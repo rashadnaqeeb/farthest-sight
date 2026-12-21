@@ -13,6 +13,8 @@ namespace FarthestSight.Panels {
 			if (building != null) return GameNames.Of(building) ?? building.displayName;
 			if (target.GetComponentInParent<Cropfield>() != null) return GameText.Get("BuildersData_DisplayName_CropField");
 			if (target.GetComponentInParent<Graveyard>() != null) return GameText.Get("BuildersData_DisplayName_Graveyard");
+			if (target.GetComponentInParent<FishSchool>() != null) return GameText.Get("ResourceInfo_Title_FishSchool");
+			if (target.GetComponentInParent<TransportWagon>() != null) return GameText.Get("BuildersData_DisplayName_TransportWagon");
 			var den = target.GetComponentInParent<AnimalDen>();
 			if (den != null) return CellReadout.DenName(den);
 			var tree = target.GetComponentInParent<TreeResource>();

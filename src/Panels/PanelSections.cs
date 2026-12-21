@@ -34,11 +34,15 @@ namespace FarthestSight.Panels {
 			// repeats the panel's title.
 			if (view is UIHarvestableResourceWindow harvest && harvest.nameInputField != null && !harvest.nameInputField.interactable)
 				reader.Skip(harvest.nameInputField);
-			else if (view is UIHarvestableResourceWindow pet) Name(reader, pet.nameInputField, pet.editNameButton);
+			else if (view is UIHarvestableResourceWindow pet) reader.Skip(pet.nameInputField, pet.editNameButton);
 			// A raider's title is a button that only turns the camera to them; the title is spoken.
 			if (view is UIRaiderInfo)
 				foreach (var button in view.GetComponentsInChildren<Button>(false))
 					if (button.transform.parent.name == "TitleArea") reader.Skip(button);
+			if (view is UITransportWagonInfoWindow) {
+				Wagon(b, view.transform);
+				return;
+			}
 			if (view is UIGraveyardInfoWindow graves) Graveyard(b, reader, graves);
 			if (view is UIHarvestableResourceWindow target) Orders(reader, target);
 			if (view is UIHarvestableResourceWindow)
@@ -50,8 +54,47 @@ namespace FarthestSight.Panels {
 				Crew(b, reader, view.transform, () => GameText.Get("UIFertilityHUD_Title_NumWorkers"), dig.excavatorsAssignedText, dig.excavatorsAvailableText,
 					() => dig.resource != null ? dig.resource.storage : null);
 			reader.Read(view.transform);
+			// A pet's name repeats the panel's title: the field to change it comes last, as a villager's.
+			if (view is UIHarvestableResourceWindow { nameInputField: { interactable: true } field })
+				b.AddItem(ControlNodes.Id(field), ControlNodes.NameField(field, () => GameText.Get("AssignVillager_Name")));
 			if (view is UIBuildsiteWindow_New { salvageButton: not null } built)
 				b.Button(built.salvageButton, () => GameText.Get("BuildingInfo_ButtonSalvage"));
+		}
+
+		// A transport wagon: its driver under the game's "Driver:", what it carries, what it moved
+		// last year, then the game's Salvage, which it draws first. The title is a field nobody can
+		// type in, with a text left over from the game's making in it, and is left out.
+		private static void Wagon(GraphBuilder b, Transform window) {
+			b.BeginStop("panel");
+			Button salvage = null;
+			foreach (var button in window.GetComponentsInChildren<Button>(false))
+				if (button.name == "SalvageButton") salvage = button;
+			var bar = window.GetComponentInChildren<TMPro.TMP_InputField>(false);
+			var reader = Reader(b).Skip(bar != null ? bar.transform.parent : null);
+			foreach (var text in window.GetComponentsInChildren<TMPro.TMP_Text>(false))
+				if (text.name == "Driver Text") {
+					var title = text;
+					var place = title.transform.parent;
+					reader.At(place, () => {
+						b.PushContext(TextUtil.WithoutColon(UiText.Of(title)), positions: false);
+						Reader(b).Skip(title).Read(place);
+						b.PopContext();
+					});
+				}
+			reader.On<UIBuildingInfoWindowStorageModule>(goods => {
+				var name = goods.storageNameValue;
+				var items = goods.GetComponentsInChildren<UIBuildingInfoWindowStorageModuleItem>(false);
+				if (items.Length == 0) {
+					b.Line(name, () => Spoken.Join(UiText.Of(name), GameText.Get(
+						goods.name.StartsWith("ItemsMoved") ? "UITemple_Controls_RelicSelection_None" : "BuildingsWindow_ThisStorageIsEmpty")));
+					return;
+				}
+				b.PushContext(UiText.Of(name), positions: false);
+				foreach (var item in items) StorageItem(b, item);
+				b.PopContext();
+			});
+			reader.Read(window);
+			if (salvage != null) b.Button(salvage);
 		}
 
 		// A graveyard: its room and when it was made, then its Relocate button, which the game draws
@@ -156,7 +199,10 @@ namespace FarthestSight.Panels {
 				heading = _texts[1];
 				inside.Skip(heading);
 			}
-			b.BeginStop(key).PushList(heading != null ? TextUtil.WithoutColon(UiText.Of(heading)) : null);
+			// A workshop's recipes are there too.
+			string title = key == "misc" && root.GetComponentInChildren<UIBuildingInfoWindowSubWidgetManufacturingSliders>(false) != null
+				? GameText.Get("BuildingWindow_Tab_Production") : null;
+			b.BeginStop(key).PushList(title ?? (heading != null ? TextUtil.WithoutColon(UiText.Of(heading)) : null));
 			if (key == "occupancy") Occupancy(b, inside, w);
 			if (w.shelterNeedsDisplay != null) Titled(b, inside, w.shelterNeedsDisplay.transform);
 			var states = w.stateBreakdownGraph;
