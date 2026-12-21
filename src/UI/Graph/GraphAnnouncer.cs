@@ -30,9 +30,12 @@ namespace FarthestSight.UI.Graph {
 			var parts = new List<string>();
 			if (!string.IsNullOrEmpty(transitionLabel)) parts.Add(transitionLabel);
 
+			// Along a list whose lines all have the same description, it is said on the first.
+			string said = from != null && from != to ? TooltipText(from) : null;
+
 			if (i >= toPath.Count) {
 				// Ascended (or same node): announce just the now-innermost focus.
-				var text = LeafText(to);
+				var text = LeafText(to, null, said);
 				if (!string.IsNullOrEmpty(text)) parts.Add(text);
 			} else {
 				// Coming from another stop onto a line inside an open group: the line alone. The
@@ -41,7 +44,7 @@ namespace FarthestSight.UI.Graph {
 				for (int j = i; j < toPath.Count; j++) {
 					if (otherStop && j + 1 < toPath.Count && toPath[j].Expandable) continue;
 					// A submenu gone into by stepping on from the one before it: its name.
-					var text = SubmenuText != null && j + 1 < toPath.Count && toPath[j].Expandable ? FirstPartText(toPath[j]) : LeafText(toPath[j]);
+					var text = SubmenuText != null && j + 1 < toPath.Count && toPath[j].Expandable ? FirstPartText(toPath[j]) : LeafText(toPath[j], null, said);
 					if (string.IsNullOrEmpty(text)) continue;
 					// Dedupe: a level whose label just duplicates the next level down (or the control
 					// itself — "a 'Game difficulty' section wrapping the 'Game difficulty' control").
@@ -156,8 +159,19 @@ namespace FarthestSight.UI.Graph {
 		/// the control's label, so path dedupe's prefix check applies.</summary>
 		public static string LeafText(GraphNode node) => LeafText(node, null);
 
-		/// <summary>The node's own readout without the parts of one kind (null = all parts).</summary>
-		public static string LeafText(GraphNode node, string withoutKind) {
+		// The description a node is read with, or null.
+		private static string TooltipText(GraphNode node) {
+			foreach (var part in EffectiveAnnouncements(node))
+				if (part.Kind == AnnouncementKinds.Tooltip) {
+					string text = PartText(part);
+					if (!string.IsNullOrEmpty(text)) return text;
+				}
+			return null;
+		}
+
+		/// <summary>The node's own readout without the parts of one kind (null = all parts), and
+		/// without its description when that is the one just heard (<paramref name="said"/>).</summary>
+		public static string LeafText(GraphNode node, string withoutKind, string said = null) {
 			var anns = EffectiveAnnouncements(node);
 			string state = State(node);
 			var sb = new StringBuilder();
@@ -168,7 +182,7 @@ namespace FarthestSight.UI.Graph {
 				if (string.IsNullOrEmpty(t)) continue;
 				if (anns[i].Kind == AnnouncementKinds.Tooltip) {
 					// A description that only says what the line has said already.
-					if (Says(sb.ToString(), t)) continue;
+					if (t == said || Says(sb.ToString(), t)) continue;
 					Append(sb, state);
 					state = null;
 				}

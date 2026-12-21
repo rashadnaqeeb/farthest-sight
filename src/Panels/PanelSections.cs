@@ -39,6 +39,7 @@ namespace FarthestSight.Panels {
 			if (view is UIRaiderInfo)
 				foreach (var button in view.GetComponentsInChildren<Button>(false))
 					if (button.transform.parent.name == "TitleArea") reader.Skip(button);
+			if (view is UIGraveyardInfoWindow graves) Graveyard(b, reader, graves);
 			if (view is UIHarvestableResourceWindow target) Orders(reader, target);
 			if (view is UIHarvestableResourceWindow)
 				foreach (string title in new[] { "Yeilds Text", "ProductionTitle" }) Under(b, reader, view.transform, title);
@@ -51,6 +52,18 @@ namespace FarthestSight.Panels {
 			reader.Read(view.transform);
 			if (view is UIBuildsiteWindow_New { salvageButton: not null } built)
 				b.Button(built.salvageButton, () => GameText.Get("BuildingInfo_ButtonSalvage"));
+		}
+
+		// A graveyard: its room and when it was made, then its Relocate button, which the game draws
+		// first. The title is the screen's name.
+		private static void Graveyard(GraphBuilder b, ViewReader reader, UIGraveyardInfoWindow w) {
+			reader.Skip(w.capacityLabelText, w.capacityValueText, w.graveyardDescrText);
+			// The buttons are inside the title.
+			reader.At(w.windowLabelText, () => {
+				for (int i = 0; i < w.windowLabelText.transform.childCount; i++) Reader(b).Read(w.windowLabelText.transform.GetChild(i));
+			});
+			b.Line(w.capacityValueText, () => UiText.Of(w.capacityLabelText) + " " + UiText.Of(w.capacityValueText));
+			b.Line(w.graveyardDescrText, () => UiText.Of(w.graveyardDescrText));
 		}
 
 		// The buttons that order a resource harvested, cleared, culled or dug up, and the one that
@@ -138,7 +151,12 @@ namespace FarthestSight.Panels {
 			var heading = _texts.Count > 0 ? _texts[0] : null;
 			var inside = Reader(b);
 			if (heading != null) inside.Skip(heading);
-			b.BeginStop(key).PushList(heading != null ? UiText.Of(heading) : null);
+			// The game's "Misc." says nothing: where it holds one part with a title, that is the name.
+			if (key == "misc" && _texts.Count > 1 && _texts[1].name.Contains("Title") && _texts.FindAll(t => t.name.Contains("Title")).Count == 1) {
+				heading = _texts[1];
+				inside.Skip(heading);
+			}
+			b.BeginStop(key).PushList(heading != null ? TextUtil.WithoutColon(UiText.Of(heading)) : null);
 			if (key == "occupancy") Occupancy(b, inside, w);
 			if (w.shelterNeedsDisplay != null) Titled(b, inside, w.shelterNeedsDisplay.transform);
 			var states = w.stateBreakdownGraph;
@@ -522,6 +540,10 @@ namespace FarthestSight.Panels {
 			.On<UIArboristInfo>(widget => Arborist(b, widget))
 			.On<UIVillagerStorageWindow>(widget => VillagerStorage(b, widget))
 			.On<UIBuildingInfoWindowWorkCampPanel>(widget => WorkCamp(b, widget))
+			.On<UIRelicDisplayEntry>(entry => {
+				if (entry.relic != null && entry.tooltip != null) 
+					b.Line(entry, () => TooltipSources.FirstRow(entry.tooltip).name).With(FarthestSight.UI.GraphNodes.TooltipPart(() => RelicEffects(entry)));
+			})
 			.On<UIRelicSlot>(slot => RelicSlot(b, slot))
 			.On<UISubWidgetTempleControls>(widget => Temple(b, widget))
 			.On<UISubWidgetAcademyControls>(widget => Academy(b, widget))
@@ -589,26 +611,45 @@ namespace FarthestSight.Panels {
 			if (widget.nameInput != null)
 				inside.Use(widget.nameInput, ControlNodes.TextField(widget.nameInput, () => GameText.Get("UITemple_Controls_Button_Rename")));
 			if (widget.renameButton != null) inside.Skip(widget.renameButton);
-			// The relics the town holds, under the game's "Available Relics:", which it draws after
-			// them in its layout.
+			// The relics the town holds, a group at the end under the game's "Available Relics:". The
+			// game draws them first; the slots they go in are what the player comes for.
 			var relics = widget.relicDisplayEntryColumn1 != null ? widget.relicDisplayEntryColumn1.parent : null;
 			TMPro.TMP_Text heading = null;
 			foreach (var text in widget.GetComponentsInChildren<TMPro.TMP_Text>(true))
 				if (text.name == "Available Relics Text") heading = text;
-			if (relics != null && heading != null) {
-				inside.Skip(heading);
-				inside.At(relics, () => {
-					b.Text(heading);
-					var list = Reader(b);
-					for (int i = 0; i < relics.childCount; i++) list.Read(relics.GetChild(i));
-				});
-			}
+			inside.Skip(heading, relics);
 			for (int i = 0; i < widget.transform.childCount; i++) inside.Read(widget.transform.GetChild(i));
+			if (relics == null || heading == null) return;
+			System.Func<int> held = () => FfState.Manager?.religionManager?.obtainedRelicsRO?.Count ?? 0;
+			System.Func<string> title = () => TextUtil.WithoutColon(UiText.Of(heading));
+			if (held() == 0) {
+				b.Line(heading, () => Spoken.Join(title(), GameText.Get("UITemple_Controls_RelicSelection_None")));
+				return;
+			}
+			var id = ControlId.Structural("temple.relics");
+			b.BeginGroup(id, FarthestSight.UI.GraphNodes.Group(() => title() + " " + held(), searchInside: true));
+			if (b.IsExpanded(id)) {
+				var list = Reader(b);
+				for (int i = 0; i < relics.childCount; i++) list.Read(relics.GetChild(i));
+			}
+			b.EndGroup();
+		}
+
+		// What a relic does, as the game's tooltip on it says: the lines after its name.
+		private static string RelicEffects(UIRelicDisplayEntry entry) =>
+			TextUtil.StripRichText(string.Join(", ", entry.tooltip.toolTipRowKeyNames.GetRange(1, entry.tooltip.toolTipRowKeyNames.Count - 1)));
+
+		private static string RelicEffects(string title, UIRelicSlot slot) {
+			foreach (var entry in slot.GetComponentInParent<UISubWidgetTempleControls>()?.relicDisplayEntries ?? new List<UIRelicDisplayEntry>())
+				if (entry != null && entry.gameObject.activeSelf && entry.relic != null && GameText.Get(entry.relic.titleTag) == title)
+					return RelicEffects(entry);
+			return null;
 		}
 
 		// A temple's relic slot: the game's list of relics to put in it, named by the relic there.
-		// An empty slot is numbered; one the player cannot use yet is named by its tooltip, which
-		// says why (more priests, an upgrade, a recent change).
+		// An empty slot is numbered; one the player cannot use yet adds the game's tooltip, which
+		// says why (more priests, an upgrade, a recent change). Each relic in the list is read with
+		// what it does, which the game shows on the relic's icon elsewhere in the panel.
 		private static void RelicSlot(GraphBuilder b, UIRelicSlot slot) {
 			var dropdown = slot.dropdown;
 			bool usable = dropdown != null && dropdown.gameObject.activeInHierarchy && slot.button != null && slot.button.interactable;
@@ -616,8 +657,8 @@ namespace FarthestSight.Panels {
 			// A relic in the slot is drawn as its icon; the game's list then shows a blank entry.
 			// A slot that cannot be used adds the game's reason: locked after a change, too few priests.
 			System.Func<string> why = () => usable || slot.tooltip == null ? null : TooltipSources.FirstRow(slot.tooltip).name;
-			System.Func<string> name = () => slot.relic != null ? Spoken.Join(GameText.Get(slot.relic.titleTag), why())
-				: usable ? Loc.T("panels.relic.slot", new { number }) : why();
+			System.Func<string> name = () => slot.relic != null ? GameText.Get(slot.relic.titleTag)
+				: Loc.T("panels.relic.slot", new { number });
 			// One identity whatever the slot shows, so focus stays on it when a new relic locks it.
 			var id = ControlId.Referenced(slot, "relicslot:" + slot.GetInstanceID());
 			if (usable) {
@@ -630,11 +671,11 @@ namespace FarthestSight.Panels {
 					int current = dropdown.value < options.Count ? dropdown.value : -1;
 					Screens.ChoiceSubmenuScreen.Open(name(), options, current, index => {
 						if (!Set.Dropdown(dropdown, index)) ControlNodes.Refuse();
-					});
+					}, about: index => RelicEffects(options[index], slot));
 				};
 				b.AddItem(id, node);
 			} else if (slot.button != null) {
-				b.AddItem(id, ControlNodes.Button(slot.button, name));
+				b.AddItem(id, ControlNodes.Button(slot.button, name).With(FarthestSight.UI.GraphNodes.TooltipPart(why)));
 			}
 		}
 
@@ -885,6 +926,11 @@ namespace FarthestSight.Panels {
 		// size, slaughter or dividing, named by that button.
 		private static void LivestockControls(GraphBuilder b, UISubWidgetLivestockControls widget) {
 			var inside = new ViewReader(b);
+			// A kennel's two buttons are pictures with only an explanation: they do what a barn's do.
+			if (widget is UISubWidgetKennelControls) {
+				inside.Use(widget.divideHerdButton, ControlNodes.Button(widget.divideHerdButton, () => GameText.Get("UIWidget_LivestockControls_DivideHerd")));
+				inside.Use(widget.herdSizeButton, ControlNodes.Button(widget.herdSizeButton, () => GameText.Get("UIWidget_LivestockControls_HerdSize")));
+			}
 			Count(inside, widget.herdSizeSlider, widget.herdSizeText, widget.herdSizeButton);
 			Count(inside, widget.slaughterCountSlider, widget.slaughterCountText, widget.slaughterButton);
 			Count(inside, widget.divideHerdSlider, null, widget.divideHerdButton);

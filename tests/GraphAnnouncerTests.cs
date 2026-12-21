@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using FarthestSight.UI.Graph;
 using Xunit;
 
@@ -47,6 +48,24 @@ namespace FarthestSight.Tests {
 			var to = Node("Normal", list);
 
 			Assert.Equal("Difficulty settings, list, Normal", GraphAnnouncer.Compose(from, to));
+		}
+
+		[Fact]
+		public void The_same_description_is_said_once_along_a_list() {
+			GraphNode Item(string label, string about) {
+				var node = Node(label);
+				node.Vtable = new NodeVtable {
+					Announcements = new List<NodeAnnouncement> {
+						new NodeAnnouncement(() => label), new NodeAnnouncement(() => about, kind: AnnouncementKinds.Tooltip),
+					},
+				};
+				return node;
+			}
+			var berries = Item("Berries", "What to gather first");
+			var greens = Item("Greens", "What to gather first");
+			Assert.Equal("Berries, What to gather first", GraphAnnouncer.Compose(null, berries));
+			Assert.Equal("Greens", GraphAnnouncer.Compose(berries, greens));
+			Assert.Equal("Eggs, Only in spring", GraphAnnouncer.Compose(greens, Item("Eggs", "Only in spring")));
 		}
 
 		[Fact]
