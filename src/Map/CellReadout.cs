@@ -223,17 +223,8 @@ namespace FarthestSight.Map {
 			return "ore:" + string.Join(",", ids);
 		}
 
-		private static string FishText(Cell cell) {
-			var schools = cell.FishSchools;
-			if (schools.Count == 0) return null;
-			string name = GameText.Get("ResourceInfo_Title_FishSchool");
-			var names = new List<string>(schools.Count);
-			foreach (var school in schools) {
-				string line = GameNames.WithAmount(name, school);
-				if (!string.IsNullOrEmpty(line) && !names.Contains(line)) names.Add(line);
-			}
-			return string.Join(", ", names);
-		}
+		private static string FishText(Cell cell) =>
+			cell.FishSchools.Count > 0 ? GameText.Get("ResourceInfo_Title_FishSchool") : null;
 
 		// By the kind of thing, so a forest's undergrowth of different bushes is one stretch.
 		private static string ThingsKind(Cell cell) {

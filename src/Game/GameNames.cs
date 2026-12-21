@@ -65,17 +65,19 @@ namespace FarthestSight.Game {
 		}
 
 		/// <summary>What a thing on the map has left, as its widget counts it with the game's
-		/// detailed widgets on: "40", "+50%" for a fishing bonus, the game's "Unlimited" for a
+		/// detailed widgets on: "40", the game's "Unlimited" for a
 		/// deep deposit, the game's "Empty" for nothing (a plant picked or out of season, a den
 		/// whose animals are gone; what runs out for good the game removes). Read live. Null when
-		/// the thing keeps no count: salvage and excavation sites only say that something is there.</summary>
+		/// the thing keeps no count: salvage and excavation sites only say that something is there, and
+		/// a fish school's number is its bonus to the yield, the same for every school, which its
+		/// panel says.</summary>
 		public static string Amount(Component thing) {
 			if (thing == null) return null;
 			var board = thing.GetComponent<ResourceWidgetBlackboard>();
 			if (board == null) return null;
+			if (board.countIsPercentage) return null;
 			int count = board.resourceCount;
 			// UIResourceWidget's own forms.
-			if (board.countIsPercentage) return "+" + count.ToString("N0") + "%";
 			if (board.hasInfiniteResources) return GameText.Get("SettingsMenu_Unlimited") ?? MiscUtilities.infString;
 			if (count == 0 && board.hasResourcesAvailable) return null;
 			if (count == 0) return GameText.Get("CropFieldWindow_Status_Empty") ?? "0";
@@ -93,8 +95,8 @@ namespace FarthestSight.Game {
 		// percentage, nor a word.
 		private static bool IsCount(string amount) => char.IsDigit(amount[0]) && char.IsDigit(amount[amount.Length - 1]);
 
-		/// <summary>A name with what the thing has left after it ("Rock, 40 left", "Shoal of Fish,
-		/// +50%", "Wolf Den, Empty"), or the name alone.</summary>
+		/// <summary>A name with what the thing has left after it ("Rock, 40 left", "Wolf Den,
+		/// Empty"), or the name alone.</summary>
 		public static string WithAmount(string name, Component thing) {
 			if (string.IsNullOrEmpty(name)) return name;
 			string amount = Amount(thing);

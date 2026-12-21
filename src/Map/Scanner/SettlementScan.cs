@@ -275,7 +275,7 @@ namespace FarthestSight.Map.Scanner {
 			if (schools == null) yield break;
 			string name = GameText.Get("ResourceInfo_Title_FishSchool");
 			foreach (var school in schools)
-				if (school != null) yield return Found.Counted(school, Fish, name);
+				if (school != null) yield return Found.Of(school, Fish, name);
 		}
 
 		// ---- animals, raiders, villagers ----
