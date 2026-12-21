@@ -712,3 +712,4 @@ Still open:
   - "Needs Attention" lists what the game marks and nothing else. The blackboard the mod reads says "no water" of storehouses and statues; the game's own table (`UIWidgetMap.buildingWidgets`) says which icons each kind of building shows. Added the ones that were missing: no entertainment, production limit reached, production off.
   - Key help leaves out the map tool keys the tool in hand has no use for (rotate while harvesting), and lists the map keys that work in their place. The Military stop's buttons say why they are off ("Infantry 0").
   - The new settlement's advanced levels say what the level gives first, and what the category is about last: the same paragraph opened all three. The dash the game starts a list's items with is not read.
+  - The credits were 89 lines in a row; each part is a group.

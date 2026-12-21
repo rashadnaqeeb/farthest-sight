@@ -2,12 +2,13 @@ using System.Collections.Generic;
 using FarthestSight.UI;
 using FarthestSight.UI.Controls;
 using FarthestSight.UI.Graph;
+using TMPro;
 using UnityEngine;
 
 namespace FarthestSight.Screens.Front {
 	/// <summary>
-	/// The credits, which scroll by on their own and close at the end. Each line of the credits is
-	/// a line here. Escape goes through to the game, which closes them.
+	/// The credits, which scroll by on their own and close at the end. Each part of the credits
+	/// is a group of its names. Escape goes through to the game, which closes them.
 	/// </summary>
 	public sealed class CreditsScreen: ViewScreen<StartSceneCredits> {
 		public override string Key => "front.credits";
@@ -23,7 +24,10 @@ namespace FarthestSight.Screens.Front {
 
 		protected override void Build(GraphBuilder b, StartSceneCredits credits) {
 			b.BeginStop("credits");
-			new ViewReader(b).Read(credits.scrollerLayoutGroup);
+			// Names are bold, and what they did is not; the first line is the team's, over all of it.
+			var first = credits.scrollerLayoutGroup.GetComponentInChildren<TMP_Text>(false);
+			new ViewReader(b).Headings(text => text is TMP_Text line && line != first && (line.fontStyle & FontStyles.Bold) == 0)
+				.Read(credits.scrollerLayoutGroup);
 		}
 	}
 }
