@@ -143,6 +143,7 @@ namespace FarthestSight.Map {
 
 		private void OpenFilters() {
 			var window = Window;
+			FarthestSight.Input.TypedText.SpendKey(); // its own letter would start a search in the list
 			Screens.PartScreen.Open(Loc.T("map.bind.box.filters"),
 				() => window != null && window.gameObject.activeInHierarchy && ReferenceEquals(SettlementMap.Modes.Current, this),
 				b => {

@@ -78,7 +78,8 @@ namespace FarthestSight.Input {
 		private static bool TypingKeyDown(Keyboard kb) {
 			if (kb == null) return false;
 			foreach (var key in kb.allKeys)
-				if (key.isPressed && (key.keyCode < Key.LeftShift || key.keyCode > Key.RightMeta)) return true;
+				// The list has gaps: numbers no key has.
+				if (key != null && key.isPressed && (key.keyCode < Key.LeftShift || key.keyCode > Key.RightMeta)) return true;
 			return false;
 		}
 
