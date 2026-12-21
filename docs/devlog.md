@@ -714,3 +714,4 @@ Still open:
   - The new settlement's advanced levels say what the level gives first, and what the category is about last: the same paragraph opened all three. The dash the game starts a list's items with is not read.
   - The credits were 89 lines in a row; each part is a group.
   - The start of a settlement: the map said "Map, unexplored, 0, 0" while the game still faded in, seconds before the scouts' message. It now begins with that message's Confirm. "Town Center placed", not "finished", and leaving after placing buildings says "Done placing Shelter": "finished" sounded like the building was. The difficulty is the one chosen: on the Mono build the game calls every settlement "Custom", to keep achievements off.
+  - Loading a settlement read the town centre as "unexplored": the game lifts its fog some seconds after it is ready. The first cell is now read when the fog there has gone. A building's production switch no longer adds "Toggle Building Production".

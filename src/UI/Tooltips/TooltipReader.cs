@@ -34,6 +34,8 @@ namespace FarthestSight.UI.Tooltips {
 				part = TextUtil.StripRichText(part)?.Trim();
 				if (GameData.IsMissing(part)) return;
 				if (Says(same, Comparable(part))) return;
+				// "Toggle Building Production", on the switch "Production": what a switch is for.
+				if (part == Game.GameText.Get("BuildingInfo_ButtonProductionToggle")?.Trim()) return;
 				parts.Add(heading && !TextUtil.EndsWithColon(part) ? part + ":" : part);
 			}
 			if (!GameData.IsBlank(text.Header)) Add(text.Header);

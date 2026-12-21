@@ -54,6 +54,12 @@ namespace FarthestSight.Map {
 		private bool _returning;         // focus just came back from a covering screen: "Map" may be owed
 		private float _mapOwedAt = -1;   // when "Map" is due; -1 for none
 		private int _mapOwedSince;
+		private float _cellOwedUntil = -1; // the arrival's cell waits for the fog until then; -1 for none
+		private int _cellOwedSince;
+		// The fog of a settlement lifts a few seconds after it is ready to play. Longer than any seen.
+		// Counted in frames too: the first of them take seconds each.
+		private const float FogAfterArrival = 6f;
+		private const int FogFrames = 300;
 
 		// "Map" on coming back from a screen that covered it waits a moment, and is dropped if
 		// anything covers the map meanwhile or the player presses a map key.
@@ -192,7 +198,10 @@ namespace FarthestSight.Map {
 				// A mode the game started with the settlement (placing the town centre) reads the
 				// cell itself, with what it adds, and so does the prompt to place it.
 				var setup = Game.FfState.Manager?.initialSetupManager;
-				if (!SettlementMap.Modes.Active && (setup == null || setup.tcPlaced)) Tts.Speak(SettlementMap.Cursor.Describe());
+				if (!SettlementMap.Modes.Active && (setup == null || setup.tcPlaced)) {
+					_cellOwedUntil = Time.unscaledTime + FogAfterArrival;
+					_cellOwedSince = Time.frameCount;
+				}
 			} else _returning = true;
 			_arriving = false;
 		}
@@ -211,6 +220,7 @@ namespace FarthestSight.Map {
 				}
 			}
 			SayOwedMap();
+			SayOwedCell();
 			GameClock.Tick();
 		}
 
@@ -218,6 +228,18 @@ namespace FarthestSight.Map {
 		public override void OnStopGone() {
 			_mapOwedAt = Time.unscaledTime + MapOwedAfterReturn;
 			_mapOwedSince = Time.frameCount;
+		}
+
+		// Where the cursor is on arrival, once the game has lifted the fog there: before that the
+		// town centre is "unexplored". A key pressed in the meantime has said it.
+		private void SayOwedCell() {
+			if (_cellOwedUntil < 0) return;
+			if (!MapHasKeyboard || SettlementMap.Modes.Active || SettlementMap.Keys.LastPressFrame >= _cellOwedSince) { _cellOwedUntil = -1; return; }
+			// Both: a place comes into view a moment before it counts as explored.
+			var at = MapGrid.Center(SettlementMap.Cursor.Position);
+			if ((Time.unscaledTime < _cellOwedUntil || Time.frameCount < _cellOwedSince + FogFrames) && !(Fog.Seen(at) && Fog.Explored(at))) return;
+			_cellOwedUntil = -1;
+			Tts.Speak(SettlementMap.Cursor.Describe());
 		}
 
 		private void SayOwedMap() {

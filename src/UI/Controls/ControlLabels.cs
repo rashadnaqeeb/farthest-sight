@@ -107,8 +107,13 @@ namespace FarthestSight.UI.Controls {
 		/// Size" for "Set the maximum herd size..."). Null when it has none.</summary>
 		public static string TooltipName(Component control) {
 			string name = FromTooltip(control);
-			return Game.GameText.ShortFor(name) ?? name;
+			return Game.GameText.ShortFor(name) ?? (OneSentence(name) ? name.TrimEnd('.', '\u3002') : name);
 		}
+
+		// A sentence for a name ("Locate this building's grazing area on the map.") drops its stop: the
+		// role and state follow it.
+		private static bool OneSentence(string name) =>
+			name != null && name.IndexOfAny(new[] { '.', '\u3002' }) == name.Length - 1;
 
 		private static string FromTooltip(Component control) {
 			if (control == null) return null;
