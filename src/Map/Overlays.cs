@@ -21,17 +21,17 @@ namespace FarthestSight.Map {
 			internal bool On;
 		}
 
-		internal static readonly int Fertility = 0, Groundwater = 1, Desirability = 2, FruitTrees = 3, Grazing = 4, GoatGrazing = 5, Height = 6;
+		internal static readonly int Fertility = 0, Groundwater = 1, Desirability = 2, Height = 3, FruitTrees = 4, Grazing = 5, GoatGrazing = 6;
 
 		private static readonly Overlay[] All = {
 			Share("map.label.fertility", CellValues.Fertility),
 			Share("map.label.groundwater", CellValues.Groundwater),
 			Share("map.label.desirability", CellValues.Desirability),
+			// Metres need no name.
+			new Overlay { Name = () => Loc.T("map.bind.cell.height"), Value = CellValues.HeightText, Named = value => value },
 			Share("map.label.fruit_trees", CellValues.FruitTrees),
 			Share("map.label.grazing", CellValues.Grazing),
 			Share("map.label.goat_grazing", CellValues.GoatGrazing),
-			// Metres need no name.
-			new Overlay { Name = () => Loc.T("map.bind.cell.height"), Value = CellValues.HeightText, Named = value => value },
 		};
 
 		private static Overlay Share(string label, Func<Cell, int> percent) => new Overlay {
