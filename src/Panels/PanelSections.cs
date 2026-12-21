@@ -1363,8 +1363,8 @@ namespace FarthestSight.Panels {
 					.WithDetails(Details.OfControl(row));
 				return;
 			}
-			// What is wrong with the villager, then the game's summary of them: the game shows each as
-			// a picture in the slot, with its own tooltip.
+			// What is wrong with the villager is spoken: the game shows each as a picture in the slot,
+			// with its own tooltip. The game's summary of them is on Space.
 			NodeVtable node;
 			if (row.fillVacancyParent != null && row.fillVacancyParent.activeInHierarchy && row.fillVacancyButton != null)
 				node = b.Button(row.fillVacancyButton, label);

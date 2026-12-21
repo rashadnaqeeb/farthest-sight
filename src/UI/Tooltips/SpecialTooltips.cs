@@ -173,15 +173,30 @@ namespace FarthestSight.UI.Tooltips {
 				rows.Add("VillagerWindow_HappinessLabel", Percent(provider.happinessValue));
 				rows.Add("VillagerWindow_WarmthLabel", Percent(provider.exposureValue));
 				rows.Add("VillagerWindow_DietLabel", Percent(provider.dietValue));
-				if (illnesses && provider.immuneSystem != null && provider.immuneSystem.IsSick()) {
-					var names = new List<string>();
-					foreach (var disease in provider.immuneSystem.presentDiseases) names.Add(GameText.Get(disease.diseaseDef.displayName));
-					rows.Add("VillagerWindow_AilmentsLabel", string.Join(", ", names));
-				}
+				if (illnesses) AddAilments(rows, provider);
 				return rows.Text;
 			} finally {
 				provider.PreHideToolTip();
 			}
+		}
+
+		/// <summary>The line of a villager's summary that says what they are sick with, or null.</summary>
+		internal static string Ailments(VillagerTooltipDataProvider provider) {
+			provider.PreSendProviderToReceiver();
+			try {
+				var rows = new Rows();
+				if (!string.IsNullOrEmpty(provider.nameString)) AddAilments(rows, provider);
+				return rows.Text;
+			} finally {
+				provider.PreHideToolTip();
+			}
+		}
+
+		private static void AddAilments(Rows rows, VillagerTooltipDataProvider provider) {
+			if (provider.immuneSystem == null || !provider.immuneSystem.IsSick()) return;
+			var names = new List<string>();
+			foreach (var disease in provider.immuneSystem.presentDiseases) names.Add(GameText.Get(disease.diseaseDef.displayName));
+			rows.Add("VillagerWindow_AilmentsLabel", string.Join(", ", names));
 		}
 
 		internal static string Percent(float share) => Loc.T("common.value.percent", new { value = Mathf.RoundToInt(share * 100f) });

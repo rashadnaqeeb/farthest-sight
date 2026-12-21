@@ -19,12 +19,19 @@ namespace FarthestSight.UI.Tooltips {
 
 		/// <summary>The tooltip of a control as a thing the details page can show, or null.</summary>
 		public static object Read(Component control) {
-			var text = Text(control);
+			var text = Text(control, true);
 			return text == null ? null : new PlainDetails(null, text) { Again = () => Again(control) };
 		}
 
+		/// <summary>The tooltip of a control as it is spoken with the control, or null: a villager's
+		/// summary is left to the details page, all but their ailments.</summary>
+		public static PlainDetails Spoken(Component control) {
+			var text = Text(control, false);
+			return text == null ? null : new PlainDetails(null, text);
+		}
+
 		private static PlainDetails Again(Component control) {
-			string text = Text(control);
+			string text = Text(control, true);
 			return text == null ? null : new PlainDetails(null, text);
 		}
 
@@ -147,7 +154,7 @@ namespace FarthestSight.UI.Tooltips {
 
 		// The texts of every tooltip of the control, a paragraph each; none twice (the game puts one
 		// tooltip on a picture and again on what holds it).
-		private static string Text(Component control) {
+		private static string Text(Component control, bool summaries) {
 			var sources = Sources(control);
 			if (sources.Count == 0) return null;
 			// The villager's own summary comes after what is wrong with them, and leaves out the
@@ -162,7 +169,8 @@ namespace FarthestSight.UI.Tooltips {
 				if (source is GenericTooltipDataProvider generic) Add(Text(generic));
 				else if (!(source is VillagerTooltipDataProvider)) Add(SpecialTooltips.Text(source));
 			foreach (var source in sources)
-				if (source is VillagerTooltipDataProvider villager) Add(SpecialTooltips.Villager(villager, !illnesses));
+				if (source is VillagerTooltipDataProvider villager)
+					Add(summaries ? SpecialTooltips.Villager(villager, !illnesses) : illnesses ? null : SpecialTooltips.Ailments(villager));
 			return texts.Count == 0 ? null : string.Join("\n\n", texts);
 		}
 

@@ -20,14 +20,19 @@ namespace FarthestSight.UI.Tooltips {
 		}
 
 		/// <summary>The whole tooltip, spoken as the control's description: its heading, every
-		/// paragraph and every line, less any that only repeat the control's name. Null when it says
-		/// nothing more than the name.</summary>
-		public static string DescriptionOf(Component control, string name) => Join(DescriptionParts(control, name));
+		/// paragraph and every line, less any that only repeat the control's name, and less a
+		/// villager's summary, which Space opens. Null when it says nothing more than the name.</summary>
+		public static string DescriptionOf(Component control, string name) =>
+			control == null ? null : Join(Parts(TooltipSources.Spoken(control), name));
 
-		/// <summary>The parts of <see cref="DescriptionOf"/>, one a line of the tooltip's page, cleaned.
-		/// Empty when there is nothing beyond the name; null when there is no tooltip.</summary>
-		public static List<string> DescriptionParts(Component control, string name) {
-			if (control == null || !(Read(control) is PlainDetails text)) return null;
+		/// <summary>The parts of the whole tooltip, one a line of its page, cleaned, less any that only
+		/// repeat the control's name. Empty when there is nothing beyond the name; null when there is
+		/// no tooltip.</summary>
+		public static List<string> DescriptionParts(Component control, string name) =>
+			control == null ? null : Parts(Read(control) as PlainDetails, name);
+
+		private static List<string> Parts(PlainDetails text, string name) {
+			if (text == null) return null;
 			string same = Comparable(name);
 			var parts = new List<string>();
 			void Add(string part, bool heading = false) {

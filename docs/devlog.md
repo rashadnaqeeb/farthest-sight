@@ -522,6 +522,7 @@ Still open:
 
 - Data that lives in game assets, not code: the default key bindings, the pathfinding node size, building footprints and costs. Translated game text holds the same tags as English (colour, bold, italic, size) and no icon tags: checked in all 14 languages' dumps.
 - A town a player grew. No one shares saves: the Workshop takes saved games (the game reads a "SavedGame" item), but on 2026-12-20 its 145 items were all mods, and the forums have none. So the cheat-built town stands in, now with roads (below).
+- Owner's answers, 2026-12-21: the loading screen keeps to the percent; achievements ship on for everyone; only raid warnings are built now, commanding soldiers and its keys wait; raids are announced, never paused for; the mod says nothing of whether the walls are closed.
 - Tooltips behind value lines (panel bars and items, warnings, barrel stock, trade prices, the difficulty entries, the top bar): kept on Space for now, to revisit after more play. Control tooltips are spoken whole.
 
 ## Log
@@ -735,3 +736,4 @@ Still open:
   - Crop fields are in "Needs Attention": crops lost and to what, low fertility, missing crop rotation. Under one problem a line is the building's name alone; the problem was just said.
   - Banners, on the military monument and in a barracks, can be chosen (the owner's choice): each is described by its colors and pattern (`src/Panels/Banners.cs`). The two arrows are one stepper, and Confirm says the banner taken.
   - Achievements are back (the owner's choice). The game counts every settlement of a version named "Mono" as one with custom options; the version is taken out of that check and the rest of it stands, so a settlement with custom options still earns nothing. F10 lists them by category with their progress, and an unlock is announced. The rig is attached to the owner's own Steam account, so a copy outside `steamapps/common` writes nothing to it. Not yet seen: a real unlock on the owner's copy.
+- A villager's summary (occupation, age, bars) is on Space only, in worker slots and homes; the slot speaks the name, what they are doing, and what is wrong, ailments included.
