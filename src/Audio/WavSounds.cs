@@ -48,6 +48,15 @@ namespace FarthestSight.Audio {
 			if (clip != null) _source.PlayOneShot(clip, gain);
 		}
 
+		/// <summary>Cut off the sound last played, if it still plays.</summary>
+		public void Stop() {
+#if DEBUG
+			LastPlayed = null;
+#endif
+			if (Cues.Available) Cues.Stop(_cue);
+			else if (_source != null) _source.Stop();
+		}
+
 		private AudioClip Clip(string name) {
 			if (_clips.TryGetValue(name, out var clip)) return clip;
 			var wav = Read(name);
