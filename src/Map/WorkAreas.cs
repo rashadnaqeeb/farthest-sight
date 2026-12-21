@@ -170,8 +170,8 @@ namespace FarthestSight.Map {
 				if (label != null) {
 					parts.Add(Loc.T("map.place.value", new { label, value = line }));
 					label = null;
-				} else if (line.EndsWith(":")) {
-					label = line.TrimEnd(':').Trim();
+				} else if (TextUtil.EndsWithColon(line)) {
+					label = TextUtil.WithoutColon(line).Trim();
 				} else {
 					parts.Add(line);
 				}

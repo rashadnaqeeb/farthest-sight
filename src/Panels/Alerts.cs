@@ -60,8 +60,7 @@ namespace FarthestSight.Panels {
 		}
 
 		// Without a last line in brackets: "(click for more information)", of the icon itself.
-		private static string Plain(string said) =>
-			said == null ? null : System.Text.RegularExpressions.Regex.Replace(said, @"[\s,]*[(（][^()（）]*[)）][.。]?\s*$", "").Trim();
+		private static string Plain(string said) => TextUtil.WithoutLastBrackets(said);
 
 		private static bool Known(string said) {
 			foreach (string tag in SaidElsewhere)

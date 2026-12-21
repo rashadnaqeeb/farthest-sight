@@ -87,7 +87,7 @@ namespace FarthestSight.Panels {
 			if (name != null) reader.Skip(name);
 			reader.Skip(minus.parent.parent.gameObject);
 			reader.At(area, () => b.Stepper(
-				() => name != null ? UiText.Of(name)?.TrimEnd().TrimEnd(':') : null,
+				() => name != null ? TextUtil.WithoutColon(UiText.Of(name)) : null,
 				() => UiText.Of(count) + " / " + UiText.Of(allocated), minus, plus));
 		}
 

@@ -106,7 +106,7 @@ namespace FarthestSight.Screens.Front {
 		internal static bool GroupShown(CanvasGroup group) =>
 			group != null && group.gameObject.activeInHierarchy && group.alpha > 0.01f && group.interactable;
 
-		private static string TrimColon(string text) => text?.Trim().TrimEnd(':');
+		private static string TrimColon(string text) => TextUtil.WithoutColon(text?.Trim());
 	}
 
 	/// <summary>
@@ -120,7 +120,7 @@ namespace FarthestSight.Screens.Front {
 		protected override UIStartMenu_NewSettlement Locate() => StartMenu.Manager?.newSettlementPanel;
 		protected override bool IsShown(UIStartMenu_NewSettlement panel) =>
 			StartMenu.Ready && panel.gameObject.activeInHierarchy && panel.isChangingMapType && NewSettlementScreen.GroupShown(panel.mapTypeGroup);
-		protected override string Title(UIStartMenu_NewSettlement panel) => Game.GameText.Get("MainMenu_SelectMapType")?.Trim().TrimEnd(':');
+		protected override string Title(UIStartMenu_NewSettlement panel) => TextUtil.WithoutColon(Game.GameText.Get("MainMenu_SelectMapType")?.Trim());
 		protected override Component CloseControl(UIStartMenu_NewSettlement panel) => panel.mapTypeBackButton;
 
 		protected override void Build(GraphBuilder b, UIStartMenu_NewSettlement panel) {

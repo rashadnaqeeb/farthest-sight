@@ -189,5 +189,31 @@ namespace FarthestSight.Tests {
 		[InlineData("<b>This cannot be undone.</b>", false)]
 		[InlineData("Condition:", false)]
 		public void AParagraphAllInBoldIsAHeading(string paragraph, bool heading) => Assert.Equal(heading, TextUtil.IsHeading(paragraph));
+
+		[Theory]
+		[InlineData("Offered Price - Click to open Buy / Sell window", "Offered Price")]
+		[InlineData("Angebotspreis \u2013 Klicken, um Kauf-/Verkaufsfenster zu öffnen", "Angebotspreis")]
+		[InlineData("Предложенная цена \u2014 щёлкните", "Предложенная цена")]
+		[InlineData("Precio ofertado: Haz clic", "Precio ofertado")]
+		[InlineData("Buy-in", "Buy-in")]
+		public void A_name_ends_at_any_languages_dash(string text, string name) => Assert.Equal(name, TextUtil.BeforeDash(text));
+
+		[Theory]
+		[InlineData("Keep In Stock: Off", "Keep In Stock")]
+		[InlineData("Garder en stock\u00a0: non", "Garder en stock")]
+		[InlineData("保持库存：关", "保持库存")]
+		public void A_name_ends_at_either_colon(string text, string name) => Assert.Equal(name, TextUtil.BeforeColon(text));
+
+		[Theory]
+		[InlineData("--", true)]
+		[InlineData(" - ", true)]
+		[InlineData("-5", false)]
+		[InlineData("", false)]
+		public void Dashes_alone_are_no_value(string text, bool none) => Assert.Equal(none, TextUtil.NoValue(text));
+
+		[Theory]
+		[InlineData("Invalid Placeable (Right Click To Cancel)", "Invalid Placeable")]
+		[InlineData("無效可放置道具（右鍵取消）", "無效可放置道具")]
+		public void Last_brackets_go(string text, string kept) => Assert.Equal(kept, TextUtil.WithoutLastBrackets(text));
 	}
 }

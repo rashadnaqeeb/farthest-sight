@@ -370,7 +370,7 @@ namespace FarthestSight.UI.Controls {
 					if (value != null) return label + " " + value;
 					// Or the value ends the tooltip's heading ("Current Entertainment Value: 4%").
 					string heading = TextUtil.StripRichText(name);
-					int colon = heading != null ? heading.LastIndexOf(':') : -1;
+					int colon = heading != null ? heading.LastIndexOfAny(new[] { ':', '\uff1a' }) : -1;
 					string after = colon > 0 ? heading.Substring(colon + 1).Trim() : null;
 					return !string.IsNullOrEmpty(after) && after.Length <= 24 ? label + " " + after : shown;
 				}
@@ -438,9 +438,10 @@ namespace FarthestSight.UI.Controls {
 				foreach (var text in _rowTexts)
 					if (GraphBuilderControls.Shown(text)) {
 						string said = UiText.Of(text);
-						if (!string.IsNullOrWhiteSpace(said)) parts.Add(said.Trim());
+						if (!string.IsNullOrWhiteSpace(said) && !TextUtil.NoValue(said)) parts.Add(said.Trim());
 					}
-				return string.Join(" ", parts);
+				// "Milking: -": the game has no value to give.
+				return parts.Count > 1 ? string.Join(" ", parts) : null;
 			});
 			if (provider != null) node.WithDetails(Tooltips.Details.OfControl(provider));
 			else if (info != null) node.WithDetails(Tooltips.Details.OfControl(info));
@@ -472,7 +473,7 @@ namespace FarthestSight.UI.Controls {
 				foreach (var text in _rowTexts)
 					if (!LeftOut(text, row) && GraphBuilderControls.Shown(text)) {
 						string said = UiText.Of(text);
-						if (!string.IsNullOrWhiteSpace(said)) parts.Add(said.Trim());
+						if (!string.IsNullOrWhiteSpace(said) && !TextUtil.NoValue(said)) parts.Add(said.Trim());
 					}
 				return parts.Count == 0 ? null : string.Join(" ", parts);
 			});

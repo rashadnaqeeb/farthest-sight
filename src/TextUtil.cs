@@ -278,6 +278,41 @@ namespace FarthestSight {
 		/// in any language's form of it. Null for null.</summary>
 		public static string WithoutColon(string s) => s?.TrimEnd(' ', '\u00a0', ':', '\uff1a');
 
+		private static readonly char[] Colons = { ':', '\uff1a' };
+
+		/// <summary>Where the first colon of a text is, the full-width one too; -1 for none.</summary>
+		public static int ColonAt(string s) => s == null ? -1 : s.IndexOfAny(Colons);
+
+		/// <summary>What stands before the first colon of a text ("Keep In Stock: Off"), or all of it.</summary>
+		public static string BeforeColon(string s) {
+			int at = ColonAt(s);
+			return at > 0 ? s.Substring(0, at).TrimEnd(' ', '\u00a0') : s;
+		}
+
+		private static readonly Regex DashOrColon = new Regex(@"\s+-\s|\s*[\u2013\u2014:\uff1a]");
+
+		/// <summary>The name a text starts with, before a dash or a colon and what follows it
+		/// ("Offered Price - Click to open..."): each language has its own dash. A hyphen inside a
+		/// word is none.</summary>
+		public static string BeforeDash(string s) {
+			var mark = s == null ? null : DashOrColon.Match(s);
+			return mark != null && mark.Success && mark.Index > 0 ? s.Substring(0, mark.Index).Trim() : s?.Trim();
+		}
+
+		/// <summary>Whether a text is the game's mark for no value: dashes and nothing else ("--").</summary>
+		public static bool NoValue(string s) {
+			s = StripRichText(s)?.Trim();
+			if (string.IsNullOrEmpty(s)) return false;
+			foreach (char c in s)
+				if (c != '-' && c != '\u2013' && c != '\u2014') return false;
+			return true;
+		}
+
+		/// <summary>A text without what it ends with in brackets, the game's word on what the mouse
+		/// does ("(click for more information)").</summary>
+		public static string WithoutLastBrackets(string s) =>
+			s == null ? null : Regex.Replace(s, @"[\s,]*[(\uff08][^()\uff08\uff09]*[)\uff09][.\u3002]?\s*$", "").Trim();
+
 		/// <summary>Whether a text ends in a colon, the full-width one too (a label: "Food:").</summary>
 		public static bool EndsWithColon(string s) {
 			if (s == null) return false;

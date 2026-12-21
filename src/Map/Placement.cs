@@ -527,7 +527,7 @@ namespace FarthestSight.Map {
 				string value = UiText.Of(slider.valueLabel);
 				if (string.IsNullOrWhiteSpace(value)) continue;
 				string title = UiText.Of(slider.titleLabel);
-				title = title != null ? title.Trim().TrimEnd(':') : null;
+				title = TextUtil.WithoutColon(title?.Trim());
 				parts.Add(string.IsNullOrEmpty(title) ? value : Loc.T("map.place.value", new { label = title, value }));
 			}
 			parts.Add(FertilityPanel(hud));
@@ -556,10 +556,10 @@ namespace FarthestSight.Map {
 		// "Workers: 3" spoken as "Workers 3".
 		private static string Colon(string text) {
 			if (string.IsNullOrWhiteSpace(text)) return null;
-			int at = text.IndexOf(':');
+			int at = TextUtil.ColonAt(text);
 			if (at <= 0) return text.Trim();
 			string label = text.Substring(0, at).Trim(), value = text.Substring(at + 1).Trim();
-			if (value == "-") return null; // the game's dash for no value, as a refused field's yield
+			if (TextUtil.NoValue(value)) return null; // the game's dash for no value, as a refused field's yield
 			var range = System.Text.RegularExpressions.Regex.Match(value, @"^(\d+)\s*-\s*(\d+)$");
 			if (range.Success) value = Loc.T("map.place.range", new { min = range.Groups[1].Value, max = range.Groups[2].Value });
 			return value.Length == 0 ? label : Loc.T("map.place.value", new { label, value });
@@ -572,6 +572,9 @@ namespace FarthestSight.Map {
 			string text = hud != null && hud.errorText != null && hud.errorText.gameObject.activeSelf ? UiText.Of(hud.errorText) : null;
 			string generic = FarthestSight.Game.GameText.Get("InvalidPlacement_Generic");
 			if (string.IsNullOrWhiteSpace(text)) text = generic;
+			// "Invalid Placeable (Right Click To Cancel)": Escape cancels here.
+			string bad = FarthestSight.Game.GameText.Get("InvalidPlacement_BadInput");
+			if (!string.IsNullOrEmpty(bad)) text = text.Replace(bad, TextUtil.WithoutLastBrackets(bad));
 			// Two reasons the game checks and has no words for: it says "Invalid Placement" alone.
 			if (text.Trim() == generic) {
 				if ((ghost.failedInvalidationFlags & PlacementGridValidityCheckFlags.Overlap_ShallowWater) != 0)
