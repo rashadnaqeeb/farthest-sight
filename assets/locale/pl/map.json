@@ -143,6 +143,7 @@
 	"map.place.placed": "Umieszczono: {name}",
 	"map.place.cancelled": "Anulowano: {name}",
 	"map.place.finished": "Zakończono: {name}",
+	"map.place.done": "Zakończono umieszczanie: {name}",
 	"map.segment.start": "początek ustawiony",
 	"map.segment.shape.rectangle": "obrys prostokąta",
 	"map.segment.shape.line": "linia",

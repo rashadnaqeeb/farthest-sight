@@ -123,6 +123,7 @@
 	"map.place.placed": "{name}を配置",
 	"map.place.cancelled": "{name}をキャンセル",
 	"map.place.finished": "{name}の配置を終了",
+	"map.place.done": "{name}の配置を終了",
 	"map.segment.start": "始点を設定",
 	"map.segment.shape.rectangle": "長方形の枠",
 	"map.segment.shape.line": "直線",

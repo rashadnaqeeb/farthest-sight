@@ -133,6 +133,7 @@
 	"map.place.placed": "{name} placerades",
 	"map.place.cancelled": "{name} avbröts",
 	"map.place.finished": "{name} avslutades",
+	"map.place.done": "Placering klar: {name}",
 	"map.segment.start": "startpunkt satt",
 	"map.segment.shape.rectangle": "ihålig rektangel",
 	"map.segment.shape.line": "linje",

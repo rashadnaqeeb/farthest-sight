@@ -190,8 +190,9 @@ namespace FarthestSight.Map {
 			if (_arriving) {
 				Tts.Speak(ScreenName);
 				// A mode the game started with the settlement (placing the town centre) reads the
-				// cell itself, with what it adds.
-				if (!SettlementMap.Modes.Active) Tts.Speak(SettlementMap.Cursor.Describe());
+				// cell itself, with what it adds, and so does the prompt to place it.
+				var setup = Game.FfState.Manager?.initialSetupManager;
+				if (!SettlementMap.Modes.Active && (setup == null || setup.tcPlaced)) Tts.Speak(SettlementMap.Cursor.Describe());
 			} else _returning = true;
 			_arriving = false;
 		}

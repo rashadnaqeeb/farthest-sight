@@ -247,7 +247,11 @@ namespace FarthestSight.Map {
 			_state = state ?? throw new ArgumentNullException(nameof(state));
 		}
 
-		internal override string Closed => Ended(Name, _placed);
+		internal override string Closed => _placed ? Done(Name) : Ended(Name, false);
+
+		// Not "finished", which would say the building is. The first town centre is one place, and
+		// the game's question stood where the others say "placed".
+		private string Done(string name) => Loc.T(IsTownCentre ? "map.place.placed" : "map.place.done", new { name });
 
 		internal override bool Follows(StackState state) => ReferenceEquals(state, _state);
 
@@ -323,7 +327,7 @@ namespace FarthestSight.Map {
 			Game.inputManager.inputStateMachine.PushGlobalSignal(new EscapeSignal());
 			// The game handles the signal at once: if placing has stopped, say so.
 			if (FarthestSight.Game.FfState.FindInputState<Input_ConstructionPlacement>() != _state)
-				Tts.Speak(Loc.T(_placed ? "map.place.finished" : "map.place.cancelled", new { name }), interrupt: true);
+				Tts.Speak(_placed ? Done(name) : Loc.T("map.place.cancelled", new { name }), interrupt: true);
 			return true;
 		}
 

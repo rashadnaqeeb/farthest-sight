@@ -143,6 +143,7 @@
 	"map.place.placed": "{name}: размещено",
 	"map.place.cancelled": "{name}: отменено",
 	"map.place.finished": "{name}: завершено",
+	"map.place.done": "{name}: размещение завершено",
 	"map.segment.start": "начало установлено",
 	"map.segment.shape.rectangle": "полый прямоугольник",
 	"map.segment.shape.line": "линия",

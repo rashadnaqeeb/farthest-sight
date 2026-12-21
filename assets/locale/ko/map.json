@@ -123,6 +123,7 @@
 	"map.place.placed": "{name} 배치됨",
 	"map.place.cancelled": "{name} 취소됨",
 	"map.place.finished": "{name} 배치 끝",
+	"map.place.done": "{name} 배치 끝",
 	"map.segment.start": "시작점 설정됨",
 	"map.segment.shape.rectangle": "사각형 테두리",
 	"map.segment.shape.line": "직선",

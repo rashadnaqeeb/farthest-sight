@@ -133,6 +133,7 @@
 	"map.place.placed": "{name} platziert",
 	"map.place.cancelled": "{name} abgebrochen",
 	"map.place.finished": "{name} beendet",
+	"map.place.done": "Platzieren beendet: {name}",
 	"map.segment.start": "Anfang gesetzt",
 	"map.segment.shape.rectangle": "hohles Rechteck",
 	"map.segment.shape.line": "Linie",

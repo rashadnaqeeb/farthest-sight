@@ -514,6 +514,7 @@
   },
   "de9048cf8870fd76": "Line or rectangle",
   "df30a65db3445896": "Once the menu is open, press {place} on two opposite corners to select the resources between them for harvest. Press {remove} on the second corner to deselect them instead. With the big cursor, one press takes its whole square. {finish} on the second corner also closes the tool; with no first corner, it marks the one tile. Press {filters} to choose which resources are selected.",
+  "df562d5dde7c16a1": "Done placing {name}",
   "e0d98dc324387a54": "slider",
   "e1088e50ccd69393": "Site {number}",
   "e159b06187d369a0": "Paused",

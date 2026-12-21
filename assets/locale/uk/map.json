@@ -143,6 +143,7 @@
 	"map.place.placed": "{name}: розміщено",
 	"map.place.cancelled": "{name}: скасовано",
 	"map.place.finished": "{name}: завершено",
+	"map.place.done": "{name}: розміщення завершено",
 	"map.segment.start": "початок встановлено",
 	"map.segment.shape.rectangle": "порожнистий прямокутник",
 	"map.segment.shape.line": "лінія",

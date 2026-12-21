@@ -123,6 +123,7 @@
 	"map.place.placed": "已放置{name}",
 	"map.place.cancelled": "已取消{name}",
 	"map.place.finished": "{name}放置完畢",
+	"map.place.done": "{name}放置完畢",
 	"map.segment.start": "已設定起點",
 	"map.segment.shape.rectangle": "空心矩形",
 	"map.segment.shape.line": "直線",

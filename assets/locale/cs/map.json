@@ -143,6 +143,7 @@
 	"map.place.placed": "Umístěno: {name}",
 	"map.place.cancelled": "Zrušeno: {name}",
 	"map.place.finished": "Dokončeno: {name}",
+	"map.place.done": "Umísťování dokončeno: {name}",
 	"map.segment.start": "začátek nastaven",
 	"map.segment.shape.rectangle": "obrys obdélníku",
 	"map.segment.shape.line": "čára",

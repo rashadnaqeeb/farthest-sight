@@ -35,8 +35,15 @@ namespace FarthestSight.Map {
 				var game = Game.FfState.Manager;
 				// gameReadyToPlay, not isGameFinishedLoading: the latter is set only by loading a save,
 				// never for a new settlement. A save still loading is caught by Loading above.
-				return game != null && GameManager.gameReadyToPlay && MapGrid.Graph != null;
+				return game != null && GameManager.gameReadyToPlay && MapGrid.Graph != null && !Opening(game);
 			}
+		}
+
+		// A new settlement fades in over some seconds with nothing explored yet, up to the scouts'
+		// message and its Confirm, which gives the player the camera: no map to read before that.
+		private static bool Opening(GameManager game) {
+			var setup = game.initialSetupManager;
+			return setup != null && !setup.tcPlaced && game.inputManager != null && !game.inputManager.isCamInputEnabled;
 		}
 
 		/// <summary>The action keys of the cursor's own map keys, for a mode's

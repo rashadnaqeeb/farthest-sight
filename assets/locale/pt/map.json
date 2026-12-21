@@ -133,6 +133,7 @@
 	"map.place.placed": "Colocado: {name}",
 	"map.place.cancelled": "Colocação cancelada: {name}",
 	"map.place.finished": "Colocação concluída: {name}",
+	"map.place.done": "Colocação concluída: {name}",
 	"map.segment.start": "início definido",
 	"map.segment.shape.rectangle": "retângulo vazado",
 	"map.segment.shape.line": "linha",

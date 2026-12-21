@@ -713,3 +713,4 @@ Still open:
   - Key help leaves out the map tool keys the tool in hand has no use for (rotate while harvesting), and lists the map keys that work in their place. The Military stop's buttons say why they are off ("Infantry 0").
   - The new settlement's advanced levels say what the level gives first, and what the category is about last: the same paragraph opened all three. The dash the game starts a list's items with is not read.
   - The credits were 89 lines in a row; each part is a group.
+  - The start of a settlement: the map said "Map, unexplored, 0, 0" while the game still faded in, seconds before the scouts' message. It now begins with that message's Confirm. "Town Center placed", not "finished", and leaving after placing buildings says "Done placing Shelter": "finished" sounded like the building was. The difficulty is the one chosen: on the Mono build the game calls every settlement "Custom", to keep achievements off.

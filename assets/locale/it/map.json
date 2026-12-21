@@ -133,6 +133,7 @@
 	"map.place.placed": "{name}: sito posizionato",
 	"map.place.cancelled": "{name}: posizionamento annullato",
 	"map.place.finished": "{name}: posizionamento terminato",
+	"map.place.done": "{name}: posizionamento terminato",
 	"map.segment.start": "inizio impostato",
 	"map.segment.shape.rectangle": "rettangolo vuoto",
 	"map.segment.shape.line": "linea",
