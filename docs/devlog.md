@@ -619,4 +619,4 @@ Still open:
     - Explored ground out of view says "unseen", after what is on it, and the big cursor says its share. The owner's choices: it is said on every such cell, those cells have the fog sound, and unexplored ones are silent.
     - An exploration point on unexplored ground is named after "unexplored", counted by the big cursor, and opened by Enter, since the game shows and selects it through the fog.
     - A deposit, pit or den whose middle is unexplored but whose edge is not was missing from the scanner, though the cursor read it. It is now listed at the explored cell nearest its middle.
-    - Not checked in a running game.
+    - Timed on the rig. On a new town with 3% of the map explored, a scanner key takes 22 ms, 16 before: the search for a deposit's explored edge is the difference. In the busy town, fully explored, it takes 37 ms and that search never runs. What is spoken has not been checked in a running game.
