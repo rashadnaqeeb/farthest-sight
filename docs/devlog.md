@@ -657,3 +657,6 @@ Still open:
     - Scanner entries can now carry a rank, which goes before distance.
     - Checked in the owner's running game: five sites, every distance against the scanner's own places. A scan of it takes about 10 ms. Not checked: the keys, and whether the building can always be put down at a site's exact cell.
   - Before the Town Center is placed, 0, 0 is where the settlers start: the middle of the land the game reveals at first (`GameManager.villageStartingLocation`, which the save keeps, so it does not move with scouting). It was the middle of the whole map, which can lie in the fog.
+  - Footsteps by what is on the cell, the owner's request: many things shared a sound or had none. Ore had the ground's sound, fish the water's, a sand pit the clay's, and every forage patch the nest's. New from the Against the Storm mod: ore, pond (fish), mushrooms, roots, ruins (ruins, salvage and excavation sites), paved road (cobbled), tall field (greens, crop fields), and its egg shell crunch for nuts. A sand pit has the sand sound, herbs the bush, as in that mod. Bird nests keep the nest.
+    - What is rare goes before what is common: a pit, a patch, fish and ore are heard through the trees and bushes standing on them.
+    - Iron, gold and coal share one sound, dens and bird nests another. Herbs share the bushes' sound.

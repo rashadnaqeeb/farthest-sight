@@ -116,16 +116,20 @@ namespace FarthestSight.Map {
 			return string.Join(",", ids);
 		}
 
+		/// <summary>The build menu's record for a road's kind ("CobbledSplineRoad"), or null.</summary>
+		public static string RoadRecord(SplineRoadContainer road) {
+			if (road == null || road.upgradeInfo == null) return null;
+			foreach (var tier in road.upgradeInfo)
+				if (tier.typeTag == road.typeTag && !string.IsNullOrEmpty(tier.buildingDataRecordName)) return tier.buildingDataRecordName;
+			return null;
+		}
+
 		/// <summary>A road by its kind, as the build menu names it ("Dirt Road").</summary>
 		public static string RoadName(SplineRoadContainer road) {
 			if (road == null) return null;
-			if (road.upgradeInfo != null)
-				foreach (var tier in road.upgradeInfo)
-					if (tier.typeTag == road.typeTag && !string.IsNullOrEmpty(tier.buildingDataRecordName)) {
-						string name = GameText.Get("BuildersData_DisplayName_" + tier.buildingDataRecordName);
-						if (name != null) return name;
-					}
-			return GameText.Get("BuildersData_DisplayName_DirtSplineRoad");
+			string record = RoadRecord(road);
+			return (record != null ? GameText.Get("BuildersData_DisplayName_" + record) : null)
+				?? GameText.Get("BuildersData_DisplayName_DirtSplineRoad");
 		}
 
 		private static string AreaText(Cell cell) {
