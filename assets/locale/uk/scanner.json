@@ -17,6 +17,8 @@
 	"scanner.sites.farm.good": "добра рілля",
 	"scanner.sites.farm.fair": "середня рілля",
 	"scanner.sites.farm.poor": "погана рілля",
+	"scanner.sites.groundwater.good": "багато ґрунтових вод",
+	"scanner.sites.groundwater.fair": "помірно ґрунтових вод",
 	"scanner.sites.dry": "мало ґрунтових вод",
 	"scanner.sites.near": "поруч: {things}",
 	"scanner.sites.far": "далі: {things}",

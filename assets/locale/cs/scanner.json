@@ -17,6 +17,8 @@
 	"scanner.sites.farm.good": "dobrá půda",
 	"scanner.sites.farm.fair": "průměrná půda",
 	"scanner.sites.farm.poor": "špatná půda",
+	"scanner.sites.groundwater.good": "dostatek podzemní vody",
+	"scanner.sites.groundwater.fair": "průměr podzemní vody",
 	"scanner.sites.dry": "málo podzemní vody",
 	"scanner.sites.near": "poblízku {things}",
 	"scanner.sites.far": "dále {things}",

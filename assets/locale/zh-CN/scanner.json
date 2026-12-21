@@ -17,6 +17,8 @@
 	"scanner.sites.farm.good": "农田肥沃",
 	"scanner.sites.farm.fair": "农田一般",
 	"scanner.sites.farm.poor": "农田贫瘠",
+	"scanner.sites.groundwater.good": "地下水充足",
+	"scanner.sites.groundwater.fair": "地下水一般",
 	"scanner.sites.dry": "地下水少",
 	"scanner.sites.near": "附近有{things}",
 	"scanner.sites.far": "稍远有{things}",

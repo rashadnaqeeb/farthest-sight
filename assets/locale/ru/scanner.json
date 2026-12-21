@@ -17,6 +17,8 @@
 	"scanner.sites.farm.good": "хорошая пашня",
 	"scanner.sites.farm.fair": "средняя пашня",
 	"scanner.sites.farm.poor": "плохая пашня",
+	"scanner.sites.groundwater.good": "много грунтовых вод",
+	"scanner.sites.groundwater.fair": "умеренно грунтовых вод",
 	"scanner.sites.dry": "мало грунтовых вод",
 	"scanner.sites.near": "рядом: {things}",
 	"scanner.sites.far": "дальше: {things}",

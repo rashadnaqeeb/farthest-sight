@@ -17,6 +17,8 @@
 	"scanner.sites.farm.good": "dobra ziemia uprawna",
 	"scanner.sites.farm.fair": "przeciętna ziemia uprawna",
 	"scanner.sites.farm.poor": "słaba ziemia uprawna",
+	"scanner.sites.groundwater.good": "dużo wód gruntowych",
+	"scanner.sites.groundwater.fair": "przeciętnie wód gruntowych",
 	"scanner.sites.dry": "mało wód gruntowych",
 	"scanner.sites.near": "w pobliżu: {things}",
 	"scanner.sites.far": "dalej: {things}",

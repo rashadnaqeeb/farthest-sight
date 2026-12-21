@@ -13,13 +13,15 @@ namespace FarthestSight.Map.Scanner {
 	/// by, so that the choice stays the player's.
 	///
 	/// - Never: too close to a wolf or boar den or a raider camp, or ground too uneven for the building.
-	/// - Counts most: how much of the land round it is flat, then clay.
-	/// - Counts: fertile land close by but not underneath, groundwater, open water, deer, shoals.
-	/// - Counts a little: coal and iron, which matter later. Deep deposits do not count.
+	/// - For it, most first: how much of the land round it is flat; groundwater, and fertile land close
+	///   by but not underneath; deer and shoals; open water; clay, coal and iron. Deep deposits do
+	///   not count.
+	/// - Against it: wolves not far off, more than anything else, and boars somewhat.
 	///
-	/// Only what the player has explored is known here, as everywhere in the scanner, so the list
-	/// gets better with scouting. The land is read afresh on every scan, every other cell each way:
-	/// all distances below are in cells of 5 metres. The weights are the mod's own.
+	/// Only what the player has explored is known here, as everywhere in the scanner. The game
+	/// lets no one scout before the Town Center, so that is the land it reveals at the start. It is
+	/// read afresh on every scan, every other cell each way: all distances below are in cells of 5
+	/// metres. The order of the weights is the owner's, the figures the mod's.
 	/// </summary>
 	internal sealed class SitesBackend: IScanBackend {
 		private const int Most = 5;             // how many are offered
@@ -40,6 +42,11 @@ namespace FarthestSight.Map.Scanner {
 		private const float WolfNever = 36, WolfClear = 60, BoarNever = 12, BoarClear = 30;
 		private const float OreFar = 60, FoodFar = 40, WaterFar = 24;
 		private const float Close = 25;         // said as nearby; past it, further off
+
+		// What each thing is worth at its best, in the owner's order: flat land, then groundwater and
+		// fertility, then food, then water, then the deposits; against it wolves most, boars some.
+		private const float FlatWorth = 36, GroundwaterWorth = 16, FertilityWorth = 16, FoodWorth = 14, WaterWorth = 10,
+			ClayWorth = 4, CoalWorth = 2.5f, IronWorth = 1.5f, WolfCost = 40, BoarCost = 12;
 
 		private enum Kind { Clay, Coal, Iron, Deer, Fish, Boar, Wolf, Camp }
 
@@ -254,11 +261,11 @@ namespace FarthestSight.Map.Scanner {
 				switch (thing.Kind) {
 					case Kind.Wolf:
 						if (distance < WolfNever) return false;
-						danger = Mathf.Max(danger, 20f * Near(distance, WolfNever, WolfClear));
+						danger = Mathf.Max(danger, WolfCost * Near(distance, WolfNever, WolfClear));
 						break;
 					case Kind.Boar:
 						if (distance < BoarNever) return false;
-						danger = Mathf.Max(danger, 10f * Near(distance, BoarNever, BoarClear));
+						danger = Mathf.Max(danger, BoarCost * Near(distance, BoarNever, BoarClear));
 						break;
 					case Kind.Camp:
 						if (distance < camp) return false;
@@ -274,14 +281,13 @@ namespace FarthestSight.Map.Scanner {
 			float farm = BestFarm(ref site);
 			float underneath = Sum(_fertilitySum, x, y, Building) / (float)Square(Building);
 			int land = Mathf.Max(1, Sum(_landSum, x, y, Village));
-			site.Score = 40f * Sum(_flatSum, x, y, Village) / Square(Village)
-				+ 18f * clay
-				+ 12f * Mathf.Clamp01((farm - 20f) / 50f) - 4f * Mathf.Clamp01((underneath - 40f) / 40f)
-				+ 8f * Sum(_groundwaterSum, x, y, Village) / land / 100f
-				+ 5f * Mathf.Clamp01(Sum(_waterSum, x, y, (int)WaterFar / Step) / 20f)
-				+ 8f * Mathf.Clamp01(deer / 12f)
-				+ 5f * Mathf.Clamp01(fish / 2f)
-				+ 4f * coal + 4f * iron
+			float groundwater = Sum(_groundwaterSum, x, y, Village) / (float)land;
+			site.Score = FlatWorth * Sum(_flatSum, x, y, Village) / Square(Village)
+				+ GroundwaterWorth * Mathf.Clamp01((groundwater - 30f) / 50f)
+				+ FertilityWorth * (Mathf.Clamp01((farm - 20f) / 60f) - 0.25f * Mathf.Clamp01((underneath - 40f) / 40f))
+				+ FoodWorth * Mathf.Clamp01(deer / 12f + fish / 3f)
+				+ WaterWorth * Mathf.Clamp01(Sum(_waterSum, x, y, (int)WaterFar / Step) / 20f)
+				+ ClayWorth * clay + CoalWorth * coal + IronWorth * iron
 				- danger;
 			return true;
 		}
@@ -311,8 +317,8 @@ namespace FarthestSight.Map.Scanner {
 
 		// ---- the words ----
 
-		// Plain words, no figures, as the owner chose: "Site 1, very flat, good farmland, Clay, Coal and
-		// Deer nearby, Iron Ore further off, wolves in the area". What is not said is not within reach.
+		// Plain words, no figures, as the owner chose: "Site 1, very flat, good farmland, fair
+		// groundwater, Deer, Clay and Coal nearby, Iron Ore further off, wolves in the area". What is not said is not within reach.
 		private static string Describe(int number, Site site, List<Thing> things) {
 			int x = site.X, y = site.Y;
 			float flat = Sum(_flatSum, x, y, Village) / (float)Square(Village);
@@ -323,16 +329,17 @@ namespace FarthestSight.Map.Scanner {
 			};
 			float farm = site.FarmX < 0 ? 0f : Sum(_farmSum, site.FarmX, site.FarmY, Farm) / (float)Sum(_flatSum, site.FarmX, site.FarmY, Farm);
 			parts.Add(Loc.T(farm >= 65f ? "scanner.sites.farm.good" : farm >= 45f ? "scanner.sites.farm.fair" : "scanner.sites.farm.poor"));
-			if (Sum(_groundwaterSum, x, y, Village) < 40f * Sum(_landSum, x, y, Village)) parts.Add(Loc.T("scanner.sites.dry"));
+			float groundwater = Sum(_groundwaterSum, x, y, Village) / (float)Mathf.Max(1, Sum(_landSum, x, y, Village));
+			parts.Add(Loc.T(groundwater >= 60f ? "scanner.sites.groundwater.good" : groundwater >= 40f ? "scanner.sites.groundwater.fair" : "scanner.sites.dry"));
 
 			List<string> near = new List<string>(), far = new List<string>();
 			void Sort(float distance, float reach, string name) {
 				if (distance <= reach) (distance <= Close ? near : far).Add(name);
 			}
-			Sort(Nearest(site, things, Kind.Clay), OreFar, GameText.Get("ItemDescriptionSingular_Clay"));
-			Sort(NearestWater(site), WaterFar, Loc.T("map.ground.water"));
 			Sort(Nearest(site, things, Kind.Deer), FoodFar, GameText.Get("AnimalDisplayName_Deer"));
 			Sort(Nearest(site, things, Kind.Fish), FoodFar, GameText.Get("ResourceInfo_Title_FishSchool"));
+			Sort(NearestWater(site), WaterFar, Loc.T("map.ground.water"));
+			Sort(Nearest(site, things, Kind.Clay), OreFar, GameText.Get("ItemDescriptionSingular_Clay"));
 			Sort(Nearest(site, things, Kind.Coal), OreFar, GameText.Get("ItemDescriptionSingular_Coal"));
 			Sort(Nearest(site, things, Kind.Iron), OreFar, GameText.Get("ItemDescriptionSingular_IronOre"));
 			if (near.Count > 0) parts.Add(Loc.T("scanner.sites.near", new { things = Listed(near) }));

@@ -17,6 +17,8 @@
 	"scanner.sites.farm.good": "bonnes terres agricoles",
 	"scanner.sites.farm.fair": "terres agricoles moyennes",
 	"scanner.sites.farm.poor": "mauvaises terres agricoles",
+	"scanner.sites.groundwater.good": "bonne eau souterraine",
+	"scanner.sites.groundwater.fair": "eau souterraine moyenne",
 	"scanner.sites.dry": "peu d’eau souterraine",
 	"scanner.sites.near": "à proximité : {things}",
 	"scanner.sites.far": "plus loin : {things}",

@@ -17,6 +17,8 @@
 	"scanner.sites.farm.good": "bra åkermark",
 	"scanner.sites.farm.fair": "hygglig åkermark",
 	"scanner.sites.farm.poor": "dålig åkermark",
+	"scanner.sites.groundwater.good": "gott om grundvatten",
+	"scanner.sites.groundwater.fair": "måttligt med grundvatten",
 	"scanner.sites.dry": "lite grundvatten",
 	"scanner.sites.near": "i närheten: {things}",
 	"scanner.sites.far": "längre bort: {things}",

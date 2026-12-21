@@ -17,6 +17,8 @@
 	"scanner.sites.farm.good": "gutes Ackerland",
 	"scanner.sites.farm.fair": "mittelmäßiges Ackerland",
 	"scanner.sites.farm.poor": "schlechtes Ackerland",
+	"scanner.sites.groundwater.good": "viel Grundwasser",
+	"scanner.sites.groundwater.fair": "mäßig Grundwasser",
 	"scanner.sites.dry": "wenig Grundwasser",
 	"scanner.sites.near": "in der Nähe {things}",
 	"scanner.sites.far": "weiter entfernt {things}",

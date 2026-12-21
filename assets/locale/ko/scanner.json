@@ -17,6 +17,8 @@
 	"scanner.sites.farm.good": "좋은 농지",
 	"scanner.sites.farm.fair": "보통 농지",
 	"scanner.sites.farm.poor": "나쁜 농지",
+	"scanner.sites.groundwater.good": "지하수 풍부",
+	"scanner.sites.groundwater.fair": "지하수 보통",
 	"scanner.sites.dry": "지하수 적음",
 	"scanner.sites.near": "근처에 {things}",
 	"scanner.sites.far": "더 멀리 {things}",
