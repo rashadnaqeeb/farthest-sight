@@ -71,6 +71,9 @@
 	"map.value.percent": "{value} %",
 	"map.value.named": "{name} {value}",
 	"map.label.groundwater": "Grundwasser",
+	"map.label.fruit_trees": "Obstbaumfruchtbarkeit",
+	"map.label.grazing": "Viehweide",
+	"map.label.goat_grazing": "Ziegenweide",
 	"map.value.height": {
 		"one": "{count} Meter",
 		"other": "{count} Meter"

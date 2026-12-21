@@ -71,6 +71,9 @@
 	"map.value.percent": "{value} %",
 	"map.value.named": "{name} {value}",
 	"map.label.groundwater": "Grundvatten",
+	"map.label.fruit_trees": "Fruktträdsbördighet",
+	"map.label.grazing": "Boskapsbete",
+	"map.label.goat_grazing": "Getbete",
 	"map.value.height": {
 		"one": "{count} meter",
 		"other": "{count} meter"

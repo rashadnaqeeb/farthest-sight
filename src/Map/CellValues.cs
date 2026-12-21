@@ -24,6 +24,26 @@ namespace FarthestSight.Map {
 			return farming == null ? 0 : Percent(farming.GetWaterPercent(farming.GetResourceIndex(Middle(cell))));
 		}
 
+		/// <summary>How well fruit trees grow on a cell, 0 to 100: the game's fruit tree overlay, from
+		/// the soil, less for clay and sand and for groundwater.</summary>
+		public static int FruitTrees(Cell cell) {
+			var farming = Game?.agricultureManager;
+			return farming == null ? 0 : Percent(farming.GetFruitTreeFertilityPercent(farming.GetResourceIndex(Middle(cell))));
+		}
+
+		/// <summary>The fodder growing on a cell for chickens, cows and horses, 0 to 100: the game's
+		/// grazing overlay.</summary>
+		public static int Grazing(Cell cell) {
+			var farming = Game?.agricultureManager;
+			return farming == null ? 0 : Percent(farming.GetResourcePercent(farming.GetResourceIndex(Middle(cell)), farming.cachedFodderData));
+		}
+
+		/// <summary>The same for goats, which eat other plants: the game's goat grazing overlay.</summary>
+		public static int GoatGrazing(Cell cell) {
+			var farming = Game?.agricultureManager;
+			return farming == null ? 0 : Percent(farming.GetResourcePercent(farming.GetResourceIndex(Middle(cell)), farming.goatCachedFodderData));
+		}
+
 		/// <summary>The desirability of a cell for a house, in percent, negative where something
 		/// nearby lowers it: the game's desirability display (<c>UISubWidgetDesirabilityDisplay</c>).</summary>
 		public static int Desirability(Cell cell) {

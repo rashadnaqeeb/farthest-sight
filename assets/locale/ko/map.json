@@ -62,6 +62,9 @@
 	"map.value.percent": "{value}%",
 	"map.value.named": "{name} {value}",
 	"map.label.groundwater": "지하수",
+	"map.label.fruit_trees": "과일나무 비옥도",
+	"map.label.grazing": "가축 방목",
+	"map.label.goat_grazing": "염소 방목",
 	"map.value.height": {
 		"other": "{count}미터"
 	},

@@ -71,6 +71,9 @@
 	"map.value.percent": "{value}%",
 	"map.value.named": "{name} {value}",
 	"map.label.groundwater": "Água no solo",
+	"map.label.fruit_trees": "Fertilidade de árvores frutíferas",
+	"map.label.grazing": "Pasto do gado",
+	"map.label.goat_grazing": "Pasto de cabras",
 	"map.value.height": {
 		"one": "{count} metro",
 		"other": "{count} metros"

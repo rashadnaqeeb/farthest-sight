@@ -80,6 +80,9 @@
 	"map.value.percent": "{value} %",
 	"map.value.named": "{name} {value}",
 	"map.label.groundwater": "Podzemní voda",
+	"map.label.fruit_trees": "Úrodnost ovocných stromů",
+	"map.label.grazing": "Pastva dobytka",
+	"map.label.goat_grazing": "Pastva koz",
 	"map.value.height": {
 		"one": "{count} metr",
 		"few": "{count} metry",

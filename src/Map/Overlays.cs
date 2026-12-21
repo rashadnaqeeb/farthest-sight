@@ -5,8 +5,8 @@ using UnityEngine;
 
 namespace FarthestSight.Map {
 	/// <summary>
-	/// The map's overlays: fertility, groundwater, desirability and height (<see cref="CellValues"/>),
-	/// each switched on and off by its own key. One that is on leads every cell the cursor reads
+	/// The map's overlays: the game's six (fertility, groundwater, desirability, fruit trees, grazing,
+	/// goat grazing) and height (<see cref="CellValues"/>), each switched on and off by its own key. One that is on leads every cell the cursor reads
 	/// until it is switched off. The game draws one of its overlays at a time; here any of them can
 	/// be on together, as they are only words. All are off when a settlement opens.
 	///
@@ -21,12 +21,15 @@ namespace FarthestSight.Map {
 			internal bool On;
 		}
 
-		internal static readonly int Fertility = 0, Groundwater = 1, Desirability = 2, Height = 3;
+		internal static readonly int Fertility = 0, Groundwater = 1, Desirability = 2, FruitTrees = 3, Grazing = 4, GoatGrazing = 5, Height = 6;
 
 		private static readonly Overlay[] All = {
 			Share("map.label.fertility", CellValues.Fertility),
 			Share("map.label.groundwater", CellValues.Groundwater),
 			Share("map.label.desirability", CellValues.Desirability),
+			Share("map.label.fruit_trees", CellValues.FruitTrees),
+			Share("map.label.grazing", CellValues.Grazing),
+			Share("map.label.goat_grazing", CellValues.GoatGrazing),
 			// Metres need no name.
 			new Overlay { Name = () => Loc.T("map.bind.cell.height"), Value = CellValues.HeightText, Named = value => value },
 		};

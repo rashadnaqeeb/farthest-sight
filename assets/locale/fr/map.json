@@ -71,6 +71,9 @@
 	"map.value.percent": "{value} %",
 	"map.value.named": "{name} {value}",
 	"map.label.groundwater": "Eau souterraine",
+	"map.label.fruit_trees": "Fertilité des arbres fruitiers",
+	"map.label.grazing": "Pâturage du bétail",
+	"map.label.goat_grazing": "Pâturage des chèvres",
 	"map.value.height": {
 		"one": "{count} mètre",
 		"other": "{count} mètres"

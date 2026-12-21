@@ -80,6 +80,9 @@
 	"map.value.percent": "{value}%",
 	"map.value.named": "{name} {value}",
 	"map.label.groundwater": "Wody gruntowe",
+	"map.label.fruit_trees": "Płodność drzew owocowych",
+	"map.label.grazing": "Wypas zwierząt",
+	"map.label.goat_grazing": "Wypas kóz",
 	"map.value.height": {
 		"one": "{count} metr",
 		"few": "{count} metry",

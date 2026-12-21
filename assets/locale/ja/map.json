@@ -62,6 +62,9 @@
 	"map.value.percent": "{value}%",
 	"map.value.named": "{name} {value}",
 	"map.label.groundwater": "地下水",
+	"map.label.fruit_trees": "果樹肥沃度",
+	"map.label.grazing": "家畜の放牧",
+	"map.label.goat_grazing": "ヤギの放牧",
 	"map.value.height": {
 		"other": "{count}メートル"
 	},

@@ -80,6 +80,9 @@
 	"map.value.percent": "{value}%",
 	"map.value.named": "{name} {value}",
 	"map.label.groundwater": "Ґрунтові води",
+	"map.label.fruit_trees": "Урожайність фруктових дерев",
+	"map.label.grazing": "Пасовище для худоби",
+	"map.label.goat_grazing": "Пасовище для кіз",
 	"map.value.height": {
 		"one": "{count} метр",
 		"few": "{count} метри",

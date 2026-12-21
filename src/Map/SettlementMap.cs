@@ -57,6 +57,9 @@ namespace FarthestSight.Map {
 			public const string Fertility = "map.cell.fertility";
 			public const string Groundwater = "map.cell.groundwater";
 			public const string Desirability = "map.cell.desirability";
+			public const string FruitTrees = "map.cell.fruitTrees";
+			public const string Grazing = "map.cell.grazing";
+			public const string GoatGrazing = "map.cell.goatGrazing";
 			public const string Height = "map.cell.height";
 			public const string Pause = "map.time.pause";
 			public const string Speed1 = "map.time.speed1";
@@ -87,7 +90,10 @@ namespace FarthestSight.Map {
 			Keys.Register(Actions.Fertility, "map.bind.cell.fertility", () => Overlays.Toggle(Overlays.Fertility)).AddBinding(Key.Digit1, shift: true);
 			Keys.Register(Actions.Groundwater, "map.bind.cell.groundwater", () => Overlays.Toggle(Overlays.Groundwater)).AddBinding(Key.Digit2, shift: true);
 			Keys.Register(Actions.Desirability, "map.bind.cell.desirability", () => Overlays.Toggle(Overlays.Desirability)).AddBinding(Key.Digit3, shift: true);
-			Keys.Register(Actions.Height, "map.bind.cell.height", () => Overlays.Toggle(Overlays.Height)).AddBinding(Key.Digit4, shift: true);
+			Keys.Register(Actions.FruitTrees, "map.label.fruit_trees", () => Overlays.Toggle(Overlays.FruitTrees)).AddBinding(Key.Digit4, shift: true);
+			Keys.Register(Actions.Grazing, "map.label.grazing", () => Overlays.Toggle(Overlays.Grazing)).AddBinding(Key.Digit5, shift: true);
+			Keys.Register(Actions.GoatGrazing, "map.label.goat_grazing", () => Overlays.Toggle(Overlays.GoatGrazing)).AddBinding(Key.Digit6, shift: true);
+			Keys.Register(Actions.Height, "map.bind.cell.height", () => Overlays.Toggle(Overlays.Height)).AddBinding(Key.Digit7, shift: true);
 
 			// Alt+Space as well: while placing, Space places.
 			Keys.Register(Actions.Pause, "map.bind.time.pause", GameClock.TogglePause).AddBinding(Key.Space).AddBinding(Key.Space, alt: true);

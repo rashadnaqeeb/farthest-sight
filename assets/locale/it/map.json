@@ -71,6 +71,9 @@
 	"map.value.percent": "{value}%",
 	"map.value.named": "{name} {value}",
 	"map.label.groundwater": "Acqua di falda",
+	"map.label.fruit_trees": "Fertilità per alberi da frutto",
+	"map.label.grazing": "Pascolo del bestiame",
+	"map.label.goat_grazing": "Pascolo delle capre",
 	"map.value.height": {
 		"one": "{count} metro",
 		"other": "{count} metri"

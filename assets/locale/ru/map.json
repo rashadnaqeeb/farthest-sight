@@ -80,6 +80,9 @@
 	"map.value.percent": "{value}%",
 	"map.value.named": "{name} {value}",
 	"map.label.groundwater": "Грунтовые воды",
+	"map.label.fruit_trees": "Урожайность фруктовых деревьев",
+	"map.label.grazing": "Пастбище для скота",
+	"map.label.goat_grazing": "Пастбище для коз",
 	"map.value.height": {
 		"one": "{count} метр",
 		"few": "{count} метра",
