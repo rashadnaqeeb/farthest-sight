@@ -1,14 +1,15 @@
 Sounds in Farthest Sight
 
-The sounds in assets/sounds/footsteps and assets/sounds/interface are listed below with their sources. ore-vein.wav is under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/) and is credited here; it was trimmed and levelled. The others are under Creative Commons 0 or were made by the mod's author. All but den.wav come from the author's Against the Storm and Civilization V accessibility mods. The footsteps were trimmed and levelled with tools/sounds/normalize.py; the wrap sound was cut to its first 45 ms, its quiet tail faded out.
+The sounds in assets/sounds/footsteps and assets/sounds/interface are listed below with their sources. ore-vein.wav is under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/) and is credited here; it was trimmed and levelled. The others are under Creative Commons 0 or were made by the mod's author. All but bear.wav, boar.wav and wolf.wav come from the author's Against the Storm and Civilization V accessibility mods. The footsteps were trimmed and levelled with tools/sounds/normalize.py; the wrap sound was cut to its first 45 ms, its quiet tail faded out.
 
+bear.wav: "Bear Angry Growl" by celldroid, Creative Commons 0, https://freesound.org/people/celldroid/sounds/763026/ (less than half a second of it)
+boar.wav: "Pig - Grunt 2 - 96kHz.wav" by JarredGibb, Creative Commons 0, https://freesound.org/people/JarredGibb/sounds/233170/ (less than half a second of it)
 bridge.wav: made by the mod's author for the Civilization V accessibility mod (bridge.wav)
 building.wav: "Knocking on Wood Door (1)" by Flem0527, Creative Commons 0, https://freesound.org/people/Flem0527/sounds/629987/
 bush.wav: "Rustling foilage 4.wav" by GUS_MAN, Creative Commons 0, https://freesound.org/people/GUS_MAN/sounds/190638/
 clay.wav: made by the mod's author for the Civilization V accessibility mod
 coal.wav: "glass_shard_bounce_4.ogg" by C_Rogers, Creative Commons 0, https://freesound.org/people/C_Rogers/sounds/203381/
 construction-site.wav: "impactPlank_medium_000.ogg" by Kenney (kenney.nl), CC0, https://kenney.nl/assets
-den.wav: "Low dog growl" by randbsoundbites, Creative Commons 0, https://freesound.org/people/randbsoundbites/sounds/829986/ (a third of a second of it)
 fog.wav: made by the mod's author for the Civilization V accessibility mod
 grass.wav: made by the mod's author for the Civilization V accessibility mod
 impassable.wav: "big thud2.wav" by Reitanna, Creative Commons 0, https://freesound.org/people/Reitanna/sounds/332668/
@@ -29,4 +30,5 @@ tall-field.wav: "Rustling Grass 4.wav" by morganpurkis, Creative Commons 0, http
 tree-stone.wav: "tap stone" by nettimato, Creative Commons 0, https://freesound.org/people/nettimato/sounds/350343/
 tree-wood.wav: made by the mod's author for the Civilization V accessibility mod
 water.wav: made by the mod's author for the Civilization V accessibility mod (water.wav)
+wolf.wav: "Low dog growl" by randbsoundbites, Creative Commons 0, https://freesound.org/people/randbsoundbites/sounds/829986/ (a third of a second of it)
 menu-wrap.wav: made by the mod's author for the Civilization V accessibility mod (menu_wrap.wav)

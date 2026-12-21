@@ -34,7 +34,7 @@ namespace FarthestSight.Map {
 			}
 			if (cell.Road != null) return OfRoad(cell);
 			if (cell.Sites.Count > 0) return "construction-site";
-			if (cell.Den != null) return "den";
+			if (cell.Den != null) return OfDen(cell.Den);
 			// The rare before the common: what the player looks for is heard through the trees and
 			// bushes that stand on it. The readout names everything on the cell.
 			foreach (var thing in cell.Things) {
@@ -56,6 +56,16 @@ namespace FarthestSight.Map {
 				case Ground.Sand: return "sand";
 				case Ground.Rock: return "stone";
 				default: return "grass";
+			}
+		}
+
+		// By the animal, as the readout names it (CellReadout.DenName). Deer are no danger.
+		private static string OfDen(AnimalDen den) {
+			switch (den.animalGroup != null ? den.animalGroup.animalType : AnimalGroupDefinition.AnimalType.Wolf) {
+				case AnimalGroupDefinition.AnimalType.Bear: return "bear";
+				case AnimalGroupDefinition.AnimalType.Boar: return "boar";
+				case AnimalGroupDefinition.AnimalType.Deer: return "nest";
+				default: return "wolf";
 			}
 		}
 
