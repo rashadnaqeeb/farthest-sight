@@ -49,6 +49,7 @@
 	"map.cell.pasture": "Weidefläche {building}",
 	"map.cell.den": "{animal}-Höhle",
 	"map.cell.deer_den": "Rehwild-Höhle",
+	"map.cell.deer_herd": "Rehwildherde",
 	"map.amount": "{name}, {amount}",
 	"map.amount.count": "{name} x{amount}",
 	"map.villager": "{name}, {task}",

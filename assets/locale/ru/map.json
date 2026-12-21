@@ -56,6 +56,7 @@
 	"map.cell.pasture": "пастбище: {building}",
 	"map.cell.den": "Логово: {animal}",
 	"map.cell.deer_den": "Оленье логово",
+	"map.cell.deer_herd": "Стадо оленей",
 	"map.amount": "{name}, {amount}",
 	"map.amount.count": "{name} x{amount}",
 	"map.villager": "{name}, {task}",

@@ -42,6 +42,7 @@
 	"map.cell.pasture": "{building}放牧區域",
 	"map.cell.den": "{animal}穴",
 	"map.cell.deer_den": "鹿穴",
+	"map.cell.deer_herd": "鹿群",
 	"map.amount": "{name}，{amount}",
 	"map.amount.count": "{name} x{amount}",
 	"map.villager": "{name}，{task}",

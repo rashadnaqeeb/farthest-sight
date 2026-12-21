@@ -11,7 +11,7 @@ namespace FarthestSight.Map.Scanner {
 	/// - Resources: deposits and pits, forests, forage, fish.
 	/// - Animals: wild game, dangerous animals, livestock.
 	/// - Raiders: every hostile unit.
-	/// - Places: raider camps, animal dens, ruins, salvage and excavation sites.
+	/// - Places: raider camps, animal dens, herds of wild animals, ruins, salvage and excavation sites.
 	/// - Villagers.
 	/// - Needs attention: buildings showing one of the game's problem icons, by problem.
 	/// Nothing under fog is listed but what is the player's own, and no animal or raider out of view.
@@ -40,6 +40,7 @@ namespace FarthestSight.Map.Scanner {
 		// Places.
 		public const string Camps = "camps";
 		public const string Dens = "dens";
+		public const string WildHerds = "herds";
 		public const string Ruins = "ruins";
 		public const string Salvage = "salvage";
 		public const string Excavation = "excavation";
@@ -103,6 +104,7 @@ namespace FarthestSight.Map.Scanner {
 			taxonomy.Add(new ScanCategoryDef(Places, ScanLabel.Key("scanner.places")))
 				.Sub(Camps, ScanLabel.Key("scanner.places.camps"))
 				.Sub(Dens, ScanLabel.Key("scanner.places.dens"))
+				.Sub(WildHerds, ScanLabel.Key("scanner.places.herds"))
 				.Sub(Ruins, ScanLabel.Key("scanner.places.ruins"))
 				.Sub(Salvage, ScanLabel.Key("scanner.places.salvage"))
 				.Sub(Excavation, ScanLabel.Key("scanner.places.excavation"))
@@ -349,6 +351,7 @@ namespace FarthestSight.Map.Scanner {
 			if (animals != null)
 				foreach (var den in animals.animalDensRO)
 					if (den != null) yield return OnGround(Found.Counted(den, Dens, CellReadout.DenName(den)), Ground(den.gridCollider));
+			foreach (var herd in Herds.All()) yield return Found.Counted(herd, WildHerds, Herds.Name(herd));
 		}
 
 		private static Rect? Ground(BoxCollider box) {

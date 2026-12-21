@@ -70,6 +70,7 @@ namespace FarthestSight.Panels {
 			if (cell.Field != null) AddObject(list, cell.Field, GameText.Get("BuildersData_DisplayName_CropField"));
 			if (cell.Graveyard != null) AddObject(list, cell.Graveyard, GameText.Get("BuildersData_DisplayName_Graveyard"));
 			if (cell.Den != null) AddObject(list, cell.Den, CellReadout.DenName(cell.Den));
+			foreach (var herd in cell.WildHerds) AddObject(list, herd, Herds.Name(herd));
 			var tree = cell.Tree;
 			if (tree != null) {
 				if (tree is FruitTreeResource) AddObject(list, tree, GameNames.Of(tree.widgetBlackboard));

@@ -87,6 +87,8 @@
 	"map.cell.den": "{animal} Den",
 	"_map.cell.deer_den": "Where deer gather and come back to. The game names it only 'Deer Sighted!'.",
 	"map.cell.deer_den": "Deer Den",
+	"_map.cell.deer_herd": "The game's marker for a herd of wild deer, at the middle of the ground they keep to. Use the word of the game's minimap switch (Minimap_POI_DeerHerds). Its count follows: Deer Herd x6.",
+	"map.cell.deer_herd": "Deer Herd",
 	"_map.amount": "A thing on the map with what it has left, as the game's detailed map widget counts it. name is the game's name; amount is the game's word for a deposit that never runs out, or the game's Empty. The comma keeps the amount apart from the name in a list.",
 	"map.amount": "{name}, {amount}",
 	"_map.amount.count": "A thing on the map with how many it has left, written as the game's detailed map widget writes it, x and the number, in every language: Rock x40. The cell's coordinates follow after a comma.",

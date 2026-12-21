@@ -51,6 +51,7 @@ namespace FarthestSight.Map {
 					foreach (var herd in cell.Pastures)
 						if (seen.Add(~herd.homeBuilding.GetInstanceID())) places.Add(Loc.T("map.cell.pasture", new { building = GameNames.Of(herd.homeBuilding) ?? herd.homeBuilding.displayName }));
 					if (cell.Den != null && seen.Add(cell.Den.GetInstanceID())) places.Add(CellReadout.DenName(cell.Den));
+					foreach (var herd in cell.WildHerds) places.Add(Herds.Name(herd));
 					if (cell.Tree != null) trees++;
 					foreach (var thing in cell.Things) things.Add(GameNames.OfThing(thing));
 					foreach (var site in cell.OreSites)

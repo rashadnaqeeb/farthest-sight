@@ -49,6 +49,7 @@
 	"map.cell.pasture": "Area di pascolo: {building}",
 	"map.cell.den": "Tana di {animal}",
 	"map.cell.deer_den": "Tana di cervo",
+	"map.cell.deer_herd": "Mandria di cervi",
 	"map.amount": "{name}, {amount}",
 	"map.amount.count": "{name} x{amount}",
 	"map.villager": "{name}, {task}",

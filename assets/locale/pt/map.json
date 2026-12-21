@@ -49,6 +49,7 @@
 	"map.cell.pasture": "área de pastagem de {building}",
 	"map.cell.den": "Covil de {animal}",
 	"map.cell.deer_den": "Covil de cervos",
+	"map.cell.deer_herd": "Manada de cervos",
 	"map.amount": "{name}, {amount}",
 	"map.amount.count": "{name} x{amount}",
 	"map.villager": "{name}, {task}",

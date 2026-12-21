@@ -49,6 +49,7 @@
 	"map.cell.pasture": "Betesmark {building}",
 	"map.cell.den": "{animal}-lya",
 	"map.cell.deer_den": "Hjortlya",
+	"map.cell.deer_herd": "Hjorthjord",
 	"map.amount": "{name}, {amount}",
 	"map.amount.count": "{name} x{amount}",
 	"map.villager": "{name}, {task}",

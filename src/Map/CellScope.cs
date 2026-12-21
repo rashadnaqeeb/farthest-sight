@@ -198,7 +198,7 @@ namespace FarthestSight.Map {
 			}
 		}
 
-		// ---- ore and fish ----
+		// ---- ore, fish and herds ----
 
 		private List<MineralSite> _ore;
 		private Dictionary<int, MineralDeposit> _deposits;
@@ -257,6 +257,20 @@ namespace FarthestSight.Map {
 					}
 			}
 			return _fish[Slot(cell)];
+		}
+
+		private List<SpawnAreaProxy>[] _herds;
+
+		/// <summary>The herds whose marker stands on a cell of the block. Null for none.</summary>
+		public List<SpawnAreaProxy> Herds(Vector2Int cell) {
+			if (_herds == null) {
+				_herds = new List<SpawnAreaProxy>[_width * _depth];
+				foreach (var herd in FarthestSight.Map.Herds.All()) {
+					var at = herd.transform.position;
+					if (_world.Contains(new Vector2(at.x, at.z))) Put(_herds, SlotAt(at.x, at.z), herd);
+				}
+			}
+			return _herds[Slot(cell)];
 		}
 
 		// Whether a circle reaches into the block.

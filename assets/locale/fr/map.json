@@ -49,6 +49,7 @@
 	"map.cell.pasture": "Pâturage ({building})",
 	"map.cell.den": "Antre ({animal})",
 	"map.cell.deer_den": "Antre de cerf",
+	"map.cell.deer_herd": "Troupeau de cerfs",
 	"map.amount": "{name}, {amount}",
 	"map.amount.count": "{name} x{amount}",
 	"map.villager": "{name}, {task}",

@@ -42,6 +42,7 @@
 	"map.cell.pasture": "{building} 방목지",
 	"map.cell.den": "{animal} 소굴",
 	"map.cell.deer_den": "사슴 소굴",
+	"map.cell.deer_herd": "사슴 무리",
 	"map.amount": "{name}, {amount}",
 	"map.amount.count": "{name} x{amount}",
 	"map.villager": "{name}, {task}",

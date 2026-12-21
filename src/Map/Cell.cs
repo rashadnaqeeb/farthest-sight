@@ -338,7 +338,7 @@ namespace FarthestSight.Map {
 			}
 		}
 
-		// ---- ore and fish ----
+		// ---- ore, fish and herds ----
 
 		private List<MineralSite> _oreSites;
 		private List<FishSchool> _fish;
@@ -363,6 +363,18 @@ namespace FarthestSight.Map {
 				var here = Scope.FishSchools(Position);
 				_fish = here != null ? new List<FishSchool>(here) : new List<FishSchool>();
 				return _fish;
+			}
+		}
+
+		private List<SpawnAreaProxy> _herds;
+
+		/// <summary>The herds of wild animals whose marker stands on the cell.</summary>
+		public List<SpawnAreaProxy> WildHerds {
+			get {
+				if (_herds != null) return _herds;
+				var here = Scope.Herds(Position);
+				_herds = here != null ? new List<SpawnAreaProxy>(here) : new List<SpawnAreaProxy>();
+				return _herds;
 			}
 		}
 

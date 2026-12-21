@@ -24,6 +24,7 @@ namespace FarthestSight.Map {
 			public const int Area = 115;
 			public const int Pasture = 118;
 			public const int Den = 120;
+			public const int Herd = 125;
 			public const int Tree = 200;
 			public const int Things = 300;
 			public const int Ore = 310;
@@ -64,6 +65,7 @@ namespace FarthestSight.Map {
 			Add("area", Order.Area, AreaText, kind: AreaKind);
 			Add("pasture", Order.Pasture, PastureText, kind: PastureKind);
 			Add("den", Order.Den, c => GameNames.WithAmount(DenName(c.Den), c.Den));
+			Add("herd", Order.Herd, HerdText, kind: c => c.WildHerds.Count > 0 ? "herd" : null);
 			Add("tree", Order.Tree, TreeText, kind: c => c.Tree == null ? null : c.Tree is FruitTreeResource ? "orchard" : "tree");
 			Add("things", Order.Things, ThingsText, kind: ThingsKind);
 			Add("ore", Order.Ore, OreText, kind: OreKind);
@@ -181,6 +183,14 @@ namespace FarthestSight.Map {
 				case AnimalGroupDefinition.AnimalType.Deer: return Loc.T("map.cell.deer_den");
 				default: return GameText.Get("UIWidget_WolfDen") ?? GameNames.Of(den.widgetBlackboard);
 			}
+		}
+
+		private static string HerdText(Cell cell) {
+			var herds = cell.WildHerds;
+			if (herds.Count == 0) return null;
+			var names = new List<string>(herds.Count);
+			foreach (var herd in herds) names.Add(GameNames.WithAmount(Herds.Name(herd), herd));
+			return string.Join(", ", names);
 		}
 
 		// A wild tree is its species' prefab, with nothing of its own to count; a planted fruit tree

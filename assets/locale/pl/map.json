@@ -56,6 +56,7 @@
 	"map.cell.pasture": "pastwisko: {building}",
 	"map.cell.den": "Kryjówka: {animal}",
 	"map.cell.deer_den": "Kryjówka jeleni",
+	"map.cell.deer_herd": "Stado jeleni",
 	"map.amount": "{name}, {amount}",
 	"map.amount.count": "{name} x{amount}",
 	"map.villager": "{name}, {task}",
