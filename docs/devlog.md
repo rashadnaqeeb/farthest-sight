@@ -633,3 +633,4 @@ Still open:
     - A tooltip's line is left out when it repeats any one part of a name put together from several, not only the whole name.
     - The Recruit popup's reason for a disabled plus waits for that popup's own handler, in phase 6.
     - Checked by build and tests only. To do on the rig: the villager slots, a crop field with a disease and a past harvest, the villager picker, the advanced difficulty, the overlay switches.
+  - Advanced Settings on the new settlement screen changed the difficulty stop and swapped itself for Basic Settings without a word. It is now a switch, "Advanced Settings, on", and focus stays on it, the owner's choice. The same anywhere else: a button whose name changes when it is pressed now says the new name, unless the press was already answered (`LiveWatch`).

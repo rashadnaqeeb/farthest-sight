@@ -748,7 +748,7 @@ namespace FarthestSight.UI {
 		private bool VtableActivate() {
 			var node = _graph.CurrentNode;
 			if (node?.Vtable.OnActivate == null) return false;
-			_live.Activated(node.Id, UnityEngine.Time.unscaledTime); // a button disabling itself stays silent
+			_live.Activating(node, UnityEngine.Time.unscaledTime); // a button disabling itself stays silent
 			_pressedHere = node.Id;
 			Acted(node.Id);
 			_graph.Activate();
@@ -780,7 +780,7 @@ namespace FarthestSight.UI {
 		}
 
 		private void Press(GraphNode node) {
-			_live.Activated(node.Id, UnityEngine.Time.unscaledTime);
+			_live.Activating(node, UnityEngine.Time.unscaledTime);
 			_pressedHere = node.Id;
 			node.Vtable.OnActivate();
 		}

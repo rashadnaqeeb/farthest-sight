@@ -13,6 +13,10 @@ namespace FarthestSight.UI.Graph {
 	/// Quit or Play button that greys itself out once used would otherwise say "disabled" in answer
 	/// to the press. After <see cref="Activated"/>, changes of the focused node's enabled part are
 	/// absorbed for <see cref="PressGrace"/> seconds; every other part still speaks.
+	///
+	/// A name is not live, but a press may change it: a button the game relabels, or swaps for
+	/// another in the same place. In that time the new name is spoken, unless the press was already
+	/// answered in words.
 	/// </summary>
 	public sealed class LiveWatch {
 		/// <summary>How long after a press the pressed node's enabled part may change in silence.
@@ -43,6 +47,22 @@ namespace FarthestSight.UI.Graph {
 		public void Activated(ControlId id, float now) {
 			_pressedKey = id;
 			_pressedAt = now;
+			_pressedName = null;
+		}
+
+		/// <summary>The same, asked before the press runs: the node's name now is what a new one is
+		/// told from.</summary>
+		public void Activating(GraphNode node, float now) {
+			Activated(node.Id, now);
+			_pressedName = NameOf(GraphAnnouncer.EffectiveAnnouncements(node));
+		}
+
+		private string _pressedName;
+
+		private static string NameOf(List<NodeAnnouncement> parts) {
+			foreach (var part in parts)
+				if (part != null && part.Kind == AnnouncementKinds.Label) return GraphAnnouncer.PartText(part);
+			return null;
 		}
 
 		/// <summary>Compare the node's live parts with the last poll. Returns the texts to speak, in
@@ -91,6 +111,16 @@ namespace FarthestSight.UI.Graph {
 			}
 			bool answered = _answeredKey != null && _answeredKey.Equals(node.Id) && now - _answeredAt <= PressGrace;
 			if (reshaped && !answered && !string.IsNullOrEmpty(whole) && whole != before) return new List<string> { whole };
+			if (pressed && !string.IsNullOrEmpty(_pressedName)) {
+				string name = NameOf(anns);
+				if (!string.IsNullOrEmpty(name) && name != _pressedName) {
+					_pressedName = name;
+					if (!answered) {
+						if (spoken == null) spoken = new List<string>();
+						spoken.Insert(0, name);
+					}
+				}
+			}
 			return spoken;
 		}
 

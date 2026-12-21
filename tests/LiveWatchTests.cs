@@ -5,6 +5,7 @@ using Xunit;
 namespace FarthestSight.Tests {
 	public class LiveWatchTests {
 		private sealed class Control {
+			public string Name = "Quit";
 			public bool Enabled = true;
 			public string Value = "off";
 			public GraphNode Node;
@@ -17,7 +18,7 @@ namespace FarthestSight.Tests {
 				Id = ControlId.Structural(id),
 				Vtable = new NodeVtable {
 					Announcements = new List<NodeAnnouncement> {
-						new NodeAnnouncement(() => "Quit", kind: AnnouncementKinds.Label),
+						new NodeAnnouncement(() => c.Name, kind: AnnouncementKinds.Label),
 						new NodeAnnouncement(() => c.Value, live: true, kind: AnnouncementKinds.Value),
 						new NodeAnnouncement(() => c.Enabled ? null : "disabled", live: true, kind: AnnouncementKinds.Enabled),
 					},
@@ -42,6 +43,39 @@ namespace FarthestSight.Tests {
 			c.Value = "on";
 			Assert.Equal(new[] { "on" }, watch.Poll(c.Node, 0.1f));
 			Assert.Null(watch.Poll(c.Node, 0.2f));
+		}
+
+		[Fact]
+		public void ANameThePressChangedIsSpokenOnce() {
+			var c = Make();
+			var watch = new LiveWatch();
+			watch.Poll(c.Node, 0f);
+			watch.Activating(c.Node, 1f);
+			c.Name = "Resume";
+			Assert.Equal(new[] { "Resume" }, watch.Poll(c.Node, 1.1f));
+			Assert.Null(watch.Poll(c.Node, 1.2f));
+		}
+
+		[Fact]
+		public void ANameThatChangesWithNoPressIsNotSpoken() {
+			var c = Make();
+			var watch = new LiveWatch();
+			watch.Poll(c.Node, 0f);
+			c.Name = "Resume";
+			Assert.Null(watch.Poll(c.Node, 0.1f));
+		}
+
+		[Fact]
+		public void ANewNameIsNotSpokenAfterThePressWasAnswered() {
+			var c = Make();
+			var watch = new LiveWatch();
+			watch.Poll(c.Node, 0f);
+			watch.Activating(c.Node, 1f);
+			c.Name = "Resume";
+			watch.Rebaseline();
+			watch.Answered(c.Node.Id, 1f);
+			Assert.Null(watch.Poll(c.Node, 1.1f));
+			Assert.Null(watch.Poll(c.Node, 1.2f));
 		}
 
 		[Fact]

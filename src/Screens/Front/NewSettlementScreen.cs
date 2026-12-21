@@ -9,7 +9,7 @@ namespace FarthestSight.Screens.Front {
 	/// The new settlement setup. Three Tab stops: the settlement (name, a random name, the
 	/// terrain, the map size, pacifist mode, pests, the guided journey), the difficulty (the three
 	/// presets, or with Advanced Settings the map seed and a choice per category), and the
-	/// buttons (Custom Settings, Advanced or Basic Settings, Start). The terrain and the custom
+	/// buttons (Custom Settings, Advanced Settings as a switch, Start). The terrain and the custom
 	/// settings open panels of their own, which have their own screens.
 	///
 	/// Every control is the game's own, so its checks and sounds come along: Start refuses until
@@ -73,7 +73,15 @@ namespace FarthestSight.Screens.Front {
 			// The two custom settings buttons differ only by their icon: the second says they are on.
 			Swapped(b, "custom", p.customSettingsButton_OFF, p.customSettingsButton_ON)?
 				.WithValue(() => Loc.T(GraphBuilderControls.Shown(p.customSettingsButton_ON) ? "common.value.on" : "common.value.off"));
-			Swapped(b, "advanced", p.advancedSettingsButton, p.basicSettingsButton);
+			// Advanced Settings and Basic Settings are one switch: a press says "on" or "off", where the
+			// other button's name in answer would sound like the wrong one had been pressed.
+			var advanced = GraphBuilderControls.Shown(p.advancedSettingsButton) ? p.advancedSettingsButton
+				: GraphBuilderControls.Shown(p.basicSettingsButton) ? p.basicSettingsButton : null;
+			if (advanced != null)
+				b.AddItem(ControlId.Structural("newsettlement:advanced"), ControlNodes.Switch(advanced,
+					() => p.isUsingAdvancedSettings ? p.basicSettingsButton : p.advancedSettingsButton,
+					() => ControlNodes.State(p.isUsingAdvancedSettings),
+					() => Game.GameText.Get("ButtonText_AdvancedSettings")));
 			b.Button(p.startGameButton);
 		}
 
