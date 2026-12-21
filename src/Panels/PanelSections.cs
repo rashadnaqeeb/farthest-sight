@@ -271,8 +271,9 @@ namespace FarthestSight.Panels {
 			b.BeginStop("company").PushList(c.militaryCompanyNameInput != null ? c.militaryCompanyNameInput.text : null);
 			var inside = Reader(b);
 			Name(inside, c.militaryCompanyNameInput, c.nameChangeButton);
-			// The banner is a pattern of two colors and nothing else: there is nothing to choose by ear.
-			inside.Skip(c.changeBannerButton, c.changeBanner);
+			System.Func<string> banner = () => Banners.Of(c.garrisonsSoldiers?.militaryCompany?.bannerSprite);
+			inside.Use(c.changeBannerButton, Banners.Button(c.changeBannerButton, "UIMilitaryCompany_ChangeBannerButton", banner));
+			if (c.changeBanner != null) inside.At(c.changeBanner, () => Banners.Choice(b, c.changeBanner, banner));
 			var count = c.soldierCountText != null ? c.soldierCountText.transform.parent : null;
 			if (count != null) inside.At(count, () => b.Line(count, () => Soldiers(c.soldierCountText, c.soldierCountMaxText)));
 			if (c.veterancyTT != null) inside.At(c.veterancyTT, () => b.Line(c.veterancyTT, () => Veterancy(c.veterancyStars)).WithDetails(Details.OfControl(c.veterancyTT)));
@@ -675,9 +676,11 @@ namespace FarthestSight.Panels {
 		}
 
 		// A monument: each bonus it gives the town is a name with a sentence of what it does. The
-		// military one's banner is left out, as a company's is.
+		// military one has a banner to choose.
 		private static void Monument(GraphBuilder b, UISubWidgetMonumentControls widget) {
-			var inside = Reader(b).Skip(widget.changeBannerButton, widget.changeBannerPanel);
+			System.Func<string> banner = () => Banners.Of(widget.militaryMonument != null ? widget.militaryMonument.bannerIdentifier : null);
+			var inside = Reader(b).Use(widget.changeBannerButton, Banners.Button(widget.changeBannerButton, "MilitaryMonument_ChangeBannerButton", banner));
+			if (widget.changeBannerPanel != null) inside.At(widget.changeBannerPanel, () => Banners.Choice(b, widget.changeBannerPanel, banner));
 			foreach (Transform area in widget.GetComponentsInChildren<Transform>(false)) {
 				if (area.name != "TextArea" || area.childCount < 2) continue;
 				var name = area.GetChild(0).GetComponent<TMPro.TMP_Text>();
