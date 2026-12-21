@@ -410,9 +410,11 @@ namespace FarthestSight.Panels {
 
 		// ---- a villager ----
 
-		// A villager's panel: the game's two buttons beside the name, and the four needs as "Hunger:
-		// 0%", the bar's share where the tooltip gives no number (happiness), with the tooltip's
-		// breakdown on Space.
+		// A villager's panel in three parts, for Ctrl+arrows: who they are and what they do, with the
+		// share of their time spent working; the four needs, under the game's "Villager Needs"; then
+		// their belongings. The game's two buttons beside the name have only pictures. A need is
+		// "Hunger: 0%", the bar's share where the tooltip gives no number (happiness), with the
+		// tooltip's breakdown on Space.
 		private static void Villager(GraphBuilder b, ViewReader reader, UIVillagerWindow_New w) {
 			foreach (var button in w.GetComponentsInChildren<Button>(false)) {
 				if (button.name == "FollowButton")
@@ -420,10 +422,23 @@ namespace FarthestSight.Panels {
 				else if (button.name == "ShelterButton")
 					reader.Use(button, ControlNodes.Button(button, () => GameText.Get("BuildersData_DisplayName_Shelter")));
 			}
-			Need(b, reader, w.dietTooltipProvider, w.dietFillImage, invert: true);
-			Need(b, reader, w.exposureTooltipProvider, w.exposureFillImage, invert: false);
-			Need(b, reader, w.happinessTooltipProvider, w.happinessFillImage, invert: false);
-			Need(b, reader, w.healthTooltipProvider, w.healthFillImage, invert: false);
+			b.SetRegion("villager");
+			var stats = w.villagerStatsParent;
+			if (stats == null) return;
+			// The game draws the share of time after the needs, but it belongs with the status.
+			var time = w.timeInfoDataProvider;
+			if (time != null) reader.Skip(time);
+			reader.At(stats.transform, () => {
+				if (time != null) Reader(b).Read(time.transform);
+				var needs = Reader(b);
+				Need(b, needs, w.dietTooltipProvider, w.dietFillImage, invert: true);
+				Need(b, needs, w.exposureTooltipProvider, w.exposureFillImage, invert: false);
+				Need(b, needs, w.happinessTooltipProvider, w.happinessFillImage, invert: false);
+				Need(b, needs, w.healthTooltipProvider, w.healthFillImage, invert: false);
+				b.SetRegion(null).PushContext(GameText.Get("TownOverview_VillagerNeeds"));
+				needs.Read(stats.transform);
+				b.PopContext().SetRegion("villager");
+			});
 		}
 
 		// Hunger's bar fills as the villager eats: the game's number is how hungry, the rest of it.
@@ -439,11 +454,13 @@ namespace FarthestSight.Panels {
 			}).WithDetails(Details.OfControl(tip)));
 		}
 
-		// What a villager has: each kind's caption before its items, as the context of the first
-		// ("Clothing, Shoes"); a kind with nothing is its caption and the game's "None".
+		// What a villager has, under the game's "Villager Storage": each kind is a group, closed until
+		// Right opens it ("Clothing"); a kind with nothing is a line, its caption and the game's
+		// "None". What the game marks as worn or broken is said on the closed group too: its mark
+		// is there to be seen at a glance.
 		private static void VillagerStorage(GraphBuilder b, UIVillagerStorageWindow widget) {
-			if (widget.storageNameValue != null) b.Text(widget.storageNameValue);
 			var inside = new ViewReader(b).On<UIBuildingInfoWindowStorageModuleItem>(item => StorageItem(b, item));
+			b.SetRegion(null).PushContext(UiText.Of(widget.storageNameValue));
 			foreach (var grid in new[] { widget.clothingItemsGrid, widget.occupationItemsGrid, widget.foodItemsGrid, widget.carriedItemsGrid }) {
 				if (grid == null || !grid.gameObject.activeInHierarchy) continue;
 				var items = grid.transform;
@@ -453,18 +470,36 @@ namespace FarthestSight.Panels {
 				UiText.Under(items.parent, _texts);
 				foreach (var text in _texts)
 					if (!text.transform.IsChildOf(items)) { caption = text; break; }
-				if (!any) {
-					var shown = caption;
-					if (shown != null)
-						b.AddItem(ControlId.Referenced(grid, "storage.none:" + grid.GetInstanceID()),
-							FarthestSight.UI.GraphNodes.Text(() => Spoken.Join(UiText.Of(shown), GameText.Get("UIMultiselectDropdown_None"))));
+				if (caption == null) {
+					inside.Read(items);
 					continue;
 				}
-				if (caption != null) b.PushContext(UiText.Of(caption), positions: false);
-				for (int i = 0; i < items.childCount; i++) inside.Read(items.GetChild(i));
-				if (caption != null) b.PopContext();
+				var shown = caption;
+				if (!any) {
+					b.AddItem(ControlId.Referenced(grid, "storage.none:" + grid.GetInstanceID()),
+						FarthestSight.UI.GraphNodes.Text(() => Spoken.Join(UiText.Of(shown), GameText.Get("UIMultiselectDropdown_None"))));
+					continue;
+				}
+				var id = ControlId.Referenced(grid, "storage.kind:" + grid.GetInstanceID());
+				b.BeginGroup(id, FarthestSight.UI.GraphNodes.Group(() => Spoken.Join(UiText.Of(shown), MarkedItems(items)), searchInside: true));
+				if (b.IsExpanded(id))
+					for (int i = 0; i < items.childCount; i++) inside.Read(items.GetChild(i));
+				b.EndGroup();
 			}
+			b.PopContext();
 		}
+
+		// The items under a grid that the game marks as worn or broken ("Worn Shoes"), or null.
+		private static string MarkedItems(Transform items) {
+			var said = new List<string>();
+			foreach (var item in items.GetComponentsInChildren<UIBuildingInfoWindowStorageModuleItem>(false))
+				if (Marked(item) && TooltipSources.FirstRow(item.tooltipDataProvider).name is string name) said.Add(name);
+			return said.Count > 0 ? string.Join(", ", said) : null;
+		}
+
+		private static bool Marked(UIBuildingInfoWindowStorageModuleItem item) =>
+			(item.warningIconParent != null && item.warningIconParent.activeInHierarchy)
+			|| (item.brokenIconParent != null && item.brokenIconParent.activeInHierarchy);
 
 		// ---- livestock and pets ----
 
@@ -558,9 +593,7 @@ namespace FarthestSight.Panels {
 		private static void StorageItem(GraphBuilder b, UIBuildingInfoWindowStorageModuleItem item) {
 			System.Func<string> label = () => {
 				// A worn or broken item is named so by its tooltip ("Worn Shoes").
-				bool marked = (item.warningIconParent != null && item.warningIconParent.activeInHierarchy)
-					|| (item.brokenIconParent != null && item.brokenIconParent.activeInHierarchy);
-				string name = (marked ? TooltipSources.FirstRow(item.tooltipDataProvider).name : null)
+				string name = (Marked(item) ? TooltipSources.FirstRow(item.tooltipDataProvider).name : null)
 					?? ItemNames.Of(item.item) ?? TooltipSources.FirstRow(item.tooltipDataProvider).name;
 				string count = item.countDisplayText != null && item.countDisplayText.gameObject.activeInHierarchy ? UiText.Of(item.countDisplayText) : null;
 				return name != null && count != null ? name + " " + count : name ?? count;
