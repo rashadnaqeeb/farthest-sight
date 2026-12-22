@@ -39,8 +39,11 @@ namespace FarthestSight.Panels {
 			return null;
 		}
 
+		// Not while its work area is being moved: the game leaves the panel up under that, but the
+		// work is on the map, which follows the area (Map.WorkAreaMode). The panel comes back after.
 		protected override bool IsShown(UISelectedObjectInfoWindow view) =>
-			view.isOpen && view.targetObject != null && view.gameObject.activeInHierarchy;
+			view.isOpen && view.targetObject != null && view.gameObject.activeInHierarchy
+			&& FfState.FindInputState<Input_MoveWorkArea>() == null;
 
 		protected override object Subject(UISelectedObjectInfoWindow view) => view.targetObject;
 

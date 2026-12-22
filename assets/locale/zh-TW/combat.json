@@ -47,5 +47,8 @@
 	"combat.formation.note": "在整個連隊下一次移動時生效。",
 	"combat.formation.layout": "各排，從前往後",
 	"combat.formation.row": "第{row}排",
-	"combat.formation.gap": "第{row}排，空"
+	"combat.formation.gap": "第{row}排，空",
+	"combat.selection.guards": {
+		"other": "{count} 名衛兵"
+	}
 }

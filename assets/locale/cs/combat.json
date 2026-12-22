@@ -49,5 +49,10 @@
 	"combat.formation.note": "Platí při příštím rozkazu k pohybu celé roty.",
 	"combat.formation.layout": "Řady, přední první",
 	"combat.formation.row": "řada {row}",
-	"combat.formation.gap": "řada {row}, prázdná"
+	"combat.formation.gap": "řada {row}, prázdná",
+	"combat.selection.guards": {
+		"one": "{count} strážný",
+		"few": "{count} strážní",
+		"other": "{count} strážných"
+	}
 }

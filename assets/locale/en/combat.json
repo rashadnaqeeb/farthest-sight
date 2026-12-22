@@ -29,6 +29,11 @@
 	"combat.selection.none": "no units selected",
 	"_combat.selection.cleared": "Escape let go of every selected unit.",
 	"combat.selection.cleared": "selection cleared",
+	"_combat.selection.guards": "In the selection by kind: a tower's guards, apart from other villagers.",
+	"combat.selection.guards": {
+		"one": "{count} guard",
+		"other": "{count} guards"
+	},
 	"_combat.order.moving": "After an order: how many of the selected units set off to the cell.",
 	"combat.order.moving": "{count} moving",
 	"_combat.order.attack_moving": "After an attack-move: how many set off, fighting on the way.",

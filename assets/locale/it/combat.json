@@ -48,5 +48,9 @@
 	"combat.formation.note": "Si applica al prossimo ordine di marcia dell'intera compagnia.",
 	"combat.formation.layout": "Ranghi, il primo davanti",
 	"combat.formation.row": "rango {row}",
-	"combat.formation.gap": "rango {row}, vuoto"
+	"combat.formation.gap": "rango {row}, vuoto",
+	"combat.selection.guards": {
+		"one": "{count} guardia",
+		"other": "{count} guardie"
+	}
 }

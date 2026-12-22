@@ -398,6 +398,10 @@
     "other": "{count} residences in reach"
   },
   "915e3e8e30068798": "No details",
+  "91b4636ee471c07f": {
+    "one": "{count} guard",
+    "other": "{count} guards"
+  },
   "920e413c7d411b61": "Status",
   "926047678efc5299": "Keys: {keys}. {press} sets a new key, {secondary} adds, clears or resets",
   "92c1cdfdf4cb9cf6": "Enabled",

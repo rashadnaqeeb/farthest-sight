@@ -47,5 +47,8 @@
 	"combat.formation.note": "중대 전체에 내리는 다음 이동 명령에 적용됩니다.",
 	"combat.formation.layout": "열, 앞에서부터",
 	"combat.formation.row": "{row}열",
-	"combat.formation.gap": "{row}열, 비어 있음"
+	"combat.formation.gap": "{row}열, 비어 있음",
+	"combat.selection.guards": {
+		"other": "경비병 {count}명"
+	}
 }

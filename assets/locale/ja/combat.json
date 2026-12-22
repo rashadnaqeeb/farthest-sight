@@ -47,5 +47,8 @@
 	"combat.formation.note": "中隊全体への次の移動命令で使われます。",
 	"combat.formation.layout": "列、前から",
 	"combat.formation.row": "{row}列目",
-	"combat.formation.gap": "{row}列目、空き"
+	"combat.formation.gap": "{row}列目、空き",
+	"combat.selection.guards": {
+		"other": "衛兵{count}人"
+	}
 }

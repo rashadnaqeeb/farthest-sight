@@ -110,17 +110,19 @@ namespace FarthestSight.Combat {
 		/// <summary>Say what is selected, by kind.</summary>
 		internal static void SaySelection() => Tts.Speak(Describe(Selected()) ?? Loc.T("combat.selection.none"), interrupt: true);
 
-		/// <summary>Units by kind, in the game's words: "3 Light Infantry, 2 Archers, 4 villagers".
+		/// <summary>Units by kind, in the game's words: "3 Light Infantry, 2 Archers, 1 guard, 4 villagers".
 		/// Null for none.</summary>
 		internal static string Describe(IEnumerable<ISelectable> units) {
 			var order = new List<string>();
 			var counts = new Dictionary<string, int>();
 			var types = new Dictionary<string, SoldierTypeData>();
-			int villagers = 0;
+			int villagers = 0, guards = 0;
 			foreach (var unit in units) {
 				var type = SoldierType(unit);
 				if (type == null) {
-					villagers++;
+					// A tower's guards fight; the rest are counted as villagers.
+					if (unit is Villager v && v.GetOccupation() == VillagerOccupation.Occupation.Guard) guards++;
+					else villagers++;
 					continue;
 				}
 				string key = type.typeNameTag ?? type.name;
@@ -133,6 +135,7 @@ namespace FarthestSight.Combat {
 			}
 			var parts = new List<string>();
 			foreach (var key in order) parts.Add(Loc.T("map.big.count", new { count = counts[key], name = TypeName(types[key], counts[key]) }));
+			if (guards > 0) parts.Add(Localization.Plurals.Text("combat.selection.guards", guards, new { count = guards }));
 			if (villagers > 0) parts.Add(Localization.Plurals.Text("map.big.villagers", villagers, new { count = villagers }));
 			return parts.Count == 0 ? null : Spoken.Join(parts);
 		}

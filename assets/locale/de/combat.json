@@ -48,5 +48,9 @@
 	"combat.formation.note": "Gilt beim nächsten Marschbefehl für die ganze Kompanie.",
 	"combat.formation.layout": "Reihen, vorne zuerst",
 	"combat.formation.row": "Reihe {row}",
-	"combat.formation.gap": "Reihe {row}, leer"
+	"combat.formation.gap": "Reihe {row}, leer",
+	"combat.selection.guards": {
+		"one": "{count} Wache",
+		"other": "{count} Wachen"
+	}
 }

@@ -49,5 +49,10 @@
 	"combat.formation.note": "Obowiązuje przy następnym rozkazie marszu całej kompanii.",
 	"combat.formation.layout": "Szeregi, od przodu",
 	"combat.formation.row": "szereg {row}",
-	"combat.formation.gap": "szereg {row}, pusty"
+	"combat.formation.gap": "szereg {row}, pusty",
+	"combat.selection.guards": {
+		"one": "{count} strażnik",
+		"few": "{count} strażników",
+		"many": "{count} strażników"
+	}
 }

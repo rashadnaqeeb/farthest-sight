@@ -48,5 +48,9 @@
 	"combat.formation.note": "Gäller vid kompaniets nästa förflyttning som helhet.",
 	"combat.formation.layout": "Led, främst först",
 	"combat.formation.row": "led {row}",
-	"combat.formation.gap": "led {row}, tomt"
+	"combat.formation.gap": "led {row}, tomt",
+	"combat.selection.guards": {
+		"one": "{count} vakt",
+		"other": "{count} vakter"
+	}
 }

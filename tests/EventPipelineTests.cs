@@ -75,6 +75,19 @@ namespace FarthestSight.Tests {
 		}
 
 		[Fact]
+		public void The_same_words_are_spoken_once_in_the_time_even_when_the_game_starts_the_fight_over() {
+			_pipeline.Raise(new EventLine(Fight, "Predators!") { Detail = "1 wolf", Subject = "a" }, 0);
+			_pipeline.Flush(0);
+			_pipeline.Raise(new EventLine(Fight, "Predators!") { Detail = "1 wolf", Subject = "b" }, 10);
+			_pipeline.Flush(10);
+			Assert.Equal(new[] { "Predators! 1 wolf" }, _spoken);
+			Assert.Equal(2, _kept.Count);
+			_pipeline.Raise(new EventLine(Fight, "Predators!") { Detail = "1 wolf", Subject = "c" }, 31);
+			_pipeline.Flush(31);
+			Assert.Equal(new[] { "Predators! 1 wolf", "Predators! 1 wolf" }, _spoken);
+		}
+
+		[Fact]
 		public void A_line_waits_for_the_batch_window_then_is_spoken_and_kept() {
 			Raise(Glade, "Glade revealed", 10);
 			_pipeline.Tick(10.1);

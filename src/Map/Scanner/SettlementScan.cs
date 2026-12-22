@@ -358,11 +358,15 @@ namespace FarthestSight.Map.Scanner {
 			if (combat == null) yield break;
 			foreach (var raider in combat.raidersRO)
 				if (raider != null && !Away(raider, near)) yield return Found.Of(raider, null, RaiderName(raider)).Moving();
+			// The siege engines carry no name of their own: the game's terms for them, the ram's from
+			// its widget and the catapult's from its soldier type.
 			foreach (var ram in combat.batteringRamsRO)
-				if (ram != null && !Away(ram, near)) yield return Found.Of(ram, null, GameNames.Of(ram)).Moving();
+				if (ram != null && !Away(ram, near)) yield return Found.Of(ram, null, Named(GameNames.Of(ram), "UnitWidgetDisplayName_BatteringRam")).Moving();
 			foreach (var catapult in combat.catapultsRO)
-				if (catapult != null && !Away(catapult, near)) yield return Found.Of(catapult, null, GameNames.Of(catapult)).Moving();
+				if (catapult != null && !Away(catapult, near)) yield return Found.Of(catapult, null, Named(GameNames.Of(catapult), "SoldierType_Catapult")).Moving();
 		}
+
+		private static string Named(string name, string term) => string.IsNullOrEmpty(name) ? TextUtil.StripRichText(GameText.Get(term)) : name;
 
 		// A raider's name is a term the game translates for its window (UIRaiderInfo).
 		internal static string RaiderName(Raider raider) =>

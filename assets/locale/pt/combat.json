@@ -48,5 +48,9 @@
 	"combat.formation.note": "Aplicada na próxima ordem de marcha da companhia inteira.",
 	"combat.formation.layout": "Fileiras, a da frente primeiro",
 	"combat.formation.row": "fileira {row}",
-	"combat.formation.gap": "fileira {row}, vazia"
+	"combat.formation.gap": "fileira {row}, vazia",
+	"combat.selection.guards": {
+		"one": "{count} guarda",
+		"other": "{count} guardas"
+	}
 }

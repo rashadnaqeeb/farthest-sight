@@ -67,6 +67,15 @@ namespace FarthestSight.Combat {
 			return at < 0 ? 1 : at;
 		}
 
+		/// <summary>The stance most of the selected soldiers hold, by the game's name; null with no
+		/// soldier selected.</summary>
+		internal static string Prominent() {
+			var controls = Units.Controls;
+			if (controls == null || controls.GetSelectedSoldierCount() == 0) return null;
+			int at = System.Array.IndexOf(Kinds, controls.GetProminentStance());
+			return at < 0 ? null : Name(at);
+		}
+
 		private static string Name(int index) => TextUtil.StripRichText(GameText.Get(Terms[index])) ?? Terms[index];
 
 		internal static void Reset() => _chosen = -1;

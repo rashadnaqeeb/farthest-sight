@@ -139,10 +139,13 @@ namespace FarthestSight.Combat {
 			// The game's own click, pointed at the target's body: the game takes it with a thin cast
 			// down the pointer's ray and gives the order with its own checks.
 			GamePointer.Aim(BodyOf(target));
+			IDamageable picked = null;
 			try {
 				GamePointer.Clicking(() => {
 					machine.PushGlobalSignal(new Mouse1PressedSignal());
 					machine.PushGlobalSignal(new Mouse1ReleasedSignal());
+					// Named by what the game took: another raider in front of this one takes the click.
+					picked = input.enemyMouseOverObject;
 				});
 			} finally {
 				GamePointer.Release();
@@ -153,7 +156,7 @@ namespace FarthestSight.Combat {
 				took++;
 				if (unit.taskReceiverComponent.lastManuallyCommandedTask.type == WorkTaskType.AttackTarget) attacking++;
 			}
-			string name = TargetName(target);
+			string name = TargetName(!picked.IsNull() && attacking > 0 ? picked : target);
 			if (took == 0) {
 				Say(Loc.T("combat.order.cannot_attack", new { target = name }));
 				return;

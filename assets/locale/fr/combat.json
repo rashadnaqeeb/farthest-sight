@@ -48,5 +48,9 @@
 	"combat.formation.note": "Appliquée au prochain déplacement de toute la compagnie.",
 	"combat.formation.layout": "Rangs, le premier d'abord",
 	"combat.formation.row": "rang {row}",
-	"combat.formation.gap": "rang {row}, vide"
+	"combat.formation.gap": "rang {row}, vide",
+	"combat.selection.guards": {
+		"one": "{count} garde",
+		"other": "{count} gardes"
+	}
 }

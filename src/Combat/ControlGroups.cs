@@ -40,7 +40,10 @@ namespace FarthestSight.Combat {
 			input.DeselectAllSelectedObjects();
 			controls.ClearSelectedMilitaryCompanies();
 			foreach (var member in members) input.SelectSelectable(member);
-			Tts.Speak(Loc.T("combat.group.selected", new { number = group + 1, units = Units.Describe(Units.Selected()) ?? Loc.T("combat.selection.none") }), interrupt: true);
+			// With the stance they hold: the game shows it only as a lit button.
+			Tts.Speak(UI.Controls.Spoken.Join(
+				Loc.T("combat.group.selected", new { number = group + 1, units = Units.Describe(Units.Selected()) ?? Loc.T("combat.selection.none") }),
+				Stances.Prominent()), interrupt: true);
 		}
 
 		/// <summary>Make the group the selection.</summary>

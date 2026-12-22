@@ -49,5 +49,10 @@
 	"combat.formation.note": "Применяется при следующем приказе двигаться всей роте.",
 	"combat.formation.layout": "Ряды, первый спереди",
 	"combat.formation.row": "ряд {row}",
-	"combat.formation.gap": "ряд {row}, пустой"
+	"combat.formation.gap": "ряд {row}, пустой",
+	"combat.selection.guards": {
+		"one": "{count} стражник",
+		"few": "{count} стражника",
+		"many": "{count} стражников"
+	}
 }

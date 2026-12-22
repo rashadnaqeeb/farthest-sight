@@ -49,5 +49,10 @@
 	"combat.formation.note": "Застосовується під час наступного наказу рухатися всій роті.",
 	"combat.formation.layout": "Ряди, перший спереду",
 	"combat.formation.row": "ряд {row}",
-	"combat.formation.gap": "ряд {row}, порожній"
+	"combat.formation.gap": "ряд {row}, порожній",
+	"combat.selection.guards": {
+		"one": "{count} вартовий",
+		"few": "{count} вартових",
+		"many": "{count} вартових"
+	}
 }

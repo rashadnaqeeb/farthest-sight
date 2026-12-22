@@ -57,6 +57,10 @@ namespace FarthestSight.Panels {
 			if (close != null) reader.Skip(close);
 			// The title is the screen's name.
 			if (view.hiResObjs != null && view.hiResObjs.titleText != null) reader.Skip(view.hiResObjs.titleText);
+			// A combat flag's Select Units: what it selected, as the mod's own selecting says it.
+			var select = view.hiResObjs != null && view.hiResObjs.selectAllButtonObj != null ? view.hiResObjs.selectAllButtonObj.GetComponentInChildren<Button>(true) : null;
+			if (select != null) reader.Use(select, ControlNodes.Button(select).WithResult(() =>
+				Combat.Units.Describe(Combat.Units.Selected()) ?? Loc.T("combat.selection.none")));
 			reader.Read(view.transform);
 		}
 	}

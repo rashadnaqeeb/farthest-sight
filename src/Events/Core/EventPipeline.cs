@@ -15,7 +15,8 @@ namespace FarthestSight.Events.Core {
 	/// <item>A line an event with a repeat time spoke that recently, about the same place, is dropped.</item>
 	/// <item>A line of something that goes on (<see cref="EventDef.OngoingSeconds"/>) is spoken once in
 	/// that time; between, it only renews its line in the history. It is spoken with its detail, how it
-	/// stands; when it was spoken not long before, the detail alone.</item>
+	/// stands; when it was spoken not long before, the detail alone. The same words of one event are
+	/// spoken once in that time, even about another thing.</item>
 	/// </list>
 	/// Speech and the history are the two callbacks. The pipeline never interrupts: that is the
 	/// caller's speech function, which queues.
@@ -90,6 +91,14 @@ namespace FarthestSight.Events.Core {
 					}
 					_spokenAt[Going(line)] = now;
 					said = known && now - at < 2 * line.Event.OngoingSeconds && !string.IsNullOrEmpty(line.Detail) ? line.Detail : kept;
+					// The same words are said once in that time, whatever they are about: the game
+					// starts a fight's notification over when it runs out, as a new one.
+					string words = line.Event.Key + "\nsaid\n" + said;
+					if (_spokenAt.TryGetValue(words, out double saidAt) && now - saidAt < line.Event.OngoingSeconds) {
+						if (!line.Unrecorded) Record?.Invoke(kept, line.Place);
+						continue;
+					}
+					if (!line.Silent) _spokenAt[words] = now;
 				}
 				if (!line.Unrecorded) Record?.Invoke(kept, line.Place);
 				if (!line.Silent) Speak?.Invoke(said);

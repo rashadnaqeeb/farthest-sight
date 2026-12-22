@@ -48,5 +48,9 @@
 	"combat.formation.note": "Se aplica en la próxima orden de marcha de toda la compañía.",
 	"combat.formation.layout": "Filas, la primera delante",
 	"combat.formation.row": "fila {row}",
-	"combat.formation.gap": "fila {row}, vacía"
+	"combat.formation.gap": "fila {row}, vacía",
+	"combat.selection.guards": {
+		"one": "{count} guardia",
+		"other": "{count} guardias"
+	}
 }
