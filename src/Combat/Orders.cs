@@ -138,7 +138,7 @@ namespace FarthestSight.Combat {
 			var before = LastOrders(units);
 			// The game's own click, pointed at the target's body: the game takes it with a thin cast
 			// down the pointer's ray and gives the order with its own checks.
-			GamePointer.Aim(BodyOf(target));
+			GamePointer.Aim(BodyOf(target, units));
 			IDamageable picked = null;
 			try {
 				GamePointer.Clicking(() => {
@@ -170,20 +170,51 @@ namespace FarthestSight.Combat {
 				skipped > 0 ? Loc.T("combat.order.skipped", new { count = skipped }) : null));
 		}
 
-		// Where the player would point at a target: the cell's middle if its body covers it, else
-		// the middle of its body.
-		private static Vector3 BodyOf(IDamageable target) {
+		// Where the player would point at a target: a point of its body the game's thin cast takes
+		// for it. A body is not solid all through its box (a catapult's frame has gaps), and
+		// something nearer the sky can stand over part of it, so the points are tried with the
+		// game's own look under the pointer: the cell's middle first, then the body's middle, then
+		// across the body. None found: its middle, and the game decides.
+		private static Vector3 BodyOf(IDamageable target, List<ISelectable> units) {
 			var thing = target.gameObject;
-			var collider = thing.GetComponentInChildren<Collider>();
-			if (collider == null) return thing.transform.position;
-			var bounds = collider.bounds;
+			var colliders = thing.GetComponents<Collider>();
 			var cell = MapGrid.CellOf(thing.transform.position);
-			if (cell != null) {
-				var middle = MapGrid.Center(cell.Value);
-				var flat = new Vector3(middle.x, bounds.center.y, middle.z);
-				if (bounds.Contains(flat)) return flat;
+			var points = new List<Vector3>();
+			if (cell != null) points.Add(MapGrid.Center(cell.Value));
+			foreach (var collider in colliders) {
+				if (collider == null || !collider.enabled) continue;
+				var bounds = collider.bounds;
+				points.Add(bounds.center);
+				for (int x = 1; x <= 3; x++)
+					for (int z = 1; z <= 3; z++)
+						points.Add(new Vector3(
+							Mathf.Lerp(bounds.min.x, bounds.max.x, x / 4f), bounds.center.y,
+							Mathf.Lerp(bounds.min.z, bounds.max.z, z / 4f)));
 			}
-			return bounds.center;
+			var input = Units.Input;
+			if (input != null) {
+				var ignored = Ignored(units);
+				foreach (var point in points) {
+					GamePointer.Aim(point);
+					try {
+						if (ReferenceEquals(input.GetEnemyObjectUnderMouse(ignored, true), target)) return point;
+					} finally {
+						GamePointer.Release();
+					}
+				}
+			}
+			return colliders.Length > 0 && colliders[0] != null ? colliders[0].bounds.center : thing.transform.position;
+		}
+
+		// The teams the game will not take as a target for this selection
+		// (InputManager.UpdateEnemyMouseOverObject): wild game only for hunters.
+		private static Team Ignored(List<ISelectable> units) {
+			bool hunter = false;
+			foreach (var unit in units)
+				if (unit is Villager v && v.GetOccupation() == VillagerOccupation.Occupation.Hunter) hunter = true;
+			var ignored = Team.Player | Team.LivestockAnimal | Team.Dogs;
+			if (!hunter) ignored |= Team.PassiveAnimalToHunt;
+			return ignored;
 		}
 
 		/// <summary>The enemy on a cell the game would let the selection attack, standing nearest the
@@ -193,11 +224,7 @@ namespace FarthestSight.Combat {
 		internal static IDamageable EnemyOn(Vector2Int cell, List<ISelectable> units) {
 			var input = Units.Input;
 			if (input == null) return null;
-			bool hunter = false;
-			foreach (var unit in units)
-				if (unit is Villager v && v.GetOccupation() == VillagerOccupation.Occupation.Hunter) hunter = true;
-			var ignored = Team.Player | Team.LivestockAnimal | Team.Dogs;
-			if (!hunter) ignored |= Team.PassiveAnimalToHunt;
+			var ignored = Ignored(units);
 			var rect = MapGrid.Rect(cell);
 			var middle = rect.center;
 			var box = new Vector3(rect.width / 2f, 1000f, rect.height / 2f);
@@ -206,8 +233,8 @@ namespace FarthestSight.Combat {
 			float bestDistance = float.MaxValue;
 			foreach (var hit in hits) {
 				if (hit == null) continue;
+				// Only a shape on the target's own object: the game's click takes no other.
 				var target = hit.gameObject.GetComponent<IDamageable>();
-				if (target.IsNull()) target = hit.gameObject.GetComponentInParent<IDamageable>();
 				if (target.IsNull() || !target.ableToBeATarget || target.combatEntityType == CombatEntityType.Location) continue;
 				if (target.teamDef == null || (target.teamDef.team & ignored) != 0) continue;
 				var at = target.gameObject.transform.position;

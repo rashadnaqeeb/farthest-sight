@@ -41,6 +41,8 @@
 	"events.settings.months": "Nowe miesiące",
 	"events.settings.seasons": "Nowe pory roku",
 	"hud.objectives": "Cele",
+	"hud.waiting": "Oczekuje",
+	"hud.waiting.find": "Znajdź",
 	"hud.tools": "Narzędzia",
 	"hud.screens": "Ekrany gry",
 	"hud.objective.done": "{task}, ukończono",

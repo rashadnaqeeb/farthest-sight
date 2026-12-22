@@ -39,6 +39,8 @@
 	"events.settings.months": "Nya månader",
 	"events.settings.seasons": "Nya årstider",
 	"hud.objectives": "Mål",
+	"hud.waiting": "Väntar",
+	"hud.waiting.find": "Hitta",
 	"hud.tools": "Verktyg",
 	"hud.screens": "Spelskärmar",
 	"hud.objective.done": "{task}, klart",

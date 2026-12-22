@@ -37,6 +37,8 @@
 	"events.settings.months": "新的月份",
 	"events.settings.seasons": "新的季节",
 	"hud.objectives": "目标",
+	"hud.waiting": "等待中",
+	"hud.waiting.find": "查找",
 	"hud.tools": "工具",
 	"hud.screens": "游戏界面",
 	"hud.objective.done": "{task}，已完成",

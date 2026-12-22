@@ -20,14 +20,19 @@ namespace FarthestSight.Screens.Settlement {
 		private readonly Func<T, TMP_Text> _title;
 		private readonly Func<T, Component> _ok;
 		private readonly Action<ViewReader, GraphBuilder, T> _read;
+		private readonly int _settle;
+		private int _openedAt = -1;
 
+		/// <param name="settle">Frames to wait after the window opens before it is read: for a
+		/// window whose text the game corrects on its first update after opening.</param>
 		public EventWindowScreen(string key, Func<UIWindowManager, T> window, Func<T, TMP_Text> title, Func<T, Component> ok = null,
-			Action<ViewReader, GraphBuilder, T> read = null) {
+			Action<ViewReader, GraphBuilder, T> read = null, int settle = 0) {
 			_key = key;
 			_window = window;
 			_title = title;
 			_ok = ok;
 			_read = read ?? ((reader, b, view) => reader.Read(view.transform));
+			_settle = settle;
 		}
 
 		public override string Key => "settlement.event." + _key;
@@ -39,7 +44,14 @@ namespace FarthestSight.Screens.Settlement {
 			return manager != null ? _window(manager) : null;
 		}
 
-		protected override bool IsShown(T view) => view.isOpen && view.gameObject.activeInHierarchy;
+		protected override bool IsShown(T view) {
+			if (!view.isOpen || !view.gameObject.activeInHierarchy) {
+				_openedAt = -1;
+				return false;
+			}
+			if (_openedAt < 0) _openedAt = Time.frameCount;
+			return Time.frameCount - _openedAt >= _settle;
+		}
 
 		protected override string Title(T view) => UiText.Of(_title(view));
 

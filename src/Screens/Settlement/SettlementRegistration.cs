@@ -13,7 +13,8 @@ namespace FarthestSight.Screens.Settlement {
 			// The event windows. The ones that ask (immigrants, ransom) have no OK for Escape.
 			ScreenManager.Register(new EventWindowScreen<UIImmigrationEvent>("immigration", m => m.immigrationEventWindow, w => w.title));
 			ScreenManager.Register(new EventWindowScreen<UITriggeredImmigrationEvent>("arrivals", m => m.triggeredImmigrationEventWindow, w => w.title, w => w.okButton));
-			ScreenManager.Register(new EventWindowScreen<UIRansomEvent>("ransom", m => m.ransomEventWindow, w => w.title));
+			// The ransom window opened again from its icon says "You must pay" until its first update.
+			ScreenManager.Register(new EventWindowScreen<UIRansomEvent>("ransom", m => m.ransomEventWindow, w => w.title, settle: 1));
 			ScreenManager.Register(new EventWindowScreen<UIExcavationEvent>("excavation", m => m.excavationEventWindow, w => w.title, w => w.okButton,
 				(reader, b, w) => Loot.Relic(reader, b, w.transform, w.findTempleButton)));
 			ScreenManager.Register(new EventWindowScreen<UIEnemyDefeatedEvent>("defeated", m => m.enemyDefeatedEventWindow, w => w.title, w => w.okButton,

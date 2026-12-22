@@ -39,6 +39,8 @@
 	"events.settings.months": "Meses nuevos",
 	"events.settings.seasons": "Estaciones nuevas",
 	"hud.objectives": "Objetivos",
+	"hud.waiting": "En espera",
+	"hud.waiting.find": "Buscar",
 	"hud.tools": "Herramientas",
 	"hud.screens": "Pantallas del juego",
 	"hud.objective.done": "{task}, hecho",

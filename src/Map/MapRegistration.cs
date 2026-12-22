@@ -22,9 +22,11 @@ namespace FarthestSight.Map {
 			Coverage.RegisterPieces();
 			Hud.TopBar.RegisterHud();
 			Hud.ObjectivesHud.RegisterHud();
+			Hud.Waiting.RegisterHud();
 			Hud.BottomBars.RegisterHud();
 			Screens.ScreenManager.Register(new Hud.TopBarWindowScreen());
 			Screens.ScreenManager.Register(new Hud.DifficultyWindowScreen());
+			Screens.ScreenManager.Register(new Hud.WaitingPopupScreen());
 			var screen = new MapScreen();
 			SettlementMap.Screen = screen;
 			Screens.ScreenManager.Register(screen);

@@ -41,6 +41,8 @@
 	"events.settings.months": "Nové měsíce",
 	"events.settings.seasons": "Nová roční období",
 	"hud.objectives": "Úkoly",
+	"hud.waiting": "Čeká",
+	"hud.waiting.find": "Najít",
 	"hud.tools": "Nástroje",
 	"hud.screens": "Herní obrazovky",
 	"hud.objective.done": "{task}, splněno",

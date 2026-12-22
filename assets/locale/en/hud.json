@@ -80,6 +80,10 @@
 
 	"_hud.objectives": "The name of the HUD's objectives stop: the guided start's objective and its tasks.",
 	"hud.objectives": "Objectives",
+	"_hud.waiting": "The name of a HUD stop: the icons the game keeps at the side of the screen for what waits on the player (an army waiting for its ransom, arrivals at the gate, a trader, standing warnings).",
+	"hud.waiting": "Waiting",
+	"_hud.waiting.find": "A button in the popup of a side icon: moves the camera (and the cursor) to what the warning is about. The game's button has no text.",
+	"hud.waiting.find": "Find",
 	"_hud.tools": "The name of a HUD stop: the build menu and the map's tools (harvest, clear, flatten, road...).",
 	"hud.tools": "Tools",
 	"_hud.screens": "The name of a HUD stop: the game's windows (town, professions, items...), each with its function key.",

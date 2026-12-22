@@ -41,6 +41,8 @@
 	"events.settings.months": "Нові місяці",
 	"events.settings.seasons": "Нові пори року",
 	"hud.objectives": "Завдання",
+	"hud.waiting": "Очікує",
+	"hud.waiting.find": "Знайти",
 	"hud.tools": "Інструменти",
 	"hud.screens": "Екрани гри",
 	"hud.objective.done": "{task}, виконано",

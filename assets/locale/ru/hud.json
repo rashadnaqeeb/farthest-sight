@@ -41,6 +41,8 @@
 	"events.settings.months": "Новые месяцы",
 	"events.settings.seasons": "Новые времена года",
 	"hud.objectives": "Задачи",
+	"hud.waiting": "Ожидает",
+	"hud.waiting.find": "Найти",
 	"hud.tools": "Инструменты",
 	"hud.screens": "Экраны игры",
 	"hud.objective.done": "{task}, выполнено",

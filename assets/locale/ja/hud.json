@@ -37,6 +37,8 @@
 	"events.settings.months": "新しい月",
 	"events.settings.seasons": "新しい季節",
 	"hud.objectives": "目標",
+	"hud.waiting": "待機中",
+	"hud.waiting.find": "探す",
 	"hud.tools": "ツール",
 	"hud.screens": "ゲーム画面",
 	"hud.objective.done": "{task}、完了",

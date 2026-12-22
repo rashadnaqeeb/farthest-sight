@@ -37,6 +37,8 @@
 	"events.settings.months": "새로운 달",
 	"events.settings.seasons": "새로운 계절",
 	"hud.objectives": "목표",
+	"hud.waiting": "대기 중",
+	"hud.waiting.find": "찾기",
 	"hud.tools": "도구",
 	"hud.screens": "게임 화면",
 	"hud.objective.done": "{task}, 완료",
