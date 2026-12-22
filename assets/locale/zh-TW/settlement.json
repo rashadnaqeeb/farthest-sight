@@ -6,6 +6,7 @@
 	"settlement.build.desirability.positive": "正面",
 	"settlement.build.desirability.very_positive": "非常正面",
 	"settlement.tutorial.harvest": "一旦選單開啟，在兩個對角處分別按{place}，即可選取其間的資源進行採集。在第二個角按{remove}則取消選取。使用大游標時，按一次即可選取其整個方形區域。在第二個角按{finish}會同時關閉工具；未設定第一個角時，只標示該格。按{filters}可選擇要選取的資源種類。",
+	"settlement.tutorial.combat": "村民會自行保衛自己，但有時你需要更直接地指揮防禦。按 {select} 選取大游標範圍內的村民，然後在某個格子上按 {order} 派他們前往，或攻擊那裡的敵人；按 {attack_move} 則讓他們一路迎戰遇到的敵人前往該處。",
 	"settlement.tutorial.work_area": "預設情況下，工作區域會位於建築的中央，但這往往不是最佳的設定。要移動工作區域，啟動工作區域按鈕，然後將游標移至目標位置。每次移動都會讀出工作區域中的資源資訊。{place}確認放置，{back}取消。",
 	"settlement.tutorial.builders": "請注意，當建築工的數量後面有警告時，你的城鎮可能沒有充足的建築工來處理未來的建築維護與建造需求。如果建築工無法完成維護，一些建築可能會遭廢棄並停止運行。",
 	"settlement.tutorial.laborers": "請注意，工人的數量後面若有警告，則代表你的城鎮可能沒有足夠的工人來執行必要工作。",

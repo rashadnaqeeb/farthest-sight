@@ -115,6 +115,18 @@ namespace FarthestSight.Map.Scanner {
 			ScanBeep.Play(pan, pitch, volume);
 		}
 
+		/// <summary>The scanner's beep toward a place seen from the cursor, whatever the scanner's
+		/// own beep setting, and heard however far: a raid told of (asked by the owner). Nearer is
+		/// louder, but never quieter than half.</summary>
+		public void Cue(ScanPos target) {
+			if (Cursor == null || Cursor.Value == target) return;
+			var geometry = Nav.Geometry;
+			geometry.Displacement(Cursor.Value, target, out double right, out double up);
+			ScanBeepMath.Compute(right, up, geometry.Distance(Cursor.Value, target), 30, 3, 12, 400,
+				out float pan, out float pitch, out float volume);
+			ScanBeep.Play(pan, pitch, Mathf.Max(0.5f, volume));
+		}
+
 		// No categories of the player's own here (yet).
 		public IReadOnlyList<ScanCustomDef> CustomCategories() => Array.Empty<ScanCustomDef>();
 

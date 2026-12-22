@@ -323,6 +323,10 @@ namespace FarthestSight.Panels {
 			if (count != null) inside.At(count, () => b.Line(count, () => Soldiers(c.soldierCountText, c.soldierCountMaxText)));
 			if (c.veterancyTT != null) inside.At(c.veterancyTT, () => b.Line(c.veterancyTT, () => Veterancy(c.veterancyStars)).WithDetails(Details.OfControl(c.veterancyTT)));
 			inside.Read(c.transform);
+			// The mod's own: the company's formation, which the game sets only by a mouse drag.
+			if (c.garrisonsSoldiers?.militaryCompany != null)
+				b.AddItem(ControlId.Structural("company:formation"), FarthestSight.UI.GraphNodes.Button(() => Loc.T("combat.formation.open"),
+					() => Combat.FormationScreen.Open(c.garrisonsSoldiers?.militaryCompany)));
 			foreach (var kind in garrison) {
 				var shown = kind;
 				b.PushSection(() => Spoken.Join(ShownText(shown.soldierTypeText), ShownText(shown.soldierCountText)), "garrison:" + shown.GetInstanceID());

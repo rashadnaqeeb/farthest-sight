@@ -281,6 +281,8 @@ namespace FarthestSight.Map {
 		}
 
 		private void Mark(Resource resource) {
+			// The game marks every flag available, which is what set to be harvested reads.
+			if (resource is FlagResource) return;
 			if (resource.setToBeCleared) _markedClear = true;
 			else if (resource.IsSetToBeHarvested()) _markedHarvest = true;
 		}

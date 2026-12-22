@@ -110,8 +110,8 @@ namespace FarthestSight.Map {
 			: SettlementMap.Modes.Active ? ModeKeys
 			: MapKeys;
 
-		// Escape: out of the HUD back to the map, or out of the active mode. On the bare map the
-		// action is absent, and the key is the game's.
+		// Escape: out of the HUD back to the map, out of the active mode, or the units selected let
+		// go. On the bare map with nothing selected the action is absent, and the key is the game's.
 		public override IEnumerable<ElementAction> GetActions() {
 			if (HudFocused)
 				yield return new ElementAction(ActionIds.Back, ToMap);
@@ -119,6 +119,11 @@ namespace FarthestSight.Map {
 				yield return new ElementAction(ActionIds.Back, () => {
 					SpendEscape();
 					SettlementMap.Modes.HandleCancel();
+				});
+			else if (Combat.Units.Count > 0)
+				yield return new ElementAction(ActionIds.Back, () => {
+					SpendEscape();
+					Combat.Units.Clear();
 				});
 		}
 
@@ -142,7 +147,7 @@ namespace FarthestSight.Map {
 
 		public override bool AllowsGameKey(KeyCode key) {
 			if (HudFocused) return false;
-			if (key == KeyCode.Escape) return !SettlementMap.Modes.Active && !EscapeSpent();
+			if (key == KeyCode.Escape) return !SettlementMap.Modes.Active && Combat.Units.Count == 0 && !EscapeSpent();
 			return !Blocked().Contains(key);
 		}
 

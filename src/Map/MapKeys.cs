@@ -19,6 +19,10 @@ namespace FarthestSight.Map {
 		/// <summary>The frame of the last map or mode key pressed.</summary>
 		internal int LastPressFrame { get; private set; } = -1;
 
+		/// <summary>How many map and mode keys have been pressed: a key can ask whether it follows
+		/// another directly (Space right after stepping through units).</summary>
+		internal int PressCount { get; private set; }
+
 		internal MapKeys(InputCategory category, InputCategory? modeCategory, MapModes modes) {
 			_category = category;
 			_modeCategory = modeCategory;
@@ -31,6 +35,7 @@ namespace FarthestSight.Map {
 			if (handler == null) throw new ArgumentNullException(nameof(handler));
 			return ModInput.Register(key, labelKey, _category, () => {
 				LastPressFrame = UnityEngine.Time.frameCount;
+				PressCount++;
 				if (_modes.Offer(key)) return;
 				handler();
 			});
@@ -48,6 +53,7 @@ namespace FarthestSight.Map {
 			InputAction action = null;
 			action = ModInput.Register(key, labelKey, _modeCategory.Value, () => {
 				LastPressFrame = UnityEngine.Time.frameCount;
+				PressCount++;
 				if (!_modes.Offer(key)) PassDown(action);
 			});
 			return action;

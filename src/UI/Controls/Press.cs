@@ -39,10 +39,25 @@ namespace FarthestSight.UI.Controls {
 		}
 
 		private static ClickModifier _modifier;
+		private static UnityEngine.KeyCode _held = UnityEngine.KeyCode.None;
 
-		/// <summary>True for the length of a click sent with a modifier. The modifier keys are then
-		/// answered from <see cref="Simulates"/> alone, whatever keys are really held.</summary>
-		public static bool SendingModified => _modifier != ClickModifier.None;
+		/// <summary>Run <paramref name="act"/> (a signal pushed to the game) with one key of the
+		/// game's answered as held, as the game asks Unity at that moment (its attack-move key, held
+		/// through a right-click). Nothing is pressed for real.</summary>
+		public static void Holding(UnityEngine.KeyCode key, System.Action act) {
+			var before = _held;
+			_held = key;
+			try {
+				act();
+			} finally {
+				_held = before;
+			}
+		}
+
+		/// <summary>True for the length of a click sent with a modifier, or of a signal sent with a
+		/// key held. The modifier keys are then answered from <see cref="Simulates"/> alone, whatever
+		/// keys are really held.</summary>
+		public static bool SendingModified => _modifier != ClickModifier.None || _held != UnityEngine.KeyCode.None;
 
 		/// <summary>Whether this key is one of the three modifiers, either side.</summary>
 		public static bool IsModifier(KeyCode key) => key == KeyCode.LeftShift || key == KeyCode.RightShift
@@ -51,6 +66,7 @@ namespace FarthestSight.UI.Controls {
 		/// <summary>Whether this modifier key counts as held right now because the mod is sending a
 		/// modified click.</summary>
 		public static bool Simulates(KeyCode key) {
+			if (_held != KeyCode.None && key == _held) return true;
 			switch (_modifier) {
 				case ClickModifier.Shift: return key == KeyCode.LeftShift || key == KeyCode.RightShift;
 				case ClickModifier.Control: return key == KeyCode.LeftControl || key == KeyCode.RightControl;

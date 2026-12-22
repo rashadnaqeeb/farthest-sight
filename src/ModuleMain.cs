@@ -47,6 +47,7 @@ namespace FarthestSight {
 			CoreInput.Register();
 			Screens.Mod.ModRegistration.RegisterInput();
 			Map.MapRegistration.RegisterInput();
+			Combat.CombatRegistration.RegisterInput();
 			Events.EventsRegistration.RegisterInput();
 			Panels.PanelsRegistration.RegisterInput();
 
@@ -124,6 +125,7 @@ namespace FarthestSight {
 			Stage("loading", Screens.Start.StartRegistration.Tick); // before the screens: the loading line comes first
 			Stage("map", Map.MapRegistration.Tick);         // before the screens: a mode the game started is up when the map is read
 			Stage("panels", Panels.CellOpen.Tick);
+			Stage("combat", Combat.CombatRegistration.Tick);
 			Stage("events", Events.EventsRegistration.Tick);
 			Stage("screens", ScreenManager.Tick);
 			Stage("typeahead", UI.Navigation.TickTypeahead); // typed letters, after dispatch
@@ -168,6 +170,7 @@ namespace FarthestSight {
 			Step("report", Overview.ReportGraph.Dispose);
 			Step("bells", Overview.TownBells.Dispose);
 			Step("achievements", Overview.Achievements.Dispose);
+			Step("combat", Combat.CombatRegistration.Dispose);
 			Step("events", Events.EventsRegistration.Dispose);
 			Step("interface sounds", Audio.InterfaceSounds.Reset);
 			Step("cues", Audio.Cues.Dispose);

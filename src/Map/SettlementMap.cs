@@ -102,8 +102,11 @@ namespace FarthestSight.Map {
 			Keys.Register(Actions.Grazing, "map.label.grazing", () => Overlays.Toggle(Overlays.Grazing)).AddBinding(Key.Digit6, shift: true);
 			Keys.Register(Actions.GoatGrazing, "map.label.goat_grazing", () => Overlays.Toggle(Overlays.GoatGrazing)).AddBinding(Key.Digit7, shift: true);
 
-			// Alt+Space as well: while placing, Space places.
-			Keys.Register(Actions.Pause, "map.bind.time.pause", GameClock.TogglePause).AddBinding(Key.Space).AddBinding(Key.Space, alt: true);
+			// Alt+Space as well: while placing, Space places. Right after stepping through units,
+			// Space puts the one landed on in or out of the selection instead.
+			Keys.Register(Actions.Pause, "map.bind.time.pause", () => {
+				if (!Combat.UnitStepper.TakeSpace()) GameClock.TogglePause();
+			}).AddBinding(Key.Space).AddBinding(Key.Space, alt: true);
 			Keys.Register(Actions.Speed1, "map.bind.time.speed1", () => GameClock.SetSpeed(0)).HelpAs("map.bind.time.speed").AddBinding(Key.Digit1);
 			Keys.Register(Actions.Speed2, "map.bind.time.speed2", () => GameClock.SetSpeed(1)).HelpAs("map.bind.time.speed").AddBinding(Key.Digit2);
 			Keys.Register(Actions.Speed3, "map.bind.time.speed3", () => GameClock.SetSpeed(2)).HelpAs("map.bind.time.speed").AddBinding(Key.Digit3);

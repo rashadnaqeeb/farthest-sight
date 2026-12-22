@@ -28,7 +28,10 @@ namespace FarthestSight.Map {
 	/// </summary>
 	internal static class GamePointer {
 		private const string HarmonyId = "farthestsight.map.pointer";
-		private const float RayHeight = 5000f;
+		// How far above the ground the ray starts. The game's raycasts for what is under the mouse
+		// (a unit, a tree, an enemy) reach only 500 m from the ray's start: from much higher they
+		// find nothing, and a right-click on a tree or a raider fell through to a move.
+		private const float RayHeight = 250f;
 
 		private static HarmonyLib.Harmony _harmony;
 		private static Vector3? _aim;
@@ -118,7 +121,9 @@ namespace FarthestSight.Map {
 			var mouse = UnityEngine.Input.mousePosition;
 			if (screenPoint.x != mouse.x || screenPoint.y != mouse.y) return true;
 			var at = _aim.Value;
-			__result = new Ray(new Vector3(at.x, RayHeight, at.z), Vector3.down);
+			var terrain = Game.FfState.Manager?.terrainManager;
+			float ground = terrain != null ? terrain.GetHeight(at.x, at.z) : 0f;
+			__result = new Ray(new Vector3(at.x, ground + RayHeight, at.z), Vector3.down);
 			return false;
 		}
 

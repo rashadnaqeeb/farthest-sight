@@ -8,10 +8,12 @@ using UnityEngine.UI;
 
 namespace FarthestSight.Panels {
 	/// <summary>
-	/// An exploration point's panel. A flag is not shown in the selection panel but in a window of
-	/// its own, which the flag makes when it is selected (<c>FlagResource</c>'s <c>UIInfoWindow</c>):
-	/// the flag's name, the game's text, and its Move, Remove and Remove All buttons, read in order.
-	/// Move hands over to the map's exploration mode. Escape presses the window's close button.
+	/// A flag's panel: an exploration point's or a combat flag's. A flag is not shown in the
+	/// selection panel but in a window of its own, which the flag makes when it is selected
+	/// (<c>FlagResource</c>'s <c>UIInfoWindow</c>): the flag's name, the game's text, and its buttons
+	/// (Move, Remove and Remove All; a combat flag's Return to Barracks, Move Flag, Clear All Flags,
+	/// Select Units, Disband Company), read in order. Move hands over to the map's flag mode.
+	/// Escape presses the window's close button.
 	/// </summary>
 	internal sealed class ExploreFlagScreen: ViewScreen<UIExploreFlagWindow> {
 		public override string Key => "panel.exploreflag";
@@ -19,10 +21,10 @@ namespace FarthestSight.Panels {
 
 		private static GameManager Game => FfState.Manager;
 
-		private static ExploreFlagResource Selected {
+		private static FlagResource Selected {
 			get {
 				var selected = Game != null && Game.inputManager != null ? Game.inputManager.selectedObject : null;
-				return selected != null ? selected.GetComponent<ExploreFlagResource>() : null;
+				return selected != null ? selected.GetComponent<FlagResource>() : null;
 			}
 		}
 

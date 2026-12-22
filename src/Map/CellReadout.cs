@@ -309,7 +309,9 @@ namespace FarthestSight.Map {
 				parts.Add(counts[kind] == 1 ? kind : Loc.T("map.big.count", new { count = counts[kind], name = kind }));
 			foreach (var villager in cell.Villagers) {
 				string name = GameNames.OfVillager(villager);
-				if (!string.IsNullOrEmpty(name)) parts.Add(name);
+				if (string.IsNullOrEmpty(name)) continue;
+				parts.Add(name);
+				if (Combat.Units.IsSelected(villager)) parts.Add(Loc.T("map.cell.selected"));
 			}
 			return parts.Count == 0 ? null : string.Join(", ", parts);
 		}

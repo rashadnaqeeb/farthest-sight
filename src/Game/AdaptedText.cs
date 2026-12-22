@@ -28,6 +28,8 @@ namespace FarthestSight.Game {
 		private static readonly Dictionary<string, Change[]> Changes = new Dictionary<string, Change[]> {
 			// "click and drag... Hold SHIFT to deselect"
 			{ "TutorialScreen_HarvestResources_02", new[] { Replace(0, "settlement.tutorial.harvest") } },
+			// "drag selecting villagers by holding and then releasing Left-click"
+			{ "TutorialScreen_Combat_01", new[] { Replace(0, "settlement.tutorial.combat") } },
 			// "Left-Click the Work Area button and then move the cursor... The tooltip will give you insight"
 			{ "TutorialScreen_WorkAreas_01", new[] { Replace(1, "settlement.tutorial.work_area") } },
 			// "if the number of builders is red"
@@ -106,6 +108,10 @@ namespace FarthestSight.Game {
 					return Loc.T("settlement.tutorial.harvest", new {
 						place = ModInput.KeyOf(Map.Placement.Actions.Place), remove = ModInput.KeyOf(Map.BoxMode.Remove),
 						finish = ModInput.KeyOf(Map.Placement.Actions.Finish), filters = ModInput.KeyOf(Map.BoxMode.Filters),
+					});
+				case "settlement.tutorial.combat":
+					return Loc.T("settlement.tutorial.combat", new {
+						select = ModInput.KeyOf("combat.select.box"), order = ModInput.KeyOf("combat.act"), attack_move = ModInput.KeyOf("combat.attackMove"),
 					});
 				case "settlement.tutorial.work_area":
 					return Loc.T("settlement.tutorial.work_area", new { place = ModInput.KeyOf(Map.Placement.Actions.Place), back = ModInput.KeyOf("ui.back") });

@@ -103,10 +103,7 @@ namespace FarthestSight.Map {
 			if (state == null) state = Game.FfState.FindInputState<Input_MoveWorkArea>();
 			if (state == null) state = BoxTool();
 			if (state == null) state = Game.FfState.FindInputState<Input_MoveMobileBuilding>();
-			if (state == null) {
-				var explore = Game.FfState.FindInputState<Input_ExploreMode>();
-				if (ExploreMode.Explores(explore)) state = explore;
-			}
+			if (state == null) state = Game.FfState.FindInputState<Input_ExploreMode>();
 			if (modes.Current is FollowingMode current) {
 				if (current.Follows(state)) {
 					current.Tick();

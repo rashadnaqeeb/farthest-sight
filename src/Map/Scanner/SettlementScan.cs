@@ -365,7 +365,7 @@ namespace FarthestSight.Map.Scanner {
 		}
 
 		// A raider's name is a term the game translates for its window (UIRaiderInfo).
-		private static string RaiderName(Raider raider) =>
+		internal static string RaiderName(Raider raider) =>
 			TextUtil.StripRichText(GameText.Get(raider.displayNameTag)) ?? GameNames.Of(raider);
 
 		private static IEnumerable<Found> VillagerThings() {

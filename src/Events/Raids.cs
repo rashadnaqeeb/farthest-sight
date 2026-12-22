@@ -86,6 +86,9 @@ namespace FarthestSight.Events {
 			var home = new ScanPos(town.x, town.y);
 			var ways = cells.Select(cell => geometry.CompassString(home, new ScanPos(cell.x, cell.y))).Distinct();
 			GameEvents.Raise(Party, Loc.T("events.raid", new { what, ways = string.Join(", ", ways) }), null, new EventPlace(cells[0].x, cells[0].y));
+			// And the scanner's beep toward it from the cursor (asked by the owner): the game's own
+			// sounds of a raid are heard from the camera, far from the cursor.
+			if (!GameEvents.Quiet) MapScanner.Instance.Cue(new ScanPos(cells[0].x, cells[0].y));
 		}
 
 		private const string Approaching = "UITopBar_EarlyAttackAlertDescription";
