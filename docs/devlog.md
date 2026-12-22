@@ -483,6 +483,32 @@ What the research settles:
 
 Not checked on the rig, for the build to cover: walls and gates (the busy town has none), a tower with guards, a real ransom, the rank banner, a destroyed camp's loot, Shelter Inside, the unpaid and desertion flow, cavalry, rams and catapults, formations set from code. The full list ends `live-checks.md`.
 
+Unit control and fight notices, decided with the owner on 2026-12-22. This replaces the earlier "commanding soldiers and its keys wait" and "the owner builds combat on the map": the mod builds it, to these choices.
+
+- Orders, on the map with units selected:
+  - Right bracket is the game's right-click on the cursor's cell: move on open ground, attack an enemy there, and for civilians work on what is there (chop, gather, build, repair, bury, fetch, carry the wounded, shelter in the town centre).
+  - Left bracket is attack-move.
+  - With several raiders on the cell, the attack goes to the one nearest the cell's middle. A sighted player points at a raider's body; this is the nearest match.
+  - Semicolon and apostrophe cycle back and forth through Offensive, Defensive, Hold Position and Retreat, each said as it comes. Backslash gives the chosen one to the selection, said with the count ("Hold Position, 5").
+  - The company's combat flag is placed only from the barracks window, as the game does it.
+- Selecting, with the big cursor's box (one cell at size 1):
+  - Ctrl+A follows the game's box rule: soldiers only if any are in the box, else every villager. Ctrl+Shift+A takes everyone. Both replace the selection.
+  - Comma and period step through the villagers and soldiers in the box. Space toggles the one landed on in or out of the selection while stepping; any other key ends the stepping, and Space is pause again.
+  - Escape clears the selection when units are selected; with none it goes to the game as before.
+  - Shift+F1 to F4 select all soldiers, all infantry, all archers, all cavalry: the game's F6 to F9, which are the mod's window keys.
+  - Control groups: Ctrl+Alt+digit selects group N, and pressed again jumps the cursor to the group's middle (Backspace returns). Ctrl+Alt+Shift+digit sets group N to the selection. These take the game's own camera-save key, which the mod's bookmarks do not need.
+- Formations are not set in combat. A screen per company, opened from the barracks window or the Military stop, lays the company out on a grid, with width, spacing and facing.
+- What is said:
+  - After an order, the count ("5 moving"), the spot only when the game moved an unwalkable destination, and who was left out ("2 soldiers skipped").
+  - On selecting, the selection by kind in the game's words ("3 Light Infantry, 2 Archers, 4 villagers").
+  - A selected unit on a cell is named with "selected".
+  - Own soldiers wounded or killed: one line each, by name, queued.
+  - Raiders retreating, in the game's unused wording ("{0:N0} raiders are retreating!").
+  - A company engaging after being idle.
+  - Not announced: units arriving, missing kit, unpaid soldiers, desertion. The military windows show those.
+  - Each spoken raid update ("Raiders, 100 ne of town") also plays the scanner's beep, placed toward the raid from the cursor.
+- The bell and Shelter Inside get no map key: the town overview is enough.
+
 ### Decisions made in phase 1
 
 - The core is ported from the Against the Storm mod's copy of the Wrath core, not from the Wrath mod itself: it is the newest copy and already runs under Wine on this Mac. Each piece was trimmed to what this game needs; anything that named the other game's types was cut or rewritten.
@@ -742,7 +768,7 @@ Still open:
   - Several identical notifications said as one keep each one's detail in the history (who died).
   - Checked on the rig with two spawned raids, start to end. A party held for a ransom is silent, and announced once released (set by hand; a real refusal was not played).
 - The owner reports achievements on Steam, typing in text fields, and the intro film's audio description all good (2026-12-21).
-- The owner builds combat on the map: orders, flags, selecting, following a fight. Leave it to them; the military windows are the mod's to fix (2026-12-21).
+- The owner builds combat on the map: orders, flags, selecting, following a fight. Leave it to them; the military windows are the mod's to fix (2026-12-21). Replaced on 2026-12-22: the mod builds it, to the choices under phase 6.
 - The barracks' windows:
   - Recruit opens a screen of its own (`src/Panels/RecruitScreen.cs`): "Units: 4 / 12 (+3)", then a stepper for each kind with its cost, its upkeep and how many there are, then Recruit. At the end the game's reason is said. The game's plus can name the wrong building ("A Barracks is required" for a kind that needs a Fort), so that reason is made anew. Escape closes it.
   - The button beside a soldier is "Dismiss" and the name. The rows move up under it, so it says how many are left and whom it dismisses now. The game does not ask first.
