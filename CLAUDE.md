@@ -38,4 +38,4 @@ The owner is blind and uses a screen reader. Everything written here, in the doc
 - Only speech that answers a key the player just pressed may interrupt. Everything the game starts queues.
 - Everything the module hooks is undone when it is disposed, or a hot reload doubles it.
 - Development runs on the test rig, never on the owner's own copy of the game, and the rig never speaks over the owner's screen reader. Launch and drive the rig freely, unless the owner has said they are playing or testing: then they are on their own Steam copy and the rig stays stopped.
-- Commit on main. There is no remote yet; never push or publish without the owner's word.
+- Commit on main. The repository is public on GitHub, under the MIT license; never push or publish without the owner's word.
