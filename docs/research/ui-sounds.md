@@ -11,9 +11,19 @@ This list covers player actions the mod exposes. I grouped repeated controls by 
 - The HUD uses that same tiny click on several window, troop and stance buttons. Replace it with the relevant action sound. Check the key and the HUD button separately.
 - A clip under 50 milliseconds deserves a listening check. Padding it with silence will not help. Listen for an audible body and decay under speech, especially during repeated key presses.
 
-## First set for listening
+## Second pass for listening
 
-The first set has 62 reusable effects. Numbers 01 to 22 cover controls, 23 to 46 tools and the map, 47 to 51 selections and orders, and 52 to 62 the eleven windows. The window sounds last about half a second. The effects are outside the mod for review.
+Start with `Repeated actions` in `Documents/farthest sounds/Second pass`. The first pass sounded scratchy when repeated. The new 14 second track runs through focus, a button, adjustments, panels, grid movement, marking and three different outcomes. Tree marking starts at 8 seconds.
+
+I listened to the UI and marking sounds from Against the Storm and checked how the game plays them. The hover is a rounded tap. Stormwatcher restarts it when focus moves. Against the Storm uses three leaf rustles for marking at 8 percent volume before mixing. The game avoids repeating the same take immediately. The new effects use Sound plugin recordings throughout.
+
+- For 01 Move focus and 27 Mark trees, try the main file and the two extra takes in folder 05. Avoid playing the same one twice in a row.
+- Let a new focus sound cut off the last one. Keep the screen reader speaking. Skip focus when another sound already describes the result.
+- Listen with speech before choosing final levels. Check a held arrow key, several changes to a quota and a run of harvest boxes.
+
+## File numbers
+
+Both sets have the same 62 reusable effects in the same order. Numbers 01 to 22 cover controls, 23 to 46 tools and the map, 47 to 51 selections and orders, and 52 to 62 the eleven windows. The window sounds last about half a second. The effects are outside the mod for review.
 
 - Replace the general click with 02 Button press, 25 Move on grid or 26 Set corner, according to the action.
 - Use 12 Close window for the build menu close.
@@ -22,13 +32,13 @@ The first set has 62 reusable effects. Numbers 01 to 22 cover controls, 23 to 46
 
 ## Priorities
 
-1. Mark trees. A small notch in bark, a woody snap and a trace of leaves. Save the falling tree for actual felling.
-2. Remove marks. A lighter scrape back across the bark.
+1. Mark trees. A soft movement of leaves with a little wood underneath. Save the axe for actual felling.
+2. Remove marks. A short rustle that draws back.
 3. Nothing changed. A soft, hollow tap, distinct from the harder knock of a refused command.
-4. Move focus. A very quiet wooden tick, short enough to repeat under speech.
-5. Press a button. A firmer latch click with a little weight behind it.
+4. Move focus. A quiet, rounded tap, short enough to repeat under speech.
+5. Press a button. A muted wooden click with a little more weight than focus.
 6. Turn a switch on or off. A catch seating and releasing.
-7. Open Knowledge with F7. Two quick quill strokes on rough paper.
+7. Open Knowledge with F7. A brief quill stroke on parchment.
 8. Close a window. A short paper slide with a muted wooden stop.
 
 Use one sound per result. A themed window opening can do the work of the button click. A box of 30 trees should make one sound. Keep the spoken counts, names and reasons.
@@ -40,8 +50,8 @@ The first corner and the completed box already click. Both use the same roughly 
 - Start a tool, switch tools, finish with Enter or leave with Escape.
 - Set the first corner or back out of just that corner.
 - Open filters with F and close them again. Include or exclude a resource or building type.
-- Mark trees or loose logs for harvest. Use the bark sound.
-- Mark stone. Use two small stone chips.
+- Mark trees or loose logs for harvest. Use one leaf rustle for the whole box.
+- Mark stone. Use a soft rattle of pebbles.
 - Mark bushes or berries. Use a quick leafy pluck.
 - Mark mixed resources. Use one broad brush through twigs.
 - Remove harvest marks with Shift+Space or Shift+Enter.
@@ -75,7 +85,7 @@ These are silent by default unless a specific control below already plays someth
 
 ## Settlement windows
 
-The function keys have no dedicated opening or closing sounds. Each line suggests a short opening cue. Use a lighter page turn when switching between tabs inside the same window. Play it once when the page actually changes.
+The function keys have no dedicated opening or closing sounds. Each line suggests a short opening cue. Use a quiet wooden tap when switching between tabs inside the same window. Play it once when the page actually changes.
 
 - F1 Town. A heavy ledger opening onto a desk.
 - F2 Happiness. A brief, soft gathering of voices without words.
