@@ -252,6 +252,8 @@
 	"map.place.size": "{width} by {depth}",
 	"_map.place.door": "Where a building being placed has a door: the side (a long compass word) and the coordinates of the cell in front of it. door south at 2, minus 1.",
 	"map.place.door": "door {side} at {where}",
+	"_map.place.facing": "Placing a building: the compass point its front faces as it is turned now. side is a map.dir.long word (north).",
+	"map.place.facing": "facing {side}",
 	"_map.place.value": "One value from the game's placement panel: its title without the colon, then the value. Fertility Bonus 80%.",
 	"map.place.value": "{label} {value}",
 	"_map.place.range": "A range of values on the placement panel, such as a field's yield. min and max are numbers.",

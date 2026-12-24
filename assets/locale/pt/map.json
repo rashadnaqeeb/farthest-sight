@@ -118,6 +118,7 @@
 	"map.bind.home": "Ir para o Centro da cidade",
 	"map.place.size": "{width} por {depth}",
 	"map.place.door": "porta ao {side} em {where}",
+	"map.place.facing": "virado para {side}",
 	"map.place.value": "{label} {value}",
 	"map.place.range": "{min} a {max}",
 	"map.place.placed": "Colocado: {name}",

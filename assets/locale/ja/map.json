@@ -113,6 +113,7 @@
 	"map.bind.home": "中央集会所へ移動",
 	"map.place.size": "{width}×{depth}",
 	"map.place.door": "入口は{side}、{where}",
+	"map.place.facing": "正面は{side}",
 	"map.place.value": "{label} {value}",
 	"map.place.range": "{min}から{max}",
 	"map.place.placed": "{name}を配置",

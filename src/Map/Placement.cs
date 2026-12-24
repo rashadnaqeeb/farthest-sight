@@ -278,7 +278,7 @@ namespace FarthestSight.Map {
 			Aim();
 			// The game started placing: what, then the spot, once checked. Queued behind whatever
 			// led here, except for the first town centre, which the player's Enter took up.
-			Defer(() => Spoken.Join(Name, Size(), Doors(), WorkAreaSurvey.Radius(Prefab), SettlementMap.Cursor.Describe()), interrupt: IsTownCentre);
+			Defer(() => Spoken.Join(Name, Size(), Front(), WorkAreaSurvey.Radius(Prefab), SettlementMap.Cursor.Describe()), interrupt: IsTownCentre);
 		}
 
 		public override void OnLeave(MapModeEnd end) {
@@ -387,7 +387,7 @@ namespace FarthestSight.Map {
 			for (int i = 0; i < times; i++)
 				Game.inputManager.inputStateMachine.PushGlobalSignal(new RotateSignal(clockwise ? 90f : -90f));
 			Aim();
-			Defer(() => Spoken.Join(Size(), Doors(), Facts()), interrupt: true);
+			Defer(() => Spoken.Join(Front(), Size(), Facts()), interrupt: true);
 		}
 
 		// The footprint in cells, east to west and south to north, as it is turned now.
@@ -408,10 +408,29 @@ namespace FarthestSight.Map {
 			return new Vector2Int(w, d);
 		}
 
+		// Which way the front faces as the building is turned now, then its doors. The game's models
+		// have their front to the north unturned: every building with one front door has it there. A
+		// single door on the front says it by itself.
+		private string Front() {
+			var ghost = Ghost;
+			if (ghost == null) return null;
+			string doors = Doors(out var sides);
+			// A gate turns with its wall, a field or graveyard has no front, and the game does not turn
+			// a planted tree on the grid.
+			if (IsGate || ghost is ResizeablePlaceable || ghost is PlaceableDecorativeTree) return doors;
+			string front = Points[Mathf.RoundToInt(Mathf.Repeat(ghost.transform.eulerAngles.y, 360f) / 45f) % Points.Length];
+			if (sides.Count == 1 && sides.Contains(front)) return doors;
+			return Spoken.Join(Loc.T("map.place.facing", new { side = Loc.T("map.dir.long." + front) }), doors);
+		}
+
+		// The compass points clockwise from north, as a model turns.
+		private static readonly string[] Points = { "n", "ne", "e", "se", "s", "sw", "w", "nw" };
+
 		// Where the doors are as the building is turned now: the side, and the cell in front of
 		// each, which a road should reach. Read from the arrows the game puts on its ghost at each
 		// door.
-		private string Doors() {
+		private string Doors(out HashSet<string> sides) {
+			sides = new HashSet<string>();
 			var ghost = Ghost;
 			var arrow = Game.assetMapManager != null && Game.assetMapManager.uiAssetMap != null ? Game.assetMapManager.uiAssetMap.doorArrowPrefab : null;
 			if (ghost == null || arrow == null) return null;
@@ -435,6 +454,7 @@ namespace FarthestSight.Map {
 					side = d.z > 0 ? "n" : "s";
 					y = d.z > 0 ? corner.y + size.y : corner.y - 1;
 				}
+				sides.Add(side);
 				string door = Loc.T("map.place.door", new { side = Loc.T("map.dir.long." + side), where = MapGrid.Coordinates(new Vector2Int(x, y)) });
 				if (!doors.Contains(door)) doors.Add(door);
 			}

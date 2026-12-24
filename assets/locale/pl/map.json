@@ -123,6 +123,7 @@
 	"map.bind.home": "Skocz do Centrum miasta",
 	"map.place.size": "{width} na {depth}",
 	"map.place.door": "drzwi na {side}, pole {where}",
+	"map.place.facing": "przodem na {side}",
 	"map.place.value": "{label} {value}",
 	"map.place.range": "od {min} do {max}",
 	"map.place.placed": "Umieszczono: {name}",

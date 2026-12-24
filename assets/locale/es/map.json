@@ -118,6 +118,7 @@
 	"map.bind.home": "Ir al Centro del asentamiento",
 	"map.place.size": "{width} por {depth}",
 	"map.place.door": "puerta al {side} en {where}",
+	"map.place.facing": "mirando al {side}",
 	"map.place.value": "{label} {value}",
 	"map.place.range": "{min} a {max}",
 	"map.place.placed": "Colocado: {name}",

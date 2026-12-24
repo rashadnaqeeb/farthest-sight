@@ -113,6 +113,7 @@
 	"map.bind.home": "마을 회관으로 이동",
 	"map.place.size": "{width}×{depth}",
 	"map.place.door": "입구 {side}, {where}",
+	"map.place.facing": "정면 {side}",
 	"map.place.value": "{label} {value}",
 	"map.place.range": "{min}에서 {max}",
 	"map.place.placed": "{name} 배치됨",

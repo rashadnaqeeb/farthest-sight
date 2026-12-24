@@ -4,6 +4,13 @@ Farthest Frontier v1.1.2a, Mono build, with Farthest Sight. Checked 24 December 
 
 This list covers player actions the mod exposes. I grouped repeated controls by what they do. “Silent” means I found no dedicated UI sound on that path. Speech, a footstep on arrival, and workers making noise later are separate. Some actions already click but give no clue what changed. Those are called out below.
 
+## Existing sounds that need replacing
+
+- The general click lasts 3.54 milliseconds. The game uses it for both buttons and grid movement. It is easy to miss under speech and gives the same answer to different actions. Give buttons a latch, grid movement a softer wooden step and the first corner a peg tapping into place.
+- The build menu close lasts 13.52 milliseconds. Replace it with a short slide that settles against wood. The 185 millisecond opening and 374 millisecond category sounds are useful references.
+- The HUD uses that same tiny click on several window, troop and stance buttons. Replace it with the relevant action sound. Check the key and the HUD button separately.
+- A clip under 50 milliseconds deserves a listening check. Padding it with silence will not help. Listen for an audible body and decay under speech, especially during repeated key presses.
+
 ## What to make first
 
 1. Mark trees. A small notch in bark, a woody snap and a trace of leaves. Save the falling tree for actual felling.
@@ -171,10 +178,9 @@ The HUD buttons for Professions, Items, Crops, Knowledge and Achievements alread
 
 ## Sounds to leave alone
 
-- The build menu opening and closing, opening its categories and choosing a building.
-- Existing grid movement, building placement and the first Town Center question and placement.
+- The build menu opening and its category opening sound.
+- Building placement and the first Town Center question and placement.
 - Profession assignment clicks and the five Knowledge confirmation buttons.
-- The HUD troop selection and stance buttons, including Retreat, which the keyboard also presses.
 - Existing building and animal selection effects. The game maps 96 selection tags, including the Trading Post, crop fields and some livestock.
 - Villager and pet voices, combat charges, bells, existing alerts, objective sounds, raid direction, victory and defeat.
 - Footsteps, fog, map edges, height and warning tones, ruler crossings and list wraps.
@@ -195,4 +201,4 @@ I traced the mod's input bindings, screen registrations, controls and result han
 
 I listened to 14 extracted effects from the private test copy. The tiny general click is almost a pin tick. The button press and building menu have a woody mechanical snap. The category opens with a heavier clack. The chopping samples have a sharp attack and a softer wooden tail. The library and academy mix paper with voices. For new sounds, keep the material detail and omit speech, music and long tails.
 
-For a first Sound plugin pass, aim for 30 to 70 milliseconds for repeated focus, 80 to 180 milliseconds for actions and 200 to 400 milliseconds for window themes. These are design targets. No game recordings belong in the mod.
+Design repeated focus sounds to be clear at low volume. Keep them lighter and shorter than activation sounds. No game recordings belong in the mod.

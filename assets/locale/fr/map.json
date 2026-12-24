@@ -118,6 +118,7 @@
 	"map.bind.home": "Aller à l'Hôtel de ville",
 	"map.place.size": "{width} sur {depth}",
 	"map.place.door": "porte {side} à {where}",
+	"map.place.facing": "façade {side}",
 	"map.place.value": "{label} {value}",
 	"map.place.range": "{min} à {max}",
 	"map.place.placed": "{name} : site placé",

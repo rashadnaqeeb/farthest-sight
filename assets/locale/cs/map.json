@@ -123,6 +123,7 @@
 	"map.bind.home": "Přejít na Městské centrum",
 	"map.place.size": "{width} na {depth}",
 	"map.place.door": "dveře na {side}, políčko {where}",
+	"map.place.facing": "čelem na {side}",
 	"map.place.value": "{label} {value}",
 	"map.place.range": "{min} až {max}",
 	"map.place.placed": "Umístěno: {name}",

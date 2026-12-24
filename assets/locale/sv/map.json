@@ -118,6 +118,7 @@
 	"map.bind.home": "Hoppa till Stadskärna",
 	"map.place.size": "{width} gånger {depth}",
 	"map.place.door": "dörr åt {side} vid {where}",
+	"map.place.facing": "framsidan åt {side}",
 	"map.place.value": "{label} {value}",
 	"map.place.range": "{min} till {max}",
 	"map.place.placed": "{name} placerades",

@@ -123,6 +123,7 @@
 	"map.bind.home": "Перейти к Центру города",
 	"map.place.size": "{width} на {depth}",
 	"map.place.door": "дверь: {side}, клетка {where}",
+	"map.place.facing": "фасад: {side}",
 	"map.place.value": "{label} {value}",
 	"map.place.range": "от {min} до {max}",
 	"map.place.placed": "{name}: размещено",

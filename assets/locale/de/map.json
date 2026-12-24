@@ -118,6 +118,7 @@
 	"map.bind.home": "Zum Stadtzentrum springen",
 	"map.place.size": "{width} mal {depth}",
 	"map.place.door": "Tür nach {side} bei {where}",
+	"map.place.facing": "Vorderseite nach {side}",
 	"map.place.value": "{label} {value}",
 	"map.place.range": "{min} bis {max}",
 	"map.place.placed": "{name} platziert",

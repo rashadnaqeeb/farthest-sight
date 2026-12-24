@@ -113,6 +113,7 @@
 	"map.bind.home": "跳到小镇中心",
 	"map.place.size": "{width}乘{depth}",
 	"map.place.door": "门朝{side}，位于{where}",
+	"map.place.facing": "正面朝{side}",
 	"map.place.value": "{label} {value}",
 	"map.place.range": "{min}至{max}",
 	"map.place.placed": "已放置{name}",

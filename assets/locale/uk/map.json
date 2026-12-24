@@ -123,6 +123,7 @@
 	"map.bind.home": "Перейти до Центру поселення",
 	"map.place.size": "{width} на {depth}",
 	"map.place.door": "двері: {side}, клітинка {where}",
+	"map.place.facing": "фасад: {side}",
 	"map.place.value": "{label} {value}",
 	"map.place.range": "від {min} до {max}",
 	"map.place.placed": "{name}: розміщено",
