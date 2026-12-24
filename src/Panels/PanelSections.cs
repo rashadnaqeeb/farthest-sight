@@ -794,7 +794,7 @@ namespace FarthestSight.Panels {
 				// While none grows there the game's one mark is its "unavailable" picture.
 				int level = icon.isUnavailable || icon.chevronImages == null ? 0 : icon.chevronImages.Count;
 				return Spoken.Join(name, Loc.T("panels.forage.level", new { level }));
-			}));
+			}, () => toggle.isOn));
 			if (icon.tooltipProvider != null) node.WithValueDetails(icon.tooltipProvider);
 		}
 
@@ -1287,7 +1287,7 @@ namespace FarthestSight.Panels {
 					() => Shown(grid.checkedObj) ?? Shown(grid.mixedObj) ?? Shown(grid.emptyObj),
 					() => Shown(grid.checkedObj) != null ? Loc.T("panels.storage.allowed")
 						: Loc.T(Shown(grid.mixedObj) != null ? "panels.storage.some" : "panels.storage.forbidden"),
-					label);
+					label, () => Shown(grid.checkedObj) != null ? true : Shown(grid.mixedObj) != null ? (bool?)null : false);
 				header.SearchInside = true;
 			}
 			var id = ControlId.Referenced(grid, "storage.grid:" + grid.GetInstanceID());
@@ -1375,7 +1375,7 @@ namespace FarthestSight.Panels {
 			if (box != null && box.activeInHierarchy && item.allowedBox != null && item.disallowedBox != null)
 				node = b.Add(box.transform, () => ControlNodes.Switch(box.transform,
 					() => Shown(item.allowedBox) ?? Shown(item.disallowedBox),
-					() => Loc.T(item.IsChecked() ? "panels.storage.allowed" : "panels.storage.forbidden"), label));
+					() => Loc.T(item.IsChecked() ? "panels.storage.allowed" : "panels.storage.forbidden"), label, () => item.IsChecked()));
 			else if (limits)
 				node = b.Button(button, label);
 			else

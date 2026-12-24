@@ -16,6 +16,9 @@ namespace FarthestSight.Map {
 	/// A mode never outlives its settlement: the map screen ends it when the map goes away.
 	/// </summary>
 	public abstract class MapMode {
+		/// <summary>Whether it is a tool the player takes up and puts away, and sounds as one.</summary>
+		internal virtual bool IsTool => false;
+
 		/// <summary>The mode started. Speak what the player needs to know ("Placing Woodcutters'
 		/// Camp") and arm whatever the game needs.</summary>
 		public virtual void OnEnter() { }
@@ -80,6 +83,7 @@ namespace FarthestSight.Map {
 				End(MapModeEnd.Dropped);
 				throw;
 			}
+			if (mode.IsTool && ReferenceEquals(mode, Current)) Audio.InterfaceSounds.TakeUpTool();
 		}
 
 		/// <summary>End the active mode because the map went away or the module is reloading.</summary>
@@ -95,6 +99,7 @@ namespace FarthestSight.Map {
 			var mode = Current;
 			if (mode == null) return;
 			Current = null; // first: OnLeave may start another mode
+			if (mode.IsTool && end != MapModeEnd.Dropped) Audio.InterfaceSounds.PutAwayTool();
 			try {
 				mode.OnLeave(end);
 			} catch (Exception e) {

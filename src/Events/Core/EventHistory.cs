@@ -55,12 +55,15 @@ namespace FarthestSight.Events.Core {
 			Append(text, place);
 		}
 
-		/// <summary>One line back (-1) or on (1). At either end the player stays where they are.</summary>
-		public void Step(int by) {
-			if (_lines.Count == 0) return;
+		/// <summary>One line back (-1) or on (1). At either end the player stays where they are, and the
+		/// answer is false.</summary>
+		public bool Step(int by) {
+			if (_lines.Count == 0) return false;
 			int to = _position + by;
-			if (_stepped && to >= 0 && to < _lines.Count) _position = to;
+			bool reads = !_stepped || (to >= 0 && to < _lines.Count);
+			if (_stepped && reads) _position = to;
 			_stepped = true;
+			return reads;
 		}
 
 		public void Reset() {

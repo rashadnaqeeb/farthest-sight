@@ -33,7 +33,10 @@ namespace FarthestSight.Screens.Mod {
 					switch (i) {
 						case 0: KeyCaptureScreen.Open(list, setting, add: true); break; // takes the options' place
 						case 1:
-							if (KeyRebinding.Essential(action)) Tts.Speak(Loc.T("mod.rebind.needed", new { action = action.DisplayLabel }), interrupt: true);
+							if (KeyRebinding.Essential(action)) {
+								Audio.InterfaceSounds.ActionRefused();
+								Tts.Speak(Loc.T("mod.rebind.needed", new { action = action.DisplayLabel }), interrupt: true);
+							}
 							else action.ClearBindings(); // the row is read again, with its new value
 							break;
 						case 2:
@@ -67,7 +70,6 @@ namespace FarthestSight.Screens.Mod {
 		public static void Open(Screen host, BindingSetting setting, bool add) => host?.PushChild(new KeyCaptureScreen(setting, add));
 
 		public override string Key => "mod.keycapture";
-		public override bool IsModWindow => false; // a prompt, not a window
 		public override string ScreenName => Loc.T("mod.rebind.prompt", new {
 			action = _setting.Action.DisplayLabel, escape = KeyboardBinding.KeyName(UnityEngine.InputSystem.Key.Escape),
 		});
@@ -96,27 +98,32 @@ namespace FarthestSight.Screens.Mod {
 		private void Pressed(Input.InputBinding key) {
 			var action = _setting.Action;
 			if (KeyRebinding.TypesSearch(action, key)) {
-				Say(Loc.T("mod.rebind.types", new { key = key.DisplayName }));
+				Refuse(Loc.T("mod.rebind.types", new { key = key.DisplayName }));
 				return;
 			}
 			var owners = KeyRebinding.Owners(action, key);
 			if (owners.Any(o => o.IsFixed) || KeyRebinding.EntersHud(action, key)) {
-				Say(Loc.T("mod.rebind.fixed", new { key = key.DisplayName }));
+				Refuse(Loc.T("mod.rebind.fixed", new { key = key.DisplayName }));
 				return;
 			}
 			foreach (var owner in owners)
 				if (KeyRebinding.IsLastKey(owner, key)) {
-					Say(Loc.T("mod.rebind.last", new { key = key.DisplayName, other = owner.DisplayLabel }));
+					Refuse(Loc.T("mod.rebind.last", new { key = key.DisplayName, other = owner.DisplayLabel }));
 					return;
 				}
 			if (owners.Count > 0 && _warned != key.Chord) {
 				_warned = key.Chord;
-				Say(Loc.T("mod.rebind.taken", new { key = key.DisplayName, other = string.Join(", ", owners.Select(o => o.DisplayLabel)) }));
+				Refuse(Loc.T("mod.rebind.taken", new { key = key.DisplayName, other = string.Join(", ", owners.Select(o => o.DisplayLabel)) }));
 				return;
 			}
 			KeyRebinding.Apply(_setting, key, _add);
 			TypedText.Take(); // the letter just bound must not start a search in the list
 			Close(); // back on the row, which reads the action with its new keys
+		}
+
+		private static void Refuse(string why) {
+			Audio.InterfaceSounds.ActionRefused();
+			Say(why);
 		}
 
 		private static void Say(string text) => Tts.Speak(text, interrupt: true);

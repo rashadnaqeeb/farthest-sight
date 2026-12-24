@@ -42,6 +42,7 @@ namespace FarthestSight.Overview {
 
 		public override string Key => "overview.knowledge";
 		public override int Layer => Layers.Panel + 40;
+		internal override object WindowGroup => TownOverviewScreen.Group;
 		public override object InitialFocusStop => "tree";
 
 		protected override UITechTreeOverview Locate() {
@@ -291,6 +292,7 @@ namespace FarthestSight.Overview {
 
 		private void ToggleMode() {
 			_tree = !_tree;
+			Audio.InterfaceSounds.ButtonPress();
 			Tts.Speak(Loc.T(_tree ? "knowledge.mode.tree" : "knowledge.mode.grid"), interrupt: true);
 		}
 

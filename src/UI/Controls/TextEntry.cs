@@ -156,6 +156,7 @@ namespace FarthestSight.UI.Controls {
 			// typed in one go), confirming does not say it a second time.
 			if (cancelled) Tts.Speak(Loc.T("common.edit.cancelled", new { value }), interrupt: true);
 			else if (_field.Text != _echoed) Tts.Speak(value, interrupt: true);
+			Audio.InterfaceSounds.ButtonPress();
 			_field.RestoreOnEscape = _restoreOnEscape;
 			_phase = Phase.Ending;
 			var ended = _ended;

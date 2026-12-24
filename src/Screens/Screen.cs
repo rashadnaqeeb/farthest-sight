@@ -115,10 +115,17 @@ namespace FarthestSight.Screens {
 		/// to the unfocused map, not to the HUD control that opened it.</summary>
 		public virtual bool IsPlayerWindow => false;
 
-		/// <summary>A window of the mod's own that takes over the screen (the mod menu, settings, the
-		/// scanner's category editor). Opening and closing one plays the game's popup sounds. Not for a
-		/// screen over a game view, where the game plays its own, nor for a reader, prompt or option list.</summary>
-		public virtual bool IsModWindow => false;
+		/// <summary>Whether opening and closing the screen sounds as a window (<see cref="ScreenManager"/>):
+		/// everything over a scene, and every child screen.</summary>
+		internal virtual bool SoundsAsWindow => ParentScreen != null || Layer > Layers.Base;
+
+		/// <summary>Screens that are one window to the player give the same object: going from one to
+		/// another sounds as a page turned. Null for a window of its own.</summary>
+		internal virtual object WindowGroup => null;
+
+		/// <summary>Whether starting afresh in place (<see cref="ScreenManager.Restart"/>) is a page
+		/// turned in the same window, and not another window in its place.</summary>
+		internal virtual bool RestartTurnsPage => false;
 
 		public virtual void OnPush() { }
 

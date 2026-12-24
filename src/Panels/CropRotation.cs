@@ -337,8 +337,12 @@ namespace FarthestSight.Panels {
 					.WithRefusal(() => Locked(choice));
 				var pressed = node.OnActivate;
 				node.OnActivate = () => {
+					int planted = view.draggableAreaComp.dragItemsRO.Count;
 					pressed?.Invoke();
-					if (button.interactable) Close(view);
+					if (!button.interactable) return;
+					if (view.draggableAreaComp.dragItemsRO.Count > planted) Audio.InterfaceSounds.Plant();
+					else Audio.InterfaceSounds.ActionRefused(); // no room in the year
+					Close(view);
 				};
 				b.AddItem(ControlNodes.Id(button), node);
 			}

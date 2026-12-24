@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using FarthestSight.Audio;
 using FarthestSight.UI.Controls;
 using UnityEngine;
 
@@ -88,8 +89,10 @@ namespace FarthestSight.Map {
 			Game.inputManager.inputStateMachine.PushGlobalSignal(new EscapeSignal());
 			if (FarthestSight.Game.FfState.FindInputState<Input_PlaceResizeable>() != _state)
 				Tts.Speak(Loc.T(_placed ? "map.place.finished" : "map.place.cancelled", new { name }), interrupt: true);
-			else if (started)
+			else if (started) {
+				InterfaceSounds.ButtonPress();
 				Tts.Speak(Loc.T("map.area.cleared"), interrupt: true);
+			}
 			return true;
 		}
 
@@ -143,6 +146,8 @@ namespace FarthestSight.Map {
 			bool valid = ghost.IsPlacementValid();
 			string refusal = valid ? null : Refusal(ghost);
 			string name = Name;
+			bool flatten = _state is Input_FlattenArea;
+			if (started && valid && flatten) GameActions.MutePlacing();
 			var machine = Game.inputManager.inputStateMachine;
 			GamePointer.Clicking(() => {
 				machine.PushGlobalSignal(new Mouse0PressedSignal());
@@ -156,14 +161,19 @@ namespace FarthestSight.Map {
 					_singleSince = Time.frameCount;
 					return;
 				}
+				if (_state.isPlacing) InterfaceSounds.SetCorner();
+				else InterfaceSounds.ActionRefused();
 				Tts.Speak(_state.isPlacing ? Loc.T("map.area.corner") : refusal, interrupt: true);
 				return;
 			}
 			if (!valid) {
+				InterfaceSounds.ActionRefused();
 				Tts.Speak(refusal, interrupt: true);
 				return;
 			}
 			_placed = true;
+			if (flatten) InterfaceSounds.WorkSoil();
+			else InterfaceSounds.Placed(plant: false);
 			Tts.Speak(Loc.T("map.place.placed", new { name }), interrupt: true);
 			if (finish && ReferenceEquals(FarthestSight.Game.FfState.InputState, _state) && !_state.isPlacing)
 				machine.PushGlobalSignal(new EscapeSignal());
@@ -304,6 +314,8 @@ namespace FarthestSight.Map {
 				machine.PushGlobalSignal(new Mouse0PressedSignal());
 				machine.PushGlobalSignal(new Mouse0ReleasedSignal());
 			});
+			if (valid) InterfaceSounds.Placed(plant: false);
+			else InterfaceSounds.ActionRefused();
 			Tts.Speak(valid ? Loc.T("map.area.grazing.set") : PlacementMode.Refusal(ghost), interrupt: true);
 		}
 

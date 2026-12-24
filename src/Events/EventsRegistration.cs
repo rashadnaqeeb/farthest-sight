@@ -20,7 +20,9 @@ namespace FarthestSight.Events {
 		private static void Step(string key, Key arrow, int by)
 			=> ModInput.Register(key, "events.bind.line", InputCategory.SettlementAnywhere, () => {
 				var history = GameEvents.History;
-				history.Step(by);
+				bool reads = history.Step(by);
+				if (history.Count == 0) Audio.InterfaceSounds.NothingChanged();
+				else if (!reads) Audio.InterfaceSounds.LimitReached();
 				Tts.Speak(history.Current ?? Loc.T("events.history.empty"), interrupt: true);
 			}).Fixed().AddBinding(arrow, alt: true).Repeating();
 
@@ -53,11 +55,13 @@ namespace FarthestSight.Events {
 		private static void JumpToEvent() {
 			var history = GameEvents.History;
 			if (history.Count == 0) {
+				Audio.InterfaceSounds.NothingChanged();
 				Tts.Speak(Loc.T("events.history.empty"), interrupt: true);
 				return;
 			}
 			var place = history.JumpPlace;
 			if (place == null) {
+				Audio.InterfaceSounds.ActionRefused();
 				Tts.Speak(Loc.T("events.history.no_place"), interrupt: true);
 				return;
 			}

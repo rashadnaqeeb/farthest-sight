@@ -103,14 +103,16 @@ namespace FarthestSight.Hud {
 				// Not the banner's own button: the game shows only as many as fit on its bar, and waits
 				// for a second click before it lets one go. This is what the button does.
 				b.StartRow("company");
-				b.AddItem(ControlId.Structural("company:" + (c.identifier ?? c.name)), GraphNodes.Toggle(
+				var banner = GraphNodes.Toggle(
 					() => Spoken.Join(c.name, Count("MilitaryCompanyButton_Infantry", c.infantryCount), Count("MilitaryCompanyButton_Archers", c.rangedCount),
 						Count("MilitaryCompanyButton_Cavalry", c.cavalryCount)),
 					() => controls.GetSelectedMilitaryCompanies().Contains(c),
 					() => {
 						if (controls.GetSelectedMilitaryCompanies().Contains(c)) controls.DeselectMilitaryCompany(c);
 						else controls.SelectMilitaryCompany(c);
-					}));
+					});
+				banner.NoSound = true;
+				b.AddItem(ControlId.Structural("company:" + (c.identifier ?? c.name)), banner);
 				// Beside it, the mod's own: the company's formation, which the game sets only by a mouse drag.
 				b.AddItem(ControlId.Structural("company:formation:" + (c.identifier ?? c.name)),
 					GraphNodes.Button(() => Loc.T("combat.formation.open"), () => Combat.FormationScreen.Open(c)));

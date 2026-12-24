@@ -35,6 +35,7 @@ namespace FarthestSight.Panels {
 			if (cell == null) return;
 			var found = Candidates(cell);
 			if (found.Count == 0) {
+				Audio.InterfaceSounds.NothingChanged();
 				Tts.Speak(Loc.T("panels.open.nothing"), interrupt: true);
 				return;
 			}
@@ -61,7 +62,7 @@ namespace FarthestSight.Panels {
 						c.Open();
 						return;
 					}
-				Tts.Speak(Loc.T("panels.open.gone"), interrupt: true);
+				Gone();
 			});
 		}
 
@@ -163,7 +164,12 @@ namespace FarthestSight.Panels {
 		private static void OpenTree(Vector2Int at) {
 			var tree = Cell.At(at)?.TreeObject;
 			if (tree != null) Game?.inputManager?.SelectGameObject(tree, shouldFocus: false);
-			else Tts.Speak(Loc.T("panels.open.gone"), interrupt: true);
+			else Gone();
+		}
+
+		private static void Gone() {
+			Audio.InterfaceSounds.ActionRefused();
+			Tts.Speak(Loc.T("panels.open.gone"), interrupt: true);
 		}
 
 		// The cell of a wild tree whose object was made in that frame. The part that opens its panel

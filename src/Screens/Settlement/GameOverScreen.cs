@@ -10,6 +10,7 @@ namespace FarthestSight.Screens.Settlement {
 	/// </summary>
 	public sealed class GameOverScreen: ViewScreen<UIGameOver> {
 		public override string Key => "settlement.gameover";
+		internal override bool SoundsAsWindow => false; // the game has its own
 		public override int Layer => Layers.Popup + 20; // over everything the settlement had open
 
 		// The window lives in the settlement's scene from the start, hidden until the end, on the

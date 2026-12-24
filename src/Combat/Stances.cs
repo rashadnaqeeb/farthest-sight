@@ -36,6 +36,7 @@ namespace FarthestSight.Combat {
 			if (_chosen < 0) _chosen = Current();
 			int soldiers = controls.GetSelectedSoldierCount();
 			if (soldiers == 0) {
+				Audio.InterfaceSounds.ActionRefused();
 				Tts.Speak(Loc.T("combat.stance.no_soldiers"), interrupt: true);
 				return;
 			}
@@ -54,6 +55,7 @@ namespace FarthestSight.Combat {
 				if (soldier != null && soldier.militaryCompany != null && soldier.militaryCompany.garrisonBuilding != null) able++;
 			var button = Hud.BottomBars.Right?.retreatButton;
 			if (able == 0 || button == null || !UI.Controls.Press.Left(button)) {
+				Audio.InterfaceSounds.ActionRefused();
 				Tts.Speak(Loc.T("combat.stance.no_barracks"), interrupt: true);
 				return;
 			}

@@ -51,6 +51,8 @@ namespace FarthestSight.Map {
 			if (!SettlementMap.Loaded) return;
 			var overlay = All[which];
 			overlay.On = !overlay.On;
+			if (overlay.On) Audio.InterfaceSounds.SwitchOn();
+			else Audio.InterfaceSounds.SwitchOff();
 			string value = null;
 			if (overlay.On) {
 				var cells = Explored(SettlementMap.Cursor.Position, SettlementMap.Cursor.Radius);

@@ -145,6 +145,13 @@ namespace FarthestSight.UI.Graph {
 		/// Asynchronous/game-driven changes ride the Live announcement watch instead.</summary>
 		public Func<string> StateText;
 
+		/// <summary>Optional. Whether a switch is on, for its sound, when its value is worded otherwise
+		/// than on or off. Null from it: neither.</summary>
+		public Func<bool?> IsOn;
+
+		/// <summary>Working this control has no sound of the control's own (selecting soldiers).</summary>
+		public bool NoSound;
+
 		/// <summary>Optional. Asked when the player moves the focus onto the control (arrows, Tab to a
 		/// stop, a search result), not when a screen opens on it: true presses it. A tab picks its
 		/// page on arrival, as tabs do in Windows.</summary>

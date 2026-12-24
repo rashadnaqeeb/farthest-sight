@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using FarthestSight.Input;
+using FarthestSight.Audio;
 using FarthestSight.UI.Controls;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -155,7 +156,7 @@ namespace FarthestSight.Map {
 		private static FollowingMode For(StackState state) {
 			switch (state) {
 				case Input_MoveWorkArea area: return new WorkAreaMode(area);
-				case StackState tool when BoxMode.IsTool(tool): return new BoxMode(tool);
+				case StackState tool when BoxMode.Is(tool): return new BoxMode(tool);
 				case Input_PlaceBuilding building: return new PlacementMode(building);
 				case Input_RelocateObject relocation: return new PlacementMode(relocation);
 				case Input_PlaceSegments segments: return new SegmentMode(segments);
@@ -170,7 +171,7 @@ namespace FarthestSight.Map {
 		// The box tool on, if any: harvest, clear or manage.
 		private static StackState BoxTool() => Game.FfState.FindInputState<StackState>(IsBoxTool);
 
-		private static readonly Func<StackState, bool> IsBoxTool = BoxMode.IsTool;
+		private static readonly Func<StackState, bool> IsBoxTool = BoxMode.Is;
 
 		internal static void Reset() {
 			_failed = _taken = _prompted = null;
@@ -198,6 +199,8 @@ namespace FarthestSight.Map {
 
 	/// <summary>A map mode that lasts as long as one of the game's placement states.</summary>
 	internal abstract class FollowingMode: MapMode {
+		internal override bool IsTool => true;
+
 		public override bool Takes(string modeKey) => modeKey == Placement.Actions.Place || modeKey == Placement.Actions.Finish;
 
 		/// <summary>Whether this is the mode for the game's placing state now in force: a
@@ -355,22 +358,25 @@ namespace FarthestSight.Map {
 			if (!Settled()) {
 				// The game's ghost is not on this spot (it cannot go there, or has not caught up):
 				// a click now would place it somewhere else.
+				InterfaceSounds.ActionRefused();
 				Tts.Speak(FarthestSight.Game.GameText.Get("InvalidPlacement_Generic"), interrupt: true);
 				return;
 			}
-			bool valid = ghost.IsPlacementValid();
+			bool valid = ghost.IsPlacementValid(), plant = ghost is PlaceableDecorativeTree;
 			var machine = Game.inputManager.inputStateMachine;
 			GamePointer.Clicking(() => {
 				machine.PushGlobalSignal(new Mouse0PressedSignal());
 				machine.PushGlobalSignal(new Mouse0ReleasedSignal());
 			});
 			if (!valid) {
+				InterfaceSounds.ActionRefused();
 				Tts.Speak(Refusal(ghost), interrupt: true);
 				return;
 			}
 			// The first town centre asks first: its question is what the player hears.
 			_placed = true;
 			if (!IsTownCentre) {
+				InterfaceSounds.Placed(plant);
 				string placed = Loc.T("map.place.placed", new { name = Name });
 				// Going on to another: what there is too little of for it, which the game draws in red
 				// beside it. It can be placed all the same, and waits.
@@ -393,6 +399,7 @@ namespace FarthestSight.Map {
 			int times = clockwise && prefab != null && prefab.allowRotation45 ? 7 : 1;
 			for (int i = 0; i < times; i++)
 				Game.inputManager.inputStateMachine.PushGlobalSignal(new RotateSignal(clockwise ? 90f : -90f));
+			InterfaceSounds.Rotate();
 			Aim();
 			Defer(() => Spoken.Join(Front(), Size(), Facts()), interrupt: true);
 		}

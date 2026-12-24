@@ -92,7 +92,7 @@ namespace FarthestSight.Panels {
 				ControlNodes.Click(widget.addCompostButton);
 				return;
 			}
-			Game?.eventManager?.Raise(new CropFieldSelectedForCompostEvent(field));
+			Audio.GameActions.During(() => Game?.eventManager?.Raise(new CropFieldSelectedForCompostEvent(field)));
 		}
 
 		protected override void Close(CompostYard view) =>

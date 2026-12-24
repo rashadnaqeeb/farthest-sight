@@ -96,6 +96,9 @@ namespace FarthestSight.Screens {
 				Safe(() => PopTree(s), s, "pop");
 				FarthestSight.UI.Navigation.ScreenClosed(s); // even a screen that keeps its state
 				Safe(() => s.OnPush(), s, "OnPush");
+				if (!s.SoundsAsWindow) continue;
+				if (s.RestartTurnsPage) Audio.InterfaceSounds.ChangeSection();
+				else Audio.InterfaceSounds.OpenPanel();
 			}
 		}
 
@@ -142,7 +145,7 @@ namespace FarthestSight.Screens {
 			}
 			if (cur != null) Safe(() => cur.OnUpdate(), cur, "OnUpdate"); // may push/remove child screens
 			SyncFocus();          // re-sync if OnUpdate (or this frame's input) changed the child tree
-			Safe(WindowSounds, null, "WindowSounds");
+			if (!held) Safe(WindowSounds, null, "WindowSounds");
 			// Once the focused screen has built its content (some build lazily in OnUpdate),
 			// make sure something is focused. No-op when focus already exists or the screen is meant to start
 			// unfocused (the map). Also announces focus changes and watches live values.
@@ -286,28 +289,48 @@ namespace FarthestSight.Screens {
 				FarthestSight.UI.Navigation.Blur();
 		}
 
-		// The mod windows that were open after the last tick.
+		// ---- the sounds of windows ----
+
+		// The windows open after the last tick, and the scenes under them. Not known until the first
+		// tick of a scene: what is open then was not opened by anyone.
 		private static List<Screen> _windows = new List<Screen>();
-
-		// The game's popup sound when a mod window opens, its button click when one closes (the game
-		// has no closing sound: what is heard there is the close button). The windows are compared once
-		// a frame, so one key plays one sound however many windows it opens or closes. A window that
-		// went only because what it stood on went (a loading screen, the map) is silent.
-		private static void WindowSounds() {
-			FocusedFirst(_focusedNow);
-			var windows = _windowsSpare;
-			windows.Clear();
-			foreach (var s in _focusedNow)
-				if (s.IsModWindow) windows.Add(s);
-			var before = _windows;
-			_windows = windows;
-			_windowsSpare = before;
-			// The sounds for a mod window opening and closing come once the game's UI sounds are mapped.
-		}
-
-		// The lists WindowSounds swaps from frame to frame, so it makes no garbage.
 		private static List<Screen> _windowsSpare = new List<Screen>();
-		private static readonly List<Screen> _focusedNow = new List<Screen>();
+		private static List<Screen> _scenes = new List<Screen>();
+		private static List<Screen> _scenesSpare = new List<Screen>();
+		private static bool _windowsKnown;
+
+		// A window opened, or closed. They are compared once a frame, so one key plays one sound
+		// however many it opens or closes. One standing aside under a popup is still open, and the
+		// windows that go with their scene are silent.
+		private static void WindowSounds() {
+			if (SafeSuspended()) {
+				_windowsKnown = false;
+				return;
+			}
+			var windows = _windowsSpare;
+			var scenes = _scenesSpare;
+			windows.Clear();
+			scenes.Clear();
+			foreach (var outer in _stack) {
+				if (outer.Layer <= Layers.Base) scenes.Add(outer);
+				for (var s = outer; s != null; s = s.ActiveChild)
+					if (s.SoundsAsWindow) windows.Add(s);
+			}
+			foreach (var s in _underFloor) {
+				if (s.Layer <= Layers.Base) { if (!scenes.Contains(s)) scenes.Add(s); }
+				else if (s.SoundsAsWindow && !windows.Contains(s)) windows.Add(s);
+			}
+			bool compare = _windowsKnown && !AnyNotIn(scenes, _scenes) && !AnyNotIn(_scenes, scenes);
+			_windowsSpare = _windows;
+			_scenesSpare = _scenes;
+			_windows = windows;
+			_scenes = scenes;
+			_windowsKnown = true;
+			if (!compare) return;
+			if (AnyNew(windows, _windowsSpare)) Audio.InterfaceSounds.OpenPanel();
+			else if (AnyNew(_windowsSpare, windows)) Audio.InterfaceSounds.CloseWindow();
+			else if (AnyNotIn(windows, _windowsSpare) || AnyNotIn(_windowsSpare, windows)) Audio.InterfaceSounds.ChangeSection();
+		}
 
 		private static bool AnyNotIn(List<Screen> these, List<Screen> those) {
 			foreach (var s in these)
@@ -315,10 +338,15 @@ namespace FarthestSight.Screens {
 			return false;
 		}
 
-		// A window that closed by itself: it was not opened from a screen that has gone too.
-		private static bool AnyClosedAlone(List<Screen> before, List<Screen> now) {
-			foreach (var s in before)
-				if (!now.Contains(s) && (s.OpenedFrom == null || _focusedNow.Contains(s.OpenedFrom))) return true;
+		// The same, but a screen of the same window counts as there (Screen.WindowGroup).
+		private static bool AnyNew(List<Screen> these, List<Screen> those) {
+			foreach (var s in these) {
+				if (those.Contains(s)) continue;
+				bool there = false;
+				if (s.WindowGroup != null)
+					foreach (var other in those) there |= ReferenceEquals(other.WindowGroup, s.WindowGroup);
+				if (!there) return true;
+			}
 			return false;
 		}
 
@@ -338,6 +366,9 @@ namespace FarthestSight.Screens {
 			_stack = new List<Screen>();
 			_windows = new List<Screen>();
 			_windowsSpare = new List<Screen>();
+			_scenes = new List<Screen>();
+			_scenesSpare = new List<Screen>();
+			_windowsKnown = false;
 			_desired.Clear();
 			_layers.Clear();
 			_registered.Clear();

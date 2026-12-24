@@ -11,6 +11,7 @@ namespace FarthestSight.Screens.Settlement {
 	/// </summary>
 	public sealed class VictoryScreen: ViewScreen<UIVictory> {
 		public override string Key => "settlement.victory";
+		internal override bool SoundsAsWindow => false; // the game has its own
 		public override int Layer => Layers.Popup + 20; // over everything the settlement had open
 
 		// The window lives in the settlement's scene from the start, hidden until a victory, on the

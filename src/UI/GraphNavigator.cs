@@ -39,7 +39,10 @@ namespace FarthestSight.UI {
 		private ControlId _quietLanding;
 
 		public GraphNavigator() {
-			_search.OnNoMatch = text => Speak(Loc.T("common.search.no_match", new { text }), interrupt: true);
+			_search.OnNoMatch = text => {
+				Audio.InterfaceSounds.NothingChanged();
+				Speak(Loc.T("common.search.no_match", new { text }), interrupt: true);
+			};
 			_search.OnWrapped = Controls.FocusShow.Wrapped;
 			// The graph core reports the failures it contains (a throwing label, a duplicate id) here.
 			// Navigation.Reset replaces the navigator, and with it this hook, on every module load.
@@ -496,7 +499,9 @@ namespace FarthestSight.UI {
 					if (_graph.CurrentNode.Vtable.OnSecondary != null) {
 						Acted(_graph.CurrentNode.Id);
 						_live.Activated(_graph.CurrentNode.Id, UnityEngine.Time.unscaledTime);
-						_graph.Secondary();
+						var right = _graph.CurrentNode;
+						if (right.Vtable.SecondaryRepeats) _graph.Secondary(); // typing: a key a letter
+						else Controls.ControlSounds.Press(right, () => _graph.Secondary());
 						// The same immediate feedback as after Enter: the node's line for this action,
 						// or its state line.
 						var after = _graph.CurrentNode?.Vtable;
@@ -752,7 +757,7 @@ namespace FarthestSight.UI {
 			_live.Activating(node, UnityEngine.Time.unscaledTime); // a button disabling itself stays silent
 			_pressedHere = node.Id;
 			Acted(node.Id);
-			_graph.Activate();
+			Controls.ControlSounds.Press(node, () => _graph.Activate());
 			if (Controls.ControlNodes.Refused) _pressedHere = null; // it was greyed before the press
 			node = _graph.CurrentNode;
 			var st = node?.Vtable.StateText;
@@ -784,14 +789,14 @@ namespace FarthestSight.UI {
 		private void Press(GraphNode node) {
 			_live.Activating(node, UnityEngine.Time.unscaledTime);
 			_pressedHere = node.Id;
-			node.Vtable.OnActivate();
+			Controls.ControlSounds.Press(node, node.Vtable.OnActivate);
 			if (Controls.ControlNodes.Refused) _pressedHere = null;
 		}
 
 		private bool VtableAdjust(int sign, bool large) {
 			var node = _graph.CurrentNode;
 			if (node?.Vtable.OnAdjust == null) return false;
-			Controls.ControlNodes.Step(() => _graph.TryAdjust(sign, large));
+			Controls.ControlSounds.Adjust(node, sign, () => Controls.ControlNodes.Step(() => _graph.TryAdjust(sign, large)));
 			node = _graph.CurrentNode;
 			var st = node?.Vtable.StateText;
 			if (st != null) {

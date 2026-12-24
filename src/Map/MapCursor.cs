@@ -65,7 +65,12 @@ namespace FarthestSight.Map {
 		/// the largest or smallest nothing happens.</summary>
 		public void Resize(int change) {
 			int size = Mathf.Clamp(_size + change, 0, BigCursor.Radii.Length - 1);
-			if (size == _size) return;
+			if (size == _size) {
+				Audio.InterfaceSounds.LimitReached();
+				return;
+			}
+			if (size > _size) Audio.InterfaceSounds.Increase();
+			else Audio.InterfaceSounds.Decrease();
 			_size = size;
 			int across = BigCursor.Radii[_size] * 2 + 1;
 			Speak(Loc.T("map.place.size", new { width = across, depth = across }));

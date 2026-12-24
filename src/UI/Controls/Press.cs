@@ -121,12 +121,15 @@ namespace FarthestSight.UI.Controls {
 			var outer = Pressing;
 			Pressing = button;
 			try {
-				ExecuteEvents.Execute(target, data, ExecuteEvents.pointerDownHandler);
-				ExecuteEvents.Execute(target, data, ExecuteEvents.pointerUpHandler);
-				ExecuteEvents.Execute(target, data, ExecuteEvents.pointerClickHandler);
+				Audio.GameActions.During(() => {
+					ExecuteEvents.Execute(target, data, ExecuteEvents.pointerDownHandler);
+					ExecuteEvents.Execute(target, data, ExecuteEvents.pointerUpHandler);
+					ExecuteEvents.Execute(target, data, ExecuteEvents.pointerClickHandler);
+				});
 			} finally {
 				Pressing = outer;
 			}
+			Audio.GameActions.Clicked(control);
 			ClearSelection(eventSystem);
 			return true;
 		}

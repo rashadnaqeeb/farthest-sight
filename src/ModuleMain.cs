@@ -84,6 +84,7 @@ namespace FarthestSight {
 			Panels.PanelsRegistration.RegisterScreens();
 			Screens.Settlement.SettlementRegistration.RegisterScreens();
 			Screens.Mod.ModRegistration.RegisterScreens();
+			Audio.GameActions.Install();
 			Main.Log.Log("ScreenManager: " + ScreenManager.Registered.Count + " screens, "
 				+ ModInput.Actions.Count + " input actions registered.");
 
@@ -135,6 +136,8 @@ namespace FarthestSight {
 			Stage("mute", Speech.SpeechManager.MuteWatch);
 			Stage("dev keys", Dev.DevGameRoutes.Tick);       // last: a key queued now is seen by next frame's poll
 #endif
+			Stage("control sounds", UI.Controls.ControlSounds.Tick);
+			Stage("interface sounds", Audio.InterfaceSounds.Tick); // after everything that offers one
 			Stage("audio", Audio.Cues.Tick);
 			Stage("speech", Speech.SpeechManager.Flush); // last: everything said this frame, as one line
 			Stage("hitches end", Hitches.FrameEnd);
@@ -172,6 +175,8 @@ namespace FarthestSight {
 			Step("achievements", Overview.Achievements.Dispose);
 			Step("combat", Combat.CombatRegistration.Dispose);
 			Step("events", Events.EventsRegistration.Dispose);
+			Step("game actions", Audio.GameActions.Dispose);
+			Step("control sounds", UI.Controls.ControlSounds.Reset);
 			Step("interface sounds", Audio.InterfaceSounds.Reset);
 			Step("cues", Audio.Cues.Dispose);
 			Step("screens", ScreenManager.Reset);

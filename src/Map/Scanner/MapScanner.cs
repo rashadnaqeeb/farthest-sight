@@ -141,8 +141,8 @@ namespace FarthestSight.Map.Scanner {
 		// ---- keys ----
 
 		// Run one navigator call and speak its answer. Every scanner line answers a key press, so
-		// it interrupts.
-		private void Run(Func<ScanNav, string> action) {
+		// it interrupts. noMatch: the answer that means it found nothing.
+		private void Run(Func<ScanNav, string> action, string noMatch = null) {
 			if (!Loaded) return;
 			string line;
 			Nav.Wrapped = false;
@@ -154,6 +154,8 @@ namespace FarthestSight.Map.Scanner {
 			}
 			// Gone round from one end to the other: the menus' wrap sound.
 			if (Nav.Wrapped) UI.Controls.FocusShow.Wrapped();
+			else if (line == Loc.T("scanner.empty") || noMatch != null && line == noMatch) Audio.InterfaceSounds.NothingChanged();
+			else if (line == Loc.T("scanner.gone")) Audio.InterfaceSounds.ActionRefused();
 			if (!string.IsNullOrEmpty(line)) Tts.Speak(line, interrupt: true);
 		}
 
@@ -169,7 +171,7 @@ namespace FarthestSight.Map.Scanner {
 			if (!Loaded) return;
 			ScanPromptScreen.Open(Loc.T("scanner.search.prompt"), "", query => {
 				if (string.IsNullOrWhiteSpace(query)) Tts.Speak(Loc.T("scanner.prompt.cancelled"), interrupt: true);
-				else Run(nav => nav.ApplySearch(query));
+				else Run(nav => nav.ApplySearch(query), Loc.T("scanner.search.no_match", new { query }));
 			});
 		}
 

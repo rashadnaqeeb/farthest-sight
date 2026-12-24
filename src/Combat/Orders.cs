@@ -42,6 +42,7 @@ namespace FarthestSight.Combat {
 			if (!(state is Input_Default) && !(state is Input_SelectVillager)) return false;
 			units = Units.Selected();
 			if (units.Count > 0) return true;
+			Audio.InterfaceSounds.ActionRefused();
 			Say(Loc.T("combat.selection.none"));
 			return false;
 		}
@@ -86,6 +87,7 @@ namespace FarthestSight.Combat {
 			}
 			if (working > 0) parts.Add(Loc.T("combat.order.sent", new { count = working }));
 			int skipped = units.Count - moving - working;
+			Sound(moving + working, skipped);
 			if (moving + working == 0) parts.Add(Loc.T(sent == null ? "combat.order.unreachable" : "combat.order.none"));
 			else if (skipped > 0) parts.Add(Loc.T("combat.order.skipped", new { count = skipped }));
 			Say(Spoken.Join(parts));
@@ -157,6 +159,7 @@ namespace FarthestSight.Combat {
 				if (unit.taskReceiverComponent.lastManuallyCommandedTask.type == WorkTaskType.AttackTarget) attacking++;
 			}
 			string name = TargetName(!picked.IsNull() && attacking > 0 ? picked : target);
+			Sound(took, units.Count - took);
 			if (took == 0) {
 				Say(Loc.T("combat.order.cannot_attack", new { target = name }));
 				return;
@@ -270,6 +273,13 @@ namespace FarthestSight.Combat {
 		private static bool Took(ISelectable unit, Dictionary<ISelectable, Task> before) {
 			var now = unit.taskReceiverComponent?.lastManuallyCommandedTask;
 			return now != null && (!before.TryGetValue(unit, out var was) || !ReferenceEquals(was, now));
+		}
+
+		// Refused, taken by some, or taken by all: that one only where no voice has answered.
+		private static void Sound(int took, int skipped) {
+			if (took == 0) Audio.InterfaceSounds.ActionRefused();
+			else if (skipped > 0) Audio.InterfaceSounds.PartialResult();
+			else Audio.InterfaceSounds.IssueOrder();
 		}
 
 		private static void Say(string text) {

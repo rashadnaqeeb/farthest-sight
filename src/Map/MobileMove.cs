@@ -38,6 +38,7 @@ namespace FarthestSight.Map {
 				machine.PushGlobalSignal(new Mouse0PressedSignal());
 				machine.PushGlobalSignal(new Mouse0ReleasedSignal());
 			});
+			Audio.InterfaceSounds.IssueOrder();
 			Tts.Speak(Loc.T("map.move.sent", new { name = Name }), interrupt: true);
 			return true;
 		}

@@ -27,6 +27,7 @@ namespace FarthestSight.Map {
 			string stopped = Stopped();
 			if (stopped != null) {
 				// The game would swallow the signal without a word.
+				Audio.InterfaceSounds.ActionRefused();
 				Tts.Speak(stopped, interrupt: true);
 				return;
 			}
@@ -43,6 +44,9 @@ namespace FarthestSight.Map {
 			bool changed = game.paused != _pausedBefore;
 			if (!changed && UnityEngine.Time.frameCount - _pauseAsked < PauseWait) return;
 			_pauseAsked = -1;
+			if (!changed) Audio.InterfaceSounds.NothingChanged();
+			else if (game.paused) Audio.InterfaceSounds.Pause();
+			else Audio.InterfaceSounds.Resume();
 			Tts.Speak(Loc.T(game.paused ? "map.time.paused" : "map.time.resumed"), interrupt: true);
 		}
 

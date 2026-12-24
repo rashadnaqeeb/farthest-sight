@@ -25,6 +25,12 @@ namespace FarthestSight.Overview {
 		public override string Key => "overview.town";
 		public override int Layer => Layers.Panel + 20;
 
+		/// <summary>The overview and the knowledge tree, one of its pages: turning from one to the
+		/// other is not opening a window.</summary>
+		internal static readonly object Group = new object();
+		internal override object WindowGroup => Group;
+		internal override bool RestartTurnsPage => true;
+
 		protected override UITownOverview Locate() {
 			if (FfState.Scene != FfState.GameScene) return null;
 			return FfState.Manager?.uiManager?.windowManager?.townOverviewWindow;

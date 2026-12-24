@@ -8,7 +8,6 @@ namespace FarthestSight.Screens.Mod {
 	/// </summary>
 	public abstract class ModScreen: Screen {
 		public override bool Exclusive => true;
-		public override bool IsModWindow => true;
 		public override bool IsActive() => false; // a child screen, unless a subclass says otherwise
 
 		public override IEnumerable<ElementAction> GetActions() {

@@ -49,9 +49,14 @@ namespace FarthestSight.UI.Controls {
 				Main.Log?.Error("[controls] refusal reason threw: " + e.Message);
 			}
 			if (string.IsNullOrWhiteSpace(why)) {
+				bool atEnd = _stepping && _end == null || _atEnd;
+				if (!_queued) {
+					if (atEnd) Audio.InterfaceSounds.LimitReached();
+					else Audio.InterfaceSounds.ActionRefused();
+				}
 				if (_stepping && _end == null) return;
 				why = _end ?? Loc.T("common.press.unavailable");
-			}
+			} else if (!_queued) Audio.InterfaceSounds.ActionRefused();
 			Tts.Speak(why, interrupt: !_queued);
 		}
 
@@ -74,16 +79,19 @@ namespace FarthestSight.UI.Controls {
 
 		private static bool _stepping;
 		private static string _end; // what a refused step says when the node has no reason of its own
+		private static bool _atEnd; // it is refused for being at its end
 
 		/// <summary>Refuse a Left or Right: the value is at its end ("max"), or, when neither way is
 		/// open (<paramref name="usable"/> false), the control is unavailable. The node's own reason
 		/// (<see cref="WithRefusal"/>) goes before either.</summary>
 		public static void RefuseStep(int sign, bool usable) {
 			_end = Loc.T(!usable ? "common.press.unavailable" : sign > 0 ? "common.value.max" : "common.value.min");
+			_atEnd = usable;
 			try {
 				Refuse();
 			} finally {
 				_end = null;
+				_atEnd = false;
 			}
 		}
 
@@ -271,9 +279,11 @@ namespace FarthestSight.UI.Controls {
 
 		/// <summary>A switch the game draws as one object per state, each a button of its own (an
 		/// allowed box and a not-allowed box): Enter presses whichever <paramref name="shown"/>
-		/// gives. <paramref name="state"/> is the spoken state.</summary>
-		public static NodeVtable Switch(Component owner, Func<Component> shown, Func<string> state, Func<string> label = null) {
+		/// gives. <paramref name="state"/> is the spoken state.
+		/// <paramref name="isOn"/>: whether it is on, when the state is not worded as on or off.</summary>
+		public static NodeVtable Switch(Component owner, Func<Component> shown, Func<string> state, Func<string> label = null, Func<bool?> isOn = null) {
 			var node = ToggleNode(owner, owner, label, state);
+			node.IsOn = isOn;
 			node.OnActivate = () => {
 				var pressed = shown();
 				if (pressed != null) Click(pressed);

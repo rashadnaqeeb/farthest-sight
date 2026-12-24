@@ -1,4 +1,5 @@
 using System;
+using FarthestSight.Audio;
 using FarthestSight.UI.Controls;
 using UnityEngine;
 
@@ -89,10 +90,12 @@ namespace FarthestSight.Map {
 			// A moved flag is replaced: the old one goes at the end of the frame, so a new one
 			// shows as one more.
 			if (Flags() <= before) {
+				InterfaceSounds.ActionRefused();
 				Tts.Speak(Loc.T("map.explore.unreachable"), interrupt: true);
 				return;
 			}
 			_set = true;
+			InterfaceSounds.PlaceFlag();
 			Tts.Speak(Combat ? FarthestSight.Game.GameText.Get("ResourceInfo_Title_CombatFlag") : Loc.T("map.explore.set"), interrupt: true);
 			if (finish && ReferenceEquals(FarthestSight.Game.FfState.InputState, _state))
 				machine.PushGlobalSignal(new EscapeSignal());

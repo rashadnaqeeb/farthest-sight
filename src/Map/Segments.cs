@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using FarthestSight.Audio;
 using FarthestSight.UI.Controls;
 using UnityEngine;
 
@@ -156,6 +157,7 @@ namespace FarthestSight.Map {
 			if (_run != null) return true;
 			if (_corner != null) {
 				_corner = null;
+				InterfaceSounds.ButtonPress();
 				Tts.Speak(Loc.T("map.area.cleared"), interrupt: true);
 				return true;
 			}
@@ -165,8 +167,10 @@ namespace FarthestSight.Map {
 			// The game handles the signal at once.
 			if (FarthestSight.Game.FfState.FindInputState<Input_PlaceSegments>() != _state)
 				Tts.Speak(Loc.T(_placed ? "map.place.finished" : "map.place.cancelled", new { name }), interrupt: true);
-			else if (started)
+			else if (started) {
+				InterfaceSounds.ButtonPress();
 				Tts.Speak(Loc.T("map.segment.cleared"), interrupt: true);
+			}
 			return true;
 		}
 
@@ -228,14 +232,19 @@ namespace FarthestSight.Map {
 			});
 			if (!started) {
 				// Judged by what the game did: a start it took is set.
-				Tts.Speak(Started || _state.isPlacing ? Loc.T("map.segment.start") : Refusal(), interrupt: true);
+				bool set = Started || _state.isPlacing;
+				if (set) InterfaceSounds.SetCorner();
+				else InterfaceSounds.ActionRefused();
+				Tts.Speak(set ? Loc.T("map.segment.start") : Refusal(), interrupt: true);
 				return;
 			}
 			if (!valid) {
+				InterfaceSounds.ActionRefused();
 				Tts.Speak(Refusal(), interrupt: true);
 				return;
 			}
 			_placed = true;
+			InterfaceSounds.Placed(plant: false);
 			// The game may go on from the run's end: the next one's start is set already.
 			Tts.Speak(Spoken.Join(Loc.T("map.place.placed", new { name }), !finish && Started ? Loc.T("map.segment.start") : null), interrupt: true);
 			// Enter stops once the run is laid. A road the game carries on from its end is stopped
@@ -274,6 +283,8 @@ namespace FarthestSight.Map {
 			if (_kind != Kind.Wall) return;
 			_rectangle = !_rectangle;
 			_corner = null;
+			if (_rectangle) InterfaceSounds.SwitchOn();
+			else InterfaceSounds.SwitchOff();
 			if (_state.isPlacing) Game.inputManager.inputStateMachine.PushGlobalSignal(new EscapeSignal());
 			Tts.Speak(Loc.T(_rectangle ? "map.segment.shape.rectangle" : "map.segment.shape.line"), interrupt: true);
 		}
@@ -289,7 +300,7 @@ namespace FarthestSight.Map {
 			var here = SettlementMap.Cursor.Position;
 			if (_corner == null) {
 				_corner = here;
-				FarthestSight.Game.GameSounds.Grid();
+				InterfaceSounds.SetCorner();
 				Tts.Speak(Loc.T("map.area.corner"), interrupt: true);
 				return;
 			}
@@ -367,13 +378,20 @@ namespace FarthestSight.Map {
 					return null;
 				}
 				string name = _mode.Name;
+				InterfaceSounds.Placed(plant: false);
 				if (_finish && ReferenceEquals(FarthestSight.Game.FfState.InputState, _mode._state))
 					Game.inputManager.inputStateMachine.PushGlobalSignal(new EscapeSignal());
 				return Loc.T("map.place.placed", new { name });
 			}
 
-			private string Stopped(string refusal) =>
-				_side == 0 ? refusal : Spoken.Join(Loc.T("map.segment.sides", new { done = _side, total = _sides.Count }), refusal);
+			private string Stopped(string refusal) {
+				if (_side == 0) {
+					InterfaceSounds.ActionRefused();
+					return refusal;
+				}
+				InterfaceSounds.PartialResult();
+				return Spoken.Join(Loc.T("map.segment.sides", new { done = _side, total = _sides.Count }), refusal);
+			}
 		}
 
 		private void Click() {

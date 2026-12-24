@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using FarthestSight.Audio;
 using FarthestSight.UI.Controls;
 using FarthestSight.UI.Graph;
 using UnityEngine;
@@ -14,8 +15,8 @@ namespace FarthestSight.Map {
 	/// (<see cref="GamePointer.Selecting"/>) through its own "area selected" signal, so its
 	/// selection, sounds and panels follow as for a drag.
 	///
-	/// Space sets the first corner on the cursor's cell (the game's grid tick), then selects from it
-	/// to the cursor (the game's click, then what the box caught), whatever the cursor's size.
+	/// Space sets the first corner on the cursor's cell, then selects from it to the cursor and says
+	/// what the box caught, whatever the cursor's size.
 	/// Shift+Space does the same, but takes things out, as the game's Shift does. Escape with a
 	/// corner set clears it; otherwise it is the game's, which turns the tool off.
 	///
@@ -45,7 +46,7 @@ namespace FarthestSight.Map {
 		}
 
 		/// <summary>Whether <paramref name="state"/> is one of the game's box tools.</summary>
-		internal static bool IsTool(StackState state) => state is Input_HarvestArea || state is Input_ClearArea || state is Input_ManageMode;
+		internal static bool Is(StackState state) => state is Input_HarvestArea || state is Input_ClearArea || state is Input_ManageMode;
 
 		internal override string Closed => Ended(Name, true);
 
@@ -93,6 +94,7 @@ namespace FarthestSight.Map {
 		public override bool OnCancel() {
 			if (_corner != null) {
 				_corner = null;
+				InterfaceSounds.ButtonPress();
 				Tts.Speak(Loc.T("map.area.cleared"), interrupt: true);
 				return true;
 			}
@@ -248,7 +250,7 @@ namespace FarthestSight.Map {
 			if (_corner == null) {
 				_acting = false;
 				_corner = here;
-				FarthestSight.Game.GameSounds.Grid();
+				InterfaceSounds.SetCorner();
 				Tts.Speak(Loc.T("map.area.corner"), interrupt: true);
 				return;
 			}
@@ -273,8 +275,6 @@ namespace FarthestSight.Map {
 			// The signal the game's drag ends with: the tool selects at once.
 			var machine = Game.inputManager.inputStateMachine;
 			GamePointer.Selecting(area, remove, () => machine.PushGlobalSignal(new AreaSelectedSignal(Vector2.zero, Vector2.one)));
-			// The game's drag ends silently; its click marks the box taken.
-			FarthestSight.Game.GameSounds.Click();
 			_reportSince = Time.frameCount;
 			_reportReady = !harvest || remove;
 			_finishing = act;
@@ -301,18 +301,30 @@ namespace FarthestSight.Map {
 		}
 
 		// What a box did, by name: what it marked, selected, cleared or took out. After clear and
-		// manage also all that is selected now, which the tool's panel will act on.
+		// manage also all that is selected now, which the tool's panel will act on. Its sound is what
+		// came of it: selecting alone is a button's.
 		private string Report(List<GameObject> now, HashSet<GameObject> before, List<GameObject> lifted, bool remove, bool act) {
 			bool harvest = _state is Input_HarvestArea;
 			if (remove) {
 				var gone = new HashSet<GameObject>(before);
 				gone.ExceptWith(now);
 				gone.UnionWith(lifted);
+				if (gone.Count == 0) InterfaceSounds.NothingChanged();
+				else if (harvest || lifted.Count > 0) InterfaceSounds.RemoveMarks();
+				else InterfaceSounds.ButtonPress();
 				string taken = Told(harvest || lifted.Count > 0 ? "map.box.unmarked" : "map.box.removed", gone) ?? Loc.T("map.box.nothing.remove");
 				return harvest ? taken : Spoken.Join(taken, Told("map.box.selected", now));
 			}
-			if (act && _state is Input_ClearArea) return Clear() ?? Nothing();
+			if (act && _state is Input_ClearArea) {
+				string cleared = Clear();
+				if (cleared == null) InterfaceSounds.NothingChanged();
+				else if (!ControlNodes.Refused) InterfaceSounds.Clear();
+				return cleared ?? Nothing();
+			}
 			var added = now.FindAll(thing => !before.Contains(thing));
+			if (added.Count == 0) InterfaceSounds.NothingChanged();
+			else if (harvest) InterfaceSounds.MarkHarvest();
+			else InterfaceSounds.ButtonPress();
 			if (harvest) return Told("map.box.marked", added) ?? Nothing();
 			return Spoken.Join(added.Count == 0 ? Nothing() : null, Told("map.box.selected", now));
 		}

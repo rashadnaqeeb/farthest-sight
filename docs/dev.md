@@ -33,6 +33,7 @@ The rig runs windowed at 1280 by 800 with run-in-background on. Speech goes only
 - `input ui.down ui.activate` injects mod actions; `key DownArrow Enter` presses real keys. Both print what was spoken after.
 - `eval 'C# expression'`, or `eval -` with the code on stdin. Multi-statement code with `foreach` over generics sometimes trips the evaluator; a `for` loop works.
 - `shot` saves a screenshot to `build/shot.png`.
+- The rig has no audio device. `FarthestSight.Audio.InterfaceSounds.TakePlayed()` in `eval` gives the interface sounds played since it was last asked, each with its frame: a key should bring one at most.
 
 ## The game's texts
 

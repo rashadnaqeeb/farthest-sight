@@ -21,6 +21,7 @@ namespace FarthestSight.Panels {
 	public sealed class SelectionScreen: ViewScreen<UISelectedObjectInfoWindow> {
 		public override string Key => "panel.selection";
 		public override int Layer => Layers.Panel;
+		internal override bool RestartTurnsPage => true;
 
 		// Not used: Resolve reads the open window every frame.
 		protected override UISelectedObjectInfoWindow Locate() => null;
