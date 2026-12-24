@@ -11,7 +11,15 @@ This list covers player actions the mod exposes. I grouped repeated controls by 
 - The HUD uses that same tiny click on several window, troop and stance buttons. Replace it with the relevant action sound. Check the key and the HUD button separately.
 - A clip under 50 milliseconds deserves a listening check. Padding it with silence will not help. Listen for an audible body and decay under speech, especially during repeated key presses.
 
-## Second pass for listening
+## Third pass for listening
+
+Start with `Compare` in `Documents/farthest sounds/Third pass`. Each pair plays the second pass followed by the third. The loudest 80 milliseconds of each cue have the same average power for this comparison. The six pairs are focus, button press, increase, panel opening, tree marking and Knowledge.
+
+The second pass sounded distant and muffled. Filtering out the high frequencies and smoothing the attack removed the detail of fingers, wood and paper making contact. The third pass keeps the attack and uses lighter gestures and lower playback levels for frequent actions. Nine new Sound plugin recordings supplied material including a wooden bead, a key switch, leaves and a book page.
+
+Use `Repeated actions` to judge the relative levels and `All sounds` to hear each numbered file once. Playback with the screen reader and game still needs testing.
+
+## Second pass reference
 
 Start with `Repeated actions` in `Documents/farthest sounds/Second pass`. The first pass sounded scratchy when repeated. The new 14 second track runs through focus, a button, adjustments, panels, grid movement, marking and three different outcomes. Tree marking starts at 8 seconds.
 
@@ -23,7 +31,7 @@ I listened to the UI and marking sounds from Against the Storm and checked how t
 
 ## File numbers
 
-Both sets have the same 62 reusable effects in the same order. Numbers 01 to 22 cover controls, 23 to 46 tools and the map, 47 to 51 selections and orders, and 52 to 62 the eleven windows. The window sounds last about half a second. The effects are outside the mod for review.
+All three sets cover the same 62 actions in the same order. Numbers 01 to 22 cover controls, 23 to 46 tools and the map, 47 to 51 selections and orders, and 52 to 62 the eleven windows. The window sounds last about half a second. The effects are outside the mod for review.
 
 - Replace the general click with 02 Button press, 25 Move on grid or 26 Set corner, according to the action.
 - Use 12 Close window for the build menu close.
