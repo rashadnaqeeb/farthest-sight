@@ -127,7 +127,7 @@ namespace FarthestSight.Map.Scanner {
 
 		// The icons of each kind of building, by the tag the game looks them up with
 		// (UIBuildingSubWidgetAlerts.Init). Not its own lookup, which an open overlay changes.
-		private static Dictionary<string, UIBuildingWidgetSettings> Icons() {
+		internal static Dictionary<string, UIBuildingWidgetSettings> Icons() {
 			var icons = new Dictionary<string, UIBuildingWidgetSettings>();
 			var assets = Game.FfState.Manager?.assetMapManager;
 			var kinds = assets != null && assets.uiAssetMap != null && assets.uiAssetMap.widgetMap != null ? assets.uiAssetMap.widgetMap.buildingWidgets : null;
@@ -137,7 +137,7 @@ namespace FarthestSight.Map.Scanner {
 			return icons;
 		}
 
-		private static string Tag(Building building) {
+		internal static string Tag(Building building) {
 			var own = building.GetComponent<CETagComponent>();
 			return own != null && !string.IsNullOrEmpty(own.widgetTag) ? own.widgetTag : building.tag;
 		}

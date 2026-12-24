@@ -33,11 +33,9 @@ namespace FarthestSight.Events {
 		// The name of the extreme weather under way ("Blizzard"), or null.
 		private static string _extreme;
 
-		internal static void RegisterSettings() {
-			var category = new CategorySetting("events", "events.notification", localizationKey: "events.notification");
+		internal static void RegisterSettings(CategorySetting category) {
 			category.Add(_months = new BoolSetting("month", Month.LabelKey, Month.DefaultOn, Month.LabelKey));
 			category.Add(_seasons = new BoolSetting("season", Season.LabelKey, Season.DefaultOn, Season.LabelKey));
-			ModSettings.Root.Add(category);
 		}
 
 		/// <summary>An event's switch. The game's own events have none here: the game decides.</summary>

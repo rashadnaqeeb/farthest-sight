@@ -1,12 +1,17 @@
-# UI actions that need sound
+# UI sound audit
 
 Farthest Frontier v1.1.2a, Mono build, with Farthest Sight. Checked 24 December 2026.
 
 This list covers player actions the mod exposes. I grouped repeated controls by what they do. “Silent” means I found no dedicated UI sound on that path. Speech, a footstep on arrival, and workers making noise later are separate. Some actions already click but give no clue what changed. Those are called out below.
 
+## Playback decisions
+
+- Keep ordinary focus and hover silent. This includes moving between rows, search matches, scanner results and history entries. Skip 01 and both its variations.
+- Preserve the existing wrap sound when a list goes around. A tooltip appearing automatically on hover stays silent.
+
 ## Existing sounds that need replacing
 
-- The general click lasts 3.54 milliseconds. The game uses it for both buttons and grid movement. It is easy to miss under speech and gives the same answer to different actions. Give buttons a latch, grid movement a softer wooden step and the first corner a peg tapping into place.
+- The general click lasts 3.54 milliseconds. The game uses it for both buttons and grid movement. It is easy to miss under speech and gives the same answer to different actions. Use a latch for buttons and a peg tapping into place for the first corner. Skip the replacement grid tick.
 - The build menu close lasts 13.52 milliseconds. Replace it with a short slide that settles against wood. The 185 millisecond opening and 374 millisecond category sounds are useful references.
 - The HUD uses that same tiny click on several window, troop and stance buttons. Replace it with the relevant action sound. Check the key and the HUD button separately.
 - A clip under 50 milliseconds deserves a listening check. Padding it with silence will not help. Listen for an audible body and decay under speech, especially during repeated key presses.
@@ -25,29 +30,27 @@ Start with `Repeated actions` in `Documents/farthest sounds/Second pass`. The fi
 
 I listened to the UI and marking sounds from Against the Storm and checked how the game plays them. The hover is a rounded tap. Stormwatcher restarts it when focus moves. Against the Storm uses three leaf rustles for marking at 8 percent volume before mixing. The game avoids repeating the same take immediately. The new effects use Sound plugin recordings throughout.
 
-- For 01 Move focus and 27 Mark trees, try the main file and the two extra takes in folder 05. Avoid playing the same one twice in a row.
-- Let a new focus sound cut off the last one. Keep the screen reader speaking. Skip focus when another sound already describes the result.
+- For 27 Mark trees, try the main file and the two extra takes in folder 05. Avoid playing the same one twice in a row.
 - Listen with speech before choosing final levels. Check a held arrow key, several changes to a quota and a run of harvest boxes.
 
 ## File numbers
 
 All three sets cover the same 62 actions in the same order. Numbers 01 to 22 cover controls, 23 to 46 tools and the map, 47 to 51 selections and orders, and 52 to 62 the eleven windows. The window sounds last about half a second. The effects are outside the mod for review.
 
-- Replace the general click with 02 Button press, 25 Move on grid or 26 Set corner, according to the action.
+- Use 02 for a button or 26 for a corner. Leave 25 out.
 - Use 12 Close window for the build menu close.
-- Choose 27 to 30 by what was newly marked. Use 31 for removing marks and 32 for clearing.
-- Use 16 for no change, 17 for a refusal and 18 for a partial result.
+- Use one shared sound for every successful harvest box. Use 31 for removing marks and 32 for clearing.
+- Use 07 for a limit, 16 for no change, 17 for a refusal and 18 for a partial result.
 
 ## Priorities
 
-1. Mark trees. A soft movement of leaves with a little wood underneath. Save the axe for actual felling.
+1. Mark a harvest box. Play one sound when the box adds at least one order. Speech identifies the resources.
 2. Remove marks. A short rustle that draws back.
 3. Nothing changed. A soft, hollow tap, distinct from the harder knock of a refused command.
-4. Move focus. A quiet, rounded tap, short enough to repeat under speech.
-5. Press a button. A muted wooden click with a little more weight than focus.
-6. Turn a switch on or off. A catch seating and releasing.
-7. Open Knowledge with F7. A brief quill stroke on parchment.
-8. Close a window. A short paper slide with a muted wooden stop.
+4. Press a button. A muted wooden click.
+5. Turn a switch on or off. A catch seating and releasing.
+6. Open Knowledge with F7. A brief quill stroke on parchment.
+7. Close a window. A short paper slide with a muted wooden stop.
 
 Use one sound per result. A themed window opening can do the work of the button click. A box of 30 trees should make one sound. Keep the spoken counts, names and reasons.
 
@@ -58,10 +61,7 @@ The first corner and the completed box already click. Both use the same roughly 
 - Start a tool, switch tools, finish with Enter or leave with Escape.
 - Set the first corner or back out of just that corner.
 - Open filters with F and close them again. Include or exclude a resource or building type.
-- Mark trees or loose logs for harvest. Use one leaf rustle for the whole box.
-- Mark stone. Use a soft rattle of pebbles.
-- Mark bushes or berries. Use a quick leafy pluck.
-- Mark mixed resources. Use one broad brush through twigs.
+- Mark trees, loose logs, stone, bushes, berries or any mix of them. Use the same sound once per changed box.
 - Remove harvest marks with Shift+Space or Shift+Enter.
 - Select for clearing, take things out of the selection or cancel it.
 - Commit Clear. A short rake through debris would distinguish the order from selection.
@@ -75,14 +75,14 @@ Two presses of Space take a box and keep the tool running. Enter finishes a box 
 
 ## Controls shared by all screens
 
-These are silent by default unless a specific control below already plays something.
+This inventory includes actions that will remain silent. The playback decisions above determine which cues to add.
 
-- Move between rows, columns, buttons or list entries. Preserve the existing wrap sound.
+- Move between rows, columns, buttons or list entries. Keep these moves silent and preserve the existing wrap sound.
 - Jump to a heading, first or last entry, or another section with Tab or Shift+Tab.
 - Enter the HUD, switch HUD sections or return to the map.
 - Activate a button or its secondary action.
 - Toggle a checkbox, choose an option or change a tab.
-- Expand or collapse a group, including closing a build category.
+- Expand or collapse a group, including closing a build category. No extra sound.
 - Open a dropdown, choose a value or dismiss it.
 - Increase or decrease a number, drag a slider by keyboard or reach a limit.
 - Enter a text or number field, accept the edit or cancel it.
@@ -93,7 +93,7 @@ These are silent by default unless a specific control below already plays someth
 
 ## Settlement windows
 
-The function keys have no dedicated opening or closing sounds. Each line suggests a short opening cue. Use a quiet wooden tap when switching between tabs inside the same window. Play it once when the page actually changes.
+The function keys have no dedicated opening or closing sounds. Each line suggests a short opening cue. Use a quiet wooden tap when switching between tabs or pages inside the same window. Play it once when the page actually changes.
 
 - F1 Town. A heavy ledger opening onto a desk.
 - F2 Happiness. A brief, soft gathering of voices without words.
@@ -217,7 +217,7 @@ I would also keep pure readouts speech-only. That includes time, people, weather
 ## Where to check during implementation
 
 - `BoxMode.Select` plays the click before the result. `BoxMode.Report` compares what was marked or selected before and after. Use that difference, including the marks lifted by Clear.
-- `FocusShow.Moved` is empty. `FocusShow.Wrapped` already plays the wrap sound. Only sound a move the player made.
+- Leave `FocusShow.Moved` empty. `FocusShow.Wrapped` already plays the wrap sound.
 - `WindowKeys` and `BottomBars` reach the same windows through different routes. Check the page that actually opened, especially when leaving Knowledge prompts about pending points.
 - `GameClock.Tick` checks whether pause took effect. The game mutes ambient audio and effects while paused, so test both directions with the UI volume in use.
 - `AudioManager` can play selection and order voices. `EffectsAssetMap` handles object selection by tag. A generic sound on every panel open would overlap these.
@@ -228,4 +228,4 @@ I traced the mod's input bindings, screen registrations, controls and result han
 
 I listened to 14 extracted effects from the private test copy. The tiny general click is almost a pin tick. The button press and building menu have a woody mechanical snap. The category opens with a heavier clack. The chopping samples have a sharp attack and a softer wooden tail. The library and academy mix paper with voices. For new sounds, keep the material detail and omit speech, music and long tails.
 
-Design repeated focus sounds to be clear at low volume. Keep them lighter and shorter than activation sounds. No game recordings belong in the mod.
+No game recordings belong in the mod.

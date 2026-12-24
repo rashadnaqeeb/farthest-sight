@@ -15,7 +15,7 @@ namespace FarthestSight.Events {
 	///
 	/// The game's notifications are spoken whenever the game shows them: its own switches decide
 	/// that (<see cref="Blurbs"/>). The mod's own announcements
-	/// have switches in its settings (<see cref="Calendar"/>), all but raids (<see cref="Raids"/>).
+	/// have switches in its settings (<see cref="Calendar"/>, <see cref="News"/>), all but raids (<see cref="Raids"/>).
 	/// </summary>
 	internal static class GameEvents {
 		// Quiet after a settlement loads, then the alerts gathered meanwhile, as one line.
@@ -52,7 +52,7 @@ namespace FarthestSight.Events {
 		private static double Now => Time.realtimeSinceStartup;
 
 		internal static void Start() {
-			_pipeline.Enabled = Calendar.Enabled;
+			_pipeline.Enabled = def => Calendar.Enabled(def) && News.Enabled(def);
 			_pipeline.Speak = text => Tts.Speak(text, interrupt: false);
 			_pipeline.Record = (text, place) => History.Append(TextUtil.StripRichText(text), place);
 			_pipeline.Renew = (start, text, place) => History.Renew(TextUtil.StripRichText(start), TextUtil.StripRichText(text), place);
@@ -88,8 +88,10 @@ namespace FarthestSight.Events {
 				_standing.Clear();
 				Calendar.Reset();
 				Raids.Reset();
+				News.Reset();
 				_loadedAt = id != 0 ? Now : -1;
 			}
+			News.Tick(_settlement != 0);
 			if (_settlement == 0) return;
 			Calendar.Tick(Quiet);
 			Raids.Tick();

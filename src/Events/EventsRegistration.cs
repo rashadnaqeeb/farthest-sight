@@ -1,5 +1,6 @@
 using FarthestSight.Input;
 using FarthestSight.Map;
+using FarthestSight.Settings;
 using UnityEngine.InputSystem;
 
 namespace FarthestSight.Events {
@@ -23,12 +24,18 @@ namespace FarthestSight.Events {
 				Tts.Speak(history.Current ?? Loc.T("events.history.empty"), interrupt: true);
 			}).Fixed().AddBinding(arrow, alt: true).Repeating();
 
-		public static void RegisterSettings() => Calendar.RegisterSettings();
+		public static void RegisterSettings() {
+			var category = new CategorySetting("events", "events.notification", localizationKey: "events.notification");
+			Calendar.RegisterSettings(category);
+			News.RegisterSettings(category);
+			ModSettings.Root.Add(category);
+		}
 
 		public static void RegisterScreens() {
 			GameEvents.Start();
 			Blurbs.Install();
 			Objectives.Install();
+			News.Install();
 		}
 
 		public static void Tick() => GameEvents.Tick();
@@ -36,6 +43,7 @@ namespace FarthestSight.Events {
 		public static void Dispose() {
 			Blurbs.Dispose();
 			Objectives.Dispose();
+			News.Dispose();
 			GameEvents.Dispose();
 			Calendar.Dispose();
 		}
