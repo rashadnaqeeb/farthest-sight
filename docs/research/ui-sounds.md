@@ -11,7 +11,16 @@ This list covers player actions the mod exposes. I grouped repeated controls by 
 - The HUD uses that same tiny click on several window, troop and stance buttons. Replace it with the relevant action sound. Check the key and the HUD button separately.
 - A clip under 50 milliseconds deserves a listening check. Padding it with silence will not help. Listen for an audible body and decay under speech, especially during repeated key presses.
 
-## What to make first
+## First set for listening
+
+The first set has 62 reusable effects. Numbers 01 to 22 cover controls, 23 to 46 tools and the map, 47 to 51 selections and orders, and 52 to 62 the eleven windows. The window sounds last about half a second. The effects are outside the mod for review.
+
+- Replace the general click with 02 Button press, 25 Move on grid or 26 Set corner, according to the action.
+- Use 12 Close window for the build menu close.
+- Choose 27 to 30 by what was newly marked. Use 31 for removing marks and 32 for clearing.
+- Use 16 for no change, 17 for a refusal and 18 for a partial result.
+
+## Priorities
 
 1. Mark trees. A small notch in bark, a woody snap and a trace of leaves. Save the falling tree for actual felling.
 2. Remove marks. A lighter scrape back across the bark.
