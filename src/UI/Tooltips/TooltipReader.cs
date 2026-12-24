@@ -25,6 +25,15 @@ namespace FarthestSight.UI.Tooltips {
 		public static string DescriptionOf(Component control, string name) =>
 			control == null ? null : Join(Parts(TooltipSources.Spoken(control), name));
 
+		/// <summary>What the tooltip of a line that shows a value explains: its sentences. Rows of
+		/// further figures and headings are left to Space. Null when it explains nothing.</summary>
+		public static string ExplanationOf(Component source, string line) =>
+			source == null ? null : Join(Parts(TooltipSources.Spoken(source), line)?.FindAll(TextUtil.IsSentence));
+
+		/// <summary>The same for a text of the game's.</summary>
+		public static string ExplanationOf(string text, string line) =>
+			string.IsNullOrEmpty(text) ? null : Join(Parts(new PlainDetails(null, text), line).FindAll(TextUtil.IsSentence));
+
 		/// <summary>The parts of the whole tooltip, one a line of its page, cleaned, less any that only
 		/// repeat the control's name. Empty when there is nothing beyond the name; null when there is
 		/// no tooltip.</summary>

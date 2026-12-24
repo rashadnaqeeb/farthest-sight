@@ -144,6 +144,13 @@ namespace FarthestSight {
 			if (sentence != null) yield return sentence;
 		}
 
+		/// <summary>Whether a text is written as a sentence, ending with a stop in any of the game's
+		/// languages: an explanation, and not a name, a number or a heading.</summary>
+		public static bool IsSentence(string s) {
+			s = StripRichText(s)?.TrimEnd(' ', '"', '\'', ')', '\u201d', '\u00bb', '\uff09', '\u300d');
+			return !string.IsNullOrEmpty(s) && ".!?\u2026\u3002\uff01\uff1f".IndexOf(s[s.Length - 1]) >= 0;
+		}
+
 		// A sentence the game broke by hand to fit its box ("enough workers for this\noccupation in
 		// the employment window."): the line before ends in a letter, the next starts with a small one.
 		private static bool GoesOn(string before, string line) =>

@@ -386,7 +386,7 @@ namespace FarthestSight.UI.Controls {
 				string line = Spoken.Join(name, value, shown);
 				// A label whose value is a bar beside it says nothing alone ("Food:"): the row reads it.
 				return TextUtil.EndsWithColon(line) ? null : line;
-			}).WithDetails(Tooltips.Details.OfControl(provider));
+			}).WithValueDetails(provider);
 			return true;
 		}
 
@@ -443,8 +443,8 @@ namespace FarthestSight.UI.Controls {
 				// "Milking: -": the game has no value to give.
 				return parts.Count > 1 ? string.Join(" ", parts) : null;
 			});
-			if (provider != null) node.WithDetails(Tooltips.Details.OfControl(provider));
-			else if (info != null) node.WithDetails(Tooltips.Details.OfControl(info));
+			if (provider != null) node.WithValueDetails(provider);
+			else if (info != null) node.WithValueDetails(info);
 			return true;
 		}
 

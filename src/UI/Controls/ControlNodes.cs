@@ -530,6 +530,29 @@ namespace FarthestSight.UI.Controls {
 			return node.With(GraphNodes.TooltipPart(() => TooltipReader.DescriptionOf(source, name?.Invoke())));
 		}
 
+		/// <summary>The game's tooltip on a value: what it explains is the node's description, spoken
+		/// after the value under the player's Description setting. Its rows of further figures (the
+		/// ages behind a count of villagers) are only on Space, with the rest.</summary>
+		public static NodeVtable WithValueDetails(this NodeVtable node, Component source) {
+			node.OnDetails = Details.OfControl(source);
+			return node.WithExplanation(line => TooltipReader.ExplanationOf(source, line));
+		}
+
+		/// <summary>The same for a value whose details are a text of the game's.</summary>
+		public static NodeVtable WithValueDetails(this NodeVtable node, Func<string> text) {
+			node.OnDetails = Details.OfText(text);
+			return node.WithExplanation(line => TooltipReader.ExplanationOf(text(), line));
+		}
+
+		// The description the node has already stands where there is no explanation.
+		private static NodeVtable WithExplanation(this NodeVtable node, Func<string, string> explanation) {
+			Func<string> line = null, own = null;
+			foreach (var part in node.Announcements)
+				if (part.Kind == AnnouncementKinds.Tooltip) own = part.Text;
+				else if (part.Kind == AnnouncementKinds.Label) line = part.Text;
+			return node.With(GraphNodes.TooltipPart(() => explanation(line?.Invoke()) ?? own?.Invoke()));
+		}
+
 		/// <summary>The node stands for a thing of the game's, looked up live: Space opens the thing's
 		/// page. Where its name alone does not say what it does (a perk, a mystery), that is the
 		/// node's description, unless it has one.</summary>

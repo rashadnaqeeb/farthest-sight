@@ -215,7 +215,7 @@ namespace FarthestSight.Hud {
 			if (owner == null) return node;
 			// Space: the game's tooltip, where it says more than the line (the villagers' ages,
 			// workers, tools and schooling).
-			if (details) node.WithDetails(FarthestSight.UI.Tooltips.Details.OfControl(owner));
+			if (details) node.WithValueDetails(owner);
 			return node;
 		}
 	}

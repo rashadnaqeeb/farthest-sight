@@ -321,7 +321,7 @@ namespace FarthestSight.Panels {
 			if (c.militaryTransfer != null) Transfer(b, inside, c);
 			var count = c.soldierCountText != null ? c.soldierCountText.transform.parent : null;
 			if (count != null) inside.At(count, () => b.Line(count, () => Soldiers(c.soldierCountText, c.soldierCountMaxText)));
-			if (c.veterancyTT != null) inside.At(c.veterancyTT, () => b.Line(c.veterancyTT, () => Veterancy(c.veterancyStars)).WithDetails(Details.OfControl(c.veterancyTT)));
+			if (c.veterancyTT != null) inside.At(c.veterancyTT, () => b.Line(c.veterancyTT, () => Veterancy(c.veterancyStars)).WithValueDetails(c.veterancyTT));
 			inside.Read(c.transform);
 			// The mod's own: the company's formation, which the game sets only by a mouse drag.
 			if (c.garrisonsSoldiers?.militaryCompany != null)
@@ -475,7 +475,7 @@ namespace FarthestSight.Panels {
 					b.Line(travel, () => {
 						string share = TooltipSources.FirstRow(tip).name;
 						return share != null ? Loc.T("panels.time.travel", new { share }) : null;
-					}).WithDetails(Details.OfControl(travel));
+					}).WithValueDetails(travel);
 				}
 				b.PopContext();
 			});
@@ -498,7 +498,7 @@ namespace FarthestSight.Panels {
 					parts.Add((string.IsNullOrWhiteSpace(label) ? "" : label + " ") + Loc.T("common.value.percent", new { value = Mathf.RoundToInt(tier.value * 100f) }));
 				}
 				return Spoken.Join(parts.ToArray());
-			}).WithDetails(Details.OfControl(tip)));
+			}).WithValueDetails(tip));
 		}
 
 		// A workplace's workers: the count and the game's minus and plus as one stepper ("Worker
@@ -643,7 +643,7 @@ namespace FarthestSight.Panels {
 					string name = Spoken.Texts(yields.Find("TextGlow"));
 					return name != null ? TextUtil.WithoutColon(name) + ": " + Spoken.Texts(yield) : Spoken.Texts(yield);
 				});
-				if (tip != null) node.WithDetails(Details.OfControl(tip));
+				if (tip != null) node.WithValueDetails(tip);
 			}
 			b.SetRegion(null);
 			Headed(b, reader, Part("StorageTemplate"), Part("Storage Title Bar Text"));
@@ -674,7 +674,7 @@ namespace FarthestSight.Panels {
 		}
 
 		// A crop field's yield factors are rows of a percentage, then a bar holding its name: one
-		// line each, name first, with the row's tooltip (its effect on the yield) on Space.
+		// line each, name first, with the row's tooltip (its effect on the yield).
 		private static void CropRows(GraphBuilder b, ViewReader reader, Transform window) {
 			foreach (var bar in window.GetComponentsInChildren<Slider>(false)) {
 				if (bar.interactable) continue;
@@ -692,7 +692,7 @@ namespace FarthestSight.Panels {
 							if (text != label && GraphBuilderControls.Shown(text) && !string.IsNullOrWhiteSpace(UiText.Of(text))) { rest = UiText.Of(text); break; }
 						return Spoken.Join(name, rest);
 					});
-					if (tip != null) node.WithDetails(Details.OfControl(tip));
+					if (tip != null) node.WithValueDetails(tip);
 				});
 			}
 		}
@@ -761,7 +761,7 @@ namespace FarthestSight.Panels {
 				int level = icon.isUnavailable || icon.chevronImages == null ? 0 : icon.chevronImages.Count;
 				return Spoken.Join(name, Loc.T("panels.forage.level", new { level }));
 			}));
-			if (icon.tooltipProvider != null) node.WithDetails(Details.OfControl(icon.tooltipProvider));
+			if (icon.tooltipProvider != null) node.WithValueDetails(icon.tooltipProvider);
 		}
 
 		// A pet's place in its house: its name, what it is doing and, as pictures in the game, what is
@@ -782,7 +782,7 @@ namespace FarthestSight.Panels {
 			System.Func<string> name = () => GameText.Get("UIWidget_AnimalTrapping")?.Split('\n')[0].Trim();
 			var tip = widget.GetComponentInChildren<GenericTooltipDataProvider>(false);
 			var node = b.Slider(slider, () => Spoken.Join(name(), Yield(widget)), () => UiText.Of(widget.countText));
-			if (tip != null) node.WithDetails(Details.OfControl(tip));
+			if (tip != null) node.WithValueDetails(tip);
 		}
 
 		// The game's list goes from the best yield to the worst.
@@ -830,7 +830,7 @@ namespace FarthestSight.Panels {
 		}
 
 		// An academy: the paper it holds is a count on an icon, said with the item's name ("Paper
-		// 0"); the game's warning when there is none is on Space.
+		// 0"); the game's warning when there is none follows.
 		private static void Academy(GraphBuilder b, UISubWidgetAcademyControls widget) {
 			var inside = new ViewReader(b);
 			var count = widget.paperCountValue;
@@ -844,7 +844,7 @@ namespace FarthestSight.Panels {
 					});
 					var warning = widget.paperMissingObj != null && widget.paperMissingObj.activeInHierarchy
 						? widget.paperMissingObj.GetComponentInChildren<GenericTooltipDataProvider>(false) : null;
-					if (warning != null) node.WithDetails(Details.OfControl(warning));
+					if (warning != null) node.WithValueDetails(warning);
 				});
 			for (int i = 0; i < widget.transform.childCount; i++) inside.Read(widget.transform.GetChild(i));
 		}
@@ -992,7 +992,7 @@ namespace FarthestSight.Panels {
 			reader.Skip(minus, plus);
 			reader.At(amount, () => {
 				var node = b.Stepper(name, () => UiText.Of(assigned) + " / " + UiText.Of(available), minus, plus);
-				if (tip != null) node.WithDetails(Details.OfControl(tip));
+				if (tip != null) node.WithValueDetails(tip);
 				WorkingNow(b, storage);
 			});
 		}
@@ -1055,7 +1055,7 @@ namespace FarthestSight.Panels {
 					b.Line(time, () => {
 						var (name, value) = TooltipSources.FirstRow(time);
 						return name != null ? GameText.Get("TownOverview_TimeManagement") + " " + name.TrimEnd() + " " + value : null;
-					}).WithDetails(Details.OfControl(time));
+					}).WithValueDetails(time);
 				if (bar != null) {
 					var top = Reader(b);
 					if (w.villager != null) Name(top, w.nameInputField, w.editNameButton);
@@ -1098,7 +1098,7 @@ namespace FarthestSight.Panels {
 					value = Loc.T("common.value.percent", new { value = Mathf.RoundToInt(share * 100f) });
 				}
 				return name != null && value != null ? name.TrimEnd() + " " + value.Trim() : name ?? value;
-			}).WithDetails(Details.OfControl(tip)));
+			}).WithValueDetails(tip));
 		}
 
 		// What a villager has, under the game's "Villager Storage": each kind is a group, closed until
@@ -1161,7 +1161,7 @@ namespace FarthestSight.Panels {
 			if (herdTip != null) inside.Skip(herdTip);
 			if (feedTip != null)
 				foreach (var text in new[] { widget.fodderQualityValueText, widget.feedStoresValueText })
-					if (text != null) inside.At(text, () => b.Text(text).WithDetails(Details.OfControl(feedTip)));
+					if (text != null) inside.At(text, () => b.Text(text).WithValueDetails(feedTip));
 			for (int i = 0; i < widget.transform.childCount; i++) inside.Read(widget.transform.GetChild(i));
 		}
 
@@ -1203,7 +1203,7 @@ namespace FarthestSight.Panels {
 			System.Func<string> title = () => Spoken.Join(ShownText(widget.titleText), ShownText(widget.descText)?.Replace('\n', ' '));
 			if (button != null && button.gameObject.activeInHierarchy && store != null) {
 				var node = b.Toggle(button, () => widget.storageBuilding != null && !widget.storageBuilding.userDefinedStopStockingBarrels, title);
-				if (widget.stockBarrelsTooltipProvider != null) node.WithDetails(Details.OfControl(widget.stockBarrelsTooltipProvider));
+				if (widget.stockBarrelsTooltipProvider != null) node.WithValueDetails(widget.stockBarrelsTooltipProvider);
 			} else if (widget.titleText != null) {
 				b.Line(widget.titleText, title);
 			}
@@ -1347,7 +1347,7 @@ namespace FarthestSight.Panels {
 			else
 				node = b.Line(item, label);
 			if (limits) node.WithDetails(Details.OfWindow(button));
-			else if (item.tooltipDataProvider != null) node.WithDetails(Details.OfControl(item.tooltipDataProvider));
+			else if (item.tooltipDataProvider != null) node.WithValueDetails(item.tooltipDataProvider);
 		}
 
 		// The object's own button, while the game shows it.
@@ -1515,14 +1515,14 @@ namespace FarthestSight.Panels {
 				row.residentStatusText != null && row.residentStatusText.gameObject.activeInHierarchy ? UiText.Of(row.residentStatusText) : null,
 				row.productionHaltedImage != null && row.productionHaltedImage.gameObject.activeInHierarchy ? GameText.Get("ResourcesWindow_ProductionDetails_Status_Halted") : null);
 			// A place with no one in it, which the game draws greyed: one line for all that say the
-			// same ("Slot Disabled x4"), with the game's reason on Space.
+			// same ("Slot Disabled x4"), with the game's reason.
 			if (Vacant(row)) {
 				var alike = Alike(row);
 				if (alike[0] != row) return;
 				string said = UiText.Of(row.residentValueText);
 				b.Line("panel.slots:" + row.transform.parent.GetInstanceID() + ":" + said, () =>
 					alike.Count > 1 ? Localization.Plurals.Text("plurals.times", alike.Count, new { name = said, count = alike.Count }) : said)
-					.WithDetails(Details.OfControl(row));
+					.WithValueDetails(row);
 				return;
 			}
 			// What is wrong with the villager is spoken: the game shows each as a picture in the slot,

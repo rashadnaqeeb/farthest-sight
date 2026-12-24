@@ -220,14 +220,14 @@ namespace FarthestSight.Panels {
 			});
 		}
 
-		// A building by its name, with what the game's tooltip says of it on Space, or an item.
+		// A building by its name, with what the game's tooltip says of it, or an item.
 		private static void Icon(GraphBuilder b, UIResourcesInStorageWindowProductionIcon icon) {
 			var building = icon.GetComponent<BuildingTooltipDataProvider>();
 			if (building != null) {
 				b.Line(icon, () => {
 					building.PreSendProviderToReceiver();
 					return building.buildingDisplayName;
-				}).WithDetails(UI.Tooltips.Details.OfText(() => building.buildingDescription));
+				}).WithValueDetails(() => building.buildingDescription);
 				return;
 			}
 			var item = icon.GetComponent<GenericTooltipDataProvider>();

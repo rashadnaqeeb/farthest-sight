@@ -201,10 +201,10 @@ namespace FarthestSight.Panels {
 			});
 		}
 
-		// A count the game shows, with its tooltip on Space.
+		// A count the game shows, with its tooltip.
 		private static NodeVtable Count(TMP_Text text, GenericTooltipDataProvider tooltip) {
 			var node = GraphNodes.Text(() => UiText.Of(text));
-			if (tooltip != null) node.OnDetails = Details.OfControl(tooltip);
+			if (tooltip != null) node.WithValueDetails(tooltip);
 			return node;
 		}
 

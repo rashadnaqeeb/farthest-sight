@@ -171,10 +171,10 @@ namespace FarthestSight.Overview {
 			});
 			reader.On<UISoldierOverviewMilitaryCompany>(company => Company(b, company));
 			// A need: its score, and the game's sentence on it. What the game shows of it under the
-			// mouse, what the villagers want and what to build, is on Space.
+			// mouse, what the villagers want and what to build, is its description.
 			reader.On<UIHappinessEntry>(entry => b.Line(entry, () => Spoken.Join(
 					TextUtil.WithoutColon(UiText.Of(entry.happinessTypeText)) + ": " + UiText.Of(entry.happinessPercentText), UiText.Of(entry.happinessInfoText)))
-				.WithDetails(Details.OfText(() => MoodDetails(entry))));
+				.WithValueDetails(() => MoodDetails(entry)));
 			var slim = content.GetComponent<UIResourcesInStorageWindow_Slim>();
 			if (slim != null) {
 				// The view options are buttons with a check mark: read as switches.
@@ -277,7 +277,7 @@ namespace FarthestSight.Overview {
 			inside.On<UISoldierOverviewDivisionInfo>(kind => b.Line(kind, () => Division(kind)));
 			var stars = c.veterancyStars.Count > 0 ? c.veterancyStars[0].GetComponentInParent<GenericTooltipDataProvider>() : null;
 			if (stars != null)
-				inside.At(stars, () => b.Line(stars, () => Panels.PanelSections.Veterancy(c.veterancyStars)).WithDetails(Details.OfControl(stars)));
+				inside.At(stars, () => b.Line(stars, () => Panels.PanelSections.Veterancy(c.veterancyStars)).WithValueDetails(stars));
 			var home = c.findBuildingButton;
 			if (home != null) inside.Use(home, ControlNodes.Button(home, () => c.militaryCompany?.garrisonBuilding != null ? c.militaryCompany.garrisonBuilding.displayName : null));
 			inside.Read(c.transform);

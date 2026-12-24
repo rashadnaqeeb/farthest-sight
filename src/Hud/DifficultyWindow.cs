@@ -79,10 +79,10 @@ namespace FarthestSight.Hud {
 			foreach (var text in view.GetComponentsInChildren<TMPro.TMP_Text>(false))
 				if (text.name == "Difficulty_TitleText" && text.transform.parent.name == "TitleTextArea") reader.Skip(text);
 			// Each challenge is drawn as one or two plus or minus signs, coloured for good, neutral or
-			// bad: said as the signs and their colour, the game's description on Space.
+			// bad: said as the signs and their colour, then the game's description.
 			foreach (var tip in DifficultyRows.Under(view)) {
 				var entry = tip;
-				reader.At(entry.transform, () => b.Line(entry, () => DifficultyRows.Line(entry.transform)).WithDetails(Details.OfControl(entry)));
+				reader.At(entry.transform, () => b.Line(entry, () => DifficultyRows.Line(entry.transform)).WithValueDetails(entry));
 			}
 			// The map's terrain, which the window shows only as its icon.
 			var icon = view.mapTypeIcon;
