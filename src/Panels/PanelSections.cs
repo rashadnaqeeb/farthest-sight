@@ -61,9 +61,11 @@ namespace FarthestSight.Panels {
 			reader.Read(view.transform);
 			// The game draws these two first and names neither: a bush's move, and a pet's button to its
 			// home, named by the home. The one to find the pet only moves the camera along with it.
+			// A pet without a home (one that came with the settlers) has the button all the same, and it
+			// does nothing: left out.
 			if (view is UIHarvestableResourceWindow last) {
 				if (GraphBuilderControls.Shown(last.relocateButton)) b.Button(last.relocateButton, () => Loc.T("panels.relocate"));
-				if (GraphBuilderControls.Shown(last.goToKennelButton)) b.Button(last.goToKennelButton, () => HomeOf(last.targetObject));
+				if (GraphBuilderControls.Shown(last.goToKennelButton) && !string.IsNullOrEmpty(HomeOf(last.targetObject))) b.Button(last.goToKennelButton, () => HomeOf(last.targetObject));
 			}
 			// A pet's name repeats the panel's title: the field to change it comes last, as a villager's.
 			if (view is UIHarvestableResourceWindow { nameInputField: { interactable: true } field })
