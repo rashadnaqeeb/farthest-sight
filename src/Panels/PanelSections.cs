@@ -231,11 +231,12 @@ namespace FarthestSight.Panels {
 		private static void Section(GraphBuilder b, UIBuildingInfoWindow_New w, string key, Transform root) {
 			if (!root.gameObject.activeInHierarchy || Empty(root)) return;
 			UiText.Under(root, _texts);
-			// While Hints is on, the hint is drawn over the storage's heading: a line, not the name.
+			// While Hints is on, the hint is drawn over the storage's heading. It is read after the switch.
 			var hint = w.storageHintLocalizeComp != null ? w.storageHintLocalizeComp.transform : null;
 			if (hint != null) _texts.RemoveAll(text => text.transform.IsChildOf(hint));
 			var heading = _texts.Count > 0 ? _texts[0] : null;
 			var inside = Reader(b);
+			if (w.helpObjects != null) inside.Skip(w.helpObjects.ToArray());
 			if (heading != null) inside.Skip(heading);
 			string title = null;
 			if (key == "misc") {
@@ -302,7 +303,7 @@ namespace FarthestSight.Panels {
 			var next = w.cycleBuildingsRight;
 			reader.Skip(previous, next);
 			// A storehouse's help switch, which shows the game's hint on storage limits.
-			if (w.helpToggle != null) reader.Use(w.helpToggle, ControlNodes.Toggle(w.helpToggle, () => GameText.Get("Label_Hints")));
+			HintsSwitch.At(b, reader, w.helpToggle, w.helpObjects);
 			reader.Use(w.relocateButton, ControlNodes.Button(w.relocateButton, () => Loc.T("panels.relocate")));
 			reader.Read(bar);
 			if (previous != null && previous.gameObject.activeInHierarchy) b.Button(previous, () => Loc.T("panels.cycle.previous"));

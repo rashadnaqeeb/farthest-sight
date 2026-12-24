@@ -94,7 +94,8 @@ namespace FarthestSight.Panels {
 					Spoken.Join(UiText.Of(view.traderNameText), UiText.Of(view.traderDepartingText))));
 			var price = view.transform.Find("SizePivot/TraderPanel/PriceArea");
 			// The upgrade is the building's: its button goes with what it costs and gives.
-			if (price != null) new ViewReader(b).Skip(view.buildingProgression?.upgradeButton).Read(price);
+			if (price != null)
+				new ViewReader(b).Skip(view.buildingProgression?.upgradeButton).Skip(view.helpScreenObjects?.ToArray()).Read(price);
 			b.PopContext();
 		}
 
@@ -242,7 +243,7 @@ namespace FarthestSight.Panels {
 			var trader = title.Find("Trader Name BG");
 			if (trader != null) reader.Skip(trader.gameObject);
 			reader.Skip(CloseControl(view));
-			if (view.helpToggle != null) reader.Use(view.helpToggle, ControlNodes.Toggle(view.helpToggle, () => GameText.Get("Label_Hints")));
+			HintsSwitch.At(b, reader, view.helpToggle, view.helpScreenObjects);
 			if (view.relocateButton != null)
 				reader.Use(view.relocateButton, ControlNodes.Button(view.relocateButton, () => Loc.T("panels.relocate")));
 			if (view.salvageButton != null)
@@ -257,22 +258,6 @@ namespace FarthestSight.Panels {
 				reader.Skip(layout);
 			}
 			reader.Read(title);
-			Hints(b, view);
-			b.PopContext();
-		}
-
-		// What the game writes over the goods and the merchants' tabs while Hints is on: a group after
-		// the building's buttons. It draws them beside an example row of goods, which is left out.
-		private static void Hints(GraphBuilder b, UIBuildingInfoWindowTradingPost view) {
-			var panel = view.transform.Find("SizePivot/TraderPanel");
-			if (panel == null) return;
-			b.PushSection(GameText.Get("Label_Hints"));
-			foreach (string place in new[] { "Tabs", "Scroll View/HelpContent" }) {
-				var part = panel.Find(place);
-				if (part == null || !part.gameObject.activeInHierarchy) continue;
-				foreach (var text in part.GetComponentsInChildren<TMP_Text>(false))
-					if (text.transform.parent.name.StartsWith("HelpMessage")) b.Text(text);
-			}
 			b.PopContext();
 		}
 	}

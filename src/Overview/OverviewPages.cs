@@ -10,11 +10,14 @@ namespace FarthestSight.Overview {
 	internal static class OverviewPages {
 		internal static void Read(GraphBuilder b, UITownOverview w, UnityEngine.GameObject content) {
 			if (w.currentTab == UITownOverview.OverviewTab.HAPPINESS) Mood(b, w.happinessHeaderComp);
-			Reader(b, w.currentTab, content).Read(content.transform);
+			// The pages that have hints list what the window's Hints switch shows.
+			var hints = content.GetComponentInChildren<UIProfessionListWindow>(false)?.helpObjects
+				?? content.GetComponentInChildren<UIResourcesInStorageWindow_Slim>(false)?.helpObjects;
+			Reader(b, w.currentTab, content).Skip(hints?.ToArray()).Read(content.transform);
 			// Two of the window's own buttons, which the game draws beside its title.
 			var relocate = w.relocateButton != null ? w.relocateButton.GetComponentInChildren<Button>() : null;
 			if (relocate != null) b.Button(relocate, () => Loc.T("panels.relocate"));
-			if (w.helpToggle != null) b.Toggle(w.helpToggle, () => GameText.Get("Label_Hints"));
+			if (w.helpToggle != null) Panels.HintsSwitch.Add(b, w.helpToggle, hints);
 		}
 
 		// The head of the happiness page, which the game keeps outside the page: the four rates the

@@ -128,8 +128,8 @@ namespace FarthestSight.Game {
 				case "settlement.tutorial.hint.limits": return Loc.T("settlement.tutorial.hint.limits", new { key = ModInput.KeyOf("ui.details") });
 				case "settlement.tutorial.hint.limit": return Loc.T("settlement.tutorial.hint.limit", new { key = ModInput.KeyOf("ui.details") });
 				case "settlement.tutorial.hint.rotation": return Loc.T("settlement.tutorial.hint.rotation", new { key = ModInput.KeyOf("ui.activate") });
-				case "settlement.tutorial.hint.clear": return Loc.T("settlement.tutorial.hint.clear", new { key = ModInput.KeyOf("ui.activate") });
-				case "settlement.tutorial.hint.expand": return Loc.T("settlement.tutorial.hint.expand");
+				case "settlement.tutorial.hint.clear": return Loc.T("settlement.tutorial.hint.clear", new { name = GameText.Get("CropInfoWindow_Button_ClearCrop"), key = ModInput.KeyOf("ui.activate") });
+				case "settlement.tutorial.hint.expand": return Loc.T("settlement.tutorial.hint.expand", new { name = GameText.Get("CropInfoWindow_Button_ExpandCrop") });
 				case "settlement.tutorial.hint.trade": return Loc.T("settlement.tutorial.hint.trade", new { key = ModInput.KeyOf("ui.activate") });
 				case "settlement.tutorial.hint.keep": return Loc.T("settlement.tutorial.hint.keep", new { name = Panels.TradeScreen.KeepInStock() });
 				case "settlement.tutorial.hint.request":
