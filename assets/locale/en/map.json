@@ -324,7 +324,7 @@
 	"map.bind.cursor.reset": "One-cell cursor",
 	"_map.bind.box.remove": "Key, with a box tool on (harvest, clear, manage): set a corner, then on the second corner take what is between them out instead of adding it.",
 	"map.bind.box.remove": "Remove from selection",
-	"_map.bind.box.removeBox": "Key, with a box tool on (harvest, clear, manage): take the big cursor's whole square, or the box from the corner to the cursor, back out of what is marked or selected. The tool stays on.",
+	"_map.bind.box.removeBox": "Key, with a box tool on (harvest, clear, manage): take the big cursor's whole square, or the box from the corner to the cursor, back out of what is marked or selected, and close the tool.",
 	"map.bind.box.removeBox": "Take the box out of the selection",
 	"_map.bind.box.filters": "Key, with a box tool on (harvest, clear, manage): open the list of what kinds of thing the tool selects. Also that list's name.",
 	"map.bind.box.filters": "Filters",

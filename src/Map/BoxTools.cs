@@ -19,14 +19,14 @@ namespace FarthestSight.Map {
 	/// Shift+Space does the same, but takes things out, as the game's Shift does. Escape with a
 	/// corner set clears it; otherwise it is the game's, which turns the tool off.
 	///
-	/// Enter takes the box to the cursor, or the cursor's own cell with no corner set, does the
-	/// tool's work on it and turns the tool off. For harvest the marking is the work; for clear
+	/// Enter takes the box to the cursor, or with no corner set the cursor's own cell or the big
+	/// cursor's whole square, does the tool's work on it and turns the tool off. For harvest the marking is the work; for clear
 	/// Enter presses the game's Clear button too. Managing has several things to do, so there Enter
 	/// goes to the game's panel to choose one, and the tool goes off once that is done.
 	///
-	/// With the big cursor and no corner set, Enter takes the cursor's whole square and the tool
-	/// stays on, so a forest is swept square by square. Shift+Enter takes the same box back out, and
-	/// never closes the tool; with the clear tool it lifts the marks for clearing too.
+	/// Shift+Enter takes the same box back out and turns the tool off too, unless something is
+	/// still selected, which turning it off would drop. With the clear tool it lifts the marks for
+	/// clearing as well.
 	///
 	/// The readout leads with what Enter would take (<see cref="Facts"/>).
 	///
@@ -111,11 +111,11 @@ namespace FarthestSight.Map {
 		private int _reportSince;
 		private const int ReportMinFrames = 2, ReportMaxFrames = 10;
 
-		// Enter's box: once its report is said, managing goes to its panel, and the tool goes off
-		// unless it stays on for the next square. For managing it goes off once the player has done
-		// something with the selection, which empties it.
+		// Enter's box: the tool goes off once its report is said. For managing, once the player has
+		// done something with the selection, which empties it. A box taken out leaves the tool on
+		// while something is still selected.
 		private bool _finishing;
-		private bool _staying;
+		private bool _takingOut;
 		private bool _acting;
 
 		private int Selected => Game?.uiManager?.objectSelection?.selectedObjs?.Count ?? 0;
@@ -139,10 +139,11 @@ namespace FarthestSight.Map {
 			Tts.Speak(report(), interrupt: true);
 			if (!_finishing) return;
 			_finishing = false;
+			if (_takingOut && Selected > 0) return;
 			if (_state is Input_ManageMode && Selected > 0) {
-				_acting = !_staying;
+				_acting = true;
 				UI.Navigation.FocusStop(SelectionStop);
-			} else if (!_staying) TurnOff();
+			} else TurnOff();
 		}
 
 		public override void OnLeave(MapModeEnd end) {
@@ -234,24 +235,21 @@ namespace FarthestSight.Map {
 				Tts.Speak(Loc.T("map.area.corner"), interrupt: true);
 				return;
 			}
-			Select(_corner.Value, here, remove, act: false, stay: true);
+			Select(_corner.Value, here, remove, act: false);
 		}
 
 		// Enter: the box to the cursor, or the cursor's square, and the tool's work on it.
 		private void Take(bool remove) {
-			// Sweeping, the next square may come before the last one is reported: only the last is reported.
-			if (_finishing && !_staying) return;
-			bool square = _corner == null && SettlementMap.Cursor.Radius > 0;
+			if (_finishing) return;
 			var (from, to) = Box(SettlementMap.Cursor.Position);
-			Select(from, to, remove, act: true, stay: square || remove);
+			Select(from, to, remove, act: true);
 		}
 
-		private void Select(Vector2Int from, Vector2Int to, bool remove, bool act, bool stay) {
+		private void Select(Vector2Int from, Vector2Int to, bool remove, bool act) {
 			_acting = false;
 			_corner = null;
 			var area = Ground(from, to);
 			var size = Size(from, to);
-			bool finish = act && !remove;
 			bool harvest = _state is Input_HarvestArea;
 			// What is marked or selected already: the report names what this box changes.
 			var before = new HashSet<GameObject>(harvest ? MarkedIn(area) : Chosen);
@@ -262,8 +260,8 @@ namespace FarthestSight.Map {
 			FarthestSight.Game.GameSounds.Click();
 			_reportSince = Time.frameCount;
 			_reportReady = !harvest || remove;
-			_finishing = finish;
-			_staying = stay;
+			_finishing = act;
+			_takingOut = remove;
 			var lifted = act && remove && _state is Input_ClearArea ? BoxPreview.LiftClearing(area) : new List<GameObject>();
 			if (!_reportReady) {
 				// Harvest marks in a coroutine that ends with the tool's callback.
@@ -329,16 +327,10 @@ namespace FarthestSight.Map {
 			if (selection == null || selection.clearSelectionParent == null) return null;
 			// Named before the press, which destroys ruins and build sites.
 			string taken = Told("map.box.cleared", Chosen.FindAll(thing => thing != null && BoxPreview.Clearable(thing) && !BoxPreview.BeingCleared(thing)));
-			if (taken == null) {
-				selection.ResetState();
-				return null;
-			}
+			if (taken == null) return null;
 			foreach (var button in selection.clearSelectionParent.GetComponentsInChildren<UnityEngine.UI.Button>(false))
 				if (button.name == "Clear Selection Button") {
 					ControlNodes.Click(button);
-					// While its tool is on, the game keeps what it has cleared selected (only to go on
-					// lighting it up), and the next square would be counted on top of it.
-					selection.ResetState();
 					return taken;
 				}
 			Main.Log?.Error("[map] the clear tool's button was not found");
