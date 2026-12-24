@@ -186,9 +186,26 @@ namespace FarthestSight.Map {
 				if (selection == null) return;
 				b.PushList(mode.Name);
 				foreach (var panel in new[] { selection.clearSelectionParent, selection.manageWallsParent })
-					if (panel != null && panel.gameObject.activeInHierarchy) new ViewReader(b).Read(panel);
+					if (panel != null && panel.gameObject.activeInHierarchy) {
+						var reader = new ViewReader(b);
+						Cost(b, reader, selection.wallUpgradeCostHeaderText, selection.wallUpgradeCostItemsParent);
+						Cost(b, reader, selection.wallRebuildCostHeaderText, selection.wallRebuildCostItemsParent);
+						reader.Read(panel);
+					}
 				b.PopContext();
 			});
+		}
+
+		// What upgrading or rebuilding the selection costs: icons with a number, under a heading.
+		private static void Cost(GraphBuilder b, ViewReader reader, TMPro.TMP_Text heading, RectTransform items) {
+			if (heading == null || items == null) return;
+			reader.Skip(heading);
+			reader.At(items, () => b.Line(items, () => {
+				var goods = new List<string>();
+				foreach (var entry in items.GetComponentsInChildren<UIConstructionItemCountEntry>(false))
+					if (entry.item != null) goods.Add(FarthestSight.Game.Costs.Material(entry.item, Mathf.RoundToInt(entry.neededCount)));
+				return goods.Count == 0 ? null : TextUtil.WithoutColon(UiText.Of(heading)) + ": " + Spoken.Join(goods);
+			}));
 		}
 
 		/// <summary>The readout's lead: what Enter would take now. With a corner set, the size of the

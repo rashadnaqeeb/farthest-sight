@@ -1,6 +1,8 @@
 {
 	"settlement.build.amount": "{count} {item}",
 	"settlement.build.labelled": "{label} {value}",
+	"settlement.cost.short": "{good}, räcker inte",
+	"settlement.cost.missing": "Räcker inte: {goods}",
 	"settlement.build.desirability.very_negative": "mycket negativ",
 	"settlement.build.desirability.negative": "negativ",
 	"settlement.build.desirability.positive": "positiv",

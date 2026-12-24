@@ -1,6 +1,8 @@
 {
 	"settlement.build.amount": "{count} {item}",
 	"settlement.build.labelled": "{label} {value}",
+	"settlement.cost.short": "{good}, nicht genug",
+	"settlement.cost.missing": "Nicht genug: {goods}",
 	"settlement.build.desirability.very_negative": "sehr negativ",
 	"settlement.build.desirability.negative": "negativ",
 	"settlement.build.desirability.positive": "positiv",

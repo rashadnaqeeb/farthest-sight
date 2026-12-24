@@ -1,6 +1,8 @@
 {
 	"settlement.build.amount": "{item} {count}",
 	"settlement.build.labelled": "{label} {value}",
+	"settlement.cost.short": "{good}, 부족",
+	"settlement.cost.missing": "물품 부족, 필요량: {goods}",
 	"settlement.build.desirability.very_negative": "매우 부정적",
 	"settlement.build.desirability.negative": "부정적",
 	"settlement.build.desirability.positive": "긍정적",

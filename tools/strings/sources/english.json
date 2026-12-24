@@ -89,6 +89,7 @@
   "1f04bac0e4cb4044": "Footstep volume",
   "1f6fa6f69d185e60": "min",
   "209e3c180fda9b49": "no tools",
+  "20adf5a088ad40fc": "{good}, not enough",
   "20e7f550122ee415": "abandoned",
   "20eac5aae274985f": "Space",
   "2197f6207922f4c8": "No events",
@@ -142,6 +143,7 @@
   "361e48d0308f20e3": "end",
   "3708ecb6bab82a55": "New seasons",
   "3725526858ddd3e8": "yield {level} of {count}",
+  "37b40f6cfe489bc9": "{requirement}, not met",
   "37f034fa5522a572": "marked for clearing: {things}",
   "383ef36928344f56": "plus",
   "38a9c1e721584da2": "line",
@@ -657,6 +659,7 @@
   "f19ec0808a95e2ee": "Next or previous part of the screen",
   "f2647154b36fd533": "Voice settings",
   "f29ba701219259ed": "no units selected",
+  "f2c472a2980c0561": "Not enough: {goods}",
   "f3cd60468e34ac79": {
     "one": "hollow {width} by {depth}, {count} cell",
     "other": "hollow {width} by {depth}, {count} cells"

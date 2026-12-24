@@ -5,6 +5,7 @@
 	"panels.open.title": "Öppna",
 	"panels.open.gone": "Finns inte längre",
 	"panels.recipe": "{made} av {from}",
+	"panels.upgrade.unmet": "{requirement}, inte uppfyllt",
 	"panels.crop.year": "År {year}",
 	"panels.crop.empty": "tomt",
 	"panels.crop.planting": "{crop}, {from} till {to}",

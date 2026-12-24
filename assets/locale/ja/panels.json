@@ -5,6 +5,7 @@
 	"panels.open.title": "開く",
 	"panels.open.gone": "もうありません",
 	"panels.recipe": "{from}から{made}",
+	"panels.upgrade.unmet": "{requirement}、未達成",
 	"panels.crop.year": "{year}年目",
 	"panels.crop.empty": "空き",
 	"panels.crop.planting": "{crop}、{from}から{to}",

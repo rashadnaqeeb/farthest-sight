@@ -1,6 +1,8 @@
 {
 	"settlement.build.amount": "{item} {count}",
 	"settlement.build.labelled": "{label} {value}",
+	"settlement.cost.short": "{good}, не вистачає",
+	"settlement.cost.missing": "Не вистачає: {goods}",
 	"settlement.build.desirability.very_negative": "дуже негативно",
 	"settlement.build.desirability.negative": "негативно",
 	"settlement.build.desirability.positive": "позитивно",

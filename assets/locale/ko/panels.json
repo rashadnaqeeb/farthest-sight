@@ -5,6 +5,7 @@
 	"panels.open.title": "열기",
 	"panels.open.gone": "이제 없음",
 	"panels.recipe": "{made}, 재료: {from}",
+	"panels.upgrade.unmet": "{requirement}, 충족 안 됨",
 	"panels.crop.year": "{year}년차",
 	"panels.crop.empty": "비어 있음",
 	"panels.crop.planting": "{crop}, {from}부터 {to}까지",

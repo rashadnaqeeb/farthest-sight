@@ -5,6 +5,7 @@
 	"panels.open.title": "Открыть",
 	"panels.open.gone": "Уже нет",
 	"panels.recipe": "{made}; расход: {from}",
+	"panels.upgrade.unmet": "{requirement}, не выполнено",
 	"panels.crop.year": "Год {year}",
 	"panels.crop.empty": "пусто",
 	"panels.crop.planting": "{crop}, начало: {from}, конец: {to}",

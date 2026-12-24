@@ -5,6 +5,7 @@
 	"panels.open.title": "Apri",
 	"panels.open.gone": "Non c'è più",
 	"panels.recipe": "{made} da {from}",
+	"panels.upgrade.unmet": "{requirement}, non soddisfatto",
 	"panels.crop.year": "Anno {year}",
 	"panels.crop.empty": "vuoto",
 	"panels.crop.planting": "{crop}, da {from} a {to}",

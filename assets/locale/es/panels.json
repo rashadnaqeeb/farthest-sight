@@ -5,6 +5,7 @@
 	"panels.open.title": "Abrir",
 	"panels.open.gone": "Ya no está",
 	"panels.recipe": "{made} a partir de {from}",
+	"panels.upgrade.unmet": "{requirement}, sin cumplir",
 	"panels.crop.year": "Año {year}",
 	"panels.crop.empty": "vacío",
 	"panels.crop.planting": "{crop}, de {from} a {to}",

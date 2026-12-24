@@ -179,16 +179,16 @@ namespace FarthestSight.Screens.Settlement {
 			return Labelled(localization.Localize("BuildingToolTip_RequirementsLabel"), Spoken.Join(needs));
 		}
 
-		/// <summary>The cost as the tooltip lists it: the work, then each material.</summary>
+		/// <summary>The cost as the tooltip lists it: the work, then each material, and which there is
+		/// not enough of.</summary>
 		private static string Cost(BuildingTooltipDataProvider data) {
 			var building = BuildingData(data);
 			if (building == null) return null;
-			var parts = new List<string> { Amount(building.workRequiredToConstruct, "ItemDescription_Work", "ItemDescription_Work") };
+			var parts = new List<string> { Costs.Amount(building.workRequiredToConstruct, "ItemDescription_Work", "ItemDescription_Work") };
 			if (building.buildingMaterials != null)
 				foreach (var material in building.buildingMaterials) {
 					if (material.quantity <= 0) continue;
-					var item = new Item(material.item);
-					parts.Add(Amount(material.quantity, item.descriptionSingularLocTag, item.descriptionLocTag));
+					parts.Add(Costs.Material(new Item(material.item), material.quantity));
 				}
 			return Labelled(GameText.Get("BuildingToolTip_BuildCostLabel"), Spoken.Join(parts));
 		}
@@ -196,9 +196,6 @@ namespace FarthestSight.Screens.Settlement {
 		// The game's label with its colon, then the value: "Cost: 20 Work, 10 Logs".
 		private static string Labelled(string label, string value) =>
 			string.IsNullOrEmpty(label) ? value : Loc.T("settlement.build.labelled", new { label = TextUtil.StripRichText(label), value });
-
-		private static string Amount(int count, string singular, string plural) =>
-			Loc.T("settlement.build.amount", new { count, item = GameText.Get(count == 1 ? singular : plural) ?? GameText.Get(plural) });
 
 		private static T Find<T>(Transform root, string name) where T : Component {
 			foreach (var found in root.GetComponentsInChildren<T>(true))

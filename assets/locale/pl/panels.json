@@ -5,6 +5,7 @@
 	"panels.open.title": "Otwórz",
 	"panels.open.gone": "Już tego nie ma",
 	"panels.recipe": "{made}, surowce: {from}",
+	"panels.upgrade.unmet": "{requirement}, niespełnione",
 	"panels.crop.year": "Rok {year}",
 	"panels.crop.empty": "puste",
 	"panels.crop.planting": "{crop}, siew: {from}, zbiór: {to}",

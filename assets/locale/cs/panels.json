@@ -5,6 +5,7 @@
 	"panels.open.title": "Otevřít",
 	"panels.open.gone": "Už tu není",
 	"panels.recipe": "{made}, suroviny: {from}",
+	"panels.upgrade.unmet": "{requirement}, nesplněno",
 	"panels.crop.year": "Rok {year}",
 	"panels.crop.empty": "prázdné",
 	"panels.crop.planting": "{crop}, {from} až {to}",

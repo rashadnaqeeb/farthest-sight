@@ -139,7 +139,10 @@ namespace FarthestSight.Panels {
 				var parts = new List<string>();
 				if (ruins != null)
 					foreach (var pair in ruins.GetRebuildMaterials())
-						if (!(pair.Key is ItemWorkUnit)) parts.Add(ItemNames.Of(pair.Key) + " " + pair.Value);
+						if (!(pair.Key is ItemWorkUnit)) {
+							string good = ItemNames.Of(pair.Key) + " " + pair.Value;
+							parts.Add(Costs.IsShort(pair.Key, pair.Value) ? Costs.Short(good) : good);
+						}
 				string all = Spoken.Join(parts);
 				return all == null ? null : GameText.Get("ManageBuildingsRebuildCost") + ": " + all;
 			};
@@ -549,7 +552,7 @@ namespace FarthestSight.Panels {
 					if (button != null && !button.transform.IsChildOf(column)) button = null;
 					reader.At(column, () => {
 						b.Line(column, () => {
-							string icons = UpgradeIcons(column);
+							string icons = UpgradeIcons(column, part == panel.upgradeMaterialsParent);
 							return string.IsNullOrEmpty(icons) ? null : UiText.Of(title).Trim() + " " + icons;
 						});
 						// Whatever else the column shows.
@@ -560,18 +563,29 @@ namespace FarthestSight.Panels {
 		}
 
 		// A column's icons, row by row. A row may have a label of its own ("2 of:"), which its icons
-		// follow. An icon's tooltip is its name and nothing more.
-		private static string UpgradeIcons(Transform column) {
+		// follow. An icon's tooltip is its name and nothing more. What is not met yet, the game marks
+		// in red alone.
+		private static string UpgradeIcons(Transform column, bool cost) {
 			var rows = new List<string>();
 			foreach (var row in column.GetComponentsInChildren<UIUpgradeRequirementRow>(false)) {
 				var icons = new List<string>();
 				foreach (var icon in row.GetComponentsInChildren<UIUpgradeRequirementIcon>(false))
-					icons.Add(ViewReader.IconText(icon, icon.tooltipDataProvider));
+					icons.Add(Marked(icon, ViewReader.IconText(icon, icon.tooltipDataProvider), cost));
 				string named = Spoken.Join(icons);
 				string label = row.rowLabel != null && row.rowLabel.gameObject.activeInHierarchy ? UiText.Of(row.rowLabel)?.Trim() : null;
 				rows.Add(string.IsNullOrEmpty(label) ? named : label + " " + named);
 			}
 			return Spoken.Join(rows);
+		}
+
+		private static string Marked(UIUpgradeRequirementIcon icon, string text, bool cost) {
+			if (string.IsNullOrEmpty(text)) return text;
+			// The monthly cost has no count, and is nothing to have already.
+			if (cost) return icon.countParentCanvas.enabled && icon.countText.color == icon.incompleteColor ? Costs.Short(text) : text;
+			// The bonuses' icons have no mark.
+			var mark = icon.completionIndicatorImg;
+			return mark != null && mark.gameObject.activeInHierarchy && mark.color == icon.incompleteColor
+				? Loc.T("panels.upgrade.unmet", new { requirement = text.TrimEnd('.', '\u3002') }) : text;
 		}
 
 		// A list under a caption of its own ("Yields:", "Fruit Produced:"): the caption is said on

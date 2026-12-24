@@ -5,6 +5,7 @@
 	"panels.open.title": "打开",
 	"panels.open.gone": "已不存在",
 	"panels.recipe": "用{from}制作{made}",
+	"panels.upgrade.unmet": "{requirement}，未满足",
 	"panels.crop.year": "第{year}年",
 	"panels.crop.empty": "空",
 	"panels.crop.planting": "{crop}，{from}至{to}",

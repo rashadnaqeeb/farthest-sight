@@ -5,6 +5,7 @@
 	"panels.open.title": "Відкрити",
 	"panels.open.gone": "Уже немає",
 	"panels.recipe": "{made}; витрата: {from}",
+	"panels.upgrade.unmet": "{requirement}, не виконано",
 	"panels.crop.year": "Рік {year}",
 	"panels.crop.empty": "порожньо",
 	"panels.crop.planting": "{crop}, початок: {from}, кінець: {to}",

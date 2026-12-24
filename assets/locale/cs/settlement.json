@@ -1,6 +1,8 @@
 {
 	"settlement.build.amount": "{item} {count}",
 	"settlement.build.labelled": "{label} {value}",
+	"settlement.cost.short": "{good}, nedostatek",
+	"settlement.cost.missing": "Nedostatek: {goods}",
 	"settlement.build.desirability.very_negative": "velmi negativní",
 	"settlement.build.desirability.negative": "negativní",
 	"settlement.build.desirability.positive": "pozitivní",

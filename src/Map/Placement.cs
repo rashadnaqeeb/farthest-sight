@@ -370,7 +370,14 @@ namespace FarthestSight.Map {
 			}
 			// The first town centre asks first: its question is what the player hears.
 			_placed = true;
-			if (!IsTownCentre) Tts.Speak(Loc.T("map.place.placed", new { name = Name }), interrupt: true);
+			if (!IsTownCentre) {
+				string placed = Loc.T("map.place.placed", new { name = Name });
+				// Going on to another: what there is too little of for it, which the game draws in red
+				// beside it. It can be placed all the same, and waits.
+				bool more = !finish && ReferenceEquals(FarthestSight.Game.FfState.InputState, _state) && Ghost?.constructionType == ConstructionType.CONSTRUCT;
+				string missing = more ? FarthestSight.Game.Costs.Missing(Data) : null;
+				Tts.Speak(missing != null ? placed + ". " + missing : placed, interrupt: true);
+			}
 			if (finish && ReferenceEquals(FarthestSight.Game.FfState.InputState, _state))
 				machine.PushGlobalSignal(new EscapeSignal());
 		}

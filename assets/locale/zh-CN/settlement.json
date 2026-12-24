@@ -1,6 +1,8 @@
 {
 	"settlement.build.amount": "{item} {count}",
 	"settlement.build.labelled": "{label}{value}",
+	"settlement.cost.short": "{good}，不足",
+	"settlement.cost.missing": "物品不足，需要{goods}",
 	"settlement.build.desirability.very_negative": "非常负面",
 	"settlement.build.desirability.negative": "负面",
 	"settlement.build.desirability.positive": "正面",
