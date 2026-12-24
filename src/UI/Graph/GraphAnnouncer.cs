@@ -195,7 +195,8 @@ namespace FarthestSight.UI.Graph {
 
 		private static void Append(StringBuilder sb, string part) {
 			if (string.IsNullOrEmpty(part)) return;
-			if (sb.Length > 0) sb.Append(", ");
+			// After a sentence, no comma.
+			if (sb.Length > 0) sb.Append(".!?\u3002\uff01\uff1f".IndexOf(sb[sb.Length - 1]) >= 0 ? " " : ", ");
 			sb.Append(part);
 		}
 

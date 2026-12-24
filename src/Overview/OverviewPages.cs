@@ -172,9 +172,11 @@ namespace FarthestSight.Overview {
 			reader.On<UISoldierOverviewMilitaryCompany>(company => Company(b, company));
 			// A need: its score, and the game's sentence on it. What the game shows of it under the
 			// mouse, what the villagers want and what to build, is its description.
-			reader.On<UIHappinessEntry>(entry => b.Line(entry, () => Spoken.Join(
-					TextUtil.WithoutColon(UiText.Of(entry.happinessTypeText)) + ": " + UiText.Of(entry.happinessPercentText), UiText.Of(entry.happinessInfoText)))
-				.WithValueDetails(() => MoodDetails(entry)));
+			// The game writes dashes for a need that does not count yet.
+			reader.On<UIHappinessEntry>(entry => b.Line(entry, () => {
+				string need = TextUtil.WithoutColon(UiText.Of(entry.happinessTypeText)), score = UiText.Of(entry.happinessPercentText);
+				return Spoken.Join(TextUtil.NoValue(score) ? need : need + ": " + score, UiText.Of(entry.happinessInfoText));
+			}).WithValueDetails(() => MoodDetails(entry)));
 			var slim = content.GetComponent<UIResourcesInStorageWindow_Slim>();
 			if (slim != null) {
 				// The view options are buttons with a check mark: read as switches.

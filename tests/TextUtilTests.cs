@@ -34,6 +34,7 @@ namespace FarthestSight.Tests {
 		[InlineData("Traveling: 53%", false)]
 		[InlineData("3/12 Residences Are Stocked With Food", false)]
 		[InlineData("Desirability Factors:", false)]
+		[InlineData("Upgrade Requirements...", false)]
 		[InlineData("Keep basic needs close to homes.", true)]
 		[InlineData("<b>funds were not available</b> last cycle.</b>", true)]
 		[InlineData("\u6751\u4eba\u4f1a\u7a7a\u95f2\u3002", true)]

@@ -148,7 +148,8 @@ namespace FarthestSight {
 		/// languages: an explanation, and not a name, a number or a heading.</summary>
 		public static bool IsSentence(string s) {
 			s = StripRichText(s)?.TrimEnd(' ', '"', '\'', ')', '\u201d', '\u00bb', '\uff09', '\u300d');
-			return !string.IsNullOrEmpty(s) && ".!?\u2026\u3002\uff01\uff1f".IndexOf(s[s.Length - 1]) >= 0;
+			// "Upgrade Requirements..." is a heading.
+			return !string.IsNullOrEmpty(s) && !s.EndsWith("...") && ".!?\u3002\uff01\uff1f".IndexOf(s[s.Length - 1]) >= 0;
 		}
 
 		// A sentence the game broke by hand to fit its box ("enough workers for this\noccupation in

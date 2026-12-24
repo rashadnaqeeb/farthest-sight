@@ -24,7 +24,7 @@ namespace FarthestSight.Tests {
 				node.Expandable = true;
 				node.PositionIndex = 2;
 				node.PositionCount = 3;
-				Assert.Equal("Notifications, collapsed, Customize which notifications are shown., 2 of 3", GraphAnnouncer.LeafText(node));
+				Assert.Equal("Notifications, collapsed, Customize which notifications are shown. 2 of 3", GraphAnnouncer.LeafText(node));
 			} finally {
 				GraphAnnouncer.ExpandedStateText = oldState;
 				GraphAnnouncer.PositionText = oldPos;
