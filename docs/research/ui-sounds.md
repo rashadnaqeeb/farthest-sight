@@ -6,19 +6,57 @@ This list covers player actions the mod exposes. I grouped repeated controls by 
 
 ## Playback decisions
 
-- Keep ordinary focus and hover silent. This includes moving between rows, search matches, scanner results and history entries. Skip 01 and both its variations.
-- Preserve the existing wrap sound when a list goes around. A tooltip appearing automatically on hover stays silent.
+The owner selected 40 of the 62 cues. The original file numbers stay the same. The folder `Documents/farthest sounds/Selected sounds` contains the WAVs, MP3s, a 40 second listening track and a plain text playback plan. The audit below includes other actions for reference.
+
+Use the third pass. Keep its close, dry sound and clear attack.
+
+### Controls
+
+- Keep ordinary focus and hover silent, including rows, search results, scanner entries and history. Preserve the existing wrap sound.
+- Leave expanding and collapsing groups silent. Use 10 for a real tab or page change. Moving to a different heading or row is still focus.
+- Play 02 for an ordinary button, 03 or 04 for a switch, and 05 or 06 for each actual increase or decrease. Use 07 when an attempt hits a limit.
+- Use 11 or 12 for opening and closing windows. The eleven settlement windows use 52 through 62 on opening, whether opened from the keyboard or the HUD. Keep automatic hover popups silent.
+
+### Tools and outcomes
+
+- Use 23 and 24 when taking up or putting away a tool. Play 26 when setting a corner and 33 when rotating a footprint. Leave out 25 for movement on the grid.
+- Use 29 Mark plants once per successful harvest box, including trees, stone, plants and mixed resources. Speech gives the types and counts. Leave the three tree takes, stone and mixed cues out.
+- Use 31 when removing marks and 32 when committing Clear.
+- Use 16 for an empty result, 17 for a refused action and 18 for a partial result. Keep the spoken reason. A preview alone never triggers a refusal.
+
+### Time, movement and units
+
+- Use 41 to pause and 42 to resume. Speed changes stay silent, including the generic increase and decrease sounds.
+- No added sound for bookmarks, rulers, control groups, jumps or crossing work area boundaries. Preserve the existing footsteps, wraps and landing sounds.
+- Play 49 only for an accepted order when no native voice or sound answers it. Skip selection, deselection, stance and recruitment cues.
+
+### Trade and common controls
+
+- Play 39 for a completed trade and 40 for a completed transfer of goods. Choosing a quantity is an adjustment.
+- Use ordinary windows and buttons for prompts, confirmation and cancellation. Use the normal controls for editing, spending a Knowledge point, opening search, saving and randomizing. Keep the quill for opening Knowledge.
+
+### Settlement orders
+
+- Use 34 when placing or moving an exploration or military flag.
+- Use 35 for land work such as flattening or spreading compost. Use 38 for planting.
+- Use 36 when the game accepts an upgrade, repair or rebuild. Use 37 for demolition. Preserve the game's original building placement sound.
+
+### One sound per result
+
+- Use the most specific response available. For example, an accepted demolition plays 37 once. Skip the generic button click.
+- Keep useful existing game sounds and speech. Do not layer a replacement over a native sound for the same result.
+- These are choices for the mod. Nothing has been installed in the game.
 
 ## Existing sounds that need replacing
 
 - The general click lasts 3.54 milliseconds. The game uses it for both buttons and grid movement. It is easy to miss under speech and gives the same answer to different actions. Use a latch for buttons and a peg tapping into place for the first corner. Skip the replacement grid tick.
 - The build menu close lasts 13.52 milliseconds. Replace it with a short slide that settles against wood. The 185 millisecond opening and 374 millisecond category sounds are useful references.
-- The HUD uses that same tiny click on several window, troop and stance buttons. Replace it with the relevant action sound. Check the key and the HUD button separately.
+- The HUD uses that same tiny click on several window, troop and stance buttons. Check the key and the HUD button separately. Keep the selection and stance sounds out of the shortlist.
 - A clip under 50 milliseconds deserves a listening check. Padding it with silence will not help. Listen for an audible body and decay under speech, especially during repeated key presses.
 
-## Third pass for listening
+## Third pass listening archive
 
-Start with `Compare` in `Documents/farthest sounds/Third pass`. Each pair plays the second pass followed by the third. The loudest 80 milliseconds of each cue have the same average power for this comparison. The six pairs are focus, button press, increase, panel opening, tree marking and Knowledge.
+The original listening tracks include sounds outside the selection. `Compare` is in `Documents/farthest sounds/Third pass`. Each pair plays the second pass followed by the third. The loudest 80 milliseconds of each cue have the same average power for this comparison. The six pairs are focus, button press, increase, panel opening, tree marking and Knowledge.
 
 The second pass sounded distant and muffled. Filtering out the high frequencies and smoothing the attack removed the detail of fingers, wood and paper making contact. The third pass keeps the attack and uses lighter gestures and lower playback levels for frequent actions. Nine new Sound plugin recordings supplied material including a wooden bead, a key switch, leaves and a book page.
 
@@ -30,29 +68,12 @@ Start with `Repeated actions` in `Documents/farthest sounds/Second pass`. The fi
 
 I listened to the UI and marking sounds from Against the Storm and checked how the game plays them. The hover is a rounded tap. Stormwatcher restarts it when focus moves. Against the Storm uses three leaf rustles for marking at 8 percent volume before mixing. The game avoids repeating the same take immediately. The new effects use Sound plugin recordings throughout.
 
-- For 27 Mark trees, try the main file and the two extra takes in folder 05. Avoid playing the same one twice in a row.
+- The tree variations were listening candidates. The selected harvest sound is 29 Mark plants for all resources.
 - Listen with speech before choosing final levels. Check a held arrow key, several changes to a quota and a run of harvest boxes.
 
-## File numbers
+## Original file numbers
 
 All three sets cover the same 62 actions in the same order. Numbers 01 to 22 cover controls, 23 to 46 tools and the map, 47 to 51 selections and orders, and 52 to 62 the eleven windows. The window sounds last about half a second. The effects are outside the mod for review.
-
-- Use 02 for a button or 26 for a corner. Leave 25 out.
-- Use 12 Close window for the build menu close.
-- Use one shared sound for every successful harvest box. Use 31 for removing marks and 32 for clearing.
-- Use 07 for a limit, 16 for no change, 17 for a refusal and 18 for a partial result.
-
-## Priorities
-
-1. Mark a harvest box. Play one sound when the box adds at least one order. Speech identifies the resources.
-2. Remove marks. A short rustle that draws back.
-3. Nothing changed. A soft, hollow tap, distinct from the harder knock of a refused command.
-4. Press a button. A muted wooden click.
-5. Turn a switch on or off. A catch seating and releasing.
-6. Open Knowledge with F7. A brief quill stroke on parchment.
-7. Close a window. A short paper slide with a muted wooden stop.
-
-Use one sound per result. A themed window opening can do the work of the button click. A box of 30 trees should make one sound. Keep the spoken counts, names and reasons.
 
 ## Harvest, Clear and Manage
 
@@ -61,7 +82,7 @@ The first corner and the completed box already click. Both use the same roughly 
 - Start a tool, switch tools, finish with Enter or leave with Escape.
 - Set the first corner or back out of just that corner.
 - Open filters with F and close them again. Include or exclude a resource or building type.
-- Mark trees, loose logs, stone, bushes, berries or any mix of them. Use the same sound once per changed box.
+- Mark trees, loose logs, stone, bushes, berries or any mix of them. Use 29 once per changed box.
 - Remove harvest marks with Shift+Space or Shift+Enter.
 - Select for clearing, take things out of the selection or cancel it.
 - Commit Clear. A short rake through debris would distinguish the order from selection.
@@ -117,7 +138,7 @@ The HUD buttons for Professions, Items, Crops, Knowledge and Achievements alread
 - Items. Change view options, open an item, set or reset production and storage quotas, or dispose of a quantity.
 - Crops. Expand a field, collapse it or go to its panel.
 - Knowledge. Switch grid and tree navigation, cross a tier or category, follow a prerequisite or unlock, or reach a dead end.
-- Knowledge. Spend a point provisionally or increase a rank. Use a single pen stroke. A locked node or insufficient points should sound different.
+- Knowledge. Spend a point provisionally or increase a rank. Use the usual button or adjustment cue. Save the quill for opening Knowledge. Use the refusal cue for locked nodes or insufficient points.
 - Knowledge. Open the unsaved changes question. The actual Confirm, Undo and Cancel buttons have their own click.
 - Report. Change pages, unfold a category or open the history for a row.
 - Tutorials. Open an entry and return to the list.
@@ -134,7 +155,7 @@ The HUD buttons for Professions, Items, Crops, Knowledge and Achievements alread
 - Reject a blocked site, bad slope, invalid size, unreachable spot or incomplete run. Only sound an attempted action, never every invalid preview.
 - Retarget a work area or grazing area, set it or restore the old location.
 - Send a mobile building such as the storage cart to a new location.
-- Place, move, remove or clear exploration and combat flags. A stake in soil and a short cloth flick would fit.
+- Place, move, remove or clear exploration and combat flags. Play 34 for placement and movement.
 
 ## Selection and building panels
 
@@ -154,20 +175,20 @@ The HUD buttons for Professions, Items, Crops, Knowledge and Achievements alread
 
 ## Farming and trade
 
-- Open a rotation year, select a crop, plant it, move it by a month or clear it. Try a pinch of seeds for planting.
+- Open a rotation year, select a crop, plant it, move it by a month or clear it. Use 38 when the planting order succeeds.
 - Add clay or sand, choose a field for compost, queue compost or change automatic composting.
 - Switch visiting traders. Open or dismiss Buy/Sell, Transfer Items, Transfer Gold, relic or tome windows.
 - Set a quantity, change between buying and selling, choose all or reset the trade.
-- Complete a purchase or sale. Reserve the coin sound for a successful transaction.
+- Complete a purchase or sale. Reserve 39 for a successful transaction. Use 40 when a transfer of goods succeeds.
 - Transfer goods or gold, cancel stocking, toggle Keep In Stock or request an item.
 - Refuse a trade for lack of gold, space, a suitable building or a willing merchant.
 
 ## Time, navigation and events
 
-- Pause, resume or change speed. The game changes the ambient mix on pause. A latch closing and opening would make the state clear even in a quiet settlement.
+- Use a latch closing and opening for pause and resume. Skip speed changes. The game changes the ambient mix on pause.
 - Grow, shrink or reset the map cursor.
 - Toggle fertility, groundwater, desirability, height, fruit trees, grazing or goat grazing.
-- Cross into a work area or out of the last one. An optional border cue could accompany the footstep.
+- Cross into a work area or out of the last one. Keep the existing footstep without an extra cue.
 - Set or clear the ruler. Its movement cues already exist.
 - Set or replace a bookmark, or try an empty slot.
 - Change scanner category, subcategory, item or instance. The optional directional beep and the wrap sound already cover some moves.
@@ -189,7 +210,7 @@ The HUD buttons for Professions, Items, Crops, Knowledge and Achievements alread
 - Choose another company and transfer soldiers by type. Disband a company.
 - Select a flag's units or send them back to barracks.
 - Change combat slowdown settings.
-- Give a move, attack-move, attack or civilian work order. Native voices and charges can already answer. Prioritize orders nobody took, partially accepted orders and redirected destinations.
+- Give a move, attack-move, attack or civilian work order. Use 49 for a successful order only if no native voice, charge or other effect answers it. Keep the separate refusal and partial result cues.
 
 ## Main menu, pause menu and mod
 
@@ -198,7 +219,7 @@ The HUD buttons for Professions, Items, Crops, Knowledge and Achievements alread
 - Set the settlement name, terrain, size, seed, difficulty, guided start and other world options. Open advanced or custom settings and apply or restore them.
 - Randomize the name or map seed. The game ships three suitable effects. The Randomize button I found has a missing playback target, so check these in play before making anything new.
 - Confirm the scouts' message or skip the introduction.
-- Create, overwrite, load or delete a save. Distinguish a submitted request from completion or failure.
+- Create, overwrite, load or delete a save. Keep the ordinary controls. Report completion in speech and keep the failure cue for a refusal.
 - Change game settings, language, notifications or key bindings. Apply, reset or resolve a conflict.
 - Open or close the mod menu, key help, settings, voice list and key bindings.
 - Capture, replace, add, clear or restore a binding. Cancel capture, encounter a conflict or press again to take a key.

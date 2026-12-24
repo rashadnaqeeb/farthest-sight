@@ -847,3 +847,4 @@ Still open:
     - Goods stolen or spoiled are gathered into one line, under the annual report's headings ("Spoiled: 5 Meat, 3 Berries"). The game spoils goods once a month.
     - Marked work: what a work camp or a build site clears for itself is not counted, nor goods lying on the ground, which villagers carry off unasked. Taking the marks off says nothing.
     - Checked when written: the patches go on and the watchers run in the owner's game. None of the lines had been heard in play yet.
+- Selected 40 of the 62 third pass sounds with the owner on 2026-12-24. The [playback decisions](research/ui-sounds.md#playback-decisions) cover controls, windows, orders and results. Focus and hover stay silent. All successful harvest boxes use 29 Mark plants once. Kept the original sets and verified the selected files and listening track outside the mod. No playback changes yet.
