@@ -374,20 +374,30 @@ namespace FarthestSight.UI.Controls {
 					string after = colon > 0 ? heading.Substring(colon + 1).Trim() : null;
 					return !string.IsNullOrEmpty(after) && after.Length <= 24 ? label + " " + after : shown;
 				}
-				// A number or nothing takes the tooltip's name; an icon alone, whatever its tooltip
-				// says first (a warning's reason).
-				// The tooltip's name may already hold the number shown ("Health: 250/250").
-				if (shown != null && name != null && name.Contains(shown.Trim())) shown = null;
-				// A name ending in a colon reads as a label with its value ("Idle: 100%").
-				if (name != null && value != null && TextUtil.EndsWithColon(name)) {
-					name = name.TrimEnd() + " " + value.Trim();
-					value = null;
-				}
-				string line = Spoken.Join(name, value, shown);
-				// A label whose value is a bar beside it says nothing alone ("Food:"): the row reads it.
-				return TextUtil.EndsWithColon(line) ? null : line;
+				return Icon(shown, name, value);
 			}).WithValueDetails(provider);
 			return true;
+		}
+
+		/// <summary>An icon with a tooltip and maybe a number on it, as one text: "24 Bricks".</summary>
+		internal static string IconText(Component icon, GenericTooltipDataProvider provider) {
+			var (name, value) = Tooltips.TooltipSources.FirstRow(provider);
+			return Icon(Spoken.Texts(icon), name, value);
+		}
+
+		private static string Icon(string shown, string name, string value) {
+			// A number or nothing takes the tooltip's name; an icon alone, whatever its tooltip
+			// says first (a warning's reason).
+			// The tooltip's name may already hold the number shown ("Health: 250/250").
+			if (shown != null && name != null && name.Contains(shown.Trim())) shown = null;
+			// A name ending in a colon reads as a label with its value ("Idle: 100%").
+			if (name != null && value != null && TextUtil.EndsWithColon(name)) {
+				name = name.TrimEnd() + " " + value.Trim();
+				value = null;
+			}
+			string line = Spoken.Join(name, value, shown);
+			// A label whose value is a bar beside it says nothing alone ("Food:"): the row reads it.
+			return TextUtil.EndsWithColon(line) ? null : line;
 		}
 
 		// Two shown parts: a text ending in a colon, then its value, a few texts with no control

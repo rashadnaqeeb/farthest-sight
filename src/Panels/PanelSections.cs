@@ -535,8 +535,8 @@ namespace FarthestSight.Panels {
 			});
 		}
 
-		// An upgrade's requirements, cost and bonuses: each column's heading said with its rows
-		// ("Upgrade Cost, 10 Wood Planks"), not as a line of its own.
+		// An upgrade's requirements, cost and bonuses: a line each, as the game draws each as a
+		// heading over a row of icons ("Upgrade Cost: 24 Bricks, 5 Iron, 10 Wood Planks").
 		internal static void Upgrades(GraphBuilder b, ViewReader reader, Transform window) {
 			foreach (var panel in window.GetComponentsInChildren<UIBuildingProgressionSimple>(false))
 				foreach (var part in new[] { panel.upgradeReqsParent, panel.upgradeMaterialsParent, panel.upgradeBonusParent }) {
@@ -544,17 +544,34 @@ namespace FarthestSight.Panels {
 					var column = part.transform;
 					var title = Title(column);
 					if (title == null) continue;
-					// The heading is said on entering its rows, so each row is heard with it.
 					// The town centre has its upgrade button in the column of the cost: it is no cost.
 					var button = panel.upgradeButton;
 					if (button != null && !button.transform.IsChildOf(column)) button = null;
 					reader.At(column, () => {
-						b.PushSection(TextUtil.WithoutColon(UiText.Of(title)), positions: false);
-						Reader(b).Skip(title).Skip(button).Read(column);
-						b.PopContext();
+						b.Line(column, () => {
+							string icons = UpgradeIcons(column);
+							return string.IsNullOrEmpty(icons) ? null : UiText.Of(title).Trim() + " " + icons;
+						});
+						// Whatever else the column shows.
+						Reader(b).Skip(title).Skip(button).Skip(column.GetComponentsInChildren<UIUpgradeRequirementRow>(false)).Read(column);
 						if (button != null) Reader(b).Read(button.transform);
 					});
 				}
+		}
+
+		// A column's icons, row by row. A row may have a label of its own ("2 of:"), which its icons
+		// follow. An icon's tooltip is its name and nothing more.
+		private static string UpgradeIcons(Transform column) {
+			var rows = new List<string>();
+			foreach (var row in column.GetComponentsInChildren<UIUpgradeRequirementRow>(false)) {
+				var icons = new List<string>();
+				foreach (var icon in row.GetComponentsInChildren<UIUpgradeRequirementIcon>(false))
+					icons.Add(ViewReader.IconText(icon, icon.tooltipDataProvider));
+				string named = Spoken.Join(icons);
+				string label = row.rowLabel != null && row.rowLabel.gameObject.activeInHierarchy ? UiText.Of(row.rowLabel)?.Trim() : null;
+				rows.Add(string.IsNullOrEmpty(label) ? named : label + " " + named);
+			}
+			return Spoken.Join(rows);
 		}
 
 		// A list under a caption of its own ("Yields:", "Fruit Produced:"): the caption is said on
