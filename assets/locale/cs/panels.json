@@ -16,6 +16,7 @@
 	"panels.storage.forbidden": "zakázáno",
 	"panels.storage.reset": "Obnovit limity",
 	"panels.relocate": "Přemístit",
+	"panels.time.travel": "{share}, počítáno zvlášť",
 	"panels.forage.level": "hojnost {level} ze 3",
 	"panels.forage.first": "upřednostněno",
 	"panels.forage.not_first": "neupřednostněno",

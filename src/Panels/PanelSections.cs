@@ -452,9 +452,10 @@ namespace FarthestSight.Panels {
 		}
 
 		// A group of bars under a title ("Basic Needs:", "State Breakdown:"): the title is said on
-		// entering its bars, so each bar is heard with it ("Basic Needs, Food: 40%"). "also" is a
-		// bar that belongs with them and stands outside the group.
-		internal static void Titled(GraphBuilder b, ViewReader reader, Transform group, Component also = null) {
+		// entering its bars, so each bar is heard with it ("Basic Needs, Food: 40%"). "travel" is the
+		// share of time spent traveling, which the game draws outside the group of the shares of
+		// time: those add up to 100%, and it is measured apart, whatever the villager was doing.
+		internal static void Titled(GraphBuilder b, ViewReader reader, Transform group, Component travel = null) {
 			var title = group.Find("Title Text")?.GetComponent<TMPro.TMP_Text>();
 			if (title == null) return;
 			bool any = false;
@@ -469,7 +470,13 @@ namespace FarthestSight.Panels {
 			reader.At(group, () => {
 				b.PushSection(TextUtil.WithoutColon(UiText.Of(title)), positions: false);
 				Reader(b).Skip(title).Read(group);
-				if (also != null) Reader(b).Read(also.transform);
+				if (travel != null) {
+					var tip = travel.GetComponent<GenericTooltipDataProvider>();
+					b.Line(travel, () => {
+						string share = TooltipSources.FirstRow(tip).name;
+						return share != null ? Loc.T("panels.time.travel", new { share }) : null;
+					}).WithDetails(Details.OfControl(travel));
+				}
 				b.PopContext();
 			});
 		}

@@ -16,6 +16,7 @@
 	"panels.storage.forbidden": "금지",
 	"panels.storage.reset": "제한 초기화",
 	"panels.relocate": "이전",
+	"panels.time.travel": "{share}, 별도 집계",
 	"panels.forage.level": "풍부도 3단계 중 {level}",
 	"panels.forage.first": "우선",
 	"panels.forage.not_first": "우선 아님",

@@ -16,6 +16,7 @@
 	"panels.storage.forbidden": "förbjudet",
 	"panels.storage.reset": "Återställ gränser",
 	"panels.relocate": "Flytta",
+	"panels.time.travel": "{share}, räknas separat",
 	"panels.forage.level": "tillgång {level} av 3",
 	"panels.forage.first": "prioriterad",
 	"panels.forage.not_first": "inte prioriterad",

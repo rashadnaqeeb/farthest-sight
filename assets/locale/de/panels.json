@@ -16,6 +16,7 @@
 	"panels.storage.forbidden": "verboten",
 	"panels.storage.reset": "Limits zurücksetzen",
 	"panels.relocate": "Umsetzen",
+	"panels.time.travel": "{share}, separat gezählt",
 	"panels.forage.level": "Häufigkeit {level} von 3",
 	"panels.forage.first": "priorisiert",
 	"panels.forage.not_first": "nicht priorisiert",

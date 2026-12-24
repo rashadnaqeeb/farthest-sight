@@ -16,6 +16,7 @@
 	"panels.storage.forbidden": "禁止",
 	"panels.storage.reset": "制限をリセット",
 	"panels.relocate": "移転",
+	"panels.time.travel": "{share}、別集計",
 	"panels.forage.level": "豊富さ、3段階中{level}",
 	"panels.forage.first": "優先",
 	"panels.forage.not_first": "優先なし",

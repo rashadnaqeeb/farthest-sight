@@ -30,8 +30,9 @@ namespace FarthestSight.Overview {
 			if (graph != null) new ViewReader(b).Read(graph.transform);
 		}
 
-		// The town's page: the Town Center and its upgrade under its name, then the game's three
-		// boxes, each under its title.
+		// The town's page: the Town Center and its upgrade under its name, then the game's boxes,
+		// each under its title. The first, Settlement Status, holds only two titled groups: they
+		// stand on the page themselves.
 		private static void Town(GraphBuilder b, ViewReader reader, UnityEngine.Transform content) {
 			var center = content.GetComponentInChildren<UIBuildingProgressionSimple>(false);
 			if (center != null)
@@ -70,8 +71,9 @@ namespace FarthestSight.Overview {
 				var title = UiText.First(part);
 				if (title == null) continue;
 				var bar = part;
+				bool status = part.parent.GetComponentInChildren<UIStateBreakdownGraph>(false) != null;
 				reader.At(part.parent, () => {
-					b.PushSection(UiText.Of(title));
+					if (!status) b.PushSection(UiText.Of(title));
 					var inside = new ViewReader(b).Skip(bar)
 						// A need the villagers are unhappy about, and the game's sentence on it.
 						.On<UIOverviewWarning>(warning => b.Line(warning, () => Spoken.Join(warning.title,
@@ -88,7 +90,7 @@ namespace FarthestSight.Overview {
 						Under(b, inside, health.diseaseRisksTitle, health.diseaseRiskLayoutGroup);
 					}
 					inside.Read(bar.parent);
-					b.PopContext();
+					if (!status) b.PopContext();
 				});
 			}
 		}

@@ -16,6 +16,7 @@
 	"panels.storage.forbidden": "заборонено",
 	"panels.storage.reset": "Скинути ліміти",
 	"panels.relocate": "Перемістити",
+	"panels.time.travel": "{share}, рахується окремо",
 	"panels.forage.level": "запас {level} з 3",
 	"panels.forage.first": "з пріоритетом",
 	"panels.forage.not_first": "без пріоритету",

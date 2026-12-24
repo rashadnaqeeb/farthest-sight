@@ -16,6 +16,7 @@
 	"panels.storage.forbidden": "запрещено",
 	"panels.storage.reset": "Сбросить лимиты",
 	"panels.relocate": "Переместить",
+	"panels.time.travel": "{share}, считается отдельно",
 	"panels.forage.level": "запас {level} из 3",
 	"panels.forage.first": "с приоритетом",
 	"panels.forage.not_first": "без приоритета",

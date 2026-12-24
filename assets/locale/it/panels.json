@@ -16,6 +16,7 @@
 	"panels.storage.forbidden": "vietato",
 	"panels.storage.reset": "Ripristina limiti",
 	"panels.relocate": "Riposiziona",
+	"panels.time.travel": "{share}, conteggiato a parte",
 	"panels.forage.level": "abbondanza {level} su 3",
 	"panels.forage.first": "con priorità",
 	"panels.forage.not_first": "senza priorità",
