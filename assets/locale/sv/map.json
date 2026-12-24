@@ -15,30 +15,16 @@
 	"map.workarea.grade.0": "Mycket låg",
 	"map.workarea.moved": "arbetsområdet flyttat",
 	"map.workarea.kept": "arbetsområdet oförändrat",
-	"map.box.marked": {
-		"one": "{width} gånger {depth}, {count} markerad",
-		"other": "{width} gånger {depth}, {count} markerade"
-	},
-	"map.box.unmarked": {
-		"one": "{width} gånger {depth}, {count} avmarkerad",
-		"other": "{width} gånger {depth}, {count} avmarkerade"
-	},
-	"map.box.selected": {
-		"one": "{width} gånger {depth}, {count} vald",
-		"other": "{width} gånger {depth}, {count} valda"
-	},
-	"map.box.cleared": {
-		"one": "{width} gånger {depth}, {count} markerad för rensning",
-		"other": "{width} gånger {depth}, {count} markerade för rensning"
-	},
-	"map.box.removed": {
-		"one": "{width} gånger {depth} togs bort, {count} vald",
-		"other": "{width} gånger {depth} togs bort, {count} valda"
-	},
+	"map.box.marked": "markerat: {things}",
+	"map.box.unmarked": "avmarkerat: {things}",
+	"map.box.selected": "valt: {things}",
+	"map.box.cleared": "markerat för rensning: {things}",
+	"map.box.removed": "borttaget: {things}",
 	"map.box.preview": "{tool}: {things}",
 	"map.box.nothing.harvest": "inget att skörda",
 	"map.box.nothing.clear": "inget att rensa",
 	"map.box.nothing.manage": "inget att välja",
+	"map.box.nothing.remove": "inget att ta bort",
 	"map.cell.selected": "vald",
 	"map.cell.marked.harvest": "markerad för skörd",
 	"map.cell.marked.clear": "markerad för rensning",

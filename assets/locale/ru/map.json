@@ -16,35 +16,16 @@
 	"map.workarea.grade.0": "Очень низкий",
 	"map.workarea.moved": "рабочая область перемещена",
 	"map.workarea.kept": "рабочая область не изменена",
-	"map.box.marked": {
-		"one": "{width} на {depth}, отмечено: {count}",
-		"few": "{width} на {depth}, отмечено: {count}",
-		"many": "{width} на {depth}, отмечено: {count}"
-	},
-	"map.box.unmarked": {
-		"one": "{width} на {depth}, снята отметка: {count}",
-		"few": "{width} на {depth}, снята отметка: {count}",
-		"many": "{width} на {depth}, снята отметка: {count}"
-	},
-	"map.box.selected": {
-		"one": "{width} на {depth}, выбрано: {count}",
-		"few": "{width} на {depth}, выбрано: {count}",
-		"many": "{width} на {depth}, выбрано: {count}"
-	},
-	"map.box.cleared": {
-		"one": "{width} на {depth}, отмечено для очистки: {count}",
-		"few": "{width} на {depth}, отмечено для очистки: {count}",
-		"many": "{width} на {depth}, отмечено для очистки: {count}"
-	},
-	"map.box.removed": {
-		"one": "{width} на {depth} убрано, выбрано: {count}",
-		"few": "{width} на {depth} убрано, выбрано: {count}",
-		"many": "{width} на {depth} убрано, выбрано: {count}"
-	},
+	"map.box.marked": "отмечено: {things}",
+	"map.box.unmarked": "отметка снята: {things}",
+	"map.box.selected": "выбрано: {things}",
+	"map.box.cleared": "отмечено для очистки: {things}",
+	"map.box.removed": "убрано из выбора: {things}",
 	"map.box.preview": "{tool}: {things}",
 	"map.box.nothing.harvest": "собирать нечего",
 	"map.box.nothing.clear": "очищать нечего",
 	"map.box.nothing.manage": "выбирать нечего",
+	"map.box.nothing.remove": "убирать нечего",
 	"map.cell.selected": "выбрано",
 	"map.cell.marked.harvest": "отмечено для сбора",
 	"map.cell.marked.clear": "отмечено для очистки",

@@ -16,35 +16,16 @@
 	"map.workarea.grade.0": "Bardzo niskie",
 	"map.workarea.moved": "obszar roboczy przeniesiony",
 	"map.workarea.kept": "obszar roboczy bez zmian",
-	"map.box.marked": {
-		"one": "{width} na {depth}, oznaczono: {count}",
-		"few": "{width} na {depth}, oznaczono: {count}",
-		"many": "{width} na {depth}, oznaczono: {count}"
-	},
-	"map.box.unmarked": {
-		"one": "{width} na {depth}, odznaczono: {count}",
-		"few": "{width} na {depth}, odznaczono: {count}",
-		"many": "{width} na {depth}, odznaczono: {count}"
-	},
-	"map.box.selected": {
-		"one": "{width} na {depth}, zaznaczono: {count}",
-		"few": "{width} na {depth}, zaznaczono: {count}",
-		"many": "{width} na {depth}, zaznaczono: {count}"
-	},
-	"map.box.cleared": {
-		"one": "{width} na {depth}, oznaczono do wyczyszczenia: {count}",
-		"few": "{width} na {depth}, oznaczono do wyczyszczenia: {count}",
-		"many": "{width} na {depth}, oznaczono do wyczyszczenia: {count}"
-	},
-	"map.box.removed": {
-		"one": "usunięto {width} na {depth}, zaznaczono: {count}",
-		"few": "usunięto {width} na {depth}, zaznaczono: {count}",
-		"many": "usunięto {width} na {depth}, zaznaczono: {count}"
-	},
+	"map.box.marked": "oznaczono: {things}",
+	"map.box.unmarked": "usunięto oznaczenie: {things}",
+	"map.box.selected": "zaznaczono: {things}",
+	"map.box.cleared": "oznaczono do wyczyszczenia: {things}",
+	"map.box.removed": "usunięto z zaznaczenia: {things}",
 	"map.box.preview": "{tool}: {things}",
 	"map.box.nothing.harvest": "nic do zebrania",
 	"map.box.nothing.clear": "nic do wyczyszczenia",
 	"map.box.nothing.manage": "nic do zaznaczenia",
+	"map.box.nothing.remove": "nic do usunięcia z zaznaczenia",
 	"map.cell.selected": "zaznaczone",
 	"map.cell.marked.harvest": "oznaczone do zbioru",
 	"map.cell.marked.clear": "oznaczone do wyczyszczenia",

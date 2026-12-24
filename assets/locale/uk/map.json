@@ -16,35 +16,16 @@
 	"map.workarea.grade.0": "Дуже низький",
 	"map.workarea.moved": "робочу область переміщено",
 	"map.workarea.kept": "робоча область без змін",
-	"map.box.marked": {
-		"one": "{width} на {depth}, позначено: {count}",
-		"few": "{width} на {depth}, позначено: {count}",
-		"many": "{width} на {depth}, позначено: {count}"
-	},
-	"map.box.unmarked": {
-		"one": "{width} на {depth}, знято позначку: {count}",
-		"few": "{width} на {depth}, знято позначку: {count}",
-		"many": "{width} на {depth}, знято позначку: {count}"
-	},
-	"map.box.selected": {
-		"one": "{width} на {depth}, вибрано: {count}",
-		"few": "{width} на {depth}, вибрано: {count}",
-		"many": "{width} на {depth}, вибрано: {count}"
-	},
-	"map.box.cleared": {
-		"one": "{width} на {depth}, позначено для очищення: {count}",
-		"few": "{width} на {depth}, позначено для очищення: {count}",
-		"many": "{width} на {depth}, позначено для очищення: {count}"
-	},
-	"map.box.removed": {
-		"one": "{width} на {depth} прибрано, вибрано: {count}",
-		"few": "{width} на {depth} прибрано, вибрано: {count}",
-		"many": "{width} на {depth} прибрано, вибрано: {count}"
-	},
+	"map.box.marked": "позначено: {things}",
+	"map.box.unmarked": "позначку знято: {things}",
+	"map.box.selected": "вибрано: {things}",
+	"map.box.cleared": "позначено для очищення: {things}",
+	"map.box.removed": "прибрано з вибору: {things}",
 	"map.box.preview": "{tool}: {things}",
 	"map.box.nothing.harvest": "збирати нічого",
 	"map.box.nothing.clear": "очищати нічого",
 	"map.box.nothing.manage": "вибирати нічого",
+	"map.box.nothing.remove": "прибирати нічого",
 	"map.cell.selected": "вибрано",
 	"map.cell.marked.harvest": "позначено для збирання",
 	"map.cell.marked.clear": "позначено для очищення",

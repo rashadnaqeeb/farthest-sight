@@ -15,30 +15,16 @@
 	"map.workarea.grade.0": "Sehr niedrig",
 	"map.workarea.moved": "Arbeitsbereich verschoben",
 	"map.workarea.kept": "Arbeitsbereich unverändert",
-	"map.box.marked": {
-		"one": "{width} mal {depth}, {count} markiert",
-		"other": "{width} mal {depth}, {count} markiert"
-	},
-	"map.box.unmarked": {
-		"one": "{width} mal {depth}, {count} Markierung entfernt",
-		"other": "{width} mal {depth}, {count} Markierungen entfernt"
-	},
-	"map.box.selected": {
-		"one": "{width} mal {depth}, {count} ausgewählt",
-		"other": "{width} mal {depth}, {count} ausgewählt"
-	},
-	"map.box.cleared": {
-		"one": "{width} mal {depth}, {count} zum Entfernen markiert",
-		"other": "{width} mal {depth}, {count} zum Entfernen markiert"
-	},
-	"map.box.removed": {
-		"one": "{width} mal {depth} entfernt, {count} ausgewählt",
-		"other": "{width} mal {depth} entfernt, {count} ausgewählt"
-	},
+	"map.box.marked": "markiert: {things}",
+	"map.box.unmarked": "Markierung aufgehoben: {things}",
+	"map.box.selected": "ausgewählt: {things}",
+	"map.box.cleared": "zum Entfernen markiert: {things}",
+	"map.box.removed": "aus der Auswahl entfernt: {things}",
 	"map.box.preview": "{tool}: {things}",
 	"map.box.nothing.harvest": "nichts abzubauen",
 	"map.box.nothing.clear": "nichts zu entfernen",
 	"map.box.nothing.manage": "nichts auszuwählen",
+	"map.box.nothing.remove": "nichts herauszunehmen",
 	"map.cell.selected": "ausgewählt",
 	"map.cell.marked.harvest": "zum Abbau markiert",
 	"map.cell.marked.clear": "zum Entfernen markiert",

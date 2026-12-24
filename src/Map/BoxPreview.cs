@@ -30,20 +30,35 @@ namespace FarthestSight.Map {
 			bool harvest = tool is Input_HarvestArea, clear = tool is Input_ClearArea;
 			var mode = harvest ? Input_HarvestArea.selectMode : clear ? Input_ClearArea.selectMode : Input_ManageMode.selectMode;
 			int trees = (mode & Trees) != 0 ? TerrainTrees(area) : 0;
-			var things = new BigCursor.Tally();
+			var things = new List<GameObject>();
 			HashSet<GameObject> chosen = null;
 			if (!harvest) chosen = new HashSet<GameObject>(Manager.uiManager.objectSelection.selectedObjs);
 			foreach (var obj in harvest ? Harvestable(mode, area) : Selectable(mode, area)) {
 				if (chosen != null && chosen.Contains(obj)) continue;
 				if (clear && (!Clearable(obj) || BeingCleared(obj))) continue;
+				things.Add(obj);
+			}
+			string named = Named(things, trees);
+			return string.IsNullOrEmpty(named) ? NothingFor(tool) : Loc.T("map.box.preview", new { tool = name, things = named });
+		}
+
+		/// <summary>That there is nothing for the tool.</summary>
+		public static string NothingFor(StackState tool) =>
+			Loc.T(tool is Input_HarvestArea ? "map.box.nothing.harvest" : tool is Input_ClearArea ? "map.box.nothing.clear" : "map.box.nothing.manage");
+
+		/// <summary>Things counted by name, "12 trees, 3 Rock", with <paramref name="trees"/> more trees
+		/// that are not objects yet. Empty for none. A road's decorations go with the road.</summary>
+		public static string Named(IEnumerable<GameObject> objects, int trees = 0) {
+			var things = new BigCursor.Tally();
+			foreach (var obj in objects) {
+				if (obj == null || obj.CompareTag("RoadDecoration")) continue;
 				if (obj.GetComponent<TreeResource>() != null) trees++;
 				else things.Add(NameOf(obj));
 			}
 			var parts = new List<string>();
 			if (trees > 0) parts.Add(Localization.Plurals.Text("map.big.trees", trees, new { count = trees }));
 			things.Counted(parts);
-			if (parts.Count == 0) return Loc.T(harvest ? "map.box.nothing.harvest" : clear ? "map.box.nothing.clear" : "map.box.nothing.manage");
-			return Loc.T("map.box.preview", new { tool = name, things = Spoken.Join(parts) });
+			return Spoken.Join(parts);
 		}
 
 		/// <summary>Whether the game's Clear button does anything to a selected thing: it leaves the
@@ -55,16 +70,16 @@ namespace FarthestSight.Map {
 		}
 
 		/// <summary>Take the marks for clearing off the trees, stone and forage in an area that the
-		/// clear tool's filters let through, and return how many had one. The clear tool itself has no
+		/// clear tool's filters let through, and return those that had one. The clear tool itself has no
 		/// way back: this is what a thing's own window does (<c>UIHarvestableResourceWindow.RemoveAsTarget</c>).
 		/// What a work camp is clearing is the camp's, and stays.</summary>
-		public static int LiftClearing(Rect area) {
-			int lifted = 0;
+		public static List<GameObject> LiftClearing(Rect area) {
+			var lifted = new List<GameObject>();
 			foreach (var obj in Selectable(Input_ClearArea.selectMode, area)) {
 				var resource = obj.GetComponent<Resource>();
 				if (resource == null || resource is Building || resource is BuildSiteResource || !resource.setToBeCleared || resource.workCamps.Count > 0) continue;
 				resource.SetToBeCleared(clear: false);
-				lifted++;
+				lifted.Add(obj);
 			}
 			return lifted;
 		}
@@ -115,7 +130,9 @@ namespace FarthestSight.Map {
 			return found;
 		}
 
-		private static bool BeingCleared(GameObject obj) {
+		/// <summary>Whether a thing is marked for clearing, or a building already being demolished or
+		/// otherwise out of the Clear button's reach.</summary>
+		public static bool BeingCleared(GameObject obj) {
 			var building = obj.GetComponent<Building>();
 			if (building != null) return !Manager.uiManager.objectSelection.ValidForUpgradeAndSalvageCheck(building);
 			var resource = obj.GetComponent<Resource>();

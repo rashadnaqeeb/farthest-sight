@@ -37,31 +37,16 @@
 	"map.workarea.moved": "work area moved",
 	"_map.workarea.kept": "Escape stopped moving a work area: it stays where it was.",
 	"map.workarea.kept": "work area unchanged",
-	"_map.box.marked": "The harvest tool was given the rectangle from the first corner to the cursor. width and depth are in cells; count is how many things in it (trees, stone, forage) are now marked for harvest.",
-	"map.box.marked": {
-		"one": "{width} by {depth}, {count} marked",
-		"other": "{width} by {depth}, {count} marked"
-	},
-	"_map.box.unmarked": "Shift+Space or Shift+Enter with the harvest tool, or Shift+Enter with the clear tool: the rectangle was taken out of the marking. count is how many things lost their mark, for harvest or for clearing.",
-	"map.box.unmarked": {
-		"one": "{width} by {depth}, {count} unmarked",
-		"other": "{width} by {depth}, {count} unmarked"
-	},
-	"_map.box.selected": "The clear or manage tool was given the rectangle from the first corner to the cursor. width and depth are in cells; count is how many things the tool's whole selection now holds.",
-	"map.box.selected": {
-		"one": "{width} by {depth}, {count} selected",
-		"other": "{width} by {depth}, {count} selected"
-	},
-	"_map.box.cleared": "Enter with the clear tool: everything selected, this rectangle included, was marked to be cleared away. count is how many things.",
-	"map.box.cleared": {
-		"one": "{width} by {depth}, {count} marked for clearing",
-		"other": "{width} by {depth}, {count} marked for clearing"
-	},
-	"_map.box.removed": "Shift+Space or Shift+Enter with the clear or manage tool: the rectangle was taken out of the selection. count is how many things the selection still holds.",
-	"map.box.removed": {
-		"one": "{width} by {depth} removed, {count} selected",
-		"other": "{width} by {depth} removed, {count} selected"
-	},
+	"_map.box.marked": "The harvest tool was given a rectangle: what in it is newly marked for harvest. It follows the rectangle's size (9 by 9). things is a list of counted names (12 trees, 3 Rock).",
+	"map.box.marked": "marked: {things}",
+	"_map.box.unmarked": "A rectangle was taken out of the harvest tool's marking, or of the clear tool's marks for clearing: what lost its mark. It follows the rectangle's size (9 by 9). things is a list of counted names (12 trees, 3 Rock).",
+	"map.box.unmarked": "unmarked: {things}",
+	"_map.box.selected": "The clear or manage tool was given a rectangle: all that the tool's selection now holds. It follows the rectangle's size (9 by 9). things is a list of counted names (12 trees, 3 Rock).",
+	"map.box.selected": "selected: {things}",
+	"_map.box.cleared": "Enter with the clear tool: what was marked to be cleared away. It follows the rectangle's size (9 by 9). things is a list of counted names (12 trees, 3 Rock).",
+	"map.box.cleared": "marked for clearing: {things}",
+	"_map.box.removed": "A rectangle was taken out of the clear or manage tool's selection: what left it. It follows the rectangle's size (9 by 9). things is a list of counted names (12 trees, 3 Rock).",
+	"map.box.removed": "removed: {things}",
 	"_map.box.preview": "Said before the summary of the big cursor's square, or of the cell once a corner is set, with a box tool on: what Enter would take. tool is the tool's name (Harvest, Clear, Manage); things is a list of counted names (12 trees, 3 Rock), only of what the tool's filters let through and what is not marked yet.",
 	"map.box.preview": "{tool}: {things}",
 	"_map.box.nothing.harvest": "In place of map.box.preview, with the harvest tool: Enter would mark nothing here.",
@@ -70,6 +55,8 @@
 	"map.box.nothing.clear": "nothing to clear",
 	"_map.box.nothing.manage": "In place of map.box.preview, with the manage tool (walls, roads, decorations and the rest): Enter would select nothing here.",
 	"map.box.nothing.manage": "nothing to select",
+	"_map.box.nothing.remove": "A rectangle was to be taken out of what is marked or selected with a box tool, but nothing in it was.",
+	"map.box.nothing.remove": "nothing to take out",
 	"_map.cell.selected": "Something on the cell is in the clear or manage tool's selection, which the tool's panel then clears, salvages or upgrades.",
 	"map.cell.selected": "selected",
 	"_map.cell.marked.harvest": "Something on the cell, a tree, stone or forage, is marked for laborers to harvest (the harvest tool).",

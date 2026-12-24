@@ -15,30 +15,16 @@
 	"map.workarea.grade.0": "Molto basso",
 	"map.workarea.moved": "area di lavoro spostata",
 	"map.workarea.kept": "area di lavoro invariata",
-	"map.box.marked": {
-		"one": "{width} per {depth}, {count} contrassegnato",
-		"other": "{width} per {depth}, {count} contrassegnati"
-	},
-	"map.box.unmarked": {
-		"one": "{width} per {depth}, {count} segno tolto",
-		"other": "{width} per {depth}, {count} segni tolti"
-	},
-	"map.box.selected": {
-		"one": "{width} per {depth}, {count} selezionato",
-		"other": "{width} per {depth}, {count} selezionati"
-	},
-	"map.box.cleared": {
-		"one": "{width} per {depth}, {count} da sgomberare",
-		"other": "{width} per {depth}, {count} da sgomberare"
-	},
-	"map.box.removed": {
-		"one": "{width} per {depth} tolto, {count} selezionato",
-		"other": "{width} per {depth} tolto, {count} selezionati"
-	},
+	"map.box.marked": "contrassegnato: {things}",
+	"map.box.unmarked": "contrassegni tolti: {things}",
+	"map.box.selected": "selezionato: {things}",
+	"map.box.cleared": "da sgomberare: {things}",
+	"map.box.removed": "tolto: {things}",
 	"map.box.preview": "{tool}: {things}",
 	"map.box.nothing.harvest": "niente da raccogliere",
 	"map.box.nothing.clear": "niente da sgomberare",
 	"map.box.nothing.manage": "niente da selezionare",
+	"map.box.nothing.remove": "niente da togliere",
 	"map.cell.selected": "selezionato",
 	"map.cell.marked.harvest": "da raccogliere",
 	"map.cell.marked.clear": "da sgomberare",

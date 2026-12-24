@@ -14,25 +14,16 @@
 	"map.workarea.grade.0": "最低",
 	"map.workarea.moved": "作業範囲を移動",
 	"map.workarea.kept": "作業範囲は変更なし",
-	"map.box.marked": {
-		"other": "{width}×{depth}、{count}件マーク済み"
-	},
-	"map.box.unmarked": {
-		"other": "{width}×{depth}、{count}件マーク解除"
-	},
-	"map.box.selected": {
-		"other": "{width}×{depth}、{count}件選択中"
-	},
-	"map.box.cleared": {
-		"other": "{width}×{depth}、{count}件クリア対象"
-	},
-	"map.box.removed": {
-		"other": "{width}×{depth}を除外、{count}件選択中"
-	},
+	"map.box.marked": "指定：{things}",
+	"map.box.unmarked": "指定解除：{things}",
+	"map.box.selected": "選択中：{things}",
+	"map.box.cleared": "クリア対象：{things}",
+	"map.box.removed": "除外：{things}",
 	"map.box.preview": "{tool}：{things}",
 	"map.box.nothing.harvest": "収穫対象なし",
 	"map.box.nothing.clear": "クリア対象なし",
 	"map.box.nothing.manage": "選択対象なし",
+	"map.box.nothing.remove": "除外対象なし",
 	"map.cell.selected": "選択中",
 	"map.cell.marked.harvest": "収穫対象",
 	"map.cell.marked.clear": "クリア対象",

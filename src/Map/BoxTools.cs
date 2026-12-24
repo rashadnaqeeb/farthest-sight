@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using FarthestSight.UI.Controls;
 using FarthestSight.UI.Graph;
@@ -238,7 +239,7 @@ namespace FarthestSight.Map {
 
 		// Enter: the box to the cursor, or the cursor's square, and the tool's work on it.
 		private void Take(bool remove) {
-			// Sweeping, the next square may come before the last one is reported: they are reported together.
+			// Sweeping, the next square may come before the last one is reported: only the last is reported.
 			if (_finishing && !_staying) return;
 			bool square = _corner == null && SettlementMap.Cursor.Radius > 0;
 			var (from, to) = Box(SettlementMap.Cursor.Position);
@@ -252,7 +253,8 @@ namespace FarthestSight.Map {
 			var size = Size(from, to);
 			bool finish = act && !remove;
 			bool harvest = _state is Input_HarvestArea;
-			int before = harvest ? MarkedIn(area) : 0;
+			// What is marked or selected already: the report names what this box changes.
+			var before = new HashSet<GameObject>(harvest ? MarkedIn(area) : Chosen);
 			// The signal the game's drag ends with: the tool selects at once.
 			var machine = Game.inputManager.inputStateMachine;
 			GamePointer.Selecting(area, remove, () => machine.PushGlobalSignal(new AreaSelectedSignal(Vector2.zero, Vector2.one)));
@@ -262,7 +264,7 @@ namespace FarthestSight.Map {
 			_reportReady = !harvest || remove;
 			_finishing = finish;
 			_staying = stay;
-			int lifted = act && remove && _state is Input_ClearArea ? BoxPreview.LiftClearing(area) : 0;
+			var lifted = act && remove && _state is Input_ClearArea ? BoxPreview.LiftClearing(area) : new List<GameObject>();
 			if (!_reportReady) {
 				// Harvest marks in a coroutine that ends with the tool's callback.
 				var terrain = Game.terrainManager;
@@ -272,32 +274,44 @@ namespace FarthestSight.Map {
 					_reportReady = true;
 				};
 			}
-			var args = new { width = size.x, depth = size.y };
-			_report = () => {
-				if (harvest) {
-					int after = MarkedIn(area);
-					if (after == 0 && !remove) return Nothing("map.box.marked", args.width, args.depth);
-					return remove
-						? Localization.Plurals.Text("map.box.unmarked", Mathf.Max(0, before - after), new { args.width, args.depth, count = Mathf.Max(0, before - after) })
-						: Localization.Plurals.Text("map.box.marked", after, new { args.width, args.depth, count = after });
-				}
-				if (finish && _state is Input_ClearArea) {
-					int cleared = Clear();
-					if (cleared == 0) return Nothing("map.box.cleared", args.width, args.depth);
-					return Localization.Plurals.Text("map.box.cleared", cleared, new { args.width, args.depth, count = cleared });
-				}
-				if (lifted > 0) return Localization.Plurals.Text("map.box.unmarked", lifted, new { args.width, args.depth, count = lifted });
-				int selected = Selected;
-				if (selected == 0 && !remove) return Nothing("map.box.selected", args.width, args.depth);
-				return Localization.Plurals.Text(remove ? "map.box.removed" : "map.box.selected", selected, new { args.width, args.depth, count = selected });
-			};
+			string across = Loc.T("map.place.size", new { width = size.x, depth = size.y });
+			_report = () => Spoken.Join(across, Report(harvest ? MarkedIn(area) : Chosen, before, lifted, remove, act));
+		}
+
+		private static List<GameObject> Chosen {
+			get {
+				var chosen = Game?.uiManager?.objectSelection?.selectedObjs;
+				return chosen != null ? new List<GameObject>(chosen) : new List<GameObject>();
+			}
+		}
+
+		// What a box did, by name: what it marked, selected, cleared or took out. After clear and
+		// manage also all that is selected now, which the tool's panel will act on.
+		private string Report(List<GameObject> now, HashSet<GameObject> before, List<GameObject> lifted, bool remove, bool act) {
+			bool harvest = _state is Input_HarvestArea;
+			if (remove) {
+				var gone = new HashSet<GameObject>(before);
+				gone.ExceptWith(now);
+				gone.UnionWith(lifted);
+				string taken = Told(harvest || lifted.Count > 0 ? "map.box.unmarked" : "map.box.removed", gone) ?? Loc.T("map.box.nothing.remove");
+				return harvest ? taken : Spoken.Join(taken, Told("map.box.selected", now));
+			}
+			if (act && _state is Input_ClearArea) return Clear() ?? Nothing();
+			var added = now.FindAll(thing => !before.Contains(thing));
+			if (harvest) return Told("map.box.marked", added) ?? Nothing();
+			return Spoken.Join(added.Count == 0 ? Nothing() : null, Told("map.box.selected", now));
+		}
+
+		private static string Told(string key, IEnumerable<GameObject> things) {
+			string named = BoxPreview.Named(things);
+			return string.IsNullOrEmpty(named) ? null : Loc.T(key, new { things = named });
 		}
 
 		// A box that took nothing says which kinds the tool takes, unless it takes them all: managing
 		// starts with walls alone, and a shelter in the box is passed over.
-		private string Nothing(string key, int width, int depth) {
-			string report = Localization.Plurals.Text(key, 0, new { width, depth, count = 0 });
-			var on = new System.Collections.Generic.List<string>();
+		private string Nothing() {
+			string report = BoxPreview.NothingFor(_state);
+			var on = new List<string>();
 			bool all = true;
 			var window = Window;
 			if (window != null)
@@ -308,15 +322,17 @@ namespace FarthestSight.Map {
 			return Spoken.Join(report, Loc.T("map.bind.box.filters") + ": " + (on.Count > 0 ? Spoken.Join(on) : Loc.T("common.value.off")));
 		}
 
-		// Press the game's Clear button for the whole selection. Returns how many things it takes: the
-		// town centre and a road's decorations it leaves alone.
-		private static int Clear() {
+		// Press the game's Clear button for the whole selection. Returns what it takes, named, or null
+		// for nothing: some things it leaves alone, and some are being cleared already.
+		private static string Clear() {
 			var selection = Game?.uiManager?.objectSelection;
-			if (selection == null || selection.clearSelectionParent == null) return 0;
-			int taken = 0;
-			foreach (var thing in selection.selectedObjs)
-				if (thing != null && BoxPreview.Clearable(thing)) taken++;
-			if (taken == 0) return 0;
+			if (selection == null || selection.clearSelectionParent == null) return null;
+			// Named before the press, which destroys ruins and build sites.
+			string taken = Told("map.box.cleared", Chosen.FindAll(thing => thing != null && BoxPreview.Clearable(thing) && !BoxPreview.BeingCleared(thing)));
+			if (taken == null) {
+				selection.ResetState();
+				return null;
+			}
 			foreach (var button in selection.clearSelectionParent.GetComponentsInChildren<UnityEngine.UI.Button>(false))
 				if (button.name == "Clear Selection Button") {
 					ControlNodes.Click(button);
@@ -326,23 +342,25 @@ namespace FarthestSight.Map {
 					return taken;
 				}
 			Main.Log?.Error("[map] the clear tool's button was not found");
-			return 0;
+			return null;
 		}
 
-		// The things in the rectangle marked for harvest, each once: trees (an object of their own
-		// once marked), stone, forage. A pit counts if its footprint reaches in.
-		private static int MarkedIn(Rect area) {
+		// Everything the harvest tool can mark, whatever its filters.
+		private static readonly string[] HarvestTags = { "TreeResource", "LogsResource", "StoneResource", "BerriesResource", "BushResource", "ClayResource" };
+
+		// The things in the rectangle marked for harvest: trees (an object of their own once marked),
+		// logs, stone, bushes, berries, clay. The game has animals and build sites set to be harvested
+		// too, which are not the tool's.
+		private static List<GameObject> MarkedIn(Rect area) {
+			var marked = new List<GameObject>();
 			var terrain = Game?.terrainManager;
-			if (terrain == null) return 0;
-			var seen = new System.Collections.Generic.HashSet<int>();
-			foreach (var obj in terrain.GetObjectsInRect(area)) {
-				if (obj == null) continue;
-				var resource = obj.GetComponent<Resource>();
-				if (resource == null || resource is Building || resource.setToBeCleared || !resource.IsSetToBeHarvested()) continue;
-				if (!Cell.Covers(resource, area)) continue;
-				seen.Add(resource.GetInstanceID());
-			}
-			return seen.Count;
+			if (terrain == null) return marked;
+			foreach (string tag in HarvestTags)
+				foreach (var obj in terrain.GetObjectsInRect(tag, area)) {
+					var resource = obj != null ? obj.GetComponent<Resource>() : null;
+					if (resource != null && !resource.setToBeCleared && resource.IsSetToBeHarvested()) marked.Add(obj);
+				}
+			return marked;
 		}
 	}
 }

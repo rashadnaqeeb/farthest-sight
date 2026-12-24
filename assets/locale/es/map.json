@@ -15,30 +15,16 @@
 	"map.workarea.grade.0": "Muy baja",
 	"map.workarea.moved": "área de trabajo movida",
 	"map.workarea.kept": "área de trabajo sin cambios",
-	"map.box.marked": {
-		"one": "{width} por {depth}, {count} marcado",
-		"other": "{width} por {depth}, {count} marcados"
-	},
-	"map.box.unmarked": {
-		"one": "{width} por {depth}, {count} desmarcado",
-		"other": "{width} por {depth}, {count} desmarcados"
-	},
-	"map.box.selected": {
-		"one": "{width} por {depth}, {count} seleccionado",
-		"other": "{width} por {depth}, {count} seleccionados"
-	},
-	"map.box.cleared": {
-		"one": "{width} por {depth}, {count} marcado para despejar",
-		"other": "{width} por {depth}, {count} marcados para despejar"
-	},
-	"map.box.removed": {
-		"one": "{width} por {depth} quitado, {count} seleccionado",
-		"other": "{width} por {depth} quitado, {count} seleccionados"
-	},
+	"map.box.marked": "marcado: {things}",
+	"map.box.unmarked": "desmarcado: {things}",
+	"map.box.selected": "seleccionado: {things}",
+	"map.box.cleared": "marcado para despejar: {things}",
+	"map.box.removed": "quitado: {things}",
 	"map.box.preview": "{tool}: {things}",
 	"map.box.nothing.harvest": "nada que recoger",
 	"map.box.nothing.clear": "nada que despejar",
 	"map.box.nothing.manage": "nada que seleccionar",
+	"map.box.nothing.remove": "nada que quitar",
 	"map.cell.selected": "seleccionado",
 	"map.cell.marked.harvest": "marcado para recoger",
 	"map.cell.marked.clear": "marcado para despejar",

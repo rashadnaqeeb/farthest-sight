@@ -14,25 +14,16 @@
 	"map.workarea.grade.0": "很低",
 	"map.workarea.moved": "工作区域已移动",
 	"map.workarea.kept": "工作区域未变",
-	"map.box.marked": {
-		"other": "{width}乘{depth}，已标记{count}个"
-	},
-	"map.box.unmarked": {
-		"other": "{width}乘{depth}，已取消标记{count}个"
-	},
-	"map.box.selected": {
-		"other": "{width}乘{depth}，已选中{count}个"
-	},
-	"map.box.cleared": {
-		"other": "{width}乘{depth}，已标记清除{count}个"
-	},
-	"map.box.removed": {
-		"other": "已移除{width}乘{depth}，已选中{count}个"
-	},
+	"map.box.marked": "已标记：{things}",
+	"map.box.unmarked": "已取消标记：{things}",
+	"map.box.selected": "已选中：{things}",
+	"map.box.cleared": "已标记清除：{things}",
+	"map.box.removed": "已移除：{things}",
 	"map.box.preview": "{tool}：{things}",
 	"map.box.nothing.harvest": "没有可收获的",
 	"map.box.nothing.clear": "没有可清除的",
 	"map.box.nothing.manage": "没有可选择的",
+	"map.box.nothing.remove": "没有可移除的",
 	"map.cell.selected": "已选中",
 	"map.cell.marked.harvest": "已标记收获",
 	"map.cell.marked.clear": "已标记清除",

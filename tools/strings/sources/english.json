@@ -97,6 +97,7 @@
   "23e4c2df88a551fe": "{less} and {more} change the number by 1, with Shift by 10, with Ctrl by 100.",
   "241836220f5e3097": "{count} {name}",
   "247cf4da736cc79a": "A woman weeps at a snowy grave.",
+  "24c526c80c986e95": "unmarked: {things}",
   "24ca03bdb5338ebe": "{name} {count}",
   "24cafba12fe78392": "{company} engaged",
   "262b475e168a9568": "yellow with two red chevrons",
@@ -140,6 +141,7 @@
   "361e48d0308f20e3": "end",
   "3708ecb6bab82a55": "New seasons",
   "3725526858ddd3e8": "yield {level} of {count}",
+  "37f034fa5522a572": "marked for clearing: {things}",
   "383ef36928344f56": "plus",
   "38a9c1e721584da2": "line",
   "38d9f8ffffa5c233": "raiders in the distance",
@@ -189,6 +191,7 @@
   "469393edfeaee86b": "Scanner reads coordinates",
   "473a17ee03a72e0d": "Set ruler",
   "4769b6d93b7dcbb5": "rank {row}, empty",
+  "4868cc10c1c3bff7": "nothing to take out",
   "48a5997e4056ebc7": "teal with a white stripe",
   "48acbbb555a8c2ca": "marked for clearing",
   "48d2278d84eb667b": "northeast",
@@ -201,10 +204,6 @@
   "4ceb7b836ae33408": "Reset {what}",
   "4d5348b472296d62": "One-cell cursor",
   "4d5aa65cc720e944": "Hint text",
-  "4dfacd0e23e52329": {
-    "one": "{width} by {depth}, {count} selected",
-    "other": "{width} by {depth}, {count} selected"
-  },
   "4e4ddd9740f6760d": "Rashad hates treeviews mode",
   "4f8339ef3a731f6b": "The settlers have followed the wagon out of the snow, and on through green, sunlit woods.",
   "4f946da92e825d36": "Snow",
@@ -239,10 +238,6 @@
   "596610cf70f5263c": "New months",
   "59f4956cf27e5e83": "at most {width} by {depth}",
   "5c033324ae86f0b5": "Colon",
-  "5c1a226683859e71": {
-    "one": "{width} by {depth}, {count} marked",
-    "other": "{width} by {depth}, {count} marked"
-  },
   "5c412a262086b970": "Game",
   "5cf87a3fa58f7be7": {
     "one": "{count} villager",
@@ -277,6 +272,7 @@
   "64e6b2821d6cc4b2": "some allowed",
   "651e663eb3d86e0e": "not prioritized",
   "653aa0168b10e6f9": "{building} grazing area",
+  "65e920984306692f": "marked: {things}",
   "65fbd49e783bba9b": "minus {n}",
   "66042131f7b533a3": "Tilde",
   "661d882f1495ec87": "key binding",
@@ -310,6 +306,7 @@
   "72fddc2b9230f61b": "Grave",
   "73346a9a42f9b82b": "Scanner: next or previous item",
   "74a883a037bc227f": "Settings",
+  "74ccd13eaf7cb5ef": "removed: {things}",
   "74cf2bc63fe12220": "Achievements",
   "7508386a20565f5c": "tab",
   "759c09101f2799dd": {
@@ -393,10 +390,6 @@
   "90200d88800022b0": "{width} by {depth}",
   "90a829c54ccebb8e": "Mod menu",
   "90ddf1963abb36c9": "Tab",
-  "91280639c5cfc857": {
-    "one": "{width} by {depth} removed, {count} selected",
-    "other": "{width} by {depth} removed, {count} selected"
-  },
   "915a54e4eaaeae7d": {
     "one": "{count} residence in reach",
     "other": "{count} residences in reach"
@@ -492,10 +485,6 @@
   "b2746887bfcfa1f6": "Taken on the company's next move as a whole.",
   "b2c48bab5ad264f4": "Select a control group",
   "b2da2e83563886cf": "{name} wounded",
-  "b33a666b16446999": {
-    "one": "{width} by {depth}, {count} unmarked",
-    "other": "{width} by {depth}, {count} unmarked"
-  },
   "b3bf1f04fd746781": "Editing {label}, {value}. {escape} to finish",
   "b44484a0fa28c471": "Industry",
   "b4dc66dde806261b": "off",
@@ -555,10 +544,6 @@
   "ca184496974204a0": "Unavailable",
   "cb58e4600bf0142c": "ne",
   "cc425a4202bcff28": "By default, a work area is centered on the structure, but that is likely not the best setup. To relocate a work area, activate the Work Area button and then move the cursor to the desired location. Each move reads the resources within the work area. {place} confirms placement and {back} cancels it.",
-  "cc96f2309fea2103": {
-    "one": "{width} by {depth}, {count} marked for clearing",
-    "other": "{width} by {depth}, {count} marked for clearing"
-  },
   "cccc0fcc010c4508": "{name}: {marks}, {tone}",
   "cd52c9abfdbc876b": "Scanner uses one compass direction",
   "cd63bb127f6649b2": "Deer Herd",
@@ -630,6 +615,7 @@
   "e5f7923eb49a7d55": "{value}, inherited",
   "e66d03af0bf1a4a7": "unpaid",
   "e67463370e8fcb5d": "no match for {query}",
+  "e68e843d7061483e": "selected: {things}",
   "e778b49973e81f84": {
     "one": "{count} tree",
     "other": "{count} trees"

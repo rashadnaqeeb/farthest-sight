@@ -14,25 +14,16 @@
 	"map.workarea.grade.0": "매우 낮음",
 	"map.workarea.moved": "작업 지역 이동됨",
 	"map.workarea.kept": "작업 지역 변경 없음",
-	"map.box.marked": {
-		"other": "{width}×{depth}, {count}개 표시됨"
-	},
-	"map.box.unmarked": {
-		"other": "{width}×{depth}, {count}개 표시 해제"
-	},
-	"map.box.selected": {
-		"other": "{width}×{depth}, {count}개 선택됨"
-	},
-	"map.box.cleared": {
-		"other": "{width}×{depth}, {count}개 제거 대상"
-	},
-	"map.box.removed": {
-		"other": "{width}×{depth} 제외, {count}개 선택됨"
-	},
+	"map.box.marked": "표시됨: {things}",
+	"map.box.unmarked": "표시 해제됨: {things}",
+	"map.box.selected": "선택됨: {things}",
+	"map.box.cleared": "제거 대상: {things}",
+	"map.box.removed": "제외됨: {things}",
 	"map.box.preview": "{tool}: {things}",
 	"map.box.nothing.harvest": "수확할 대상 없음",
 	"map.box.nothing.clear": "제거할 대상 없음",
 	"map.box.nothing.manage": "선택할 대상 없음",
+	"map.box.nothing.remove": "제외할 대상 없음",
 	"map.cell.selected": "선택됨",
 	"map.cell.marked.harvest": "수확 대상",
 	"map.cell.marked.clear": "제거 대상",

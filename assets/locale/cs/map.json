@@ -16,35 +16,16 @@
 	"map.workarea.grade.0": "Velmi nízké",
 	"map.workarea.moved": "pracovní oblast přesunuta",
 	"map.workarea.kept": "pracovní oblast beze změny",
-	"map.box.marked": {
-		"one": "{width} na {depth}, označeno: {count}",
-		"few": "{width} na {depth}, označeno: {count}",
-		"other": "{width} na {depth}, označeno: {count}"
-	},
-	"map.box.unmarked": {
-		"one": "{width} na {depth}, zrušeno označení: {count}",
-		"few": "{width} na {depth}, zrušeno označení: {count}",
-		"other": "{width} na {depth}, zrušeno označení: {count}"
-	},
-	"map.box.selected": {
-		"one": "{width} na {depth}, vybráno: {count}",
-		"few": "{width} na {depth}, vybráno: {count}",
-		"other": "{width} na {depth}, vybráno: {count}"
-	},
-	"map.box.cleared": {
-		"one": "{width} na {depth}, označeno k odstranění: {count}",
-		"few": "{width} na {depth}, označeno k odstranění: {count}",
-		"other": "{width} na {depth}, označeno k odstranění: {count}"
-	},
-	"map.box.removed": {
-		"one": "odebráno {width} na {depth}, vybráno: {count}",
-		"few": "odebráno {width} na {depth}, vybráno: {count}",
-		"other": "odebráno {width} na {depth}, vybráno: {count}"
-	},
+	"map.box.marked": "označeno: {things}",
+	"map.box.unmarked": "označení zrušeno: {things}",
+	"map.box.selected": "vybráno: {things}",
+	"map.box.cleared": "označeno k odstranění: {things}",
+	"map.box.removed": "odebráno: {things}",
 	"map.box.preview": "{tool}: {things}",
 	"map.box.nothing.harvest": "není co sklízet",
 	"map.box.nothing.clear": "není co odstranit",
 	"map.box.nothing.manage": "není co vybrat",
+	"map.box.nothing.remove": "není co odebrat",
 	"map.cell.selected": "vybráno",
 	"map.cell.marked.harvest": "označeno ke sklizni",
 	"map.cell.marked.clear": "označeno k odstranění",
