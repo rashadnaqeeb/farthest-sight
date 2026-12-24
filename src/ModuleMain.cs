@@ -85,6 +85,7 @@ namespace FarthestSight {
 			Screens.Settlement.SettlementRegistration.RegisterScreens();
 			Screens.Mod.ModRegistration.RegisterScreens();
 			Audio.GameActions.Install();
+			Audio.SettlementSounds.Install();
 			Main.Log.Log("ScreenManager: " + ScreenManager.Registered.Count + " screens, "
 				+ ModInput.Actions.Count + " input actions registered.");
 
@@ -176,6 +177,7 @@ namespace FarthestSight {
 			Step("combat", Combat.CombatRegistration.Dispose);
 			Step("events", Events.EventsRegistration.Dispose);
 			Step("game actions", Audio.GameActions.Dispose);
+			Step("settlement sounds", Audio.SettlementSounds.Dispose);
 			Step("control sounds", UI.Controls.ControlSounds.Reset);
 			Step("interface sounds", Audio.InterfaceSounds.Reset);
 			Step("cues", Audio.Cues.Dispose);

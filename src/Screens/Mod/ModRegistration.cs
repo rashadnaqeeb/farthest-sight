@@ -22,6 +22,7 @@ namespace FarthestSight.Screens.Mod {
 			var general = new CategorySetting("mod", "mod.settings.general", localizationKey: "mod.settings.general") { SortPriority = 50 };
 			CoreSettings.RegisterMenuWrap(general);
 			CoreSettings.RegisterSubmenus(general);
+			Audio.SettlementSounds.RegisterSettings(general);
 			ModSettings.Root.Add(general);
 
 			var speech = ModSettings.Root.Get<CategorySetting>("speech");
