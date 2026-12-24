@@ -95,7 +95,8 @@ namespace FarthestSight.Map {
 		// A share in whole percent; anything there at all is at least 1.
 		private static int Percent(int part, int whole) => whole <= 0 ? 0 : Mathf.Max(1, Mathf.RoundToInt(100f * part / whole));
 
-		private sealed class Tally {
+		/// <summary>How many there are of each name.</summary>
+		internal sealed class Tally {
 			private readonly Dictionary<string, int> _counts = new Dictionary<string, int>();
 			private readonly List<string> _order = new List<string>();
 

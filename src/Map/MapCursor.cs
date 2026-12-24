@@ -52,7 +52,7 @@ namespace FarthestSight.Map {
 
 		/// <summary>How far the big cursor reaches from the cursor's cell, in cells; 0 for one
 		/// cell. Placing a building or a road, or moving a work area, uses one cell whatever the
-		/// size; the box tools use the square.</summary>
+		/// size; the box tools take the square with Enter.</summary>
 		public int Radius {
 			get {
 				if (_size == 0) return 0;

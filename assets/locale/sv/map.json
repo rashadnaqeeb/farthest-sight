@@ -35,6 +35,10 @@
 		"one": "{width} gånger {depth} togs bort, {count} vald",
 		"other": "{width} gånger {depth} togs bort, {count} valda"
 	},
+	"map.box.preview": "{tool}: {things}",
+	"map.box.nothing.harvest": "inget att skörda",
+	"map.box.nothing.clear": "inget att rensa",
+	"map.box.nothing.manage": "inget att välja",
 	"map.cell.selected": "vald",
 	"map.cell.marked.harvest": "markerad för skörd",
 	"map.cell.marked.clear": "markerad för rensning",
@@ -166,6 +170,7 @@
 	"map.bind.cursor.shrink": "Mindre markör",
 	"map.bind.cursor.reset": "Markör på en ruta",
 	"map.bind.box.remove": "Ta bort från urvalet",
+	"map.bind.box.removeBox": "Ta bort området från urvalet",
 	"map.bind.box.filters": "Filter",
 	"map.coverage.no": "utan {service}",
 	"map.coverage.water": "Vatten",

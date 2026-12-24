@@ -108,6 +108,7 @@ namespace FarthestSight.Game {
 					return Loc.T("settlement.tutorial.harvest", new {
 						place = ModInput.KeyOf(Map.Placement.Actions.Place), remove = ModInput.KeyOf(Map.BoxMode.Remove),
 						finish = ModInput.KeyOf(Map.Placement.Actions.Finish), filters = ModInput.KeyOf(Map.BoxMode.Filters),
+						remove_box = ModInput.KeyOf(Map.BoxMode.RemoveBox),
 					});
 				case "settlement.tutorial.combat":
 					return Loc.T("settlement.tutorial.combat", new {

@@ -35,6 +35,10 @@
 		"one": "{width} por {depth} quitado, {count} seleccionado",
 		"other": "{width} por {depth} quitado, {count} seleccionados"
 	},
+	"map.box.preview": "{tool}: {things}",
+	"map.box.nothing.harvest": "nada que recoger",
+	"map.box.nothing.clear": "nada que despejar",
+	"map.box.nothing.manage": "nada que seleccionar",
 	"map.cell.selected": "seleccionado",
 	"map.cell.marked.harvest": "marcado para recoger",
 	"map.cell.marked.clear": "marcado para despejar",
@@ -166,6 +170,7 @@
 	"map.bind.cursor.shrink": "Cursor más pequeño",
 	"map.bind.cursor.reset": "Cursor de una casilla",
 	"map.bind.box.remove": "Quitar de la selección",
+	"map.bind.box.removeBox": "Quitar el recuadro de la selección",
 	"map.bind.box.filters": "Filtros",
 	"map.coverage.no": "sin {service}",
 	"map.coverage.water": "Agua",

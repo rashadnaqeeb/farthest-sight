@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
 
@@ -39,6 +40,8 @@ namespace FarthestSight.Map {
 		private static Rect? _selecting;  // a box tool's area, in metres on the ground
 		private static bool _removing;    // the box takes things out of the selection
 
+		private static HashSet<GameObject> _found; // what a look at a box has met so far
+
 		/// <summary>True while a tool aims the game's mouse.</summary>
 		public static bool Aiming => _aim != null;
 
@@ -76,6 +79,26 @@ namespace FarthestSight.Map {
 			}
 		}
 
+		/// <summary>What the clear and manage tools would select on <paramref name="area"/>, by the
+		/// game's own selection routine, with nothing selected or lit up: each thing it would add is
+		/// noted instead. Things already selected are among them.</summary>
+		public static HashSet<GameObject> WouldSelect(UIObjectSelection selection, TerrainManagerBase.SelectMode mode, Rect area, bool useFow) {
+			var found = new HashSet<GameObject>();
+			// The routine adds the tags it looks for to this list, for its own later test.
+			var tags = selection.buildingTags;
+			selection.buildingTags = new List<string>(tags);
+			_found = found;
+			try {
+				selection.OnClearAllSelectionMade(mode, area, Rect.zero, deselect: false, useFow);
+			} catch (Exception e) {
+				Main.Log?.Error("[map] looking at a box failed: " + e);
+			} finally {
+				_found = null;
+				selection.buildingTags = tags;
+			}
+			return found;
+		}
+
 		internal static void Install() {
 			if (_harmony != null) return;
 			_harmony = new HarmonyLib.Harmony(HarmonyId);
@@ -92,6 +115,10 @@ namespace FarthestSight.Map {
 				_harmony.Patch(screen, prefix: new HarmonyMethod(typeof(GamePointer), nameof(ScreenRectPrefix)));
 				var valid = AccessTools.Method(typeof(UIObjectSelection), "SelectedObjectIsValid");
 				_harmony.Patch(valid, prefix: new HarmonyMethod(typeof(GamePointer), nameof(SelectionValidPrefix)));
+				var added = AccessTools.Method(typeof(UIObjectSelection), "AddSelectedObject");
+				_harmony.Patch(added, prefix: new HarmonyMethod(typeof(GamePointer), nameof(AddSelectedPrefix)));
+				var lit = AccessTools.Method(typeof(PaintedTerrainArea), nameof(PaintedTerrainArea.SetHighlight));
+				_harmony.Patch(lit, prefix: new HarmonyMethod(typeof(GamePointer), nameof(HighlightPrefix)));
 				var moved = AccessTools.Method(typeof(Placeable), nameof(Placeable.PlayGridMovementSound));
 				_harmony.Patch(moved, prefix: new HarmonyMethod(typeof(GamePointer), nameof(MovementSoundPrefix)));
 				var key = AccessTools.Method(typeof(UnityEngine.Input), nameof(UnityEngine.Input.GetKey), new[] { typeof(KeyCode) });
@@ -107,6 +134,7 @@ namespace FarthestSight.Map {
 			_clicking = 0;
 			_selecting = null;
 			_removing = false;
+			_found = null;
 			if (_harmony == null) return;
 			try {
 				_harmony.UnpatchSelf();
@@ -157,6 +185,15 @@ namespace FarthestSight.Map {
 			__result = !useFow || FOWSystem.instance == null || FOWSystem.instance.IsExplored(obj.transform.position);
 			return false;
 		}
+
+		// The same test as the game's, but for what is selected already.
+		private static bool AddSelectedPrefix(UIObjectSelection __instance, GameObject obj) {
+			if (_found == null) return true;
+			if (obj != null && (__instance.miscTags.Contains(obj.tag) || __instance.buildingTags.Contains(obj.tag))) _found.Add(obj);
+			return false;
+		}
+
+		private static bool HighlightPrefix() => _found == null;
 
 		private static bool MovementSoundPrefix() => _aim == null;
 

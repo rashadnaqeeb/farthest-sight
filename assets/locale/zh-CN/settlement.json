@@ -5,7 +5,7 @@
 	"settlement.build.desirability.negative": "负面",
 	"settlement.build.desirability.positive": "正面",
 	"settlement.build.desirability.very_positive": "非常正面",
-	"settlement.tutorial.harvest": "菜单打开后，在两个对角处分别按{place}，即可选择其间要收获的资源。在第二个角按{remove}则取消选择。使用大光标时，按一次即可选中其整个方形区域。在第二个角按{finish}会同时关闭工具；未设第一个角时，只标记该格。按{filters}可选择要选取的资源种类。",
+	"settlement.tutorial.harvest": "菜单打开后，在两个对角处分别按{place}，即可选择其间要收获的资源。在第二个角按{remove}则取消选择。在第二个角按{finish}会同时关闭工具；未设第一个角时，只标记该格。使用大光标且未设第一个角时，按{finish}会标记其整个方形区域，工具保持打开；按{remove_box}则取消标记。按{filters}可选择要选取的资源种类。",
 	"settlement.tutorial.combat": "村民会自行保卫自己，但有时你需要更直接地指挥防御。按 {select} 选中大光标范围内的村民，然后在某个格子上按 {order} 派他们前往，或攻击那里的敌人；按 {attack_move} 则让他们一路迎战遇到的敌人前往该处。",
 	"settlement.tutorial.work_area": "默认情况下，工作区域会以建筑为中心，但这可能不是最佳的设置。要重新定位工作区域，激活“工作区域”按钮，然后将光标移动到所需位置。每次移动都会读出工作区域内的资源信息。{place}确认放置，{back}取消。",
 	"settlement.tutorial.builders": "请注意：如果建筑工人数量后面有警告，你的村庄可能会没有足够大的建筑工人池来满足未来的建筑维护和建设需求。如果建筑工人无法跟上维护工作，建筑物可能会开始被判定为危险并停止运作。",

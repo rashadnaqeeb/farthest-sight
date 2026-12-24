@@ -88,6 +88,7 @@ namespace FarthestSight.Map {
 			SettlementMap.Keys.RegisterModeKey(Actions.RotateBack, "map.bind.place.rotateBack").AddBinding(Key.R, shift: true);
 			SettlementMap.Keys.RegisterModeKey(SegmentMode.Shape, "map.bind.segment.shape").AddBinding(Key.G, ctrl: true);
 			SettlementMap.Keys.RegisterModeKey(BoxMode.Remove, "map.bind.box.remove").AddBinding(Key.Space, shift: true);
+			SettlementMap.Keys.RegisterModeKey(BoxMode.RemoveBox, "map.bind.box.removeBox").AddBinding(Key.Enter, shift: true);
 			SettlementMap.Keys.RegisterModeKey(BoxMode.Filters, "map.bind.box.filters").AddBinding(Key.F);
 			// The game's own is T, which says the time here. The same signal: on, or off again.
 			SettlementMap.Keys.Register(Actions.Flatten, "map.bind.flatten", () =>

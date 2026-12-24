@@ -41,6 +41,10 @@
 		"few": "{width} на {depth} убрано, выбрано: {count}",
 		"many": "{width} на {depth} убрано, выбрано: {count}"
 	},
+	"map.box.preview": "{tool}: {things}",
+	"map.box.nothing.harvest": "собирать нечего",
+	"map.box.nothing.clear": "очищать нечего",
+	"map.box.nothing.manage": "выбирать нечего",
 	"map.cell.selected": "выбрано",
 	"map.cell.marked.harvest": "отмечено для сбора",
 	"map.cell.marked.clear": "отмечено для очистки",
@@ -178,6 +182,7 @@
 	"map.bind.cursor.shrink": "Уменьшить курсор",
 	"map.bind.cursor.reset": "Курсор в одну клетку",
 	"map.bind.box.remove": "Убрать из выбора",
+	"map.bind.box.removeBox": "Убрать область из выбора",
 	"map.bind.box.filters": "Фильтры",
 	"map.coverage.no": "{service}: нет",
 	"map.coverage.water": "Вода",

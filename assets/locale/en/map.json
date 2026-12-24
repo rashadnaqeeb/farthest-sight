@@ -42,7 +42,7 @@
 		"one": "{width} by {depth}, {count} marked",
 		"other": "{width} by {depth}, {count} marked"
 	},
-	"_map.box.unmarked": "Shift+Space with the harvest tool: the rectangle was taken out of the marking. count is how many things lost their mark.",
+	"_map.box.unmarked": "Shift+Space or Shift+Enter with the harvest tool, or Shift+Enter with the clear tool: the rectangle was taken out of the marking. count is how many things lost their mark, for harvest or for clearing.",
 	"map.box.unmarked": {
 		"one": "{width} by {depth}, {count} unmarked",
 		"other": "{width} by {depth}, {count} unmarked"
@@ -52,16 +52,24 @@
 		"one": "{width} by {depth}, {count} selected",
 		"other": "{width} by {depth}, {count} selected"
 	},
-	"_map.box.cleared": "Enter with the clear tool: everything selected, this rectangle included, was marked to be cleared away and the tool is closed. count is how many things.",
+	"_map.box.cleared": "Enter with the clear tool: everything selected, this rectangle included, was marked to be cleared away. count is how many things.",
 	"map.box.cleared": {
 		"one": "{width} by {depth}, {count} marked for clearing",
 		"other": "{width} by {depth}, {count} marked for clearing"
 	},
-	"_map.box.removed": "Shift+Space with the clear or manage tool: the rectangle was taken out of the selection. count is how many things the selection still holds.",
+	"_map.box.removed": "Shift+Space or Shift+Enter with the clear or manage tool: the rectangle was taken out of the selection. count is how many things the selection still holds.",
 	"map.box.removed": {
 		"one": "{width} by {depth} removed, {count} selected",
 		"other": "{width} by {depth} removed, {count} selected"
 	},
+	"_map.box.preview": "Said before the summary of the big cursor's square, or of the cell once a corner is set, with a box tool on: what Enter would take. tool is the tool's name (Harvest, Clear, Manage); things is a list of counted names (12 trees, 3 Rock), only of what the tool's filters let through and what is not marked yet.",
+	"map.box.preview": "{tool}: {things}",
+	"_map.box.nothing.harvest": "In place of map.box.preview, with the harvest tool: Enter would mark nothing here.",
+	"map.box.nothing.harvest": "nothing to harvest",
+	"_map.box.nothing.clear": "In place of map.box.preview, with the clear tool: Enter would mark nothing here to be cleared away.",
+	"map.box.nothing.clear": "nothing to clear",
+	"_map.box.nothing.manage": "In place of map.box.preview, with the manage tool (walls, roads, decorations and the rest): Enter would select nothing here.",
+	"map.box.nothing.manage": "nothing to select",
 	"_map.cell.selected": "Something on the cell is in the clear or manage tool's selection, which the tool's panel then clears, salvages or upgrades.",
 	"map.cell.selected": "selected",
 	"_map.cell.marked.harvest": "Something on the cell, a tree, stone or forage, is marked for laborers to harvest (the harvest tool).",
@@ -327,8 +335,10 @@
 	"map.bind.cursor.shrink": "Smaller cursor",
 	"_map.bind.cursor.reset": "Key on the map: back to a one-cell cursor at once.",
 	"map.bind.cursor.reset": "One-cell cursor",
-	"_map.bind.box.remove": "Key, with a box tool on (harvest, clear, manage): select from the corner to the cursor, taking things out instead of adding them.",
+	"_map.bind.box.remove": "Key, with a box tool on (harvest, clear, manage): set a corner, then on the second corner take what is between them out instead of adding it.",
 	"map.bind.box.remove": "Remove from selection",
+	"_map.bind.box.removeBox": "Key, with a box tool on (harvest, clear, manage): take the big cursor's whole square, or the box from the corner to the cursor, back out of what is marked or selected. The tool stays on.",
+	"map.bind.box.removeBox": "Take the box out of the selection",
 	"_map.bind.box.filters": "Key, with a box tool on (harvest, clear, manage): open the list of what kinds of thing the tool selects. Also that list's name.",
 	"map.bind.box.filters": "Filters",
 	"_map.bind.flatten": "Key on the map: the game's tool that flattens the ground.",

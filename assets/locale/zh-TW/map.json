@@ -29,6 +29,10 @@
 	"map.box.removed": {
 		"other": "已移除 {width} 乘 {depth}，已選取 {count} 個"
 	},
+	"map.box.preview": "{tool}：{things}",
+	"map.box.nothing.harvest": "沒有可採集的",
+	"map.box.nothing.clear": "沒有可清除的",
+	"map.box.nothing.manage": "沒有可選取的",
 	"map.cell.selected": "已選取",
 	"map.cell.marked.harvest": "已標示採集",
 	"map.cell.marked.clear": "已標示清除",
@@ -154,6 +158,7 @@
 	"map.bind.cursor.shrink": "縮小游標",
 	"map.bind.cursor.reset": "單格游標",
 	"map.bind.box.remove": "從選取範圍移除",
+	"map.bind.box.removeBox": "從選取範圍移除該區域",
 	"map.bind.box.filters": "篩選",
 	"map.coverage.no": "無{service}",
 	"map.coverage.water": "水",
