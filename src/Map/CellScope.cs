@@ -224,6 +224,13 @@ namespace FarthestSight.Map {
 			}
 		}
 
+		// What the game keeps as a thing of its own only for villagers to work at: a building's upkeep,
+		// a fire to put out, a field's tilling, burning and store. It is the building or the field, and
+		// always set to be harvested.
+		private static bool IsJob(Resource resource) =>
+			resource is BuildingUpkeepResource || resource is ExtinguishFireResource || resource is TillingResource
+			|| resource is VegetableFieldCropFireWorkResource || resource is CropfieldStorage;
+
 		private void Objects() {
 			if (_resources != null) return;
 			_resources = new List<Resource>[_width * _depth];
@@ -237,7 +244,7 @@ namespace FarthestSight.Map {
 				var resource = obj.GetComponent<Resource>();
 				// A planted tree is the cell's tree, read with the tree grid. A graveyard's plots are the
 				// graveyard; the game has every one of them set to be harvested.
-				if (resource == null || resource is Building || resource is FruitTreeResource || resource is GravePlot) continue;
+				if (resource == null || resource is Building || resource is FruitTreeResource || resource is GravePlot || IsJob(resource)) continue;
 				if (resource is BuildSiteResource) {
 					var site = obj.GetComponentInParent<BuildSite>();
 					if (site != null && !_sites.Contains(site)) _sites.Add(site);
