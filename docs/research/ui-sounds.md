@@ -6,16 +6,14 @@ This list covers player actions the mod exposes. I grouped repeated controls by 
 
 ## Playback decisions
 
-The owner selected 40 of the 62 cues. The original file numbers stay the same. The folder `Documents/farthest sounds/Selected sounds` contains the WAVs, MP3s, a 40 second listening track and a plain text playback plan. The audit below includes other actions for reference.
-
-Use the third pass. Keep its close, dry sound and clear attack.
+The owner selected 29 of the 62 cues from the third pass. Use the WAV files in `assets/sounds/interface` through `InterfaceSounds`. The [sound credits](../../licenses/SOUNDS.txt) map the original numbers to filenames. The local listening copies and playback plan are in `build/sound-audit/approved`. The audit below includes other actions for reference.
 
 ### Controls
 
-- Keep ordinary focus and hover silent, including rows, search results, scanner entries and history. Preserve the existing wrap sound.
+- Keep ordinary focus and hover silent, including rows, search results, scanner entries and history. Play 07 Limit reached once when a menu, list, scanner or search wraps in either direction. Replace the old wrap sound.
 - Leave expanding and collapsing groups silent. Use 10 for a real tab or page change. Moving to a different heading or row is still focus.
 - Play 02 for an ordinary button, 03 or 04 for a switch, and 05 or 06 for each actual increase or decrease. Use 07 when an attempt hits a limit.
-- Use 11 or 12 for opening and closing windows. The eleven settlement windows use 52 through 62 on opening, whether opened from the keyboard or the HUD. Keep automatic hover popups silent.
+- Use 11 Open panel and 12 Close window for all windows, including F1 through F11 from either the keyboard or the HUD. Keep automatic hover popups silent.
 
 ### Tools and outcomes
 
@@ -27,13 +25,13 @@ Use the third pass. Keep its close, dry sound and clear attack.
 ### Time, movement and units
 
 - Use 41 to pause and 42 to resume. Speed changes stay silent, including the generic increase and decrease sounds.
-- No added sound for bookmarks, rulers, control groups, jumps or crossing work area boundaries. Preserve the existing footsteps, wraps and landing sounds.
+- No added sound for bookmarks, rulers, control groups, jumps or crossing work area boundaries. Preserve existing footsteps and landing sounds. Use 07 for wraps.
 - Play 49 only for an accepted order when no native voice or sound answers it. Skip selection, deselection, stance and recruitment cues.
 
 ### Trade and common controls
 
 - Play 39 for a completed trade and 40 for a completed transfer of goods. Choosing a quantity is an adjustment.
-- Use ordinary windows and buttons for prompts, confirmation and cancellation. Use the normal controls for editing, spending a Knowledge point, opening search, saving and randomizing. Keep the quill for opening Knowledge.
+- Use ordinary windows and buttons for prompts, confirmation and cancellation. Use the normal controls for editing, spending a Knowledge point, opening search, saving and randomizing.
 
 ### Settlement orders
 
@@ -45,7 +43,6 @@ Use the third pass. Keep its close, dry sound and clear attack.
 
 - Use the most specific response available. For example, an accepted demolition plays 37 once. Skip the generic button click.
 - Keep useful existing game sounds and speech. Do not layer a replacement over a native sound for the same result.
-- These are choices for the mod. Nothing has been installed in the game.
 
 ## Existing sounds that need replacing
 
@@ -54,17 +51,11 @@ Use the third pass. Keep its close, dry sound and clear attack.
 - The HUD uses that same tiny click on several window, troop and stance buttons. Check the key and the HUD button separately. Keep the selection and stance sounds out of the shortlist.
 - A clip under 50 milliseconds deserves a listening check. Padding it with silence will not help. Listen for an audible body and decay under speech, especially during repeated key presses.
 
-## Third pass listening archive
+## Listening notes
 
-The original listening tracks include sounds outside the selection. `Compare` is in `Documents/farthest sounds/Third pass`. Each pair plays the second pass followed by the third. The loudest 80 milliseconds of each cue have the same average power for this comparison. The six pairs are focus, button press, increase, panel opening, tree marking and Knowledge.
+The selected track plays one cue per second. Cue 07 is at 0:05. The generic open and close sounds are at 0:07 and 0:08.
 
 The second pass sounded distant and muffled. Filtering out the high frequencies and smoothing the attack removed the detail of fingers, wood and paper making contact. The third pass keeps the attack and uses lighter gestures and lower playback levels for frequent actions. Nine new Sound plugin recordings supplied material including a wooden bead, a key switch, leaves and a book page.
-
-Use `Repeated actions` to judge the relative levels and `All sounds` to hear each numbered file once. Playback with the screen reader and game still needs testing.
-
-## Second pass reference
-
-Start with `Repeated actions` in `Documents/farthest sounds/Second pass`. The first pass sounded scratchy when repeated. The new 14 second track runs through focus, a button, adjustments, panels, grid movement, marking and three different outcomes. Tree marking starts at 8 seconds.
 
 I listened to the UI and marking sounds from Against the Storm and checked how the game plays them. The hover is a rounded tap. Stormwatcher restarts it when focus moves. Against the Storm uses three leaf rustles for marking at 8 percent volume before mixing. The game avoids repeating the same take immediately. The new effects use Sound plugin recordings throughout.
 
@@ -73,7 +64,7 @@ I listened to the UI and marking sounds from Against the Storm and checked how t
 
 ## Original file numbers
 
-All three sets cover the same 62 actions in the same order. Numbers 01 to 22 cover controls, 23 to 46 tools and the map, 47 to 51 selections and orders, and 52 to 62 the eleven windows. The window sounds last about half a second. The effects are outside the mod for review.
+The original numbers cover controls from 01 to 22, tools and the map from 23 to 46, and selection and orders from 47 to 51. The eleven window themes from 52 to 62 were removed.
 
 ## Harvest, Clear and Manage
 
@@ -98,7 +89,7 @@ Two presses of Space take a box and keep the tool running. Enter finishes a box 
 
 This inventory includes actions that will remain silent. The playback decisions above determine which cues to add.
 
-- Move between rows, columns, buttons or list entries. Keep these moves silent and preserve the existing wrap sound.
+- Move between rows, columns, buttons or list entries. Keep these moves silent except for 07 on wrap.
 - Jump to a heading, first or last entry, or another section with Tab or Shift+Tab.
 - Enter the HUD, switch HUD sections or return to the map.
 - Activate a button or its secondary action.
@@ -114,21 +105,9 @@ This inventory includes actions that will remain silent. The playback decisions 
 
 ## Settlement windows
 
-The function keys have no dedicated opening or closing sounds. Each line suggests a short opening cue. Use a quiet wooden tap when switching between tabs or pages inside the same window. Play it once when the page actually changes.
+Use 11 when any F1 through F11 window opens and 12 when it closes. This includes Knowledge. Use 10 when a tab or page actually changes.
 
-- F1 Town. A heavy ledger opening onto a desk.
-- F2 Happiness. A brief, soft gathering of voices without words.
-- F3 Policies. A seal pressed into wax.
-- F4 Professions. Wooden tally pieces sliding together.
-- F5 Settlement Items. A small crate lid lifting.
-- F6 Crop Summary. Dry grain brushing through a hand.
-- F7 Knowledge. Quill on parchment.
-- F8 Military. Leather straps shifting with one buckle clink.
-- F9 Annual Report. A sheaf of pages flicked square.
-- F10 Achievements. A single medal touching wood.
-- F11 Tutorials. A lighter booklet opening.
-
-The HUD buttons for Professions, Items, Crops, Knowledge and Achievements already play a generic click. Their function keys bypass those buttons. Make the theme follow the window, including when opened from the HUD. Avoid adding a third sound for focus.
+The HUD buttons for Professions, Items, Crops, Knowledge and Achievements already play a generic click. Their function keys bypass those buttons. Play the window cue once on either route and avoid doubling the click.
 
 ## Inside the windows
 
@@ -138,7 +117,7 @@ The HUD buttons for Professions, Items, Crops, Knowledge and Achievements alread
 - Items. Change view options, open an item, set or reset production and storage quotas, or dispose of a quantity.
 - Crops. Expand a field, collapse it or go to its panel.
 - Knowledge. Switch grid and tree navigation, cross a tier or category, follow a prerequisite or unlock, or reach a dead end.
-- Knowledge. Spend a point provisionally or increase a rank. Use the usual button or adjustment cue. Save the quill for opening Knowledge. Use the refusal cue for locked nodes or insufficient points.
+- Knowledge. Spend a point provisionally or increase a rank. Use the usual button or adjustment cue. Use the refusal cue for locked nodes or insufficient points.
 - Knowledge. Open the unsaved changes question. The actual Confirm, Undo and Cancel buttons have their own click.
 - Report. Change pages, unfold a category or open the history for a row.
 - Tutorials. Open an entry and return to the list.
@@ -231,14 +210,14 @@ The HUD buttons for Professions, Items, Crops, Knowledge and Achievements alread
 - Profession assignment clicks and the five Knowledge confirmation buttons.
 - Existing building and animal selection effects. The game maps 96 selection tags, including the Trading Post, crop fields and some livestock.
 - Villager and pet voices, combat charges, bells, existing alerts, objective sounds, raid direction, victory and defeat.
-- Footsteps, fog, map edges, height and warning tones, ruler crossings and list wraps.
+- Footsteps, fog, map edges, height and warning tones, and ruler crossings.
 
 I would also keep pure readouts speech-only. That includes time, people, weather, stores, coordinates, directions, repeated descriptions and individual typed letters. Keep unexplored terrain quiet.
 
 ## Where to check during implementation
 
 - `BoxMode.Select` plays the click before the result. `BoxMode.Report` compares what was marked or selected before and after. Use that difference, including the marks lifted by Clear.
-- Leave `FocusShow.Moved` empty. `FocusShow.Wrapped` already plays the wrap sound.
+- Leave `FocusShow.Moved` empty. Keep the wrap triggers. `InterfaceSounds.Wrap()` calls `LimitReached()` so the two actions share 07. Check lists, scanner and search in both directions.
 - `WindowKeys` and `BottomBars` reach the same windows through different routes. Check the page that actually opened, especially when leaving Knowledge prompts about pending points.
 - `GameClock.Tick` checks whether pause took effect. The game mutes ambient audio and effects while paused, so test both directions with the UI volume in use.
 - `AudioManager` can play selection and order voices. `EffectsAssetMap` handles object selection by tag. A generic sound on every panel open would overlap these.
