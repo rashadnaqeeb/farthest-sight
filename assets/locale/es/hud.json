@@ -2,6 +2,8 @@
 	"hud.status": "Estado",
 	"hud.bind.time": "Fecha",
 	"hud.bind.weather": "Clima",
+	"hud.bind.jobs": "Trabajos",
+	"hud.jobs.going": "de camino a: {place}",
 	"hud.time.date": "{day} de {month}",
 	"hud.villagers": "{count} pobladores, viviendas {housing}",
 	"hud.happiness": "Felicidad {percent}%",

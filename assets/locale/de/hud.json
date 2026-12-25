@@ -2,6 +2,8 @@
 	"hud.status": "Status",
 	"hud.bind.time": "Zeit",
 	"hud.bind.weather": "Wetter",
+	"hud.bind.jobs": "Arbeiten",
+	"hud.jobs.going": "unterwegs zu: {place}",
 	"hud.time.date": "{day}. {month}",
 	"hud.villagers": "{count} Dorfbewohner, Wohnraum {housing}",
 	"hud.happiness": "Zufriedenheit {percent} %",

@@ -2,6 +2,8 @@
 	"hud.status": "状況",
 	"hud.bind.time": "時間",
 	"hud.bind.weather": "天気",
+	"hud.bind.jobs": "仕事",
+	"hud.jobs.going": "行き先: {place}",
 	"hud.time.date": "{month}{day}日",
 	"hud.villagers": "住民{count}人、住居{housing}",
 	"hud.happiness": "幸福度{percent}%",

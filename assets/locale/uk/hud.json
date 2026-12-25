@@ -2,6 +2,8 @@
 	"hud.status": "Стан",
 	"hud.bind.time": "Час",
 	"hud.bind.weather": "Погода",
+	"hud.bind.jobs": "Роботи",
+	"hud.jobs.going": "напрямок: {place}",
 	"hud.time.date": "{month}, {day}",
 	"hud.villagers": "Поселенці: {count}, житло: {housing}",
 	"hud.happiness": "Задоволеність {percent}%",

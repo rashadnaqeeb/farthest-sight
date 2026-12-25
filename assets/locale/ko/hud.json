@@ -2,6 +2,8 @@
 	"hud.status": "상태",
 	"hud.bind.time": "시간",
 	"hud.bind.weather": "날씨",
+	"hud.bind.jobs": "작업",
+	"hud.jobs.going": "목적지: {place}",
 	"hud.time.date": "{month} {day}일",
 	"hud.villagers": "마을 주민 {count}명, 집 {housing}",
 	"hud.happiness": "행복도 {percent}%",

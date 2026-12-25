@@ -16,7 +16,7 @@ namespace FarthestSight.Hud {
 	/// Four keys speak it without leaving the map: T the time (paused, the season and year as the
 	/// game words them, the date, the speed), S the villagers (how many and their housing, their
 	/// happiness, the sick, and raiders when they come), W the weather, R the food,
-	/// firewood and gold. The whole bar is the HUD's first stop on Tab, one line per value, each
+	/// firewood and gold. Shift+W opens the list of jobs (<see cref="JobsScreen"/>). The whole bar is the HUD's first stop on Tab, one line per value, each
 	/// over the game's own entry so Space reads the game's tooltip for it (the villagers' age
 	/// brackets, the gold's monthly change).
 	///
@@ -30,6 +30,7 @@ namespace FarthestSight.Hud {
 			SettlementMap.Keys.Register("hud.villagers", "hud.bind.villagers", () => Say(People())).AddBinding(Key.S);
 			SettlementMap.Keys.Register("hud.weather", "hud.bind.weather", () => Say(Weather())).AddBinding(Key.W);
 			SettlementMap.Keys.Register("hud.resources", "hud.bind.resources", () => Say(Stores())).AddBinding(Key.R);
+			JobsScreen.RegisterInput();
 		}
 
 		private static void Say(string text) {

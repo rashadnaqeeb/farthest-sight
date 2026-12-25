@@ -2,6 +2,8 @@
 	"hud.status": "Status",
 	"hud.bind.time": "Tid",
 	"hud.bind.weather": "Väder",
+	"hud.bind.jobs": "Arbeten",
+	"hud.jobs.going": "på väg till: {place}",
 	"hud.time.date": "{day} {month}",
 	"hud.villagers": "{count} inbyggare, bostäder {housing}",
 	"hud.happiness": "Lycka {percent} %",
